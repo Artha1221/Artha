@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets
+.env
+*.key
+
+# Data and reference material (never commit)
+*.pdf
+*.pptx
+*.xlsx
+data/
+_ArthaQuant_backup_*/
