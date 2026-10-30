@@ -1,0 +1,1274 @@
+{
+  "captured_at_ist": "2026-10-29T09:44:15+05:30",
+  "source": "Screener public standalone company page; values are source-reported and may be rounded",
+  "beta": {
+    "value": 1.0086,
+    "method": "regression vs ^NSEI, 104 1wk returns",
+    "date": "2026-10-29",
+    "source": "Yahoo Finance prices via valuation_models.cost_of_capital.estimate_beta"
+  },
+  "company": {
+    "source_url": "https://www.screener.in/company/HDFCBANK/",
+    "company_name": "HDFC Bank Ltd",
+    "quote_timestamp_text": "29 Oct\n              \n                9:37 a.m.",
+    "quote_change_pct": "-0.44%",
+    "headline_ratios": {
+      "Market Cap": "₹ 10,53,560 Cr.",
+      "Current Price": "₹ 683",
+      "High / Low": "₹ 1,018 / 669",
+      "Stock P/E": "13.8",
+      "Book Value": "₹ 376",
+      "Dividend Yield": "1.91 %",
+      "ROCE": "6.92 %",
+      "ROE": "14.0 %",
+      "Face Value": "₹ 1.00"
+    },
+    "summary_cards": [
+      [
+        [
+          "Compounded Sales Growth"
+        ],
+        [
+          "10 Years:",
+          "18%"
+        ],
+        [
+          "5 Years:",
+          "21%"
+        ],
+        [
+          "3 Years:",
+          "24%"
+        ],
+        [
+          "TTM:",
+          "3%"
+        ]
+      ],
+      [
+        [
+          "Compounded Profit Growth"
+        ],
+        [
+          "10 Years:",
+          "20%"
+        ],
+        [
+          "5 Years:",
+          "19%"
+        ],
+        [
+          "3 Years:",
+          "19%"
+        ],
+        [
+          "TTM:",
+          "7%"
+        ]
+      ],
+      [
+        [
+          "Stock Price CAGR"
+        ],
+        [
+          "10 Years:",
+          "8%"
+        ],
+        [
+          "5 Years:",
+          "-3%"
+        ],
+        [
+          "3 Years:",
+          "-3%"
+        ],
+        [
+          "1 Year:",
+          "-32%"
+        ]
+      ],
+      [
+        [
+          "Return on Equity"
+        ],
+        [
+          "10 Years:",
+          "16%"
+        ],
+        [
+          "5 Years:",
+          "15%"
+        ],
+        [
+          "3 Years:",
+          "15%"
+        ],
+        [
+          "Last Year:",
+          "14%"
+        ]
+      ]
+    ],
+    "quarter_sources": {
+      "Sep 2023": "https://www.screener.in/company/source/quarter/1298/9/2023/",
+      "Dec 2023": "https://www.screener.in/company/source/quarter/1298/12/2023/",
+      "Mar 2024": "https://www.screener.in/company/source/quarter/1298/3/2024/",
+      "Jun 2024": "https://www.screener.in/company/source/quarter/1298/6/2024/",
+      "Sep 2024": "https://www.screener.in/company/source/quarter/1298/9/2024/",
+      "Dec 2024": "https://www.screener.in/company/source/quarter/1298/12/2024/",
+      "Mar 2025": "https://www.screener.in/company/source/quarter/1298/3/2025/",
+      "Jun 2025": "https://www.screener.in/company/source/quarter/1298/6/2025/",
+      "Sep 2025": "https://www.screener.in/company/source/quarter/1298/9/2025/",
+      "Dec 2025": "https://www.screener.in/company/source/quarter/1298/12/2025/",
+      "Mar 2026": "https://www.screener.in/company/source/quarter/1298/3/2026/",
+      "Jun 2026": "https://www.screener.in/company/source/quarter/1298/6/2026/",
+      "Sep 2026": "https://www.screener.in/company/source/quarter/1298/9/2026/"
+    },
+    "tables": {
+      "quarters": [
+        [
+          [
+            "",
+            "Sep 2023",
+            "Dec 2023",
+            "Mar 2024",
+            "Jun 2024",
+            "Sep 2024",
+            "Dec 2024",
+            "Mar 2025",
+            "Jun 2025",
+            "Sep 2025",
+            "Dec 2025",
+            "Mar 2026",
+            "Jun 2026",
+            "Sep 2026"
+          ],
+          [
+            "Revenue +",
+            "67,698",
+            "70,583",
+            "71,473",
+            "73,033",
+            "74,017",
+            "76,007",
+            "77,460",
+            "77,470",
+            "76,691",
+            "76,751",
+            "76,610",
+            "79,363",
+            "83,427"
+          ],
+          [
+            "Interest",
+            "40,313",
+            "42,111",
+            "42,396",
+            "43,196",
+            "43,903",
+            "45,354",
+            "45,394",
+            "46,032",
+            "45,139",
+            "44,136",
+            "43,528",
+            "45,829",
+            "48,807"
+          ],
+          [
+            "Expenses +",
+            "18,303",
+            "20,178",
+            "31,480",
+            "19,223",
+            "19,591",
+            "20,260",
+            "20,750",
+            "31,875",
+            "21,478",
+            "21,609",
+            "21,087",
+            "21,247",
+            "22,540"
+          ],
+          [
+            "Financing Profit",
+            "9,082",
+            "8,294",
+            "-2,404",
+            "10,614",
+            "10,523",
+            "10,393",
+            "11,316",
+            "-438",
+            "10,073",
+            "11,006",
+            "11,994",
+            "12,287",
+            "12,079"
+          ],
+          [
+            "Financing Margin %",
+            "13%",
+            "12%",
+            "-3%",
+            "15%",
+            "14%",
+            "14%",
+            "15%",
+            "-1%",
+            "13%",
+            "14%",
+            "16%",
+            "15%",
+            "14%"
+          ],
+          [
+            "Other Income +",
+            "10,708",
+            "11,137",
+            "18,166",
+            "10,668",
+            "11,483",
+            "11,454",
+            "12,028",
+            "21,730",
+            "14,350",
+            "13,254",
+            "13,199",
+            "12,822",
+            "13,831"
+          ],
+          [
+            "Depreciation",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "Profit before tax",
+            "19,790",
+            "19,431",
+            "15,763",
+            "21,283",
+            "22,005",
+            "21,847",
+            "23,344",
+            "21,292",
+            "24,423",
+            "24,260",
+            "25,193",
+            "25,108",
+            "25,910"
+          ],
+          [
+            "Tax %",
+            "19%",
+            "16%",
+            "-5%",
+            "24%",
+            "24%",
+            "23%",
+            "25%",
+            "15%",
+            "24%",
+            "23%",
+            "24%",
+            "24%",
+            "25%"
+          ],
+          [
+            "Net Profit +",
+            "15,976",
+            "16,373",
+            "16,512",
+            "16,175",
+            "16,821",
+            "16,736",
+            "17,616",
+            "18,155",
+            "18,641",
+            "18,654",
+            "19,221",
+            "19,060",
+            "19,510"
+          ],
+          [
+            "EPS in Rs",
+            "10.54",
+            "10.78",
+            "10.87",
+            "10.63",
+            "11.02",
+            "10.94",
+            "11.51",
+            "11.84",
+            "12.13",
+            "12.12",
+            "12.49",
+            "12.38",
+            "12.65"
+          ],
+          [
+            "Gross NPA %",
+            "1.34%",
+            "1.26%",
+            "1.24%",
+            "1.33%",
+            "1.36%",
+            "1.42%",
+            "1.33%",
+            "1.40%",
+            "1.24%",
+            "1.24%",
+            "1.15%",
+            "1.17%",
+            "1.11%"
+          ],
+          [
+            "Net NPA %",
+            "0.35%",
+            "0.31%",
+            "0.33%",
+            "0.39%",
+            "0.41%",
+            "0.46%",
+            "0.43%",
+            "0.47%",
+            "0.42%",
+            "0.42%",
+            "0.38%",
+            "0.41%",
+            "0.37%"
+          ],
+          [
+            "Raw PDF",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        ]
+      ],
+      "profit-loss": [
+        [
+          [
+            "",
+            "Mar 2015",
+            "Mar 2016",
+            "Mar 2017",
+            "Mar 2018",
+            "Mar 2019",
+            "Mar 2020",
+            "Mar 2021",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026",
+            "TTM"
+          ],
+          [
+            "Revenue +",
+            "48,470",
+            "60,221",
+            "69,306",
+            "80,241",
+            "98,972",
+            "114,813",
+            "120,858",
+            "127,753",
+            "161,586",
+            "258,341",
+            "300,517",
+            "307,522",
+            "316,151"
+          ],
+          [
+            "Interest",
+            "26,074",
+            "32,630",
+            "36,167",
+            "40,146",
+            "50,729",
+            "58,626",
+            "55,979",
+            "55,744",
+            "74,743",
+            "149,808",
+            "177,847",
+            "178,836",
+            "182,301"
+          ],
+          [
+            "Expenses +",
+            "15,407",
+            "18,999",
+            "22,464",
+            "27,712",
+            "32,529",
+            "41,644",
+            "47,123",
+            "50,904",
+            "57,329",
+            "84,068",
+            "76,445",
+            "92,392",
+            "86,484"
+          ],
+          [
+            "Financing Profit",
+            "6,989",
+            "8,592",
+            "10,676",
+            "12,383",
+            "15,714",
+            "14,542",
+            "17,757",
+            "21,105",
+            "29,513",
+            "24,464",
+            "46,225",
+            "36,294",
+            "47,366"
+          ],
+          [
+            "Financing Margin %",
+            "14%",
+            "14%",
+            "15%",
+            "15%",
+            "16%",
+            "13%",
+            "15%",
+            "17%",
+            "18%",
+            "9%",
+            "15%",
+            "12%",
+            "15%"
+          ],
+          [
+            "Other Income +",
+            "8,996",
+            "10,752",
+            "12,296",
+            "15,220",
+            "17,626",
+            "23,261",
+            "25,205",
+            "29,510",
+            "31,215",
+            "49,241",
+            "45,632",
+            "62,533",
+            "53,105"
+          ],
+          [
+            "Depreciation",
+            "656",
+            "706",
+            "833",
+            "906",
+            "1,140",
+            "1,196",
+            "1,302",
+            "1,600",
+            "2,242",
+            "2,810",
+            "3,379",
+            "3,658",
+            "0"
+          ],
+          [
+            "Profit before tax",
+            "15,329",
+            "18,638",
+            "22,139",
+            "26,697",
+            "32,200",
+            "36,607",
+            "41,659",
+            "49,015",
+            "58,485",
+            "70,895",
+            "88,478",
+            "95,169",
+            "100,471"
+          ],
+          [
+            "Tax %",
+            "33%",
+            "34%",
+            "34%",
+            "34%",
+            "35%",
+            "28%",
+            "25%",
+            "25%",
+            "25%",
+            "14%",
+            "24%",
+            "22%",
+            ""
+          ],
+          [
+            "Net Profit +",
+            "10,216",
+            "12,296",
+            "14,550",
+            "17,487",
+            "21,078",
+            "26,257",
+            "31,117",
+            "36,961",
+            "44,109",
+            "60,812",
+            "67,347",
+            "74,671",
+            "76,444"
+          ],
+          [
+            "EPS in Rs",
+            "10.19",
+            "12.16",
+            "14.19",
+            "16.85",
+            "19.35",
+            "23.94",
+            "28.22",
+            "33.33",
+            "39.53",
+            "40.02",
+            "44.01",
+            "48.51",
+            "49.64"
+          ],
+          [
+            "Dividend Payout %",
+            "20%",
+            "20%",
+            "19%",
+            "19%",
+            "19%",
+            "5%",
+            "12%",
+            "23%",
+            "24%",
+            "24%",
+            "25%",
+            "32%",
+            ""
+          ]
+        ]
+      ],
+      "balance-sheet": [
+        [
+          [
+            "",
+            "Mar 2015",
+            "Mar 2016",
+            "Mar 2017",
+            "Mar 2018",
+            "Mar 2019",
+            "Mar 2020",
+            "Mar 2021",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026",
+            "Sep 2026"
+          ],
+          [
+            "Equity Capital",
+            "501",
+            "506",
+            "513",
+            "519",
+            "545",
+            "548",
+            "551",
+            "555",
+            "558",
+            "760",
+            "765",
+            "1,539",
+            "1,542"
+          ],
+          [
+            "Reserves",
+            "61,508",
+            "72,172",
+            "88,950",
+            "105,776",
+            "148,662",
+            "170,438",
+            "203,170",
+            "239,538",
+            "279,641",
+            "439,486",
+            "500,659",
+            "561,362",
+            "577,605"
+          ],
+          [
+            "Deposits",
+            "450,796",
+            "546,424",
+            "643,640",
+            "788,771",
+            "923,141",
+            "1,147,502",
+            "1,335,060",
+            "1,559,217",
+            "1,883,395",
+            "2,379,786",
+            "2,714,715",
+            "3,105,250",
+            "3,327,449"
+          ],
+          [
+            "Borrowing",
+            "45,214",
+            "84,969",
+            "74,029",
+            "123,105",
+            "117,085",
+            "144,629",
+            "135,487",
+            "184,817",
+            "206,766",
+            "662,153",
+            "547,931",
+            "489,395",
+            "489,018"
+          ],
+          [
+            "Other Liabilities +",
+            "32,484",
+            "36,725",
+            "56,709",
+            "45,764",
+            "55,108",
+            "67,394",
+            "72,602",
+            "84,407",
+            "95,722",
+            "135,438",
+            "146,129",
+            "207,340",
+            "182,147"
+          ],
+          [
+            "Total Liabilities",
+            "590,503",
+            "740,796",
+            "863,840",
+            "1,063,934",
+            "1,244,541",
+            "1,530,511",
+            "1,746,871",
+            "2,068,535",
+            "2,466,081",
+            "3,617,623",
+            "3,910,199",
+            "4,364,886",
+            "4,577,760"
+          ],
+          [
+            "Fixed Assets +",
+            "3,122",
+            "3,343",
+            "3,627",
+            "3,607",
+            "4,030",
+            "4,432",
+            "4,909",
+            "6,084",
+            "8,017",
+            "11,399",
+            "13,655",
+            "14,725",
+            "14,645"
+          ],
+          [
+            "CWIP",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "Investments",
+            "151,642",
+            "195,836",
+            "214,463",
+            "242,200",
+            "293,116",
+            "391,827",
+            "443,728",
+            "455,536",
+            "517,001",
+            "702,415",
+            "836,360",
+            "884,201",
+            "923,997"
+          ],
+          [
+            "Other Assets +",
+            "435,740",
+            "541,617",
+            "645,750",
+            "818,127",
+            "947,395",
+            "1,134,253",
+            "1,298,233",
+            "1,606,916",
+            "1,941,064",
+            "2,903,809",
+            "3,060,184",
+            "3,465,960",
+            "3,639,117"
+          ],
+          [
+            "Total Assets",
+            "590,503",
+            "740,796",
+            "863,840",
+            "1,063,934",
+            "1,244,541",
+            "1,530,511",
+            "1,746,871",
+            "2,068,535",
+            "2,466,081",
+            "3,617,623",
+            "3,910,199",
+            "4,364,886",
+            "4,577,760"
+          ]
+        ]
+      ],
+      "cash-flow": [
+        [
+          [
+            "",
+            "Mar 2015",
+            "Mar 2016",
+            "Mar 2017",
+            "Mar 2018",
+            "Mar 2019",
+            "Mar 2020",
+            "Mar 2021",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026"
+          ],
+          [
+            "Cash from Operating Activity +",
+            "-15,862",
+            "-30,132",
+            "23,585",
+            "26,074",
+            "-56,055",
+            "-16,690",
+            "41,495",
+            "-14,209",
+            "27,313",
+            "35,015",
+            "145,177",
+            "123,617"
+          ],
+          [
+            "Cash from Investing Activity +",
+            "-1,933",
+            "-627",
+            "-1,985",
+            "-523",
+            "-1,231",
+            "-891",
+            "-1,262",
+            "-1,126",
+            "-1,997",
+            "12,604",
+            "-1,845",
+            "10,348"
+          ],
+          [
+            "Cash from Financing Activity +",
+            "14,543",
+            "33,347",
+            "-11,568",
+            "48,411",
+            "15,718",
+            "22,852",
+            "-7,381",
+            "48,192",
+            "16,122",
+            "-22,237",
+            "-122,909",
+            "-75,070"
+          ],
+          [
+            "Net Cash Flow",
+            "-3,252",
+            "2,587",
+            "10,033",
+            "73,963",
+            "-41,567",
+            "5,271",
+            "32,852",
+            "32,857",
+            "41,438",
+            "25,382",
+            "20,423",
+            "58,896"
+          ],
+          [
+            "Free Cash Flow",
+            "-16,565",
+            "-30,937",
+            "22,527",
+            "25,314",
+            "-57,585",
+            "-18,218",
+            "39,892",
+            "-16,331",
+            "24,074",
+            "31,276",
+            "142,069",
+            "120,903"
+          ]
+        ]
+      ],
+      "ratios": [
+        [
+          [
+            "",
+            "Mar 2015",
+            "Mar 2016",
+            "Mar 2017",
+            "Mar 2018",
+            "Mar 2019",
+            "Mar 2020",
+            "Mar 2021",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026"
+          ],
+          [
+            "ROE %",
+            "19%",
+            "18%",
+            "18%",
+            "18%",
+            "16%",
+            "16%",
+            "17%",
+            "17%",
+            "17%",
+            "17%",
+            "14%",
+            "14%"
+          ]
+        ]
+      ],
+      "shareholding": [
+        [
+          [
+            "",
+            "Dec 2023",
+            "Mar 2024",
+            "Jun 2024",
+            "Sep 2024",
+            "Dec 2024",
+            "Mar 2025",
+            "Jun 2025",
+            "Sep 2025",
+            "Dec 2025",
+            "Mar 2026",
+            "Jun 2026",
+            "Sep 2026"
+          ],
+          [
+            "FIIs +",
+            "52.31%",
+            "47.83%",
+            "47.17%",
+            "48.02%",
+            "49.21%",
+            "48.30%",
+            "48.84%",
+            "48.38%",
+            "47.67%",
+            "44.05%",
+            "41.82%",
+            "39.39%"
+          ],
+          [
+            "DIIs +",
+            "30.54%",
+            "33.33%",
+            "35.20%",
+            "35.05%",
+            "34.37%",
+            "35.68%",
+            "35.77%",
+            "36.07%",
+            "37.00%",
+            "40.14%",
+            "41.75%",
+            "43.44%"
+          ],
+          [
+            "Government +",
+            "0.17%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.19%"
+          ],
+          [
+            "Public +",
+            "16.98%",
+            "18.64%",
+            "17.44%",
+            "16.75%",
+            "16.23%",
+            "15.84%",
+            "15.19%",
+            "15.33%",
+            "15.11%",
+            "15.64%",
+            "16.27%",
+            "16.96%"
+          ],
+          [
+            "No. of Shareholders",
+            "30,18,247",
+            "41,21,815",
+            "36,64,325",
+            "39,21,910",
+            "39,24,442",
+            "38,29,146",
+            "37,25,911",
+            "37,01,272",
+            "36,50,087",
+            "42,30,425",
+            "45,32,753",
+            "48,07,998"
+          ]
+        ],
+        [
+          [
+            "",
+            "Mar 2017",
+            "Mar 2018",
+            "Mar 2019",
+            "Mar 2020",
+            "Mar 2021",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026",
+            "Sep 2026"
+          ],
+          [
+            "Promoters +",
+            "26.00%",
+            "25.60%",
+            "26.50%",
+            "26.14%",
+            "25.97%",
+            "25.78%",
+            "25.59%",
+            "0.00%",
+            "0.00%",
+            "0.00%",
+            "0.00%"
+          ],
+          [
+            "FIIs +",
+            "42.13%",
+            "40.43%",
+            "38.71%",
+            "36.68%",
+            "39.79%",
+            "35.62%",
+            "32.24%",
+            "47.83%",
+            "48.30%",
+            "44.05%",
+            "39.39%"
+          ],
+          [
+            "DIIs +",
+            "12.94%",
+            "14.97%",
+            "16.41%",
+            "21.74%",
+            "20.99%",
+            "24.55%",
+            "28.09%",
+            "33.33%",
+            "35.68%",
+            "40.14%",
+            "43.44%"
+          ],
+          [
+            "Government +",
+            "0.13%",
+            "0.13%",
+            "0.20%",
+            "0.23%",
+            "0.24%",
+            "0.16%",
+            "0.16%",
+            "0.18%",
+            "0.18%",
+            "0.18%",
+            "0.19%"
+          ],
+          [
+            "Public +",
+            "18.80%",
+            "18.87%",
+            "18.19%",
+            "15.21%",
+            "13.01%",
+            "13.89%",
+            "13.91%",
+            "18.64%",
+            "15.84%",
+            "15.64%",
+            "16.96%"
+          ],
+          [
+            "No. of Shareholders",
+            "4,63,568",
+            "5,10,377",
+            "5,89,930",
+            "12,86,083",
+            "13,75,294",
+            "21,51,630",
+            "22,90,092",
+            "41,21,815",
+            "38,29,146",
+            "42,30,425",
+            "48,07,998"
+          ]
+        ]
+      ]
+    },
+    "documents": [
+      {
+        "label": "Annual Report 2026",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/7d621500-082a-4342-b98d-ba677d3890c5.pdf"
+      },
+      {
+        "label": "Annual Report 2025",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/411e22d2-0720-4cec-b659-9ccd639f0f1a.pdf"
+      },
+      {
+        "label": "Annual Report 2024",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/2160dea5-d49e-4409-83a4-c2b111a3bd12.pdf"
+      },
+      {
+        "label": "Annual Report 2023",
+        "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/0fb0e6bd-7110-44c3-a750-76933ddf105c.pdf"
+      },
+      {
+        "label": "Annual Report 2022",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/73256500180.pdf"
+      },
+      {
+        "label": "Annual Report 2021",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/68609500180.pdf"
+      },
+      {
+        "label": "Annual Report 2020",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800320.pdf"
+      },
+      {
+        "label": "Annual Report 2019",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800319.pdf"
+      },
+      {
+        "label": "Annual Report 2018",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800318.pdf"
+      },
+      {
+        "label": "Annual Report 2017",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800317.pdf"
+      },
+      {
+        "label": "Annual Report 2016",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800316.pdf"
+      },
+      {
+        "label": "Annual Report 2015",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800315.pdf"
+      },
+      {
+        "label": "Annual Report 2014",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800314.pdf"
+      },
+      {
+        "label": "Annual Report 2013",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800313.pdf"
+      },
+      {
+        "label": "Annual Report 2012",
+        "url": "https://www.bseindia.com/bseplus/AnnualReport/500180/5001800312.pdf"
+      },
+      {
+        "label": "Rating update 23 Oct from care",
+        "url": "https://www.careratings.com/upload/CompanyFiles/PR/202610121018_HDFC_Bank_Limited.pdf"
+      },
+      {
+        "label": "Rating update 27 Aug from care",
+        "url": "https://www.careratings.com/upload/CompanyFiles/PR/202608140858_HDFC_Bank_Limited.pdf"
+      },
+      {
+        "label": "Rating update 19 Aug from fitch",
+        "url": "https://www.indiaratings.co.in/pressrelease/84898"
+      },
+      {
+        "label": "Rating update 23 Jun from icra",
+        "url": "https://www.icra.in/Rationale/ShowRationaleReport/?Id=143772"
+      },
+      {
+        "label": "Rating update 23 Jun from crisil",
+        "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/HDFCBankLimited_June 23_ 2026_RR_398560.html"
+      },
+      {
+        "label": "Rating update 8 Apr from care",
+        "url": "https://www.careratings.com/upload/CompanyFiles/PR/202604140433_HDFC_Bank_Limited.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=d7e45614-ae12-4bb9-b92d-623b3a63f166.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=509cc499-6cb1-4d9f-8de9-9c7de6c70eef.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=a77abbbb-954a-4221-8240-67bf0da6ba1c.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=56739132-e21e-4503-aeb6-85f4f53c1244.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=6e45f8a0-0fe6-40a3-8e5a-51c53713e6f0.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=145964f9-580c-4d3f-b239-759f7b6a7a28.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=d1268138-e288-4335-9764-7a944dfa3570.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=ff4ae1b4-cf07-4f6d-b097-3bd8139fb570.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=a7e4ad26-5c9e-4ffe-a610-28241b35c3b0.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c7affe75-673f-4507-b421-a7d5bab9d3e6.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=94d03650-9410-4870-b9ba-d4c553d2740b.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=880ee466-e764-4e05-9ef3-3d9bb8e485f4.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=d34bd589-124e-40f2-80b5-82f360a98639.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.hdfcbank.com/content/bbp/repositories/723fb80a-2dde-42a3-9793-7ae1be57c87f/?path=/Footer/About%20Us/Investor%20Relation/Detail%20PAges/financial%20results/PDFs/2024/23/Earnings-Call-Transcript-Jan16-2024.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=d420b35c-488c-4ea9-84ca-6183de7e29f4.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.hdfcbank.com/content/bbp/repositories/723fb80a-2dde-42a3-9793-7ae1be57c87f/?path=/Footer/About%20Us/Investor%20Relation/Detail%20PAges/financial%20results/PDFs/2023/oct/HDFC-EarningsCall-Oct16-2023_CallTranscript.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=989cf3a5-9a81-458e-b0ec-7ea60cc482a7.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=57e720ab-83b3-4b34-bb81-0c364e88c938.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=42e79ecc-a641-4f9d-8fdc-a4dde6cefb16.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=e9327050-8f62-42f3-a539-bd91f156647d.pdf"
+      },
+      {
+        "label": "Transcript",
+        "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=f5ad442e-6916-47c7-ac65-c42c31df289f.pdf"
+      }
+    ]
+  }
+}

@@ -1,17 +1,9 @@
-# Python
-__pycache__/
-*.pyc
-.venv/
+
+node_modules/
 venv/
-.pytest_cache/
-
-# Secrets
+.venv/
+__pycache__/
 .env
-*.key
 
-# Data and reference material (never commit)
-*.pdf
-*.pptx
-*.xlsx
-data/
-_ArthaQuant_backup_*/
+.codex-work/
+.claude/settings.local.json
