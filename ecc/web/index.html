@@ -159,8 +159,7 @@ document.getElementById("sectors").innerHTML = sectors.filter((x) => x.done).sor
   const covered = subs.filter((x) => x.d), rest = subs.filter((x) => !x.d);
   return `<details class="sector" open>
     <summary class="sector__head"><span class="sector__title">${name}</span>
-      <span class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</span>
-      <span class="status ${statusClass(done, rows.length)}">${status(done, rows.length)}</span></summary>
+      <span class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</span></summary>
     ${covered.map(({ st, rs, d }) => `<details class="subsector" open>
       <summary class="subsector__head"><span class="subsector__title">${label(st)}</span><span class="measured">${d} of ${rs.length}</span><span class="status ${statusClass(d, rs.length)}">${status(d, rs.length)}</span></summary>
       <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="company.html?s=${s}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>

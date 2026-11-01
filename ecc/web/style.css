@@ -293,7 +293,6 @@ main > footer { margin-top: var(--space-3xl); padding-block: var(--space-lg) var
 .sector__title { font: 500 var(--text-2xl)/1.2 var(--font-display); }
 .sector__count { color: var(--color-muted); font-size: var(--text-sm); justify-self: end; }
 .sector__count .measured { color: var(--color-ink); font-family: var(--font-outlier); }
-.sector__head .status { grid-column: 1; justify-self: start; }
 .status { display: inline-block; margin: 0; padding: var(--space-3xs) var(--space-xs); font-size: var(--text-sm); border-radius: var(--radius-chip); }
 .status--full { color: var(--color-ok); background: var(--color-ok-soft); }
 .status--sample { color: var(--color-accent); background: var(--color-accent-soft); }
