@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 21.9x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 15.8x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -147,7 +147,7 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-18: Gujarat Mineral Development Corporation Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/GMDCLTD_18092026151210_stock_exchange_care_rating.pdf)
+- 2026-09-18: Gujarat Mineral Development Corporation's bank facilities were reviewed by CARE Edge Ratings, which reaffirmed the long-term/short-term rating at CARE AA+; Stable / CARE A1+ on ₹3,975.00 crore, down from ₹3,995.00 crore. The short-term facilities were reaffirmed at CARE A1+ and increased to ₹25.00 crore from ₹5.00 crore. The letter is dated September 17, 2026. [Filing](https://nsearchives.nseindia.com/corporate/GMDCLTD_18092026151210_stock_exchange_care_rating.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_31488_GMDCLTD_2025_2026_A_11905708_05092026131813.pdf)
@@ -166,4 +166,4 @@ Iron ore and minerals companies covered by Artha, from NSE filings and the NSE c
 | NMDC | 67.34 | 59,204 | 7.9 | 5.8 | 28.8% | 40.6% | 25.7% | – | -0.6x | – |
 | Gujarat Mineral Development Corporation | 411.65 | 13,090 | 19.8 | 21.9 | 18.3% | 25.4% | 18.3% | 14.2% | -0.4x | -7% |
 | Lloyds Metals and Energy | 1,825.30 | 102,728 | 20.9 | 14.8 | 36.8% | 30.7% | 27.7% | 37.8% | 2.2x | 155% |
-| Sarda Energy and Minerals | 440.85 | 15,536 | 13.5 | 8.7 | 32.2% | 27.2% | 17.8% | 16.2% | 0.1x | 23% |
+| Sarda Energy and Minerals | 440.85 | 15,536 | 13.6 | 8.7 | 32.6% | 27.2% | 17.8% | 16.2% | 0.1x | 23% |

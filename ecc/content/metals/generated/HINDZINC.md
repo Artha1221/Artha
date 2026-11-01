@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 6.7x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 7.6x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -148,8 +148,8 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-08-11: Hindustan Zinc Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_11082026144626_SEintimationcreditrating.pdf)
-- 2026-01-31: Hindustan Zinc Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_31012026105913_SEintimationcreditrating.pdf)
+- 2026-08-11: Hindustan Zinc disclosed on August 11, 2026 that CRISIL Ratings reaffirmed its ratings: Commercial Paper at Crisil A1+, Non-Convertible Debentures at Crisil AAA/Stable, Bank Facilities (Long Term) at Crisil AAA/Stable, and Bank Facilities (Short Term) at Crisil A1+. The company received the reaffirmation by email on August 10, 2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_11082026144626_SEintimationcreditrating.pdf)
+- 2026-01-31: Hindustan Zinc told BSE and NSE on January 31, 2026 that ICRA Limited reaffirmed its commercial paper rating at [ICRA]A1+ on a ₹5,000 crore rated amount. ICRA's release was dated January 30, 2026. The company also shared a link to the rating agency's detailed rationale. [Filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_31012026105913_SEintimationcreditrating.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29349_HINDZINC_2025_2026_A_20195576_05062026130301.pdf)

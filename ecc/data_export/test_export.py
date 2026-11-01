@@ -27,13 +27,33 @@ class ExportTest(unittest.TestCase):
                 self.assertNotRegex(s["title"] + s["markdown"], r"(?i)pilot|NOT COMPLETE", f"{symbol} {s['name']}")
 
     def test_metals_pages_carry_the_full_analysis(self):
-        for symbol in ("TATASTEEL", "NMDC", "HINDCOPPER", "GRAVITA"):
+        import csv
+        from export_research import ROOT
+
+        with (ROOT / "companies" / "registry.csv").open(encoding="utf-8") as f:
+            metals = {r["ticker"].removesuffix(".NS") for r in csv.DictReader(f) if r["sector"] == "Metals & Mining"}
+        self.assertEqual(len(metals), 20)
+        self.assertTrue(metals <= V.keys())
+        core = {"Summary", "Profile and quote", "Observations", "Peer screen", "Quarterly", "Annual", "Balance sheet", "Cash flow",
+                "Ratios", "Forecast", "Valuation", "Scenarios", "Reconciliation", "Research", "Prospects and risks", "Policy and trade", "Sources"}
+        for symbol in metals:
             names = [s["name"] for s in V[symbol]]
-            for name in ("Profile and quote", "Peer screen", "Annual", "Balance sheet", "Ratios", "Forecast", "Valuation",
-                         "Scenarios", "Reconciliation", "Research", "Prospects and risks"):
-                self.assertIn(name, names, symbol)
+            self.assertTrue(core <= set(names), symbol)
+            self.assertTrue(set(names) - core, f"{symbol} has no subsector analysis")
             self.assertEqual(names[-2:], ["Policy and trade", "Sources"], symbol)
+            rec = next(s for s in V[symbol] if s["name"] == "Reconciliation")["markdown"]
+            self.assertNotIn("| OPEN |", rec, symbol)
         self.assertIn("Mines and leases", [s["name"] for s in V["HINDCOPPER"]])
+        self.assertIn("Stainless spread and mix", [s["name"] for s in V["JSL"]])
+        self.assertIn("Segment mix", [s["name"] for s in V["ADANIENT"]])
+        for symbol in ("NSLNISP", "VISL", "ADANIENT"):
+            valuation = next(s for s in V[symbol] if s["name"] == "Valuation")["markdown"]
+            self.assertNotIn("Value per share (base case)", valuation, symbol)
+        profile = next(s for s in V["NSLNISP"] if s["name"] == "Profile and quote")["markdown"]
+        self.assertIn("Figures are standalone", profile)
+        for symbol in ("VAML", "VISL"):
+            annual = next(s for s in V[symbol] if s["name"] == "Annual")["markdown"]
+            self.assertIn("2Q available sums only 2 reported quarters", annual, symbol)
 
     def test_bank_pages_carry_the_full_analysis(self):
         """Every bank page has the HDFC Bank view's sections plus the bank-wide ones, and no reconciliation left OPEN."""

@@ -7,7 +7,7 @@ Price is the official NSE close on 30 Oct 2026. Figures are consolidated, from t
 | Market Cap | ₹ 139,397 Cr. |
 | Current Price | ₹ 356.45 |
 | High / Low | ₹ 537 / 334 |
-| Stock P/E | 10.9 |
+| Stock P/E | – |
 | Book Value | ₹ 59 |
 | Dividend Yield | 2.24% |
 | ROCE |  |
@@ -35,7 +35,7 @@ Price is the official NSE close on 30 Oct 2026. Figures are consolidated, from t
 
 Operating profit is sales minus operating expenses (EBITDA). Other income includes exceptional items, so a one-off gain or charge shows up there.
 ## Annual
-| ₹ crore | Mar 2021 | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 | TTM |
+| ₹ crore | Mar 2021 | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 | 2Q available |
 |---|---|---|---|---|---|---|---|
 | Sales |  |  |  |  |  |  | 43,717 |
 | Expenses |  |  |  |  |  |  | 23,305 |
@@ -50,7 +50,7 @@ Operating profit is sales minus operating expenses (EBITDA). Other income includ
 | EPS in Rs |  |  |  |  |  |  | 27.60 |
 | Dividend Payout % (dividends paid ÷ profit) |  |  |  |  |  |  |  |
 
-TTM is the last four reported quarters. EPS is as filed in each year, not adjusted for later share splits or bonus issues.
+2Q available sums only 2 reported quarters, not a trailing year. EPS is as filed in each year, not adjusted for later share splits or bonus issues.
 ## Balance sheet
 | ₹ crore | Sep 2026 |
 |---|---|
@@ -77,8 +77,20 @@ Half-yearly, from the results filings; balance sheets entered the XBRL results i
 | CFO / Operating Profit |  |  |  |  |  |
 
 Free cash flow is cash from operations minus spending on property, plant and equipment.
+## Ratios
+|  | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 |
+|---|---|---|---|---|---|
+| Debtor Days |  |  |  |  |  |
+| Days Payable |  |  |  |  |  |
+| Cash Conversion Cycle |  |  |  |  |  |
+| ROCE % |  |  |  |  |  |
+
+## Forecast
+The available filings do not establish a comparable mid-cycle margin. A numeric value per share would turn a short or disrupted history into a false normal year.
 ## Valuation
-Vedanta Aluminium Metal has reported as a separate company for less than three years, so there is no history to judge a normal-year (mid-cycle) margin. The forecast, valuation and scenarios start once three years of results are filed.
+The available filings do not establish a comparable mid-cycle margin. A numeric value per share would turn a short or disrupted history into a false normal year.
+## Scenarios
+No numeric bear or bull cases are shown until a comparable operating history supports the base case.
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |
 |---|---|---|---|---|
@@ -86,11 +98,11 @@ Vedanta Aluminium Metal has reported as a separate company for less than three y
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-30: Vedanta Aluminium Metal Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/VAML_30092026181054_VAMLSEIntimationICRAratingsigned.pdf)
-- 2026-09-30: Vedanta Aluminium Metal Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/VAML_30092026162917_VAMLSEIntimationCRISILratingsigned.pdf)
-- 2026-08-13: Vedanta Aluminium Metal Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/VAML_13082026200523_VAMLSEIntimationIndiaRatingsigned.pdf)
-- 2026-07-16: Vedanta Aluminium Metal Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/VAML_16072026162932_VAMLSEIntimationCRISILratingsigned.pdf)
-- 2026-06-24: Vedanta Aluminium Metal Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/VAML_24062026182440_VAMLSEIntimationICRAratingsigned.pdf)
+- 2026-09-30: Vedanta Aluminium Metal Limited told BSE and NSE on September 30, 2026 that ICRA has reaffirmed the company's credit rating at ICRA AA+ with a Stable outlook, unchanged from the previous rating. [Filing](https://nsearchives.nseindia.com/corporate/VAML_30092026181054_VAMLSEIntimationICRAratingsigned.pdf)
+- 2026-09-30: Vedanta Aluminium Metal Limited said credit rating agency CRISIL Ratings reaffirmed its ratings on September 30, 2026: long-term at CRISIL AA+ (Stable) and short-term at CRISIL A1+, both unchanged from before. The company filed this intimation with BSE and NSE under SEBI listing regulations. [Filing](https://nsearchives.nseindia.com/corporate/VAML_30092026162917_VAMLSEIntimationCRISILratingsigned.pdf)
+- 2026-08-13: India Ratings has assigned an 'IND AA+' rating to Vedanta Aluminium Metal Limited's Non-Convertible Debentures and upgraded its long-term rating to AA+/Stable, from the previous IND AA- / Rating Watch with Developing Implications. The rating action was released on August 13, 2026. [Filing](https://nsearchives.nseindia.com/corporate/VAML_13082026200523_VAMLSEIntimationIndiaRatingsigned.pdf)
+- 2026-07-16: Vedanta Aluminium Metal Limited told BSE and NSE that CRISIL Ratings, in a release dated July 16, 2026, assigned 'CRISIL AA+' to its non-convertible debentures with a Stable outlook. The long-term rating was upgraded from CRISIL AA to AA+/Stable, and the short-term rating CRISIL A1+ was reaffirmed. [Filing](https://nsearchives.nseindia.com/corporate/VAML_16072026162932_VAMLSEIntimationCRISILratingsigned.pdf)
+- 2026-06-24: Vedanta Aluminium Metal Limited told BSE and NSE on June 24, 2026 that ICRA has reaffirmed its ICRA AA+ / Stable rating on the company's Non-Convertible Debentures. ICRA has also assigned the same AA+ / Stable rating for its Bank Facilities. The previous rating was ICRA AA+ / Stable. [Filing](https://nsearchives.nseindia.com/corporate/VAML_24062026182440_VAMLSEIntimationICRAratingsigned.pdf)
 
 ### Company documents
 - [Presentation 28 Oct 2026](https://nsearchives.nseindia.com/corporate/VAML_28102026152202_3VAMLSEIntimationOutcomeofBMOctober282026PressReleaseandIRPPT.pdf)
@@ -107,4 +119,5 @@ Aluminium companies covered by Artha, from NSE filings and the NSE close.
 | Company | Price (₹) | Market cap (₹ crore) | P/E | EV / EBITDA | Operating margin (last 4 quarters) | Mid-cycle margin | ROCE | ROE | Net debt / EBITDA | Sales growth last year |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Hindalco Industries | 884.70 | 196,403 | 12.0 | 6.6 | 13.8% | 12.5% | 10.5% | 10.3% | 1.8x | 15% |
-| Vedanta Aluminium Metal | 356.45 | 139,397 | 10.9 | 6.8 | 46.7% | – | – | – | 0.0x | – |
+| National Aluminium Company | 314.55 | 57,772 | 8.6 | 5.4 | 47.4% | 30.2% | 39.8% | 29.4% | -0.9x | 6% |
+| Vedanta Aluminium Metal | 356.45 | 139,397 | – | – | – | – | – | – | – | – |

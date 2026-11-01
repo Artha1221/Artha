@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 6.6x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 7.3x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -148,12 +148,12 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-16: Hindalco Industries Limited has informed the Exchange about ESG Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_16102026163309_Reg30_ESG_Rating_signed.pdf)
-- 2026-09-18: Hindalco Industries Limited has informed the Exchange about ESG Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_18092026144531_Reg30_ESG_Rating_signed.pdf)
-- 2026-08-03: Hindalco Industries Limited has informed the Exchange about ESG Rating. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_03082026153511_Reg30_ESG_Rating_signed.pdf)
-- 2026-04-09: Hindalco Industries Limited has informed the Exchange about ESG Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_09042026174454_Reg30_ESG_Rating_signed.pdf)
-- 2025-12-10: Hindalco Industries Limited has informed the Exchange about ESG Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_10122025174118_Reg30_ESG_Rating_signed.pdf)
-- 2025-11-28: Hindalco Industries Limited has informed the Exchange about ESG Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_28112025141916_Reg30_SES_ESG_Rating_signed.pdf)
+- 2026-10-16: Hindalco Industries has received a voluntary ESG rating of 68 from NSE Sustainability Ratings & Analytics Limited, a SEBI-registered rating provider. The company says it did not engage the agency; the report was prepared independently from public information. The rating and this disclosure are also being posted on the company's website. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_16102026163309_Reg30_ESG_Rating_signed.pdf)
+- 2026-09-18: Hindalco Industries disclosed that Niche Ninety Nine Capability and Certifications (OPC) Private Limited, a SEBI-registered ESG rating provider, has assigned it an ESG rating of "67". The company clarified that it did not engage the rating agency, which prepared the report independently from public-domain information. The filing is dated September 18, 2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_18092026144531_Reg30_ESG_Rating_signed.pdf)
+- 2026-08-03: Hindalco Industries has received a voluntary ESG rating of 64 from ESG Risk Assessments and Insights Limited, a SEBI-registered ESG rating provider, as stated in a letter dated August 3, 2026. The company clarified that it did not engage the rating agency, which prepared the report independently using public-domain information. The rating will also be posted on Hindalco's website. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_03082026153511_Reg30_ESG_Rating_signed.pdf)
+- 2026-04-09: Hindalco Industries Limited told the exchanges on April 9, 2026 that ESG Risk Assessments and Insights Limited, a SEBI-registered ESG rating provider, has assigned it an ESG rating of "69." The company says it did not engage the agency, which prepared the report independently from public-domain information. The agency notified the company by email the same day at 3:56 p.m. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_09042026174454_Reg30_ESG_Rating_signed.pdf)
+- 2025-12-10: Hindalco Industries said NSE Sustainability has assigned it an ESG rating of "69" in an independently prepared report, which the company did not commission. The company received an email from the rating agency on December 9, 2025, and the letter is dated December 10, 2025. The rating will also be posted on the company's website. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_10122025174118_Reg30_ESG_Rating_signed.pdf)
+- 2025-11-28: Hindalco Industries Limited disclosed that SES ESG Research Pvt. Ltd., a SEBI-registered ESG rating provider, has assigned the company an ESG rating of "68.4." The company says it did not engage SES, and the report was prepared independently from public-domain information. The company received an email notification from SES on November 27, 2025. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_28112025141916_Reg30_SES_ESG_Rating_signed.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29503_HINDALCO_2025_2026_A_17392633_30062026203313.pdf)
@@ -170,4 +170,5 @@ Aluminium companies covered by Artha, from NSE filings and the NSE close.
 | Company | Price (₹) | Market cap (₹ crore) | P/E | EV / EBITDA | Operating margin (last 4 quarters) | Mid-cycle margin | ROCE | ROE | Net debt / EBITDA | Sales growth last year |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Hindalco Industries | 884.70 | 196,403 | 12.0 | 6.6 | 13.8% | 12.5% | 10.5% | 10.3% | 1.8x | 15% |
-| Vedanta Aluminium Metal | 356.45 | 139,397 | 10.9 | 6.8 | 46.7% | – | – | – | 0.0x | – |
+| National Aluminium Company | 314.55 | 57,772 | 8.6 | 5.4 | 47.4% | 30.2% | 39.8% | 29.4% | -0.9x | 6% |
+| Vedanta Aluminium Metal | 356.45 | 139,397 | – | – | – | – | – | – | – | – |

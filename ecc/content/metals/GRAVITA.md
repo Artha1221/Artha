@@ -14,6 +14,14 @@ A recycler of lead, aluminium, plastic and rubber, with plants in India and over
 | Recycling rules favour registered recyclers | Pro | Battery Waste Management Rules: EPR certificates, recycled content from FY28 | Battery makers must buy recycled lead from formal recyclers. | Regulation shifts volume from informal recyclers. |
 | Mostly overseas | Con (watch) | 61%–70% of revenue overseas | Exposure to African and other country risks and currencies. | |
 | Thin margin, big revenue | Neutral | ₹1,427–1,475 crore quarterly revenue, ₹110–134 crore EBITDA | Profit per tonne matters more than margin %. | |
+## Recycling spread
+Gravita buys scrap, processes it and sells recovered metal. Its presentation describes back-to-back hedging and 9–10% EBITDA margins over five years. This is a conversion-spread business, unlike a mine that benefits directly from a metal-price rise. The cited summary does not pair quarterly processed tonnes with EBITDA, so Artha does not claim an EBITDA-per-tonne figure.
+
+| Driver | Evidence | What to watch |
+|---|---|---|
+| Processing spread | 9–10% EBITDA margin across FY22–FY26, per the company | Whether hedging keeps the margin stable |
+| Scrap supply | Lead, aluminium, plastic and rubber recycling | Feedstock availability and purchase price |
+| Geographic mix | 61–70% of revenue overseas | Currency, collection and country risk |
 ## Prospects and risks
 ### Prospects
 - Battery recycling rules favour registered recyclers (EPR, recycled content from FY28).

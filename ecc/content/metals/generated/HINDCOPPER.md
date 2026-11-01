@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 22.9x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 33.3x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -147,8 +147,8 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-22: Hindustan Copper Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_22092026191559_LettertoStockExchangeIRCArating22092026.pdf)
-- 2026-04-30: Hindustan Copper Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_30042026131048_reg30icracreditrating_30042026.pdf)
+- 2026-09-22: Hindustan Copper Limited reports that ICRA has upgraded its long-term rating to [ICRA]AAA (Stable) from [ICRA]AA+ (Stable) on ₹2,100 crore of bank facilities and instruments, with the short-term rating reaffirmed at [ICRA]A1+. ICRA also reaffirmed the [ICRA]A1+ rating on the ₹100 crore commercial paper, dated 22.09.2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_22092026191559_LettertoStockExchangeIRCArating22092026.pdf)
+- 2026-04-30: Hindustan Copper Limited disclosed that ICRA has reaffirmed its long-term rating at [ICRA]AA+ (Stable) and short-term rating at [ICRA]A1+ on ₹2,100 crore of bank facilities, and its [ICRA]A1+ rating on the ₹100 crore commercial paper programme. Both letters are dated 29 April 2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_30042026131048_reg30icracreditrating_30042026.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30745_HINDCOPPER_2025_2026_A_16003918_27082026194209.pdf)

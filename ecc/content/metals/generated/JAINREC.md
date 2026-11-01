@@ -77,8 +77,20 @@ Half-yearly, from the results filings; balance sheets entered the XBRL results i
 | CFO / Operating Profit |  |  |  |  | -108% |
 
 Free cash flow is cash from operations minus spending on property, plant and equipment.
+## Ratios
+|  | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 |
+|---|---|---|---|---|---|
+| Debtor Days |  |  |  |  | 18 |
+| Days Payable |  |  |  |  | 14 |
+| Cash Conversion Cycle |  |  |  |  | 4 |
+| ROCE % |  |  |  |  | 20% |
+
+## Forecast
+The available filings do not establish a comparable mid-cycle margin. A numeric value per share would turn a short or disrupted history into a false normal year.
 ## Valuation
-Jain Resource Recycling has reported as a separate company for less than three years, so there is no history to judge a normal-year (mid-cycle) margin. The forecast, valuation and scenarios start once three years of results are filed.
+The available filings do not establish a comparable mid-cycle margin. A numeric value per share would turn a short or disrupted history into a false normal year.
+## Scenarios
+No numeric bear or bull cases are shown until a comparable operating history supports the base case.
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |
 |---|---|---|---|---|
@@ -90,8 +102,8 @@ Jain Resource Recycling has reported as a separate company for less than three y
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-08-28: Jain Resource Recycling Limited has informed the Exchange about the revision in Credit Rating by CRISIL Ratings Limited [Filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_28082026171946_CreditRatingRev.pdf)
-- 2026-07-30: Jain Resource Recycling Limited has informed the Exchange about Credit Rating- Revision [Filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_30072026211523_CreditRatingNSEBSE.pdf)
+- 2026-08-28: Jain Resource Recycling Limited told the NSE and BSE on August 28, 2026 that CRISIL Ratings has upgraded its long-term bank facilities rating from CRISIL A+/Watch Developing to CRISIL AA-/Stable. The agency cited the restoration of operations at the Unit-II facility in Gummidipoondi and the receipt of all necessary safety approvals. [Filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_28082026171946_CreditRatingRev.pdf)
+- 2026-07-30: Jain Resource Recycling Limited told the NSE and BSE on July 30, 2026 that CRISIL Ratings revised its ratings on the company's bank facilities. Long-term ratings moved from CRISIL A+/Stable to CRISIL A+/Watch Developing, and short-term ratings from CRISIL A1 to CRISIL A1/Watch Developing. The revision follows a furnace explosion at the Gummidipoondi (Unit II) plant on July 14, 2026. [Filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_30072026211523_CreditRatingNSEBSE.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30218_JAINREC_2025_2026_A_13856134_05082026215725.pdf)
@@ -108,4 +120,4 @@ Metal recycling companies covered by Artha, from NSE filings and the NSE close.
 | Company | Price (₹) | Market cap (₹ crore) | P/E | EV / EBITDA | Operating margin (last 4 quarters) | Mid-cycle margin | ROCE | ROE | Net debt / EBITDA | Sales growth last year |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Gravita India | 1,387.90 | 10,243 | 25.8 | 21.8 | 9.3% | 8.7% | 17.1% | 16.7% | 0.3x | 10% |
-| Jain Resource Recycling | 270.00 | 9,317 | 25.9 | 17.7 | 5.4% | – | 20.2% | – | 1.6x | – |
+| Jain Resource Recycling | 270.00 | 9,317 | 25.9 | – | – | – | 20.2% | – | – | – |

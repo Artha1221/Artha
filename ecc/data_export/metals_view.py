@@ -21,12 +21,16 @@ from taxonomy import resolve_valuation_type  # noqa: E402
 OUT = HERE.parent / "content" / "metals" / "generated"
 NEWS = HERE.parent / "web" / "data" / "news"
 GROUPS = {
-    "Integrated steel": {"TATASTEEL": "Tata Steel Ltd", "JSWSTEEL": "JSW Steel Ltd", "SAIL": "Steel Authority of India Ltd"},
-    "Aluminium": {"HINDALCO": "Hindalco Industries Ltd", "VAML": "Vedanta Aluminium Metal Ltd"},
+    "Integrated steel": {"TATASTEEL": "Tata Steel Ltd", "JSWSTEEL": "JSW Steel Ltd", "SAIL": "Steel Authority of India Ltd",
+                         "JINDALSTEL": "Jindal Steel Ltd", "NSLNISP": "NMDC Steel Ltd", "VISL": "Vedanta Iron and Steel Ltd"},
+    "Stainless steel": {"JSL": "Jindal Stainless Ltd"},
+    "Aluminium": {"HINDALCO": "Hindalco Industries Ltd", "NATIONALUM": "National Aluminium Company Ltd",
+                  "VAML": "Vedanta Aluminium Metal Ltd"},
     "Iron ore and minerals": {"NMDC": "NMDC Ltd", "GMDCLTD": "Gujarat Mineral Development Corporation Ltd",
                               "LLOYDSME": "Lloyds Metals and Energy Ltd", "SARDAEN": "Sarda Energy and Minerals Ltd"},
     "Zinc, copper and diversified": {"HINDZINC": "Hindustan Zinc Ltd", "HINDCOPPER": "Hindustan Copper Ltd", "VEDL": "Vedanta Ltd"},
     "Metal recycling": {"GRAVITA": "Gravita India Ltd", "JAINREC": "Jain Resource Recycling Ltd"},
+    "Diversified infrastructure": {"ADANIENT": "Adani Enterprises Ltd"},
 }
 # Discount rate by valuation type: cyclical producers carry more risk than recyclers earning a hedged spread.
 WACC = {"CYCLICAL_COMMODITY": 0.115, "RESOURCE_RESERVES": 0.115, "OPERATING": 0.11, "CONGLOMERATE": 0.12}  # IT services model uses 11.5%
@@ -62,7 +66,7 @@ def money(v):
 
 def value(revenue, margin_now, margin_mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares_cr,
           margin_shift=0.0, growth_shift=0.0, terminal_g=TERMINAL_G):
-    """Three-year FCFF forecast with the EBITDA margin fading from today's level to its mid-cycle average.
+    """Five-year FCFF forecast with the EBITDA margin fading from today's level to its mid-cycle average.
     Reinvestment = revenue growth ÷ sales-to-capital; terminal value grows at TERMINAL_G with new capital earning
     `roic`. Returns (value per share, rows)."""
     mid = margin_mid * (1 + margin_shift)
@@ -102,10 +106,12 @@ def build(symbol, name, group, valuation_day, peers):
     pl = t["profit-loss"][0]
     col = {h: i for i, h in enumerate(pl[0])}
     row = {r[0]: r for r in pl}
-    sales_ttm, op_ttm = n(row["Sales"][col["TTM"]]), n(row["Operating Profit"][col["TTM"]])
+    period = "TTM" if "TTM" in col else pl[0][-1]
+    sales_ttm, op_ttm = n(row["Sales"][col[period]]), n(row["Operating Profit"][col[period]])
     fy = [h for h in pl[0][1:] if h.startswith("Mar")]
     opm_hist = [n(row["OPM %"][col[h]]) for h in fy if n(row["OPM %"][col[h]]) is not None]
-    short = len(opm_hist) < 3  # too little history to judge a normal-year margin, so no forecast or valuation
+    # Commissioning, demerger and conglomerate mixes are not a comparable metals cycle.
+    short = len(opm_hist) < 3 or c["ttm_periods"] < 4 or symbol in ("NSLNISP", "VISL", "ADANIENT")
     mid = sum(opm_hist) / len(opm_hist) if opm_hist else None
     cagr3 = n(c["summary_cards"][0][2][1])
     growth = min(max(cagr3 if cagr3 is not None else 0.06, 0.02), 0.12)
@@ -131,27 +137,43 @@ def build(symbol, name, group, valuation_day, peers):
     mcap = price * shares
     ev = mcap + net_debt + minority
     peers[symbol]["screen"] = [name.replace(" Ltd", ""), f"{price:,.2f}", money(mcap), c["headline_ratios"]["Stock P/E"],
-                               f"{ev / op_ttm:.1f}", f"{op_ttm / sales_ttm:.1%}", "–" if short else f"{mid:.1%}",
+                               "–" if short or not op_ttm else f"{ev / op_ttm:.1f}",
+                               "–" if short or not sales_ttm else f"{op_ttm / sales_ttm:.1%}", "–" if short else f"{mid:.1%}",
                                c["headline_ratios"]["ROCE"] or "–", c["headline_ratios"]["ROE"] or "–",
-                               f"{net_debt / op_ttm:.1f}x", c["summary_cards"][0][3][1] or "–"]
+                               "–" if short or not op_ttm else f"{net_debt / op_ttm:.1f}x", c["summary_cards"][0][3][1] or "–"]
 
     out = [f"# {name}: analysis"]
     h = c["headline_ratios"]
     out += ["## Profile and quote",
-            f"Price is the official NSE close on {c['quote_timestamp_text'].replace(' close', '')}. Figures are consolidated, from the company's NSE filings.", "",
+            f"Price is the official NSE close on {c['quote_timestamp_text'].replace(' close', '')}. Figures are "
+            f"{'standalone' if symbol == 'NSLNISP' else 'consolidated'}, from the company's NSE filings.", "",
             md([["Measure", "Value"], *[[k, v] for k, v in h.items()]]), "",
             md([["Growth", "5 years", "3 years", "Last year"],
                 ["Sales (compounded)", *[x[1] for x in c["summary_cards"][0][1:]]],
                 ["Net profit (compounded)", *[x[1] for x in c["summary_cards"][1][1:]]]])]
     for title, key in [("Quarterly", "quarters"), ("Annual", "profit-loss"), ("Balance sheet", "balance-sheet"), ("Cash flow", "cash-flow")]:
         note = {"Quarterly": "Operating profit is sales minus operating expenses (EBITDA). Other income includes exceptional items, so a one-off gain or charge shows up there.",
-                "Annual": "TTM is the last four reported quarters. EPS is as filed in each year, not adjusted for later share splits or bonus issues.",
+                "Annual": ("TTM is the last four reported quarters. " if c["ttm_periods"] == 4 else
+                           f"{period} sums only {c['ttm_periods']} reported quarters, not a trailing year. ") +
+                          "EPS is as filed in each year, not adjusted for later share splits or bonus issues.",
                 "Balance sheet": "Half-yearly, from the results filings; balance sheets entered the XBRL results in FY23.",
                 "Cash flow": "Free cash flow is cash from operations minus spending on property, plant and equipment."}[title]
         out += [f"## {title}", md(t[key][0], "₹ crore"), "", note]
     if short:
-        out += ["## Valuation", f"{name.replace(' Ltd', '')} has reported as a separate company for less than three years, so there is no "
-                "history to judge a normal-year (mid-cycle) margin. The forecast, valuation and scenarios start once three years of results are filed."]
+        out += ["## Ratios", md(t["ratios"][0]), ""]
+        if symbol == "ADANIENT":
+            out += ["## Forecast", "Model airports, roads, new energy, primary industries and mining services separately. "
+                    "The filed presentation reports bucket EBITDA but not a reconciled forecast for each asset; no consolidated metals-margin forecast is shown.",
+                    "## Valuation", "A sum of the parts needs each business's sustainable cash flow, ownership share, asset-level net debt and holding-company claims. "
+                    "The H1 FY27 EBITDA buckets in Segment mix are a starting point, not enterprise values. A single steel multiple or group DCF would be misleading.",
+                    "## Scenarios", md([["Driver", "Bear case", "Bull case"],
+                                        ["Core infrastructure", "Slower airport and new-energy ramp", "Faster utilisation and cash conversion"],
+                                        ["Primary industry", "Copper ramp stalls or commodity prices fall", "Copper volume and processing spread rise"],
+                                        ["Mining services", "Contract volumes weaken", "Contract volumes recover"]])]
+        else:
+            reason = ("The available filings do not establish a comparable mid-cycle margin. "
+                      "A numeric value per share would turn a short or disrupted history into a false normal year.")
+            out += ["## Forecast", reason, "## Valuation", reason, "## Scenarios", "No numeric bear or bull cases are shown until a comparable operating history supports the base case."]
         return finish(out, symbol, s, c)
     per_share, rows = value(sales_ttm, op_ttm / sales_ttm, mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares)
     ratios = t["ratios"][0]
@@ -188,7 +210,7 @@ def build(symbol, name, group, valuation_day, peers):
                 ["EV / mid-cycle EBITDA", f"{ev / (sales_ttm * mid):.1f}x", "The same at a normal-year margin; high at a cycle peak"]]), "",
             "Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, "
             "or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, "
-            "growth adds little value, so steelmakers earning about 12% on capital value well below their price.", "",
+            "growth adds little value, and the model can value shares well below their price.", "",
             "### Value per share, ₹: discount rate × terminal growth",
             grid([wacc - 0.01, wacc, wacc + 0.01], [TERMINAL_G - 0.01, TERMINAL_G, TERMINAL_G + 0.01], "Discount rate", "Terminal growth",
                  lambda w, tg: value(args[0], op_ttm / sales_ttm, *args[2:7], w, *args[8:], terminal_g=tg)[0]), "",
@@ -257,7 +279,9 @@ def main():
     for group, cos in GROUPS.items():
         for symbol, name in cos.items():
             cap.NAMES[symbol] = name
-            peers[symbol] = {"capture": cap.capture(symbol, day), "series": nse.series(symbol, consolidated=True), "registry": reg[symbol]}
+            consolidated = symbol != "NSLNISP"  # NMDC Steel files standalone results only.
+            peers[symbol] = {"capture": cap.capture(symbol, day, consolidated),
+                             "series": nse.series(symbol, consolidated, since=cap.YEARS[0]), "registry": reg[symbol]}
     texts = {sym: build(sym, name, group, day, peers) for group, cos in GROUPS.items() for sym, name in cos.items()}
     head = ["Company", "Price (₹)", "Market cap (₹ crore)", "P/E", "EV / EBITDA", "Operating margin (last 4 quarters)",
             "Mid-cycle margin", "ROCE", "ROE", "Net debt / EBITDA", "Sales growth last year"]
@@ -270,7 +294,6 @@ def main():
 
 
 if __name__ == "__main__":
-    # Margins already at mid-cycle and no debt: check one year of FCFF and the terminal value by hand.
     # Margins at mid-cycle, sales-to-capital 2, new capital earning 15%, no debt: check by hand.
     v, rows = value(100.0, 0.2, 0.2, 0.05, 0.05, 2.0, 0.15, 0.12, 0.0, 0.0, 1.0)
     assert [round(r[2], 4) for r in rows] == [0.05] * YEARS and abs(rows[0][5] - (105 * 0.15 * 0.75 - 5 / 2)) < 1e-9

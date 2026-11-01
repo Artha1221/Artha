@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 14.8x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 17.8x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -147,10 +147,10 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-29: Intimation regarding Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_29102026195459_20261029_Intimation_of_Credit_Rating.pdf)
-- 2026-10-13: Lloyds Metals And Energy Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_13102026125622_20261310_Intimation_of_ESG_Ratings.pdf)
-- 2026-04-21: Lloyds Metals And Energy Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_21042026163459_20260421_Intimation_of_Credit_Rating.pdf)
-- 2026-03-17: Lloyds Metals And Energy Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_17032026135043_20260317_Intimation_of_Credit_Rating_.pdf)
+- 2026-10-29: Lloyds Metals and Energy Limited informed the exchanges on 29 October 2026 that Crisil Ratings reaffirmed its long-term rating of Crisil AA/Stable and short-term rating of Crisil A1+ on its bank loan facilities. The total rated bank facilities were enhanced from ₹8,500 crore to ₹17,112 crore. Crisil also assigned Crisil AA/Stable to two new non-convertible debenture issues of ₹1,550 crore and ₹2,400 crore, and reaffirmed the rating on a ₹2,500 crore NCD issue. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_29102026195459_20261029_Intimation_of_Credit_Rating.pdf)
+- 2026-10-13: Lloyds Metals and Energy Limited told BSE and NSE on 13 October 2026 that CARE ESG Ratings Limited has assigned it an ESG Rating of CareEdge-ESG 1, with a rating score of 76.7. The rating action is "Assigned," and the company says the rating is also on its website, www.lloyds.in. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_13102026125622_20261310_Intimation_of_ESG_Ratings.pdf)
+- 2026-04-21: Lloyds Metals and Energy Limited informed the exchanges on 21 April 2026 that Crisil Ratings reaffirmed its long-term rating of Crisil AA/Stable on its ₹2,500 crore non-convertible debentures. Crisil also reaffirmed the long-term rating of AA/Stable and assigned a short-term rating of Crisil A1+ on bank loan facilities, which were enhanced from ₹1,000 crore to ₹8,500 crore. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_21042026163459_20260421_Intimation_of_Credit_Rating.pdf)
+- 2026-03-17: India Ratings & Research has affirmed the IND AA/Stable long-term rating on Lloyds Metals and Energy's issuer rating, its ₹1,000 crore bank loan facilities and its ₹2,500 crore non-convertible debentures. It has also assigned IND AA/Stable/IND A1+ to ₹7,503 crore of bank loan facilities. The letter is dated 16 March 2026. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_17032026135043_20260317_Intimation_of_Credit_Rating_.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29274_LLOYDSME_2025_2026_A_105568464_25052026212404.pdf)
@@ -169,4 +169,4 @@ Iron ore and minerals companies covered by Artha, from NSE filings and the NSE c
 | NMDC | 67.34 | 59,204 | 7.9 | 5.8 | 28.8% | 40.6% | 25.7% | – | -0.6x | – |
 | Gujarat Mineral Development Corporation | 411.65 | 13,090 | 19.8 | 21.9 | 18.3% | 25.4% | 18.3% | 14.2% | -0.4x | -7% |
 | Lloyds Metals and Energy | 1,825.30 | 102,728 | 20.9 | 14.8 | 36.8% | 30.7% | 27.7% | 37.8% | 2.2x | 155% |
-| Sarda Energy and Minerals | 440.85 | 15,536 | 13.5 | 8.7 | 32.2% | 27.2% | 17.8% | 16.2% | 0.1x | 23% |
+| Sarda Energy and Minerals | 440.85 | 15,536 | 13.6 | 8.7 | 32.6% | 27.2% | 17.8% | 16.2% | 0.1x | 23% |

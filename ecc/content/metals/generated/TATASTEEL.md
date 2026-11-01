@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 8.1x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 7.6x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -148,8 +148,8 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-05-29: Tata Steel Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_29052026184713_BSENSE_Combined.pdf)
-- 2025-12-24: Tata Steel Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_24122025172630_BSENSE.pdf)
+- 2026-05-29: Tata Steel told BSE and NSE on 29 May 2026 that Moody's Ratings upgraded its issuer rating from Baa3 (Stable) to Baa2 (Stable), with the outlook unchanged. Moody's said the upgrade follows its updated sovereign-linkages methodology, and the Baa2 rating includes a one-notch uplift for expected extraordinary support from parent Tata Sons. [Filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_29052026184713_BSENSE_Combined.pdf)
+- 2025-12-24: Tata Steel's December 24, 2025 filing reports that S&P Global Ratings affirmed its issuer credit rating on the company at 'BBB' with a Stable outlook. S&P also affirmed the 'BBB' rating on senior unsecured notes issued by its subsidiary ABJA Investment Co. Pte. Ltd. The agency says higher volumes and cost-reduction efforts should offset the leverage impact of new growth projects. [Filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_24122025172630_BSENSE.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29336_TATASTEEL_2025_2026_A_19703090_03062026194432.pdf)
@@ -168,3 +168,6 @@ Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 | Tata Steel | 167.60 | 209,071 | 18.6 | 8.1 | 15.1% | 16.0% | 12.0% | 11.3% | 2.2x | 6% |
 | JSW Steel | 1,246.00 | 380,030 | 12.0 | 12.7 | 17.4% | 18.2% | 20.9% | 28.4% | 1.6x | 10% |
 | Steel Authority of India | 161.00 | 66,502 | 11.9 | 6.5 | 12.9% | 13.2% | 6.6% | 5.7% | 2.1x | 8% |
+| Jindal Steel | 1,061.20 | 108,030 | 38.0 | 12.7 | 16.0% | 23.8% | 8.6% | 6.9% | 1.6x | 7% |
+| NMDC Steel | 37.66 | 11,037 | 131.9 | – | – | – | 3.1% | 0.4% | – | 60% |
+| Vedanta Iron and Steel | 25.50 | 9,970 | – | – | – | – | – | – | – | – |

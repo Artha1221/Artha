@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 6.5x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 6.4x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -147,8 +147,8 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-07: Steel Authority of India Limited has informed the Exchange about Credit Rating- Revision/Reaffirmation by CareEdge. [Filing](https://nsearchives.nseindia.com/corporate/SAIL_07102026164807_crrat.pdf)
-- 2026-09-03: Steel Authority of India Limited has informed the Exchange about Credit Rating- Revision [Filing](https://nsearchives.nseindia.com/corporate/SAIL_03092026212058_cr.pdf)
+- 2026-10-07: SAIL's credit rating agency CareEdge has revised the outlook on its long-term bank facilities of ₹14,850 crore to Positive from Stable, while reaffirming the CARE AA rating. Short-term bank facilities of ₹48,250 crore and commercial paper of ₹8,000 crore were reaffirmed at CARE A1+, and the bonds rating was withdrawn. The letter is dated 7 October 2026. [Filing](https://nsearchives.nseindia.com/corporate/SAIL_07102026164807_crrat.pdf)
+- 2026-09-03: On 3 September 2026, SAIL disclosed that India Ratings upgraded its ₹22,000 crore bank loan facilities, ₹1,000 crore public deposits and issuer rating to IND AA+/Stable. Its ₹8,000 crore commercial paper was affirmed at IND A1+, and a ₹14 crore bond was withdrawn after being paid in full. [Filing](https://nsearchives.nseindia.com/corporate/SAIL_03092026212058_cr.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30999_SAIL_2025_2026_A_11180123_01092026165801.pdf)
@@ -167,3 +167,6 @@ Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 | Tata Steel | 167.60 | 209,071 | 18.6 | 8.1 | 15.1% | 16.0% | 12.0% | 11.3% | 2.2x | 6% |
 | JSW Steel | 1,246.00 | 380,030 | 12.0 | 12.7 | 17.4% | 18.2% | 20.9% | 28.4% | 1.6x | 10% |
 | Steel Authority of India | 161.00 | 66,502 | 11.9 | 6.5 | 12.9% | 13.2% | 6.6% | 5.7% | 2.1x | 8% |
+| Jindal Steel | 1,061.20 | 108,030 | 38.0 | 12.7 | 16.0% | 23.8% | 8.6% | 6.9% | 1.6x | 7% |
+| NMDC Steel | 37.66 | 11,037 | 131.9 | – | – | – | 3.1% | 0.4% | – | 60% |
+| Vedanta Iron and Steel | 25.50 | 9,970 | – | – | – | – | – | – | – | – |

@@ -13,6 +13,14 @@ A natural-resources group that has demerged its aluminium and iron-and-steel bus
 | Debt almost gone | Pro | Net debt / EBITDA 0.1x | Strong cash generation (₹5,803 crore in Q2) cut debt sharply. | Low debt reduces the risk in a cyclical group. |
 | Revenue fell because of demergers, not demand | Neutral | Quarterly revenue about ₹38,000–40,000 crore → ₹23,000–26,000 crore | Aluminium and steel now report as separate companies. | Compare like with like across the demerger. |
 | Value sits in stakes | Neutral | Hindustan Zinc and other units | Its worth is the value of what it owns, less holding-company costs. | Value it as a sum of the parts. |
+## Holding structure
+The aluminium and iron-and-steel businesses now report as separate listed companies. Vedanta's remaining consolidated revenue and debt are therefore not directly comparable with pre-demerger periods. A sum-of-the-parts view should value each retained operating business and listed stake, then subtract holding-level debt and any minority claims; adding the old aluminium and steel earnings again would double count them.
+
+| Part | What to value | Common mistake |
+|---|---|---|
+| Hindustan Zinc stake | Vedanta's ownership share of the listed business | Counting 100% of its equity value |
+| Other operating businesses | Their own cash flows and capital needs | Applying one metals multiple to every activity |
+| Holding company | Net debt and obligations after the demerger | Using pre-demerger debt or revenue as if unchanged |
 ## Prospects and risks
 ### Prospects
 - Net debt almost gone (0.1x EBITDA).

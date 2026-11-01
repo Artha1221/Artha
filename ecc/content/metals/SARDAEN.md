@@ -15,6 +15,14 @@ An integrated group making sponge iron, pellets, ferro alloys and steel, with it
 | Record quarter had a one-off | Neutral | Tariff true-up for the 113 MW Sikkim hydro plant in Q1 FY27 | Part of the record profit will not repeat. | |
 | Own mines feed own plants | Pro | Captive iron ore and coal | Lower raw-material costs and more control. | Integration is the main edge in sponge iron. |
 | Big growth plans | Pro (watch) | Plans to quadruple mining and double power capacity | Strong growth if executed; execution risk until built. | |
+## Segment mix
+Power supplied nearly 70% of Q1 FY27 consolidated EBITDA, according to the company's presentation. That makes a pure iron-ore or steel valuation a poor fit: compare power generation and tariffs with metals volumes and spreads separately. The record quarter also included a hydro tariff true-up, so its profit is not a normal run rate.
+
+| Business | Q1 FY27 operating indicator | What it means |
+|---|---|---|
+| Thermal power | 1,391 million units generated | Main volume behind energy earnings |
+| Hydro power | 119 million units generated | Includes a tariff true-up in reported profit |
+| Sponge iron, pellets and ferro alloys | Own iron ore and coal supply | Metals earnings remain exposed to product and input prices |
 ## Prospects and risks
 ### Prospects
 - Plans to quadruple mining and double power capacity.

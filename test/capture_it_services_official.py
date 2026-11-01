@@ -90,8 +90,8 @@ def documents(symbol):
     return docs
 
 
-def capture(symbol, valuation_day):
-    s, files = nse.series(symbol, consolidated=True), nse.filings(symbol, consolidated=True)
+def capture(symbol, valuation_day, consolidated=True):
+    s, files = nse.series(symbol, consolidated=consolidated, since=YEARS[0]), nse.filings(symbol, consolidated=consolidated)
     latest_q = max(files)
     quarters = [e for e in files if e >= date(2024, 12, 31)]
     q = {mon(e): pnl(s, nse.quarter, e) for e in quarters}
@@ -105,7 +105,7 @@ def capture(symbol, valuation_day):
         y = years[mon(e)]
         y["Dividend Payout % (dividends paid ÷ profit)"] = safe(lambda: nse.year(s, "DividendsPaidClassifiedAsFinancingActivities", e) / y["Net Profit"])
     ttm["Dividend Payout % (dividends paid ÷ profit)"] = None
-    years["TTM"] = {k: ttm.get(k) for k in years[mon(YEARS[-1])]}
+    years["TTM" if len(last4) == 4 else f"{len(last4)}Q available"] = {k: ttm.get(k) for k in years[mon(YEARS[-1])]}
 
     bs = {}
     for e in [d for d in files if d.month in (3, 9) and d >= date(2023, 3, 31)]:
@@ -172,13 +172,15 @@ def capture(symbol, valuation_day):
         "quote_timestamp_text": f"{on:%d %b %Y} close",
         "quote_change_pct": f"{(close / prev_close - 1) * 100:+.2f}%",
         "valuation_close": {"date": valuation_day.isoformat(), "close": val_close, "url": nse.BHAV.format(valuation_day)},
+        "ttm_periods": len(last4),
         "shares_crore": shares_cr,
         "shares_crore_by_period": {m: b["Equity Capital"] / face for m, b in bs.items() if b["Equity Capital"]},
         "headline_ratios": {
             "Market Cap": f"₹ {close * shares_cr:,.0f} Cr.", "Current Price": f"₹ {close:,.2f}",
             "High / Low": f"₹ {max(b[2] for b in year_bars):,.0f} / {min(b[3] for b in year_bars):,.0f}",
             # market cap ÷ TTM profit: summing quarterly EPS mixes share counts across a bonus issue (eClerx, 2026)
-            "Stock P/E": f"{close * shares_cr / ttm['Net Profit']:.1f}", "Book Value": f"₹ {(eq(max(bs, key=lambda m: datetime.strptime(m, '%b %Y')))) / shares_cr:,.0f}",
+            "Stock P/E": f"{close * shares_cr / ttm['Net Profit']:.1f}" if len(last4) == 4 and ttm["Net Profit"] and ttm["Net Profit"] > 0 else "–",
+            "Book Value": f"₹ {(eq(max(bs, key=lambda m: datetime.strptime(m, '%b %Y')))) / shares_cr:,.0f}",
             "Dividend Yield": f"{sum(divs) / close:.2%}", "ROCE": pct1(ratios["Mar 2026"]["ROCE %"]),
             "ROE": pct1(roe), "Face Value": f"₹ {face:.2f}"},
         "summary_cards": [

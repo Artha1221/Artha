@@ -112,7 +112,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | EV / EBITDA (last four quarters) | 21.8x | Enterprise value ÷ EBITDA |
 | EV / mid-cycle EBITDA | 23.6x | The same at a normal-year margin; high at a cycle peak |
 
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, so steelmakers earning about 12% on capital value well below their price.
+Model outputs, not price targets. A price-implied margin above the company's history means the market expects a stronger cycle, or is paying for expansion plans the model only partly captures. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
 
 ### Value per share, ₹: discount rate × terminal growth
 | Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
@@ -147,11 +147,11 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-24: Gravita India Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_24092026200349_CreditRatingFinal24092026.pdf)
-- 2026-06-19: Gravita India Limited has informed the Exchange about Credit Rating- Revision [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_19062026182721_CreditRating19062026.pdf)
-- 2026-06-11: Gravita India Limited has informed the Exchange about Credit Rating- Others [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_11062026150238_CreditRating.pdf)
-- 2026-06-10: Gravita India Limited has informed the Exchange about Credit Rating- Revision [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_10062026204253_Creditrating10062026Final.pdf)
-- 2026-05-12: Gravita India Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_12052026210334_CreditRating12052026.pdf)
+- 2026-09-24: Gravita India Ltd told BSE and NSE that ICRA has assigned ratings to its material subsidiary, Rashtriya Metal Industries Limited, on ₹600 crore of limits. Long-term fund-based limits of ₹352 crore (working capital) and ₹98 crore (unallocated) got [ICRA]AA(Stable). Short-term non-fund based limits of ₹108 crore, ₹42 crore and ₹352 crore (interchangeable) got [ICRA]A1+. All ratings were dated 24 September 2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_24092026200349_CreditRatingFinal24092026.pdf)
+- 2026-06-19: Gravita India Ltd. told BSE and NSE on 19 June 2026 that Infomerics Valuation and Rating Ltd. upgraded the ratings of its material subsidiary, Rashtriya Metal Industries Ltd., on ₹295.00 crore of bank loan facilities. The long-term rating is now IVR AA/Stable, and the short-term rating is IVR A1+. Both were removed from watch with positive implications. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_19062026182721_CreditRating19062026.pdf)
+- 2026-06-11: Gravita India Ltd told BSE and NSE that India Ratings and Research has revised the outlook on its ₹150 crore bank loan facilities from Stable to Positive, while affirming the rating at IND AA-/IND A1+. The intimation is dated 11 June 2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_11062026150238_CreditRating.pdf)
+- 2026-06-10: Gravita India Ltd. informed BSE and NSE that ICRA has upgraded its rating to [ICRA]AA (Stable) from [ICRA]AA- (Stable) on ₹1,000 crore of fund-based and non-fund based working capital limits. The rating letter is dated 10 June 2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_10062026204253_Creditrating10062026Final.pdf)
+- 2026-05-12: Gravita India Ltd told the BSE and NSE on 12 May 2026 that India Ratings has affirmed its ₹150 crore bank loan facilities at 'IND AA-'/Stable/'IND A1+'. The rating covers bank loan facilities from six banks, each with a rated amount listed. The letter enclosed the rating letter dated 12.05.2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_12052026210334_CreditRating12052026.pdf)
 
 ### Company documents
 - [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_31103_GRAVITA_2025_2026_A_17621213_02092026161520.pdf)
@@ -168,4 +168,4 @@ Metal recycling companies covered by Artha, from NSE filings and the NSE close.
 | Company | Price (₹) | Market cap (₹ crore) | P/E | EV / EBITDA | Operating margin (last 4 quarters) | Mid-cycle margin | ROCE | ROE | Net debt / EBITDA | Sales growth last year |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Gravita India | 1,387.90 | 10,243 | 25.8 | 21.8 | 9.3% | 8.7% | 17.1% | 16.7% | 0.3x | 10% |
-| Jain Resource Recycling | 270.00 | 9,317 | 25.9 | 17.7 | 5.4% | – | 20.2% | – | 1.6x | – |
+| Jain Resource Recycling | 270.00 | 9,317 | 25.9 | – | – | – | 20.2% | – | – | – |

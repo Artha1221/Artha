@@ -13,6 +13,14 @@ An iron ore miner in Gadchiroli, Maharashtra, building a full chain from mine to
 | Very fast growth | Pro | Revenue ₹2,384 → ₹7,354 crore in a year | Mining and pellet volumes have ramped up quickly. | See the quarterly results tab. |
 | Cheaper logistics | Pro | Slurry pipeline on renewable power, saving about ₹329 crore | Moving ore cheaply is a lasting cost edge for an inland mine. | Freight can be a large share of delivered ore cost. |
 | Heavy expansion ahead | Con (watch) | Building steel and pellet capacity in Gadchiroli and Chandrapur | Large projects carry cost and timing risk. | |
+## Logistics and integration
+For an inland ore miner, delivered cost matters more than mine-gate price. Lloyds estimates that its slurry pipeline saved about ₹329 crore in Q1 FY27 versus truck transport. This is a company estimate, not a separately audited profit line. Track ore mined, pellet and sponge-iron output, pipeline throughput and spending on the steel build-out as distinct stages.
+
+| Stage | Current research evidence | Investment question |
+|---|---|---|
+| Iron-ore mining | Core business in Gadchiroli | What ore grade and volume reach customers or captive plants? |
+| Slurry transport | About ₹329 crore Q1 saving, company estimate | Is the saving sustained as throughput rises? |
+| Pellets, sponge iron and steel | Capacity being built in Gadchiroli and Chandrapur | Will returns exceed the capital spent through the cycle? |
 ## Prospects and risks
 ### Prospects
 - Revenue tripled in a year as mining and pellet volumes ramped up.
