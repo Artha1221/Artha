@@ -147,17 +147,27 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2025-11-06: National Aluminium Company Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/bharatsahu_06112025184435_SELetterCR.pdf)
+#### NSE filing · 2025-11-06
+| Field | Detail |
+|---|---|
+| Date | 2025-11-06 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/bharatsahu_06112025184435_SELetterCR.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | National Aluminium Company Limited has informed the Exchange about Credit Rating |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30246_NATIONALUM_2025_2026_A_13112724_07082026175227.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_28179_NATIONALUM_2024_2025_A_37684600_02092025181449.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25337_NATIONALUM_2023_2024_30082024174545.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22967_NATIONALUM_2022_2023_26082023175821_08262023185400.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20850_NATIONALUM_2021_2022_25082022192734_08252022200001.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19527_NATIONALUM_2020_2021_06092021193017_09062021200030.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17559_NATIONALUM_2019_2020_07092020200722_07092020210007.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15324_NATIONALUM_2018_2019_23082019163838_23082019170010.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_30246_NATIONALUM_2025_2026_A_13112724_07082026175227.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_28179_NATIONALUM_2024_2025_A_37684600_02092025181449.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25337_NATIONALUM_2023_2024_30082024174545.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22967_NATIONALUM_2022_2023_26082023175821_08262023185400.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20850_NATIONALUM_2021_2022_25082022192734_08252022200001.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19527_NATIONALUM_2020_2021_06092021193017_09062021200030.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17559_NATIONALUM_2019_2020_07092020200722_07092020210007.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15324_NATIONALUM_2018_2019_23082019163838_23082019170010.zip) |
 ## Peer screen
 Aluminium companies covered by Artha, from NSE filings and the NSE close.
 

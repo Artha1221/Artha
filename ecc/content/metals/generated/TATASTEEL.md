@@ -148,18 +148,37 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-05-29: Tata Steel told BSE and NSE on 29 May 2026 that Moody's Ratings upgraded its issuer rating from Baa3 (Stable) to Baa2 (Stable), with the outlook unchanged. Moody's said the upgrade follows its updated sovereign-linkages methodology, and the Baa2 rating includes a one-notch uplift for expected extraordinary support from parent Tata Sons. [Filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_29052026184713_BSENSE_Combined.pdf)
-- 2025-12-24: Tata Steel's December 24, 2025 filing reports that S&P Global Ratings affirmed its issuer credit rating on the company at 'BBB' with a Stable outlook. S&P also affirmed the 'BBB' rating on senior unsecured notes issued by its subsidiary ABJA Investment Co. Pte. Ltd. The agency says higher volumes and cost-reduction efforts should offset the leverage impact of new growth projects. [Filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_24122025172630_BSENSE.pdf)
+#### NSE filing · 2026-05-29
+| Field | Detail |
+|---|---|
+| Date | 2026-05-29 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_29052026184713_BSENSE_Combined.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Tata Steel told BSE and NSE on 29 May 2026 that Moody's Ratings upgraded its issuer rating from Baa3 (Stable) to Baa2 (Stable), with the outlook unchanged. Moody's said the upgrade follows its updated sovereign-linkages methodology, and the Baa2 rating includes a one-notch uplift for expected extraordinary support from parent Tata Sons. |
+
+#### NSE filing · 2025-12-24
+| Field | Detail |
+|---|---|
+| Date | 2025-12-24 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_24122025172630_BSENSE.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Tata Steel's December 24, 2025 filing reports that S&P Global Ratings affirmed its issuer credit rating on the company at 'BBB' with a Stable outlook. S&P also affirmed the 'BBB' rating on senior unsecured notes issued by its subsidiary ABJA Investment Co. Pte. Ltd. The agency says higher volumes and cost-reduction efforts should offset the leverage impact of new growth projects. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29336_TATASTEEL_2025_2026_A_19703090_03062026194432.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_26523_TATASTEEL_2024_2025_A_06062025193058.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24166_TATASTEEL_2023_2024_2206202419194.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22010_TATASTEEL_2022_2023_13062023000121_06132023070003.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20008_TATASTEEL_2021_2022_04062022215719_06042022220003.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18127_TATASTEEL_2020_2021_07062021210611_07062021220013.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_16597_TATASTEEL_2019_2020_29072020200235_29072020210002.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_14575_TATASTEEL_2018_2019_23062019000512_23062019070009.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_29336_TATASTEEL_2025_2026_A_19703090_03062026194432.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_26523_TATASTEEL_2024_2025_A_06062025193058.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24166_TATASTEEL_2023_2024_2206202419194.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22010_TATASTEEL_2022_2023_13062023000121_06132023070003.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20008_TATASTEEL_2021_2022_04062022215719_06042022220003.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18127_TATASTEEL_2020_2021_07062021210611_07062021220013.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_16597_TATASTEEL_2019_2020_29072020200235_29072020210002.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_14575_TATASTEEL_2018_2019_23062019000512_23062019070009.zip) |
 ## Peer screen
 Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 

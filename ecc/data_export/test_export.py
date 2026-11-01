@@ -43,6 +43,13 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(names[-2:], ["Policy and trade", "Sources"], symbol)
             rec = next(s for s in V[symbol] if s["name"] == "Reconciliation")["markdown"]
             self.assertNotIn("| OPEN |", rec, symbol)
+            research = next(s for s in V[symbol] if s["name"] == "Research")["markdown"]
+            self.assertIn("### Credit rating actions filed with NSE", research, symbol)
+            self.assertIn("| Document | Original source |", research, symbol)
+            if "#### NSE filing" in research:
+                self.assertIn("| Field | Detail |", research, symbol)
+                self.assertIn("| Summary | Detail |", research, symbol)
+                self.assertIn("| Original source | [Open filing]", research, symbol)
         self.assertIn("Mines and leases", [s["name"] for s in V["HINDCOPPER"]])
         self.assertIn("Stainless spread and mix", [s["name"] for s in V["JSL"]])
         self.assertIn("Segment mix", [s["name"] for s in V["ADANIENT"]])

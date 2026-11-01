@@ -147,17 +147,18 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- No rating action filed in the last 12 months.
-
+No rating action filed in the last 12 months.
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_31654_NMDC_2025_2026_A_16540268_06092026230632.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27319_NMDC_2024_2025_A_06082025235818.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25392_NMDC_2023_2024_31082024234315.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22716_NMDC_2022_2023_10082023183049_08102023190001.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20648_NMDC_2021_2022_06082022192904_08062022200008.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19533_NMDC_2020_2021_06092021203538_09062021210008.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17415_NMDC_2019_2020_05092020182637_05092020200010.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15140_NMDC_2018_2019_06082019160554_06082019170004.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_31654_NMDC_2025_2026_A_16540268_06092026230632.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27319_NMDC_2024_2025_A_06082025235818.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25392_NMDC_2023_2024_31082024234315.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22716_NMDC_2022_2023_10082023183049_08102023190001.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20648_NMDC_2021_2022_06082022192904_08062022200008.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19533_NMDC_2020_2021_06092021203538_09062021210008.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17415_NMDC_2019_2020_05092020182637_05092020200010.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15140_NMDC_2018_2019_06082019160554_06082019170004.zip) |
 ## Peer screen
 Iron ore and minerals companies covered by Artha, from NSE filings and the NSE close.
 

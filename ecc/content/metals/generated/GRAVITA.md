@@ -147,21 +147,67 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-24: Gravita India Ltd told BSE and NSE that ICRA has assigned ratings to its material subsidiary, Rashtriya Metal Industries Limited, on ₹600 crore of limits. Long-term fund-based limits of ₹352 crore (working capital) and ₹98 crore (unallocated) got [ICRA]AA(Stable). Short-term non-fund based limits of ₹108 crore, ₹42 crore and ₹352 crore (interchangeable) got [ICRA]A1+. All ratings were dated 24 September 2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_24092026200349_CreditRatingFinal24092026.pdf)
-- 2026-06-19: Gravita India Ltd. told BSE and NSE on 19 June 2026 that Infomerics Valuation and Rating Ltd. upgraded the ratings of its material subsidiary, Rashtriya Metal Industries Ltd., on ₹295.00 crore of bank loan facilities. The long-term rating is now IVR AA/Stable, and the short-term rating is IVR A1+. Both were removed from watch with positive implications. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_19062026182721_CreditRating19062026.pdf)
-- 2026-06-11: Gravita India Ltd told BSE and NSE that India Ratings and Research has revised the outlook on its ₹150 crore bank loan facilities from Stable to Positive, while affirming the rating at IND AA-/IND A1+. The intimation is dated 11 June 2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_11062026150238_CreditRating.pdf)
-- 2026-06-10: Gravita India Ltd. informed BSE and NSE that ICRA has upgraded its rating to [ICRA]AA (Stable) from [ICRA]AA- (Stable) on ₹1,000 crore of fund-based and non-fund based working capital limits. The rating letter is dated 10 June 2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_10062026204253_Creditrating10062026Final.pdf)
-- 2026-05-12: Gravita India Ltd told the BSE and NSE on 12 May 2026 that India Ratings has affirmed its ₹150 crore bank loan facilities at 'IND AA-'/Stable/'IND A1+'. The rating covers bank loan facilities from six banks, each with a rated amount listed. The letter enclosed the rating letter dated 12.05.2026. [Filing](https://nsearchives.nseindia.com/corporate/GRAVITA_12052026210334_CreditRating12052026.pdf)
+#### NSE filing · 2026-09-24
+| Field | Detail |
+|---|---|
+| Date | 2026-09-24 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/GRAVITA_24092026200349_CreditRatingFinal24092026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Gravita India Ltd told BSE and NSE that ICRA has assigned ratings to its material subsidiary, Rashtriya Metal Industries Limited, on ₹600 crore of limits. Long-term fund-based limits of ₹352 crore (working capital) and ₹98 crore (unallocated) got [ICRA]AA(Stable). Short-term non-fund based limits of ₹108 crore, ₹42 crore and ₹352 crore (interchangeable) got [ICRA]A1+. All ratings were dated 24 September 2026. |
+
+#### NSE filing · 2026-06-19
+| Field | Detail |
+|---|---|
+| Date | 2026-06-19 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/GRAVITA_19062026182721_CreditRating19062026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Gravita India Ltd. told BSE and NSE on 19 June 2026 that Infomerics Valuation and Rating Ltd. upgraded the ratings of its material subsidiary, Rashtriya Metal Industries Ltd., on ₹295.00 crore of bank loan facilities. The long-term rating is now IVR AA/Stable, and the short-term rating is IVR A1+. Both were removed from watch with positive implications. |
+
+#### NSE filing · 2026-06-11
+| Field | Detail |
+|---|---|
+| Date | 2026-06-11 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/GRAVITA_11062026150238_CreditRating.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Gravita India Ltd told BSE and NSE that India Ratings and Research has revised the outlook on its ₹150 crore bank loan facilities from Stable to Positive, while affirming the rating at IND AA-/IND A1+. The intimation is dated 11 June 2026. |
+
+#### NSE filing · 2026-06-10
+| Field | Detail |
+|---|---|
+| Date | 2026-06-10 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/GRAVITA_10062026204253_Creditrating10062026Final.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Gravita India Ltd. informed BSE and NSE that ICRA has upgraded its rating to [ICRA]AA (Stable) from [ICRA]AA- (Stable) on ₹1,000 crore of fund-based and non-fund based working capital limits. The rating letter is dated 10 June 2026. |
+
+#### NSE filing · 2026-05-12
+| Field | Detail |
+|---|---|
+| Date | 2026-05-12 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/GRAVITA_12052026210334_CreditRating12052026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Gravita India Ltd told the BSE and NSE on 12 May 2026 that India Ratings has affirmed its ₹150 crore bank loan facilities at 'IND AA-'/Stable/'IND A1+'. The rating covers bank loan facilities from six banks, each with a rated amount listed. The letter enclosed the rating letter dated 12.05.2026. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_31103_GRAVITA_2025_2026_A_17621213_02092026161520.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27409_GRAVITA_2024_2025_A_13082025152810.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25121_GRAVITA_2023_2024_24082024143446.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22794_GRAVITA_2022_2023_17082023184446_08172023190003.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_21192_GRAVITA_2021_2022_03092022125314_09032022130014.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19794_GRAVITA_2020_2021_29092021143019_09292021150003.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17832_GRAVITA_2019_2020_24112020133544_26112020120122.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_16226_GRAVITA_2018_2019_18032020132726_18032020140002.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_31103_GRAVITA_2025_2026_A_17621213_02092026161520.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27409_GRAVITA_2024_2025_A_13082025152810.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25121_GRAVITA_2023_2024_24082024143446.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22794_GRAVITA_2022_2023_17082023184446_08172023190003.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_21192_GRAVITA_2021_2022_03092022125314_09032022130014.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19794_GRAVITA_2020_2021_29092021143019_09292021150003.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17832_GRAVITA_2019_2020_24112020133544_26112020120122.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_16226_GRAVITA_2018_2019_18032020132726_18032020140002.zip) |
 ## Peer screen
 Metal recycling companies covered by Artha, from NSE filings and the NSE close.
 

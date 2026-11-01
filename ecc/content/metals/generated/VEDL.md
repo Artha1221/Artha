@@ -147,22 +147,77 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-16: Vedanta Limited disclosed to BSE and NSE on October 16, 2026 that CRISIL Ratings has reaffirmed its ratings. Non-Convertible Debentures and long-term facilities are rated CRISIL AA+/Stable, and short-term facilities are rated CRISIL A1+, both unchanged from before. [Filing](https://nsearchives.nseindia.com/corporate/VEDL_16102026182606_VEDLSEIntimationCrisilRatingsFinalsigned.pdf)
-- 2026-09-18: Vedanta Limited disclosed to BSE and NSE that ICRA, in its September 17, 2026 release, assigned 'ICRA AA+' to its Non-Convertible Debentures with a 'Stable' outlook. The long-term rating stays at ICRA AA+/Stable and the short-term rating is reaffirmed at ICRA A1+. [Filing](https://nsearchives.nseindia.com/corporate/VEDL_18092026125056_VEDLSEIntimationICRARatingssigned.pdf)
-- 2026-09-18: Vedanta Limited disclosed that CRISIL Ratings, in its release dated September 17, 2026, assigned CRISIL AA+ to its Non-Convertible Debentures with a Stable outlook. The long-term rating stays at CRISIL AA+/Stable and the short-term rating is reaffirmed at CRISIL A1+. [Filing](https://nsearchives.nseindia.com/corporate/VEDL_18092026125001_VEDLSEIntimationCRISILRatingssigned.pdf)
-- 2026-08-13: Vedanta Limited told BSE and NSE on August 13, 2026 that India Ratings has withdrawn the ratings on its Non-Convertible Debentures. The NCDs were transferred to Vedanta Aluminium Metal Limited (VAML) after the demerger of Vedanta Limited. VAML's debt is rated IND AA+/Stable, and the earlier IND AA-/Rating Watch with Developing Implications rating on Vedanta's portfolio has been withdrawn. [Filing](https://nsearchives.nseindia.com/corporate/VEDL_13082026203815_VEDLSEIntimationIndiaRatingssigned.pdf)
-- 2026-07-16: Vedanta Limited informed BSE and NSE that CRISIL Ratings, in its July 16, 2026 release, upgraded the company's long-term rating to CRISIL AA+/Stable from CRISIL AA/Watch Developing. Its non-convertible debentures were assigned CRISIL AA+ with a Stable outlook, and the short-term rating was reaffirmed at CRISIL A1+. [Filing](https://nsearchives.nseindia.com/corporate/VEDL_16072026163309_VEDLSEIntimationCreditRatingfinalsigned.pdf)
-- 2026-05-27: ICRA has upgraded Vedanta Limited's long-term rating to ICRA AA+ (Stable) from ICRA AA, and reaffirmed its short-term rating at ICRA A1+. The rating was also removed from Watch with Developing Implications. Vedanta Aluminium Metal Limited was upgraded to ICRA AA+ (Stable) and Talwandi Sabo Power Limited to ICRA AA- (Stable), both from lower previous ratings. [Filing](https://nsearchives.nseindia.com/corporate/VEDL_27052026165304_VEDLSEIntimationRatingsUpgradeVEDLVAMLTSPLcombinedsigned.pdf)
+#### NSE filing · 2026-10-16
+| Field | Detail |
+|---|---|
+| Date | 2026-10-16 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDL_16102026182606_VEDLSEIntimationCrisilRatingsFinalsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Limited disclosed to BSE and NSE on October 16, 2026 that CRISIL Ratings has reaffirmed its ratings. Non-Convertible Debentures and long-term facilities are rated CRISIL AA+/Stable, and short-term facilities are rated CRISIL A1+, both unchanged from before. |
+
+#### NSE filing · 2026-09-18
+| Field | Detail |
+|---|---|
+| Date | 2026-09-18 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDL_18092026125056_VEDLSEIntimationICRARatingssigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Limited disclosed to BSE and NSE that ICRA, in its September 17, 2026 release, assigned 'ICRA AA+' to its Non-Convertible Debentures with a 'Stable' outlook. The long-term rating stays at ICRA AA+/Stable and the short-term rating is reaffirmed at ICRA A1+. |
+
+#### NSE filing · 2026-09-18
+| Field | Detail |
+|---|---|
+| Date | 2026-09-18 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDL_18092026125001_VEDLSEIntimationCRISILRatingssigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Limited disclosed that CRISIL Ratings, in its release dated September 17, 2026, assigned CRISIL AA+ to its Non-Convertible Debentures with a Stable outlook. The long-term rating stays at CRISIL AA+/Stable and the short-term rating is reaffirmed at CRISIL A1+. |
+
+#### NSE filing · 2026-08-13
+| Field | Detail |
+|---|---|
+| Date | 2026-08-13 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDL_13082026203815_VEDLSEIntimationIndiaRatingssigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Limited told BSE and NSE on August 13, 2026 that India Ratings has withdrawn the ratings on its Non-Convertible Debentures. The NCDs were transferred to Vedanta Aluminium Metal Limited (VAML) after the demerger of Vedanta Limited. VAML's debt is rated IND AA+/Stable, and the earlier IND AA-/Rating Watch with Developing Implications rating on Vedanta's portfolio has been withdrawn. |
+
+#### NSE filing · 2026-07-16
+| Field | Detail |
+|---|---|
+| Date | 2026-07-16 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDL_16072026163309_VEDLSEIntimationCreditRatingfinalsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Limited informed BSE and NSE that CRISIL Ratings, in its July 16, 2026 release, upgraded the company's long-term rating to CRISIL AA+/Stable from CRISIL AA/Watch Developing. Its non-convertible debentures were assigned CRISIL AA+ with a Stable outlook, and the short-term rating was reaffirmed at CRISIL A1+. |
+
+#### NSE filing · 2026-05-27
+| Field | Detail |
+|---|---|
+| Date | 2026-05-27 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDL_27052026165304_VEDLSEIntimationRatingsUpgradeVEDLVAMLTSPLcombinedsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | ICRA has upgraded Vedanta Limited's long-term rating to ICRA AA+ (Stable) from ICRA AA, and reaffirmed its short-term rating at ICRA A1+. The rating was also removed from Watch with Developing Implications. Vedanta Aluminium Metal Limited was upgraded to ICRA AA+ (Stable) and Talwandi Sabo Power Limited to ICRA AA- (Stable), both from lower previous ratings. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_32042_VEDL_2025_2026_A_10111875_16092026144013.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_26570_VEDL_2024_2025_A_18062025151918.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24143_VEDL_2023_2024_18062024153658.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22033_VEDL_2022_2023_19062023161652_06192023170005.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20391_VEDL_2021_2022_15072022183947_07152022190008.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18416_VEDL_2020_2021_16072021140331_16072021150005.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17623_VEDL_2019_2020_08092020163225_08092020170008.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_14536_VEDL_2018_2019_13062019174617_13062019180007.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_32042_VEDL_2025_2026_A_10111875_16092026144013.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_26570_VEDL_2024_2025_A_18062025151918.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24143_VEDL_2023_2024_18062024153658.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22033_VEDL_2022_2023_19062023161652_06192023170005.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20391_VEDL_2021_2022_15072022183947_07152022190008.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18416_VEDL_2020_2021_16072021140331_16072021150005.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17623_VEDL_2019_2020_08092020163225_08092020170008.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_14536_VEDL_2018_2019_13062019174617_13062019180007.zip) |
 ## Peer screen
 Zinc, copper and diversified companies covered by Artha, from NSE filings and the NSE close.
 

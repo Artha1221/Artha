@@ -148,22 +148,77 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-03: JSW Steel's rating from India Ratings & Research was upgraded to IND AA+/Stable from IND AA, with the Rating Watch with Positive Implications resolved, per a release dated September 2, 2026. The upgrade follows the March 2026 slump sale of Bhushan Power & Steel's steel business, which brought in around ₹374 billion and was mostly used to cut debt. Consolidated net leverage improved to 1.93x in 1QFY27 from 2.65x in FY26. [Filing](https://nsearchives.nseindia.com/corporate/jessydenny_03092026091705_Credit_Ratings_upgrade.pdf)
-- 2026-07-30: JSW Steel's long-term rating has been upgraded by ICRA to [ICRA]AA+ with a Stable outlook, effective July 30, 2026, and removed from Rating Watch with Positive Implications. The upgrade covers ₹16,270 crore of fund-based term loans and standby letters of credit, with the short-term rating reaffirmed at [ICRA]A1+. The company's five listed NCD ISINs and its ₹7,000 crore NCD programme were also upgraded to [ICRA]AA+. [Filing](https://nsearchives.nseindia.com/corporate/Supriya_30072026192205_SE_Intimation_ICRA_Ratings_Upgrade_30-07-2026.pdf)
-- 2026-07-30: JSW Steel Limited informed the NSE and BSE that ICRA has upgraded its long-term credit rating to [ICRA] AA+ with a Stable outlook, effective July 30, 2026, from [ICRA] AA with Rating Watch with Positive Implications. The short-term rating of [ICRA] A1+ was reaffirmed. The upgrade applies to the company's term loans, standby letter of credit facilities, and non-convertible debentures, including five debenture ISINs. [Filing](https://nsearchives.nseindia.com/corporate/Supriya_30072026185457_SE_Intimation_ICRA_Ratings_Upgrade_30-07-2026_F.pdf)
-- 2026-07-27: JSW Steel told NSE and BSE on 27 July 2026 that Moody's Ratings has upgraded its rating to investment grade, with an issuer rating of Baa3 and a stable outlook, the same level as India's sovereign rating. Moody's also upgraded JSW Steel's senior unsecured rating and bonds from Ba1 to Baa3, and the Jefferson County Port Authority revenue bonds guaranteed by JSW Steel. [Filing](https://nsearchives.nseindia.com/corporate/DivyaMascarenhas_27072026195955_SEIntimationMoodysJuly2026.pdf)
-- 2026-07-08: JSW Steel's rating was upgraded by CARE Ratings on July 7, 2026. Long-term bank facilities moved from CARE AA to CARE AA+ (Stable), and the issuer rating and non-convertible debentures were also upgraded to CARE AA+ (Stable). Short-term facilities and commercial paper were reaffirmed at CARE A1+. The agency cited the ₹37,350 crore cash inflow from the BPSL steel-business joint venture with JFE, largely used for deleveraging. [Filing](https://nsearchives.nseindia.com/corporate/jessydenny_08072026142231_Upgrade_in_rating_by_CARE_Ratings.pdf)
-- 2026-07-06: Fitch Ratings upgraded JSW Steel Limited's Long-Term Issuer Default Rating and its senior unsecured bonds from 'BB' to 'BB+', removing both from Rating Watch Positive with a Positive Outlook. The release, dated July 6, 2026, cites JSW's receipt of ₹294 billion in March 2026 and ₹79 billion in June 2026 from selling steel assets to its JV, JJKSL. [Filing](https://nsearchives.nseindia.com/corporate/jessydenny_06072026150936_Upgrade_in_credit_rating_by_Fitch_Ratings.pdf)
+#### NSE filing · 2026-09-03
+| Field | Detail |
+|---|---|
+| Date | 2026-09-03 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/jessydenny_03092026091705_Credit_Ratings_upgrade.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JSW Steel's rating from India Ratings & Research was upgraded to IND AA+/Stable from IND AA, with the Rating Watch with Positive Implications resolved, per a release dated September 2, 2026. The upgrade follows the March 2026 slump sale of Bhushan Power & Steel's steel business, which brought in around ₹374 billion and was mostly used to cut debt. Consolidated net leverage improved to 1.93x in 1QFY27 from 2.65x in FY26. |
+
+#### NSE filing · 2026-07-30
+| Field | Detail |
+|---|---|
+| Date | 2026-07-30 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/Supriya_30072026192205_SE_Intimation_ICRA_Ratings_Upgrade_30-07-2026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JSW Steel's long-term rating has been upgraded by ICRA to [ICRA]AA+ with a Stable outlook, effective July 30, 2026, and removed from Rating Watch with Positive Implications. The upgrade covers ₹16,270 crore of fund-based term loans and standby letters of credit, with the short-term rating reaffirmed at [ICRA]A1+. The company's five listed NCD ISINs and its ₹7,000 crore NCD programme were also upgraded to [ICRA]AA+. |
+
+#### NSE filing · 2026-07-30
+| Field | Detail |
+|---|---|
+| Date | 2026-07-30 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/Supriya_30072026185457_SE_Intimation_ICRA_Ratings_Upgrade_30-07-2026_F.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JSW Steel Limited informed the NSE and BSE that ICRA has upgraded its long-term credit rating to [ICRA] AA+ with a Stable outlook, effective July 30, 2026, from [ICRA] AA with Rating Watch with Positive Implications. The short-term rating of [ICRA] A1+ was reaffirmed. The upgrade applies to the company's term loans, standby letter of credit facilities, and non-convertible debentures, including five debenture ISINs. |
+
+#### NSE filing · 2026-07-27
+| Field | Detail |
+|---|---|
+| Date | 2026-07-27 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/DivyaMascarenhas_27072026195955_SEIntimationMoodysJuly2026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JSW Steel told NSE and BSE on 27 July 2026 that Moody's Ratings has upgraded its rating to investment grade, with an issuer rating of Baa3 and a stable outlook, the same level as India's sovereign rating. Moody's also upgraded JSW Steel's senior unsecured rating and bonds from Ba1 to Baa3, and the Jefferson County Port Authority revenue bonds guaranteed by JSW Steel. |
+
+#### NSE filing · 2026-07-08
+| Field | Detail |
+|---|---|
+| Date | 2026-07-08 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/jessydenny_08072026142231_Upgrade_in_rating_by_CARE_Ratings.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JSW Steel's rating was upgraded by CARE Ratings on July 7, 2026. Long-term bank facilities moved from CARE AA to CARE AA+ (Stable), and the issuer rating and non-convertible debentures were also upgraded to CARE AA+ (Stable). Short-term facilities and commercial paper were reaffirmed at CARE A1+. The agency cited the ₹37,350 crore cash inflow from the BPSL steel-business joint venture with JFE, largely used for deleveraging. |
+
+#### NSE filing · 2026-07-06
+| Field | Detail |
+|---|---|
+| Date | 2026-07-06 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/jessydenny_06072026150936_Upgrade_in_credit_rating_by_Fitch_Ratings.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Fitch Ratings upgraded JSW Steel Limited's Long-Term Issuer Default Rating and its senior unsecured bonds from 'BB' to 'BB+', removing both from Rating Watch Positive with a Positive Outlook. The release, dated July 6, 2026, cites JSW's receipt of ₹294 billion in March 2026 and ₹79 billion in June 2026 from selling steel assets to its JV, JJKSL. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29544_JSWSTEEL_2025_2026_A_28674117_02072026222732.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_26716_JSWSTEEL_2024_2025_A_03072025232355.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24311_JSWSTEEL_2023_2024_0407202420444.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22210_JSWSTEEL_2022_2023_06072023212841.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20132_JSWSTEEL_2021_2022_28062022233609.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18226_JSWSTEEL_2020_2021_29062021232130_30062021070006.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_16357_JSWSTEEL_2019_2020_02072020000811.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_14694_JSWSTEEL_2018_2019_04072019000222.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_29544_JSWSTEEL_2025_2026_A_28674117_02072026222732.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_26716_JSWSTEEL_2024_2025_A_03072025232355.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24311_JSWSTEEL_2023_2024_0407202420444.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22210_JSWSTEEL_2022_2023_06072023212841.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20132_JSWSTEEL_2021_2022_28062022233609.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18226_JSWSTEEL_2020_2021_29062021232130_30062021070006.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_16357_JSWSTEEL_2019_2020_02072020000811.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_14694_JSWSTEEL_2018_2019_04072019000222.zip) |
 ## Peer screen
 Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 

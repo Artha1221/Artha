@@ -147,18 +147,37 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-22: Hindustan Copper Limited reports that ICRA has upgraded its long-term rating to [ICRA]AAA (Stable) from [ICRA]AA+ (Stable) on ₹2,100 crore of bank facilities and instruments, with the short-term rating reaffirmed at [ICRA]A1+. ICRA also reaffirmed the [ICRA]A1+ rating on the ₹100 crore commercial paper, dated 22.09.2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_22092026191559_LettertoStockExchangeIRCArating22092026.pdf)
-- 2026-04-30: Hindustan Copper Limited disclosed that ICRA has reaffirmed its long-term rating at [ICRA]AA+ (Stable) and short-term rating at [ICRA]A1+ on ₹2,100 crore of bank facilities, and its [ICRA]A1+ rating on the ₹100 crore commercial paper programme. Both letters are dated 29 April 2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_30042026131048_reg30icracreditrating_30042026.pdf)
+#### NSE filing · 2026-09-22
+| Field | Detail |
+|---|---|
+| Date | 2026-09-22 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_22092026191559_LettertoStockExchangeIRCArating22092026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindustan Copper Limited reports that ICRA has upgraded its long-term rating to [ICRA]AAA (Stable) from [ICRA]AA+ (Stable) on ₹2,100 crore of bank facilities and instruments, with the short-term rating reaffirmed at [ICRA]A1+. ICRA also reaffirmed the [ICRA]A1+ rating on the ₹100 crore commercial paper, dated 22.09.2026. |
+
+#### NSE filing · 2026-04-30
+| Field | Detail |
+|---|---|
+| Date | 2026-04-30 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDCOPPERMKD_30042026131048_reg30icracreditrating_30042026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindustan Copper Limited disclosed that ICRA has reaffirmed its long-term rating at [ICRA]AA+ (Stable) and short-term rating at [ICRA]A1+ on ₹2,100 crore of bank facilities, and its [ICRA]A1+ rating on the ₹100 crore commercial paper programme. Both letters are dated 29 April 2026. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30745_HINDCOPPER_2025_2026_A_16003918_27082026194209.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27907_HINDCOPPER_2024_2025_A_24882840_29082025184754.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25398_HINDCOPPER_2023_2024_02092024114435.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_23189_HINDCOPPER_2022_2023_01092023155823_09012023160001.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_21065_HINDCOPPER_2021_2022_02092022132351.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18910_HINDCOPPER_2020_2021_26082021111512_26082021120002.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17257_HINDCOPPER_2019_2020_04092020154752_04092020160003.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_14713_HINDCOPPER_2018_2019_05072019122536_05072019130008.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_30745_HINDCOPPER_2025_2026_A_16003918_27082026194209.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27907_HINDCOPPER_2024_2025_A_24882840_29082025184754.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25398_HINDCOPPER_2023_2024_02092024114435.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_23189_HINDCOPPER_2022_2023_01092023155823_09012023160001.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_21065_HINDCOPPER_2021_2022_02092022132351.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18910_HINDCOPPER_2020_2021_26082021111512_26082021120002.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17257_HINDCOPPER_2019_2020_04092020154752_04092020160003.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_14713_HINDCOPPER_2018_2019_05072019122536_05072019130008.zip) |
 ## Peer screen
 Zinc, copper and diversified companies covered by Artha, from NSE filings and the NSE close.
 

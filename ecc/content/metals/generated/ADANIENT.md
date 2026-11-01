@@ -105,21 +105,67 @@ A sum of the parts needs each business's sustainable cash flow, ownership share,
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-07: Adani Enterprises Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_07102026181135_AELIntimationCreditRating07102026.pdf)
-- 2026-07-02: Adani Enterprises Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_02072026133948_AELIntimationESGRating02072026.pdf)
-- 2026-05-29: Adani Enterprises Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_29052026103745_AELIntimationforwithdrawalofRating28052026.pdf)
-- 2026-04-10: Adani Enterprises Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_10042026195423_AELIntimationESGRating10042026_1.pdf)
-- 2025-12-24: Adani Enterprises Limited has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_24122025001626_AELIntimationCreditRating23122025.pdf)
+#### NSE filing · 2026-10-07
+| Field | Detail |
+|---|---|
+| Date | 2026-10-07 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_07102026181135_AELIntimationCreditRating07102026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Adani Enterprises Limited has informed the Exchange about Credit Rating |
+
+#### NSE filing · 2026-07-02
+| Field | Detail |
+|---|---|
+| Date | 2026-07-02 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_02072026133948_AELIntimationESGRating02072026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Adani Enterprises Limited has informed the Exchange about Credit Rating |
+
+#### NSE filing · 2026-05-29
+| Field | Detail |
+|---|---|
+| Date | 2026-05-29 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_29052026103745_AELIntimationforwithdrawalofRating28052026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Adani Enterprises Limited has informed the Exchange about Credit Rating |
+
+#### NSE filing · 2026-04-10
+| Field | Detail |
+|---|---|
+| Date | 2026-04-10 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_10042026195423_AELIntimationESGRating10042026_1.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Adani Enterprises Limited has informed the Exchange about Credit Rating |
+
+#### NSE filing · 2025-12-24
+| Field | Detail |
+|---|---|
+| Date | 2025-12-24 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/nishant_joshi_adani_com_24122025001626_AELIntimationCreditRating23122025.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Adani Enterprises Limited has informed the Exchange about Credit Rating |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29299_ADANIENT_2025_2026_A_17942605_29052026223750.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_26463_ADANIENT_2024_2025_A_29052025234750.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24053_ADANIENT_2023_2024_29052024202649.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22076_ADANIENT_2022_2023_27062023004013_06272023070001.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20208_ADANIENT_2021_2022_04072022234642_07052022070005.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18166_ADANIENT_2020_2021_20062021142831_20062021150007.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_16271_ADANIENT_2019_2020_03062020185415.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_14897_ADANIENT_2018_2019_15072019194810_15072019200011.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_29299_ADANIENT_2025_2026_A_17942605_29052026223750.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_26463_ADANIENT_2024_2025_A_29052025234750.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24053_ADANIENT_2023_2024_29052024202649.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22076_ADANIENT_2022_2023_27062023004013_06272023070001.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20208_ADANIENT_2021_2022_04072022234642_07052022070005.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18166_ADANIENT_2020_2021_20062021142831_20062021150007.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_16271_ADANIENT_2019_2020_03062020185415.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_14897_ADANIENT_2018_2019_15072019194810_15072019200011.zip) |
 ## Peer screen
 Diversified infrastructure companies covered by Artha, from NSE filings and the NSE close.
 

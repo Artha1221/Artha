@@ -36,26 +36,25 @@
         <p class="stats" id="stats"></p>
       </div>
 
-      <figure class="reading" data-loop id="reading" aria-label="Latest close and one-year price for each full research view">
-        <div class="reading__tabs" role="tablist" aria-label="Full research views">
-          <button type="button" role="tab" aria-selected="true" data-s="HDFCBANK">HDFC Bank<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="BSOFT">Birlasoft<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="ZENSARTECH">Zensar Technologies<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="ECLERX">eClerx Services<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="TATASTEEL">Tata Steel<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="HINDZINC">Hindustan Zinc<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="HINDCOPPER">Hindustan Copper<span class="reading__bar"></span></button>
+      <figure class="reading" data-loop id="reading" aria-label="One-year weekly closes for major Indian market benchmarks">
+        <div class="reading__tabs" role="tablist" aria-label="Market benchmarks">
+          <button type="button" role="tab" aria-selected="true" data-s="NIFTY50">Nifty 50<span class="reading__bar"></span></button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="BANKNIFTY">Bank Nifty<span class="reading__bar"></span></button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="GIFTNIFTY">GIFT Nifty<span class="reading__bar"></span></button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="SMALLCAP">Nifty Smallcap 100<span class="reading__bar"></span></button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="MIDCAP">Nifty Midcap 100<span class="reading__bar"></span></button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="LARGECAP">Nifty 100 · Largecap<span class="reading__bar"></span></button>
         </div>
         <div class="reading__stage">
         <div class="reading__body" role="tabpanel" aria-live="polite">
-          <p class="reading__type" id="r-type">Private bank</p>
+          <p class="reading__type" id="r-type">NSE cash index · weekly closes</p>
           <p class="reading__value" id="r-price"></p>
           <p class="reading__meta"><span id="r-chg"></span><span class="reading__date" id="r-date"></span></p>
         </div>
         <div class="reading__chart" id="r-chart"></div>
         </div>
         <figcaption class="reading__foot">
-          <a href="company.html?s=HDFCBANK" id="r-link">Open the research view</a>
+          <a href="https://www.nseindia.com/reports-indices-historical-index-data" id="r-link" target="_blank" rel="noopener">View index source</a>
           <button class="btn btn--quiet" type="button" data-loop-toggle>Pause</button>
         </figcaption>
       </figure>
@@ -121,6 +120,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cache = new Map();
 const prices = (s) => cache.get(s) ?? cache.set(s, fetch(`data/prices/${s}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(s);
 const inr = (x) => "₹" + x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const points = (x) => x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const yearMove = (bars) => { const last = bars.at(-1), ago = bars.find((b) => b[0] >= last[0] - 365 * 86400); return last[4] / ago[4] - 1; };
 const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(d)}%`;
 const day = (t) => new Date(t * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -176,21 +176,23 @@ let n = 0;
 document.getElementById("sectors").innerHTML = sectors.filter((x) => x.done).sort((a, b) => b.done - a.done).map(({ name, rows, done }) => {
   const subs = [...groupBy(rows, 3)].map(([st, rs]) => ({ st, rs, d: rs.filter((r) => r[4]).length })).sort((a, b) => b.d - a.d || b.rs.length - a.rs.length);
   const covered = subs.filter((x) => x.d), rest = subs.filter((x) => !x.d);
-  return `<section class="sector">
-    <header class="sector__head"><h3>${name}</h3>
-      <p class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</p>
-      <p class="status ${statusClass(done, rows.length)}">${status(done, rows.length)}</p>
-      <span class="meter" aria-hidden="true"><i style="--k:${(done / rows.length).toFixed(3)}"></i></span></header>
-    ${covered.map(({ st, rs, d }) => `<div class="subsector">
-      <div class="subsector__head"><h4>${label(st)}</h4><span class="measured">${d} of ${rs.length}</span><span class="status ${statusClass(d, rs.length)}">${status(d, rs.length)}</span></div>
+  return `<details class="sector" open>
+    <summary class="sector__head"><span class="sector__title">${name}</span>
+      <span class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</span>
+      <span class="status ${statusClass(done, rows.length)}">${status(done, rows.length)}</span>
+      <span class="meter" aria-hidden="true"><i style="--k:${(done / rows.length).toFixed(3)}"></i></span></summary>
+    ${covered.map(({ st, rs, d }) => `<details class="subsector" open>
+      <summary class="subsector__head"><span class="subsector__title">${label(st)}</span><span class="measured">${d} of ${rs.length}</span><span class="status ${statusClass(d, rs.length)}">${status(d, rs.length)}</span></summary>
       <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="company.html?s=${s}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><p>${DESC[s] ?? ""}</p><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>
-    </div>`).join("")}
+    </details>`).join("")}
     ${rest.length ? `<p class="sector__rest"><span>Also in ${name}:</span> ${rest.map(({ st, rs }) => `${label(st)} <span class="measured">(${rs.length})</span>`).join(", ")}. <span class="status status--soon">${SOON}</span></p>` : ""}
-  </section>`;
+  </details>`;
 }).join("");
 document.getElementById("sector-grid").innerHTML = sectors.filter((x) => !x.done).sort((a, b) => b.rows.length - a.rows.length).map(({ name, rows }) => {
-  const top = [...groupBy(rows, 3)].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([st]) => label(st)).join(", ");
-  return `<li><button type="button" data-sector="${name}"><b>${name}</b><span class="measured">${rows.length} ${rows.length === 1 ? "company" : "companies"}</span><span class="sector-grid__types">${top}</span><span class="status status--soon">${SOON}</span></button></li>`;
+  const groups = [...groupBy(rows, 3)].sort((a, b) => b[1].length - a[1].length);
+  const top = groups.slice(0, 3).map(([st]) => label(st)).join(", ");
+  return `<li><details class="sector-card"><summary><b>${name}</b><span class="measured">${rows.length} ${rows.length === 1 ? "company" : "companies"}</span><span class="sector-grid__types">${top}</span><span class="status status--soon">${SOON}</span></summary>
+    <div class="sector-card__body"><button type="button" data-sector="${name}">Browse all companies</button>${groups.map(([st, rs]) => `<button type="button" data-subtype="${st}">${label(st)} <span class="measured">(${rs.length})</span></button>`).join("")}</div></details></li>`;
 }).join("");
 
 // Featured rows show the latest official close and the one-year move.
@@ -225,9 +227,9 @@ q.addEventListener("input", () => {
 });
 
 document.getElementById("sector-grid").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-sector]");
+  const b = e.target.closest("button[data-sector], button[data-subtype]");
   if (!b) return;
-  q.value = b.dataset.sector;
+  q.value = b.dataset.sector ?? b.dataset.subtype.replace(/_/g, " ");
   q.dispatchEvent(new Event("input"));
   document.getElementById("search").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   q.focus({ preventScroll: true });
@@ -243,26 +245,26 @@ Promise.all(TICK.map((s) => prices(s).then((b) => [s, b]))).then((rows) => {
   document.getElementById("ticker").innerHTML = `<ul>${items}</ul><ul aria-hidden="true">${items}</ul>`;
 });
 
-// The hero reading: each research view's close and its year, drawn live, one after another.
+// The hero reading: weekly exchange closes for major cash indices and near-month GIFT Nifty futures.
+const indices = await fetch("data/indices.json").then((r) => r.json());
 const reading = document.getElementById("reading"), tabs = [...reading.querySelectorAll("[role=tab]")];
-const TYPE = { HDFCBANK: "Private bank", BSOFT: "IT services", ZENSARTECH: "IT services", ECLERX: "IT services",
-  TATASTEEL: "Integrated steel", HINDZINC: "Zinc and silver mining", HINDCOPPER: "Copper mining" };
 let shown = 0, current = null;
 function countTo(el, to) {
   const from = shown, t0 = performance.now();
   shown = to;
-  if (reduce || !from) { el.textContent = inr(to); return; }
-  const step = (t) => { const k = Math.min(1, (t - t0) / 700), e = 1 - (1 - k) ** 3; el.textContent = inr(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  if (reduce || !from) { el.textContent = points(to); return; }
+  const step = (t) => { const k = Math.min(1, (t - t0) / 700), e = 1 - (1 - k) ** 3; el.textContent = points(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-async function select(i, focus = false) {
+function select(i, focus = false) {
   tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); t.tabIndex = i === j ? 0 : -1; });
   if (focus) tabs[i].focus();
-  const s = tabs[i].dataset.s, bars = await prices(s);
+  const s = tabs[i].dataset.s, bars = indices.series[s], gift = s === "GIFTNIFTY";
   current = i;
-  document.getElementById("r-type").textContent = TYPE[s];
-  document.getElementById("r-link").href = `company.html?s=${s}`;
-  if (!bars) return;
+  document.getElementById("r-type").textContent = gift ? "NSE IX near-month futures · weekly closes" : "NSE cash index · weekly closes";
+  document.getElementById("r-link").href = gift ? "https://www.nseix.com/markets/reports" : "https://www.nseindia.com/reports-indices-historical-index-data";
+  document.getElementById("r-link").textContent = gift ? "View NSE IX reports" : "View NSE index history";
+  if (!bars?.length) { document.getElementById("r-price").textContent = "Data unavailable"; document.getElementById("r-chart").replaceChildren(); return; }
   const yr = lastYear(bars), chg = yearMove(bars), chgEl = document.getElementById("r-chg");
   countTo(document.getElementById("r-price"), bars.at(-1)[4]);
   chgEl.textContent = `${pct(chg)} in 1 year`; chgEl.className = chg >= 0 ? "up" : "down";
@@ -271,7 +273,7 @@ async function select(i, focus = false) {
   box.classList.remove("is-in");
   const top = document.querySelector(".reading__body").offsetHeight + 32;
   const { lo, hi } = spark(box, yr, { area: true, pad: 24, top });
-  box.insertAdjacentHTML("beforeend", `<span class="axis measured" style="top:${top}px">${inr(hi)}</span><span class="axis axis--lo measured">${inr(lo)}</span>`);
+  box.insertAdjacentHTML("beforeend", `<span class="axis measured" style="top:${top}px">${points(hi)}</span><span class="axis axis--lo measured">${points(lo)}</span>`);
   void box.offsetWidth;
   box.classList.add("is-in");
 }
@@ -280,7 +282,7 @@ tabs.forEach((t, i) => {
   t.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) select((i + d + tabs.length) % tabs.length, true); });
   t.querySelector(".reading__bar").addEventListener("animationend", () => { if (!reduce && current === i) select((i + 1) % tabs.length); });
 });
-new ResizeObserver(() => current !== null && prices(tabs[current].dataset.s).then((b) => b && select(current))).observe(document.getElementById("r-chart"));
+new ResizeObserver(() => current !== null && select(current)).observe(document.getElementById("r-chart"));
 select(0);
 
 // Loops pause on hover and focus, off-screen, under reduced motion, and by their button.

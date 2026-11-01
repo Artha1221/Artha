@@ -98,21 +98,67 @@ No numeric bear or bull cases are shown until a comparable operating history sup
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-30: Vedanta Aluminium Metal Limited told BSE and NSE on September 30, 2026 that ICRA has reaffirmed the company's credit rating at ICRA AA+ with a Stable outlook, unchanged from the previous rating. [Filing](https://nsearchives.nseindia.com/corporate/VAML_30092026181054_VAMLSEIntimationICRAratingsigned.pdf)
-- 2026-09-30: Vedanta Aluminium Metal Limited said credit rating agency CRISIL Ratings reaffirmed its ratings on September 30, 2026: long-term at CRISIL AA+ (Stable) and short-term at CRISIL A1+, both unchanged from before. The company filed this intimation with BSE and NSE under SEBI listing regulations. [Filing](https://nsearchives.nseindia.com/corporate/VAML_30092026162917_VAMLSEIntimationCRISILratingsigned.pdf)
-- 2026-08-13: India Ratings has assigned an 'IND AA+' rating to Vedanta Aluminium Metal Limited's Non-Convertible Debentures and upgraded its long-term rating to AA+/Stable, from the previous IND AA- / Rating Watch with Developing Implications. The rating action was released on August 13, 2026. [Filing](https://nsearchives.nseindia.com/corporate/VAML_13082026200523_VAMLSEIntimationIndiaRatingsigned.pdf)
-- 2026-07-16: Vedanta Aluminium Metal Limited told BSE and NSE that CRISIL Ratings, in a release dated July 16, 2026, assigned 'CRISIL AA+' to its non-convertible debentures with a Stable outlook. The long-term rating was upgraded from CRISIL AA to AA+/Stable, and the short-term rating CRISIL A1+ was reaffirmed. [Filing](https://nsearchives.nseindia.com/corporate/VAML_16072026162932_VAMLSEIntimationCRISILratingsigned.pdf)
-- 2026-06-24: Vedanta Aluminium Metal Limited told BSE and NSE on June 24, 2026 that ICRA has reaffirmed its ICRA AA+ / Stable rating on the company's Non-Convertible Debentures. ICRA has also assigned the same AA+ / Stable rating for its Bank Facilities. The previous rating was ICRA AA+ / Stable. [Filing](https://nsearchives.nseindia.com/corporate/VAML_24062026182440_VAMLSEIntimationICRAratingsigned.pdf)
+#### NSE filing · 2026-09-30
+| Field | Detail |
+|---|---|
+| Date | 2026-09-30 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VAML_30092026181054_VAMLSEIntimationICRAratingsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Aluminium Metal Limited told BSE and NSE on September 30, 2026 that ICRA has reaffirmed the company's credit rating at ICRA AA+ with a Stable outlook, unchanged from the previous rating. |
+
+#### NSE filing · 2026-09-30
+| Field | Detail |
+|---|---|
+| Date | 2026-09-30 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VAML_30092026162917_VAMLSEIntimationCRISILratingsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Aluminium Metal Limited said credit rating agency CRISIL Ratings reaffirmed its ratings on September 30, 2026: long-term at CRISIL AA+ (Stable) and short-term at CRISIL A1+, both unchanged from before. The company filed this intimation with BSE and NSE under SEBI listing regulations. |
+
+#### NSE filing · 2026-08-13
+| Field | Detail |
+|---|---|
+| Date | 2026-08-13 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VAML_13082026200523_VAMLSEIntimationIndiaRatingsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | India Ratings has assigned an 'IND AA+' rating to Vedanta Aluminium Metal Limited's Non-Convertible Debentures and upgraded its long-term rating to AA+/Stable, from the previous IND AA- / Rating Watch with Developing Implications. The rating action was released on August 13, 2026. |
+
+#### NSE filing · 2026-07-16
+| Field | Detail |
+|---|---|
+| Date | 2026-07-16 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VAML_16072026162932_VAMLSEIntimationCRISILratingsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Aluminium Metal Limited told BSE and NSE that CRISIL Ratings, in a release dated July 16, 2026, assigned 'CRISIL AA+' to its non-convertible debentures with a Stable outlook. The long-term rating was upgraded from CRISIL AA to AA+/Stable, and the short-term rating CRISIL A1+ was reaffirmed. |
+
+#### NSE filing · 2026-06-24
+| Field | Detail |
+|---|---|
+| Date | 2026-06-24 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VAML_24062026182440_VAMLSEIntimationICRAratingsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Vedanta Aluminium Metal Limited told BSE and NSE on June 24, 2026 that ICRA has reaffirmed its ICRA AA+ / Stable rating on the company's Non-Convertible Debentures. ICRA has also assigned the same AA+ / Stable rating for its Bank Facilities. The previous rating was ICRA AA+ / Stable. |
 
 ### Company documents
-- [Presentation 28 Oct 2026](https://nsearchives.nseindia.com/corporate/VAML_28102026152202_3VAMLSEIntimationOutcomeofBMOctober282026PressReleaseandIRPPT.pdf)
-- [Rating update 30 Sep 2026](https://nsearchives.nseindia.com/corporate/VAML_30092026181054_VAMLSEIntimationICRAratingsigned.pdf)
-- [Rating update 30 Sep 2026](https://nsearchives.nseindia.com/corporate/VAML_30092026162917_VAMLSEIntimationCRISILratingsigned.pdf)
-- [Rating update 13 Aug 2026](https://nsearchives.nseindia.com/corporate/VAML_13082026200523_VAMLSEIntimationIndiaRatingsigned.pdf)
-- [Transcript 04 Aug 2026](https://nsearchives.nseindia.com/corporate/VAML_04082026183917_VAMLEarningsCallTranscriptAug042026signed.pdf)
-- [Presentation 30 Jul 2026](https://nsearchives.nseindia.com/corporate/VAML_30072026144039_3VAMLSEIntimationOutcomeofBMJuly302026PressReleaseandIRPPT.pdf)
-- [Rating update 16 Jul 2026](https://nsearchives.nseindia.com/corporate/VAML_16072026162932_VAMLSEIntimationCRISILratingsigned.pdf)
-- [Rating update 24 Jun 2026](https://nsearchives.nseindia.com/corporate/VAML_24062026182440_VAMLSEIntimationICRAratingsigned.pdf)
+| Document | Original source |
+|---|---|
+| Presentation 28 Oct 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_28102026152202_3VAMLSEIntimationOutcomeofBMOctober282026PressReleaseandIRPPT.pdf) |
+| Rating update 30 Sep 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_30092026181054_VAMLSEIntimationICRAratingsigned.pdf) |
+| Rating update 30 Sep 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_30092026162917_VAMLSEIntimationCRISILratingsigned.pdf) |
+| Rating update 13 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_13082026200523_VAMLSEIntimationIndiaRatingsigned.pdf) |
+| Transcript 04 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_04082026183917_VAMLEarningsCallTranscriptAug042026signed.pdf) |
+| Presentation 30 Jul 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_30072026144039_3VAMLSEIntimationOutcomeofBMJuly302026PressReleaseandIRPPT.pdf) |
+| Rating update 16 Jul 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_16072026162932_VAMLSEIntimationCRISILratingsigned.pdf) |
+| Rating update 24 Jun 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VAML_24062026182440_VAMLSEIntimationICRAratingsigned.pdf) |
 ## Peer screen
 Aluminium companies covered by Artha, from NSE filings and the NSE close.
 

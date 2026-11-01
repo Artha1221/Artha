@@ -147,20 +147,57 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-29: Lloyds Metals and Energy Limited informed the exchanges on 29 October 2026 that Crisil Ratings reaffirmed its long-term rating of Crisil AA/Stable and short-term rating of Crisil A1+ on its bank loan facilities. The total rated bank facilities were enhanced from ₹8,500 crore to ₹17,112 crore. Crisil also assigned Crisil AA/Stable to two new non-convertible debenture issues of ₹1,550 crore and ₹2,400 crore, and reaffirmed the rating on a ₹2,500 crore NCD issue. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_29102026195459_20261029_Intimation_of_Credit_Rating.pdf)
-- 2026-10-13: Lloyds Metals and Energy Limited told BSE and NSE on 13 October 2026 that CARE ESG Ratings Limited has assigned it an ESG Rating of CareEdge-ESG 1, with a rating score of 76.7. The rating action is "Assigned," and the company says the rating is also on its website, www.lloyds.in. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_13102026125622_20261310_Intimation_of_ESG_Ratings.pdf)
-- 2026-04-21: Lloyds Metals and Energy Limited informed the exchanges on 21 April 2026 that Crisil Ratings reaffirmed its long-term rating of Crisil AA/Stable on its ₹2,500 crore non-convertible debentures. Crisil also reaffirmed the long-term rating of AA/Stable and assigned a short-term rating of Crisil A1+ on bank loan facilities, which were enhanced from ₹1,000 crore to ₹8,500 crore. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_21042026163459_20260421_Intimation_of_Credit_Rating.pdf)
-- 2026-03-17: India Ratings & Research has affirmed the IND AA/Stable long-term rating on Lloyds Metals and Energy's issuer rating, its ₹1,000 crore bank loan facilities and its ₹2,500 crore non-convertible debentures. It has also assigned IND AA/Stable/IND A1+ to ₹7,503 crore of bank loan facilities. The letter is dated 16 March 2026. [Filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_17032026135043_20260317_Intimation_of_Credit_Rating_.pdf)
+#### NSE filing · 2026-10-29
+| Field | Detail |
+|---|---|
+| Date | 2026-10-29 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_29102026195459_20261029_Intimation_of_Credit_Rating.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Lloyds Metals and Energy Limited informed the exchanges on 29 October 2026 that Crisil Ratings reaffirmed its long-term rating of Crisil AA/Stable and short-term rating of Crisil A1+ on its bank loan facilities. The total rated bank facilities were enhanced from ₹8,500 crore to ₹17,112 crore. Crisil also assigned Crisil AA/Stable to two new non-convertible debenture issues of ₹1,550 crore and ₹2,400 crore, and reaffirmed the rating on a ₹2,500 crore NCD issue. |
+
+#### NSE filing · 2026-10-13
+| Field | Detail |
+|---|---|
+| Date | 2026-10-13 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_13102026125622_20261310_Intimation_of_ESG_Ratings.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Lloyds Metals and Energy Limited told BSE and NSE on 13 October 2026 that CARE ESG Ratings Limited has assigned it an ESG Rating of CareEdge-ESG 1, with a rating score of 76.7. The rating action is "Assigned," and the company says the rating is also on its website, www.lloyds.in. |
+
+#### NSE filing · 2026-04-21
+| Field | Detail |
+|---|---|
+| Date | 2026-04-21 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_21042026163459_20260421_Intimation_of_Credit_Rating.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Lloyds Metals and Energy Limited informed the exchanges on 21 April 2026 that Crisil Ratings reaffirmed its long-term rating of Crisil AA/Stable on its ₹2,500 crore non-convertible debentures. Crisil also reaffirmed the long-term rating of AA/Stable and assigned a short-term rating of Crisil A1+ on bank loan facilities, which were enhanced from ₹1,000 crore to ₹8,500 crore. |
+
+#### NSE filing · 2026-03-17
+| Field | Detail |
+|---|---|
+| Date | 2026-03-17 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/LLOYDSME_17032026135043_20260317_Intimation_of_Credit_Rating_.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | India Ratings & Research has affirmed the IND AA/Stable long-term rating on Lloyds Metals and Energy's issuer rating, its ₹1,000 crore bank loan facilities and its ₹2,500 crore non-convertible debentures. It has also assigned IND AA/Stable/IND A1+ to ₹7,503 crore of bank loan facilities. The letter is dated 16 March 2026. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29274_LLOYDSME_2025_2026_A_105568464_25052026212404.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_26434_LLOYDSME_2024_2025_A_09052025212851.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24680_LLOYDSME_2023_2024_26072024203141.pdf)
-- [Rating update 29 Oct 2026](https://nsearchives.nseindia.com/corporate/LLOYDSME_29102026195459_20261029_Intimation_of_Credit_Rating.pdf)
-- [Rating update 13 Oct 2026](https://nsearchives.nseindia.com/corporate/LLOYDSME_13102026125622_20261310_Intimation_of_ESG_Ratings.pdf)
-- [Transcript 17 Aug 2026](https://nsearchives.nseindia.com/corporate/LLOYDSME_17082026164815_Intimation.pdf)
-- [Presentation 10 Aug 2026](https://nsearchives.nseindia.com/corporate/LLOYDSME_10082026215230_Investor_Presentation_Q1FY27.pdf)
-- [Transcript 11 May 2026](https://nsearchives.nseindia.com/corporate/LLOYDSME_11052026190420_Initimation_.pdf)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_29274_LLOYDSME_2025_2026_A_105568464_25052026212404.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_26434_LLOYDSME_2024_2025_A_09052025212851.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24680_LLOYDSME_2023_2024_26072024203141.pdf) |
+| Rating update 29 Oct 2026 | [Open original](https://nsearchives.nseindia.com/corporate/LLOYDSME_29102026195459_20261029_Intimation_of_Credit_Rating.pdf) |
+| Rating update 13 Oct 2026 | [Open original](https://nsearchives.nseindia.com/corporate/LLOYDSME_13102026125622_20261310_Intimation_of_ESG_Ratings.pdf) |
+| Transcript 17 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/LLOYDSME_17082026164815_Intimation.pdf) |
+| Presentation 10 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/LLOYDSME_10082026215230_Investor_Presentation_Q1FY27.pdf) |
+| Transcript 11 May 2026 | [Open original](https://nsearchives.nseindia.com/corporate/LLOYDSME_11052026190420_Initimation_.pdf) |
 ## Peer screen
 Iron ore and minerals companies covered by Artha, from NSE filings and the NSE close.
 

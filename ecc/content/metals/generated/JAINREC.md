@@ -102,18 +102,37 @@ No numeric bear or bull cases are shown until a comparable operating history sup
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-08-28: Jain Resource Recycling Limited told the NSE and BSE on August 28, 2026 that CRISIL Ratings has upgraded its long-term bank facilities rating from CRISIL A+/Watch Developing to CRISIL AA-/Stable. The agency cited the restoration of operations at the Unit-II facility in Gummidipoondi and the receipt of all necessary safety approvals. [Filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_28082026171946_CreditRatingRev.pdf)
-- 2026-07-30: Jain Resource Recycling Limited told the NSE and BSE on July 30, 2026 that CRISIL Ratings revised its ratings on the company's bank facilities. Long-term ratings moved from CRISIL A+/Stable to CRISIL A+/Watch Developing, and short-term ratings from CRISIL A1 to CRISIL A1/Watch Developing. The revision follows a furnace explosion at the Gummidipoondi (Unit II) plant on July 14, 2026. [Filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_30072026211523_CreditRatingNSEBSE.pdf)
+#### NSE filing · 2026-08-28
+| Field | Detail |
+|---|---|
+| Date | 2026-08-28 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_28082026171946_CreditRatingRev.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Jain Resource Recycling Limited told the NSE and BSE on August 28, 2026 that CRISIL Ratings has upgraded its long-term bank facilities rating from CRISIL A+/Watch Developing to CRISIL AA-/Stable. The agency cited the restoration of operations at the Unit-II facility in Gummidipoondi and the receipt of all necessary safety approvals. |
+
+#### NSE filing · 2026-07-30
+| Field | Detail |
+|---|---|
+| Date | 2026-07-30 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/JAINMETAL_30072026211523_CreditRatingNSEBSE.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Jain Resource Recycling Limited told the NSE and BSE on July 30, 2026 that CRISIL Ratings revised its ratings on the company's bank facilities. Long-term ratings moved from CRISIL A+/Stable to CRISIL A+/Watch Developing, and short-term ratings from CRISIL A1 to CRISIL A1/Watch Developing. The revision follows a furnace explosion at the Gummidipoondi (Unit II) plant on July 14, 2026. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30218_JAINREC_2025_2026_A_13856134_05082026215725.pdf)
-- [Rating update 28 Aug 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_28082026171946_CreditRatingRev.pdf)
-- [Transcript 08 Aug 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_08082026154920_CLTRANSNSEBSE.pdf)
-- [Presentation 03 Aug 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_03082026200526_ECNSEBSE.pdf)
-- [Rating update 30 Jul 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_30072026211523_CreditRatingNSEBSE.pdf)
-- [Transcript 25 May 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_25052026141411_Earnings_Call_Transcript_Q4_sd.pdf)
-- [Presentation 18 May 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_18052026151442_Investor_Presentation_Intimation_SD.pdf)
-- [Transcript 18 Feb 2026](https://nsearchives.nseindia.com/corporate/JAINMETAL_18022026121724_Transcriptintimation18022026.pdf)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_30218_JAINREC_2025_2026_A_13856134_05082026215725.pdf) |
+| Rating update 28 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_28082026171946_CreditRatingRev.pdf) |
+| Transcript 08 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_08082026154920_CLTRANSNSEBSE.pdf) |
+| Presentation 03 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_03082026200526_ECNSEBSE.pdf) |
+| Rating update 30 Jul 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_30072026211523_CreditRatingNSEBSE.pdf) |
+| Transcript 25 May 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_25052026141411_Earnings_Call_Transcript_Q4_sd.pdf) |
+| Presentation 18 May 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_18052026151442_Investor_Presentation_Intimation_SD.pdf) |
+| Transcript 18 Feb 2026 | [Open original](https://nsearchives.nseindia.com/corporate/JAINMETAL_18022026121724_Transcriptintimation18022026.pdf) |
 ## Peer screen
 Metal recycling companies covered by Artha, from NSE filings and the NSE close.
 

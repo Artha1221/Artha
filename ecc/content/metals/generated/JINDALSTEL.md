@@ -147,18 +147,37 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-07-27: JINDAL STEEL LIMITED has informed the Exchange about Credit Rating- Revision [Filing](https://nsearchives.nseindia.com/corporate/JINDALSTEL_27072026134901_stx_27072026.pdf)
-- 2026-07-01: JINDAL STEEL LIMITED has informed the Exchange about Credit Rating [Filing](https://nsearchives.nseindia.com/corporate/JINDALSTEL_01072026113759_stx-010726_signed.pdf)
+#### NSE filing · 2026-07-27
+| Field | Detail |
+|---|---|
+| Date | 2026-07-27 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/JINDALSTEL_27072026134901_stx_27072026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JINDAL STEEL LIMITED has informed the Exchange about Credit Rating- Revision |
+
+#### NSE filing · 2026-07-01
+| Field | Detail |
+|---|---|
+| Date | 2026-07-01 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/JINDALSTEL_01072026113759_stx-010726_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | JINDAL STEEL LIMITED has informed the Exchange about Credit Rating |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30228_JINDALSTEL_2025_2026_A_13298510_06082026182356.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27358_JINDALSTEL_2024_2025_A_08082025175406.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24871_JINDALSTEL_2023_2024_080820241769.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22670_JINDALSTEL_2022_2023_05082023210110_08052023220000.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_21766_JINDALSTEL_2021_2022_08092022222745.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19733_JINDALSTEL_2020_2021_08092021180603_09082021190003.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17635_JINDALSTEL_2019_2020_08092020171823_08092020180009.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15649_JINDALSTEL_2018_2019_03092019151708_03092019160005.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_30228_JINDALSTEL_2025_2026_A_13298510_06082026182356.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27358_JINDALSTEL_2024_2025_A_08082025175406.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24871_JINDALSTEL_2023_2024_080820241769.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22670_JINDALSTEL_2022_2023_05082023210110_08052023220000.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_21766_JINDALSTEL_2021_2022_08092022222745.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19733_JINDALSTEL_2020_2021_08092021180603_09082021190003.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17635_JINDALSTEL_2019_2020_08092020171823_08092020180009.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15649_JINDALSTEL_2018_2019_03092019151708_03092019160005.zip) |
 ## Peer screen
 Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 

@@ -148,18 +148,37 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-08-11: Hindustan Zinc disclosed on August 11, 2026 that CRISIL Ratings reaffirmed its ratings: Commercial Paper at Crisil A1+, Non-Convertible Debentures at Crisil AAA/Stable, Bank Facilities (Long Term) at Crisil AAA/Stable, and Bank Facilities (Short Term) at Crisil A1+. The company received the reaffirmation by email on August 10, 2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_11082026144626_SEintimationcreditrating.pdf)
-- 2026-01-31: Hindustan Zinc told BSE and NSE on January 31, 2026 that ICRA Limited reaffirmed its commercial paper rating at [ICRA]A1+ on a ₹5,000 crore rated amount. ICRA's release was dated January 30, 2026. The company also shared a link to the rating agency's detailed rationale. [Filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_31012026105913_SEintimationcreditrating.pdf)
+#### NSE filing · 2026-08-11
+| Field | Detail |
+|---|---|
+| Date | 2026-08-11 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_11082026144626_SEintimationcreditrating.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindustan Zinc disclosed on August 11, 2026 that CRISIL Ratings reaffirmed its ratings: Commercial Paper at Crisil A1+, Non-Convertible Debentures at Crisil AAA/Stable, Bank Facilities (Long Term) at Crisil AAA/Stable, and Bank Facilities (Short Term) at Crisil A1+. The company received the reaffirmation by email on August 10, 2026. |
+
+#### NSE filing · 2026-01-31
+| Field | Detail |
+|---|---|
+| Date | 2026-01-31 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDZINCNSE_31012026105913_SEintimationcreditrating.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindustan Zinc told BSE and NSE on January 31, 2026 that ICRA Limited reaffirmed its commercial paper rating at [ICRA]A1+ on a ₹5,000 crore rated amount. ICRA's release was dated January 30, 2026. The company also shared a link to the rating agency's detailed rationale. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29349_HINDZINC_2025_2026_A_20195576_05062026130301.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27230_HINDZINC_2024_2025_A_01082025181634.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25982_HINDZINC_2023_2024_0609202416439.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22538_HINDZINC_2022_2023_28072023165419_07282023170003.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20381_HINDZINC_2021_2022_15072022123933_07152022130003.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18415_HINDZINC_2020_2021_16072021125939_16072021130003.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17771_HINDZINC_2019_2020_23102020103403.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_14748_HINDZINC_2018_2019_06072019172439_06072019180009.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_29349_HINDZINC_2025_2026_A_20195576_05062026130301.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27230_HINDZINC_2024_2025_A_01082025181634.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25982_HINDZINC_2023_2024_0609202416439.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22538_HINDZINC_2022_2023_28072023165419_07282023170003.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20381_HINDZINC_2021_2022_15072022123933_07152022130003.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18415_HINDZINC_2020_2021_16072021125939_16072021130003.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17771_HINDZINC_2019_2020_23102020103403.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_14748_HINDZINC_2018_2019_06072019172439_06072019180009.zip) |
 ## Peer screen
 Zinc, copper and diversified companies covered by Artha, from NSE filings and the NSE close.
 

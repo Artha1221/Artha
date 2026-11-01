@@ -98,14 +98,24 @@ No numeric bear or bull cases are shown until a comparable operating history sup
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-07-29: Please refer the enclosed credit rating assigned to the Company. [Filing](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_29072026210438_IntimationunderRegulation30CreditRatingsigned.pdf)
+#### NSE filing · 2026-07-29
+| Field | Detail |
+|---|---|
+| Date | 2026-07-29 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_29072026210438_IntimationunderRegulation30CreditRatingsigned.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Please refer the enclosed credit rating assigned to the Company. |
 
 ### Company documents
-- [Transcript 30 Oct 2026](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_30102026185145_SE_Intimation_Transcript_signed.pdf)
-- [Presentation 27 Oct 2026](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_27102026165441_SE_Intimation_Press_release_and_investor_presentation_signed.pdf)
-- [Transcript 04 Aug 2026](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_04082026182757_IntimationofTranscriptofEarningscallsigned.pdf)
-- [Rating update 29 Jul 2026](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_29072026210438_IntimationunderRegulation30CreditRatingsigned.pdf)
-- [Presentation 29 Jul 2026](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_29072026180517_SEIntimaionIRPRsigned.pdf)
+| Document | Original source |
+|---|---|
+| Transcript 30 Oct 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_30102026185145_SE_Intimation_Transcript_signed.pdf) |
+| Presentation 27 Oct 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_27102026165441_SE_Intimation_Press_release_and_investor_presentation_signed.pdf) |
+| Transcript 04 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_04082026182757_IntimationofTranscriptofEarningscallsigned.pdf) |
+| Rating update 29 Jul 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_29072026210438_IntimationunderRegulation30CreditRatingsigned.pdf) |
+| Presentation 29 Jul 2026 | [Open original](https://nsearchives.nseindia.com/corporate/VEDANTAIRONSTEEL_29072026180517_SEIntimaionIRPRsigned.pdf) |
 ## Peer screen
 Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 

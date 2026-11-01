@@ -79,6 +79,23 @@ const CELL = { PASS: "good", OK: "good", OPEN: "bad", FAIL: "bad", PARTIAL: "war
 const NUM = /^[₹+\-−]?\(?[\d,.]+\)?\s?(%|x|cr|bps)?$/i;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+const search = $("company-q"), results = $("company-results");
+const closeSearch = () => { results.replaceChildren(); search.setAttribute("aria-expanded", "false"); };
+search.addEventListener("input", () => {
+  const q = search.value.trim().toLowerCase();
+  const hits = q ? registry.filter((r) => [r[0], r[1], r[2], r[3].replace(/_/g, " ")].some((x) => x.toLowerCase().includes(q)))
+    .sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1])).slice(0, 8) : [];
+  results.innerHTML = hits.map(([s, name, sector]) => `<li><a href="company.html?s=${encodeURIComponent(s)}"><b>${esc(name)}</b><span class="meta">${esc(s)} · ${esc(sector)}</span></a></li>`).join("");
+  search.setAttribute("aria-expanded", String(hits.length > 0));
+});
+search.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeSearch();
+  if (e.key === "ArrowDown") { e.preventDefault(); results.querySelector("a")?.focus(); }
+  if (e.key === "Enter" && results.querySelector("a")) results.querySelector("a").click();
+});
+results.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSearch(); search.focus(); } });
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".search--nav")) closeSearch(); });
+
 function decorate(el) {
   el.querySelectorAll("table").forEach((t) => {
     const wrap = document.createElement("div");

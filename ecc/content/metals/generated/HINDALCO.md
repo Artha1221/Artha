@@ -148,22 +148,77 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-16: Hindalco Industries has received a voluntary ESG rating of 68 from NSE Sustainability Ratings & Analytics Limited, a SEBI-registered rating provider. The company says it did not engage the agency; the report was prepared independently from public information. The rating and this disclosure are also being posted on the company's website. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_16102026163309_Reg30_ESG_Rating_signed.pdf)
-- 2026-09-18: Hindalco Industries disclosed that Niche Ninety Nine Capability and Certifications (OPC) Private Limited, a SEBI-registered ESG rating provider, has assigned it an ESG rating of "67". The company clarified that it did not engage the rating agency, which prepared the report independently from public-domain information. The filing is dated September 18, 2026. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_18092026144531_Reg30_ESG_Rating_signed.pdf)
-- 2026-08-03: Hindalco Industries has received a voluntary ESG rating of 64 from ESG Risk Assessments and Insights Limited, a SEBI-registered ESG rating provider, as stated in a letter dated August 3, 2026. The company clarified that it did not engage the rating agency, which prepared the report independently using public-domain information. The rating will also be posted on Hindalco's website. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_03082026153511_Reg30_ESG_Rating_signed.pdf)
-- 2026-04-09: Hindalco Industries Limited told the exchanges on April 9, 2026 that ESG Risk Assessments and Insights Limited, a SEBI-registered ESG rating provider, has assigned it an ESG rating of "69." The company says it did not engage the agency, which prepared the report independently from public-domain information. The agency notified the company by email the same day at 3:56 p.m. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_09042026174454_Reg30_ESG_Rating_signed.pdf)
-- 2025-12-10: Hindalco Industries said NSE Sustainability has assigned it an ESG rating of "69" in an independently prepared report, which the company did not commission. The company received an email from the rating agency on December 9, 2025, and the letter is dated December 10, 2025. The rating will also be posted on the company's website. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_10122025174118_Reg30_ESG_Rating_signed.pdf)
-- 2025-11-28: Hindalco Industries Limited disclosed that SES ESG Research Pvt. Ltd., a SEBI-registered ESG rating provider, has assigned the company an ESG rating of "68.4." The company says it did not engage SES, and the report was prepared independently from public-domain information. The company received an email notification from SES on November 27, 2025. [Filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_28112025141916_Reg30_SES_ESG_Rating_signed.pdf)
+#### NSE filing · 2026-10-16
+| Field | Detail |
+|---|---|
+| Date | 2026-10-16 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_16102026163309_Reg30_ESG_Rating_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindalco Industries has received a voluntary ESG rating of 68 from NSE Sustainability Ratings & Analytics Limited, a SEBI-registered rating provider. The company says it did not engage the agency; the report was prepared independently from public information. The rating and this disclosure are also being posted on the company's website. |
+
+#### NSE filing · 2026-09-18
+| Field | Detail |
+|---|---|
+| Date | 2026-09-18 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_18092026144531_Reg30_ESG_Rating_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindalco Industries disclosed that Niche Ninety Nine Capability and Certifications (OPC) Private Limited, a SEBI-registered ESG rating provider, has assigned it an ESG rating of "67". The company clarified that it did not engage the rating agency, which prepared the report independently from public-domain information. The filing is dated September 18, 2026. |
+
+#### NSE filing · 2026-08-03
+| Field | Detail |
+|---|---|
+| Date | 2026-08-03 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_03082026153511_Reg30_ESG_Rating_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindalco Industries has received a voluntary ESG rating of 64 from ESG Risk Assessments and Insights Limited, a SEBI-registered ESG rating provider, as stated in a letter dated August 3, 2026. The company clarified that it did not engage the rating agency, which prepared the report independently using public-domain information. The rating will also be posted on Hindalco's website. |
+
+#### NSE filing · 2026-04-09
+| Field | Detail |
+|---|---|
+| Date | 2026-04-09 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_09042026174454_Reg30_ESG_Rating_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindalco Industries Limited told the exchanges on April 9, 2026 that ESG Risk Assessments and Insights Limited, a SEBI-registered ESG rating provider, has assigned it an ESG rating of "69." The company says it did not engage the agency, which prepared the report independently from public-domain information. The agency notified the company by email the same day at 3:56 p.m. |
+
+#### NSE filing · 2025-12-10
+| Field | Detail |
+|---|---|
+| Date | 2025-12-10 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_10122025174118_Reg30_ESG_Rating_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindalco Industries said NSE Sustainability has assigned it an ESG rating of "69" in an independently prepared report, which the company did not commission. The company received an email from the rating agency on December 9, 2025, and the letter is dated December 10, 2025. The rating will also be posted on the company's website. |
+
+#### NSE filing · 2025-11-28
+| Field | Detail |
+|---|---|
+| Date | 2025-11-28 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/HINDALCOIND_28112025141916_Reg30_SES_ESG_Rating_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Hindalco Industries Limited disclosed that SES ESG Research Pvt. Ltd., a SEBI-registered ESG rating provider, has assigned the company an ESG rating of "68.4." The company says it did not engage SES, and the report was prepared independently from public-domain information. The company received an email notification from SES on November 27, 2025. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_29503_HINDALCO_2025_2026_A_17392633_30062026203313.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27144_HINDALCO_2024_2025_A_28072025195347.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_24716_HINDALCO_2023_2024_29072024213852.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22551_HINDALCO_2022_2023_28072023220725.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_20538_HINDALCO_2021_2022_30072022164950.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_18541_HINDALCO_2020_2021_28072021144952_28072021150003.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_16736_HINDALCO_2019_2020_14082020164436_14082020170001.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15124_HINDALCO_2018_2019_05082019153432.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_29503_HINDALCO_2025_2026_A_17392633_30062026203313.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27144_HINDALCO_2024_2025_A_28072025195347.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_24716_HINDALCO_2023_2024_29072024213852.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22551_HINDALCO_2022_2023_28072023220725.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_20538_HINDALCO_2021_2022_30072022164950.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_18541_HINDALCO_2020_2021_28072021144952_28072021150003.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_16736_HINDALCO_2019_2020_14082020164436_14082020170001.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15124_HINDALCO_2018_2019_05082019153432.zip) |
 ## Peer screen
 Aluminium companies covered by Artha, from NSE filings and the NSE close.
 

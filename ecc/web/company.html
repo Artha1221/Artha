@@ -8,13 +8,19 @@
 <link rel="stylesheet" href="style.css">
 <script src="vendor/marked.umd.js"></script>
 </head>
-<body>
+<body class="company-page">
+<a class="skip" href="#main">Skip to content</a>
 <nav><div class="wrap">
   <a class="logo" href="/" aria-label="Artha, home">Artha<span>.</span></a>
-  <div class="links"><a href="/#search">Search companies</a><span>API: coming soon</span></div>
+  <div class="search search--nav" role="search">
+    <label class="visually-hidden" for="company-q">Search companies</label>
+    <input id="company-q" type="search" placeholder="Search company or ticker" autocomplete="off" aria-controls="company-results" aria-expanded="false">
+    <ul class="results" id="company-results" aria-label="Company search results"></ul>
+  </div>
+  <div class="links"><span>API: coming soon</span></div>
 </div></nav>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <div class="head">
     <div><h1 id="name">Loading…</h1><div class="sub" id="sub"></div></div>
     <div class="price" id="price"></div>

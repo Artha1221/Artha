@@ -147,18 +147,37 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-07: SAIL's credit rating agency CareEdge has revised the outlook on its long-term bank facilities of ₹14,850 crore to Positive from Stable, while reaffirming the CARE AA rating. Short-term bank facilities of ₹48,250 crore and commercial paper of ₹8,000 crore were reaffirmed at CARE A1+, and the bonds rating was withdrawn. The letter is dated 7 October 2026. [Filing](https://nsearchives.nseindia.com/corporate/SAIL_07102026164807_crrat.pdf)
-- 2026-09-03: On 3 September 2026, SAIL disclosed that India Ratings upgraded its ₹22,000 crore bank loan facilities, ₹1,000 crore public deposits and issuer rating to IND AA+/Stable. Its ₹8,000 crore commercial paper was affirmed at IND A1+, and a ₹14 crore bond was withdrawn after being paid in full. [Filing](https://nsearchives.nseindia.com/corporate/SAIL_03092026212058_cr.pdf)
+#### NSE filing · 2026-10-07
+| Field | Detail |
+|---|---|
+| Date | 2026-10-07 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/SAIL_07102026164807_crrat.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | SAIL's credit rating agency CareEdge has revised the outlook on its long-term bank facilities of ₹14,850 crore to Positive from Stable, while reaffirming the CARE AA rating. Short-term bank facilities of ₹48,250 crore and commercial paper of ₹8,000 crore were reaffirmed at CARE A1+, and the bonds rating was withdrawn. The letter is dated 7 October 2026. |
+
+#### NSE filing · 2026-09-03
+| Field | Detail |
+|---|---|
+| Date | 2026-09-03 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/SAIL_03092026212058_cr.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | On 3 September 2026, SAIL disclosed that India Ratings upgraded its ₹22,000 crore bank loan facilities, ₹1,000 crore public deposits and issuer rating to IND AA+/Stable. Its ₹8,000 crore commercial paper was affirmed at IND A1+, and a ₹14 crore bond was withdrawn after being paid in full. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30999_SAIL_2025_2026_A_11180123_01092026165801.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27649_SAIL_2024_2025_A_10027679_25082025170645.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25706_SAIL_2023_2024_04092024182018.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_23572_SAIL_2022_2023_05092023201351_09052023210000.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_21545_SAIL_2021_2022_06092022203456_09062022210010.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19516_SAIL_2020_2021_06092021183649_09062021190029.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17995_SAIL_2019_2020_09122020131859_09122020140007.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15105_SAIL_2018_2019_02082019185742_02082019190009.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_30999_SAIL_2025_2026_A_11180123_01092026165801.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27649_SAIL_2024_2025_A_10027679_25082025170645.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25706_SAIL_2023_2024_04092024182018.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_23572_SAIL_2022_2023_05092023201351_09052023210000.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_21545_SAIL_2021_2022_06092022203456_09062022210010.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19516_SAIL_2020_2021_06092021183649_09062021190029.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17995_SAIL_2019_2020_09122020131859_09122020140007.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15105_SAIL_2018_2019_02082019185742_02082019190009.zip) |
 ## Peer screen
 Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 

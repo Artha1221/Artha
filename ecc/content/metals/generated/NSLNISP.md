@@ -101,17 +101,27 @@ No numeric bear or bull cases are shown until a comparable operating history sup
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-08-21: NMDC Steel Limited has informed the Exchange about Credit Rating- Revision [Filing](https://nsearchives.nseindia.com/corporate/NSLNISP_21082026120306_NSL_CreditRating_21082026.pdf)
+#### NSE filing · 2026-08-21
+| Field | Detail |
+|---|---|
+| Date | 2026-08-21 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/NSLNISP_21082026120306_NSL_CreditRating_21082026.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | NMDC Steel Limited has informed the Exchange about Credit Rating- Revision |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_31650_NSLNISP_2025_2026_A_18095350_06092026191835.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27318_NSLNISP_2024_2025_A_06082025235152.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25498_NSLNISP_2023_2024_02092024231051.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_22752_NSLNISP_2022_2023_14082023201053_08142023210000.zip)
-- [Rating update 21 Aug 2026](https://nsearchives.nseindia.com/corporate/NSLNISP_21082026120306_NSL_CreditRating_21082026.pdf)
-- [Rating update 28 Jan 2025](https://nsearchives.nseindia.com/corporate/NMDCSTEEL_28012025160517_NSLcreditratings.pdf)
-- [Rating update 27 Dec 2024](https://nsearchives.nseindia.com/corporate/NMDCSTEEL_27122024123813_NSLcreditrating27122024.pdf)
-- [Rating update 06 Jun 2024](https://nsearchives.nseindia.com/corporate/NSLNISP_06062024165754_CreditRatingNSL060624.pdf)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_31650_NSLNISP_2025_2026_A_18095350_06092026191835.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27318_NSLNISP_2024_2025_A_06082025235152.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25498_NSLNISP_2023_2024_02092024231051.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_22752_NSLNISP_2022_2023_14082023201053_08142023210000.zip) |
+| Rating update 21 Aug 2026 | [Open original](https://nsearchives.nseindia.com/corporate/NSLNISP_21082026120306_NSL_CreditRating_21082026.pdf) |
+| Rating update 28 Jan 2025 | [Open original](https://nsearchives.nseindia.com/corporate/NMDCSTEEL_28012025160517_NSLcreditratings.pdf) |
+| Rating update 27 Dec 2024 | [Open original](https://nsearchives.nseindia.com/corporate/NMDCSTEEL_27122024123813_NSLcreditrating27122024.pdf) |
+| Rating update 06 Jun 2024 | [Open original](https://nsearchives.nseindia.com/corporate/NSLNISP_06062024165754_CreditRatingNSL060624.pdf) |
 ## Peer screen
 Integrated steel companies covered by Artha, from NSE filings and the NSE close.
 

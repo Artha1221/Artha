@@ -147,17 +147,27 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-09-18: Gujarat Mineral Development Corporation's bank facilities were reviewed by CARE Edge Ratings, which reaffirmed the long-term/short-term rating at CARE AA+; Stable / CARE A1+ on ₹3,975.00 crore, down from ₹3,995.00 crore. The short-term facilities were reaffirmed at CARE A1+ and increased to ₹25.00 crore from ₹5.00 crore. The letter is dated September 17, 2026. [Filing](https://nsearchives.nseindia.com/corporate/GMDCLTD_18092026151210_stock_exchange_care_rating.pdf)
+#### NSE filing · 2026-09-18
+| Field | Detail |
+|---|---|
+| Date | 2026-09-18 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/GMDCLTD_18092026151210_stock_exchange_care_rating.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Gujarat Mineral Development Corporation's bank facilities were reviewed by CARE Edge Ratings, which reaffirmed the long-term/short-term rating at CARE AA+; Stable / CARE A1+ on ₹3,975.00 crore, down from ₹3,995.00 crore. The short-term facilities were reaffirmed at CARE A1+ and increased to ₹25.00 crore from ₹5.00 crore. The letter is dated September 17, 2026. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_31488_GMDCLTD_2025_2026_A_11905708_05092026131813.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_27993_GMDCLTD_2024_2025_A_13091213_31082025202711.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25632_GMDCLTD_2023_2024_0309202422830.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_23858_GMDCLTD_2022_2023_08092023184419_09082023190000.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_21746_GMDCLTD_2021_2022_08092022202041_09082022210011.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19818_GMDCLTD_2020_2021_02112021153236_11022021160003.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17956_GMDCLTD_2019_2020_07122020181652_07122020190009.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15796_GMDCLTD_2018_2019_05092019163254_05092019170006.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_31488_GMDCLTD_2025_2026_A_11905708_05092026131813.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_27993_GMDCLTD_2024_2025_A_13091213_31082025202711.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25632_GMDCLTD_2023_2024_0309202422830.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_23858_GMDCLTD_2022_2023_08092023184419_09082023190000.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_21746_GMDCLTD_2021_2022_08092022202041_09082022210011.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19818_GMDCLTD_2020_2021_02112021153236_11022021160003.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17956_GMDCLTD_2019_2020_07122020181652_07122020190009.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15796_GMDCLTD_2018_2019_05092019163254_05092019170006.zip) |
 ## Peer screen
 Iron ore and minerals companies covered by Artha, from NSE filings and the NSE close.
 

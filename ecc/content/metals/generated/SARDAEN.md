@@ -147,19 +147,47 @@ Bear and bull cases move the mid-cycle margin by 25% either way and starting gro
 Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%.
 ## Research
 ### Credit rating actions filed with NSE
-- 2026-10-07: Sarda Energy & Minerals Ltd. (NSE: SARDAEN, BSE: 504614) reports that CRISIL has upgraded the long-term rating on its bank facilities from CRISIL AA-/Positive to CRISIL AA/Stable, while the short-term rating of CRISIL A1+ has been re-affirmed. The total bank facilities rated remain unchanged at ₹2,845.50 crore. [Filing](https://nsearchives.nseindia.com/corporate/SARDAEN_07102026131255_SEML.pdf)
-- 2026-09-04: Sarda Energy & Minerals Ltd has been assigned an IND A1+ credit rating by India Ratings & Research Pvt. Ltd. for its commercial paper, with up to 365 days maturity and an issue size of ₹1,000 million. The company informed BSE and NSE in a letter dated 4th September 2026. [Filing](https://nsearchives.nseindia.com/corporate/SARDAEN_04092026181110_SEML.pdf)
-- 2025-11-12: Sarda Energy & Minerals Ltd. reported that CRISIL has re-affirmed the ratings on its bank facilities, totalling ₹2,845.50 crore, in a letter dated 12 November 2025. The long-term rating stays at CRISIL AA-, but its outlook has been revised from Stable to Positive. The short-term rating remains CRISIL A1+. [Filing](https://nsearchives.nseindia.com/corporate/SARDAEN_12112025102454_SEML.pdf)
+#### NSE filing · 2026-10-07
+| Field | Detail |
+|---|---|
+| Date | 2026-10-07 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/SARDAEN_07102026131255_SEML.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Sarda Energy & Minerals Ltd. (NSE: SARDAEN, BSE: 504614) reports that CRISIL has upgraded the long-term rating on its bank facilities from CRISIL AA-/Positive to CRISIL AA/Stable, while the short-term rating of CRISIL A1+ has been re-affirmed. The total bank facilities rated remain unchanged at ₹2,845.50 crore. |
+
+#### NSE filing · 2026-09-04
+| Field | Detail |
+|---|---|
+| Date | 2026-09-04 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/SARDAEN_04092026181110_SEML.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Sarda Energy & Minerals Ltd has been assigned an IND A1+ credit rating by India Ratings & Research Pvt. Ltd. for its commercial paper, with up to 365 days maturity and an issue size of ₹1,000 million. The company informed BSE and NSE in a letter dated 4th September 2026. |
+
+#### NSE filing · 2025-11-12
+| Field | Detail |
+|---|---|
+| Date | 2025-11-12 |
+| Original source | [Open filing](https://nsearchives.nseindia.com/corporate/SARDAEN_12112025102454_SEML.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | Sarda Energy & Minerals Ltd. reported that CRISIL has re-affirmed the ratings on its bank facilities, totalling ₹2,845.50 crore, in a letter dated 12 November 2025. The long-term rating stays at CRISIL AA-, but its outlook has been revised from Stable to Positive. The short-term rating remains CRISIL A1+. |
 
 ### Company documents
-- [Annual Report 2026](https://nsearchives.nseindia.com/annual_reports/AR_30896_SARDAEN_2025_2026_A_9918806_31082026172653.pdf)
-- [Annual Report 2025](https://nsearchives.nseindia.com/annual_reports/AR_28052_SARDAEN_2024_2025_A_4691306_01092025170519.pdf)
-- [Annual Report 2024](https://nsearchives.nseindia.com/annual_reports/AR_25472_SARDAEN_2023_2024_02092024195359.pdf)
-- [Annual Report 2023](https://nsearchives.nseindia.com/annual_reports/AR_23429_SARDAEN_2022_2023_04092023190958_09042023200020.zip)
-- [Annual Report 2022](https://nsearchives.nseindia.com/annual_reports/AR_21127_SARDAEN_2021_2022_02092022185819_09022022190015.zip)
-- [Annual Report 2021](https://nsearchives.nseindia.com/annual_reports/AR_19031_SARDAEN_2020_2021_30082021174603_08302021180002.zip)
-- [Annual Report 2020](https://nsearchives.nseindia.com/annual_reports/AR_17024_SARDAEN_2019_2020_31082020172724_31082020180004.zip)
-- [Annual Report 2019](https://nsearchives.nseindia.com/annual_reports/AR_15346_SARDAEN_2018_2019_24082019114837_24082019120003.zip)
+| Document | Original source |
+|---|---|
+| Annual Report 2026 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_30896_SARDAEN_2025_2026_A_9918806_31082026172653.pdf) |
+| Annual Report 2025 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_28052_SARDAEN_2024_2025_A_4691306_01092025170519.pdf) |
+| Annual Report 2024 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_25472_SARDAEN_2023_2024_02092024195359.pdf) |
+| Annual Report 2023 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_23429_SARDAEN_2022_2023_04092023190958_09042023200020.zip) |
+| Annual Report 2022 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_21127_SARDAEN_2021_2022_02092022185819_09022022190015.zip) |
+| Annual Report 2021 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_19031_SARDAEN_2020_2021_30082021174603_08302021180002.zip) |
+| Annual Report 2020 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_17024_SARDAEN_2019_2020_31082020172724_31082020180004.zip) |
+| Annual Report 2019 | [Open original](https://nsearchives.nseindia.com/annual_reports/AR_15346_SARDAEN_2018_2019_24082019114837_24082019120003.zip) |
 ## Peer screen
 Iron ore and minerals companies covered by Artha, from NSE filings and the NSE close.
 

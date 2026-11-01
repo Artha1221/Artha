@@ -232,9 +232,16 @@ def finish(out, symbol, s, c):
             "Each figure is recomputed from the NSE XBRL filings every time this view is built. OPEN marks a figure that does not agree within 1%."]
     rating = [x for x in json.loads((NEWS / f"{symbol}.json").read_text(encoding="utf-8")) if x["group"] == "Ratings"][:6]
     docs = c["documents"][:8]
-    out += ["## Research", "### Credit rating actions filed with NSE",
-            *([f"- {x['date'][:10]}: {x.get('summary') or x['text']} [Filing]({x['pdf']})" for x in rating] or ["- No rating action filed in the last 12 months."]),
-            "", "### Company documents", *[f"- [{d['label']}]({d['url']})" for d in docs]]
+    out += ["## Research", "### Credit rating actions filed with NSE"]
+    if rating:
+        for x in rating:
+            out += [f"#### NSE filing · {x['date'][:10]}", md([["Field", "Detail"], ["Date", x["date"][:10]],
+                        ["Original source", f"[Open filing]({x['pdf']})"]]),
+                    "", md([["Summary", "Detail"], ["Credit rating action", x.get("summary") or x["text"]]]), ""]
+    else:
+        out += ["No rating action filed in the last 12 months."]
+    out += ["### Company documents", md([["Document", "Original source"],
+                                          *[[d["label"], f"[Open original]({d['url']})"] for d in docs]])]
     return "\n".join(out) + "\n"
 
 
