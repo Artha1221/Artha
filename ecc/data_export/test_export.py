@@ -20,6 +20,13 @@ class ExportTest(unittest.TestCase):
                     self.assertNotIn(f"### {other}", s["markdown"], symbol)
                     self.assertNotIn(f"— {other}:**", s["markdown"], symbol)
 
+    def test_observations_open_with_company_context(self):
+        for symbol, name in {"HDFCBANK": "HDFC Bank", "BSOFT": "Birlasoft", "ZENSARTECH": "Zensar Technologies",
+                             "ECLERX": "eClerx"}.items():
+            text = next(s["markdown"] for s in V[symbol] if s["name"] == "Observations")
+            self.assertIn(f"{name} ", text.split("| Point |", 1)[0], symbol)
+            self.assertNotIn("Each point is explained in plain language", text, symbol)
+
     def test_no_internal_progress_notes_on_public_site(self):
         for symbol, secs in V.items():
             self.assertNotIn("Gate", [s["name"] for s in secs], symbol)

@@ -2,9 +2,9 @@
 
 ## Observations
 
-Each point is explained in plain language. The **Sector context** column says whether the number is actually special for this kind of business. Example: low debt is normal for IT services firms because they need little machinery or factory capital. A construction or power company normally carries far more debt, and that is not a red flag for them. Ratios are computed from the companies' NSE-filed results at the official NSE close on 30 Oct 2026; client and geography data are from company filings (see the Business mix tab).
-
 ### Birlasoft (BSOFT)
+
+Birlasoft, part of the CK Birla Group, provides enterprise IT, ERP, cloud and digital transformation services. Its Americas exposure and large-client concentration make deal conversion and cash collection central to this view.
 
 | Point | Pro / Con | The number | What it means (plain English) | Sector context |
 |---|---|---|---|---|
@@ -20,6 +20,8 @@ Each point is explained in plain language. The **Sector context** column says wh
 
 ### Zensar Technologies (ZENSARTECH)
 
+Zensar Technologies, part of the RPG Group, provides application, cloud, infrastructure and experience services. Banking is its largest industry exposure; these observations track whether its order book becomes revenue without further margin pressure.
+
 | Point | Pro / Con | The number | What it means (plain English) | Sector context |
 |---|---|---|---|---|
 | Low P/E with decent profit growth | Pro | P/E 15.5; 3-yr profit CAGR 33% | You pay about ₹15.5 per ₹1 of yearly profit, even though profit has grown fast over three years. | Much of that profit growth came from margins recovering after a weak FY23, not from sales. Sales grew only 5% a year over three years, so the market is not paying for it to repeat. |
@@ -32,6 +34,8 @@ Each point is explained in plain language. The **Sector context** column says wh
 | Stock has fallen sharply | Context | 1-yr price −33% | The market has already priced in a lot of bad news. That can be an opportunity if growth returns, or a warning if it does not. | The whole mid-cap IT pack fell on AI-disruption fears and US policy risk (see News). |
 
 ### eClerx (ECLERX)
+
+eClerx provides knowledge and business process operations for financial services, communications, retail and media clients. Its strong returns and growth sit alongside reliance on a small group of large customers.
 
 | Point | Pro / Con | The number | What it means (plain English) | Sector context |
 |---|---|---|---|---|

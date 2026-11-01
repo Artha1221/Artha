@@ -2,7 +2,7 @@
 
 ## Observations
 
-Each point is explained in plain language. The **Sector context** column says whether the number is actually special for a bank. Example: a debt-to-equity ratio tells you little about a bank, because deposits are counted as borrowed money. A bank's health shows up in its deposit mix, margins, bad loans and capital instead. Ratios are computed from HDFC Bank's audited statements and investor decks (Ratios, Asset quality and Valuation tabs). Price is the official NSE close on 30 Oct 2026; P/E uses the last four quarters' EPS from the bank's NSE-filed results. Bank-wide comparisons are approximate and marked as such.
+HDFC Bank is a large private sector lender with a broad deposit and loan franchise. Its 2023 merger with HDFC Ltd added a large mortgage book; the observations below focus on funding costs, loan quality and whether returns can recover.
 
 ### HDFC Bank (HDFCBANK)
 

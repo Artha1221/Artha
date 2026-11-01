@@ -149,25 +149,6 @@ const LABEL = { PRIVATE_BANK: "Private banks", PSU_BANK: "Public sector banks", 
   DIVERSIFIED_RESOURCES: "Diversified resources", METAL_PRODUCTS: "Metal recycling and products", NBFC_HFC: "NBFCs and housing finance" };
 const SUB = await fetch("data/subtypes.json").then((r) => r.json()).catch(() => ({}));
 const label = (st) => LABEL[st] ?? SUB[st] ?? st.charAt(0) + st.slice(1).replace(/_/g, " ").toLowerCase();
-const DESC = {
-  HDFCBANK: "Deposit mix, margins, bad-loan roll-forward, dividend and residual-income valuation, five scenarios, 108 reconciliation checks.",
-  BSOFT: "Statements, peer screen, cash-flow forecast, valuation sensitivity, business mix, prospects and risks.",
-  ZENSARTECH: "Constant-currency growth, order book, cash conversion, valuation sensitivity.",
-  ECLERX: "Returns on capital, growth against peers, what the price already assumes.",
-  TATASTEEL: "Profit per tonne, the steel spread, India against Europe, valuation and scenarios.",
-  JSWSTEEL: "Utilisation, profit per tonne, plant efficiency and carbon intensity.",
-  SAIL: "Profit per tonne recovering, coke rate and furnace efficiency.",
-  HINDALCO: "Smelting profit per tonne, Novelis' rolling margin, debt.",
-  VAML: "Hot-metal cost per tonne against the LME price, integration, volumes.",
-  NMDC: "The government's 45% take, realisation per tonne, volumes.",
-  GMDCLTD: "Profit with and without one-offs, dividends to the state.",
-  LLOYDSME: "Growth, slurry-pipeline logistics, expansion plans.",
-  SARDAEN: "Power's 70% share of profit, captive mines.",
-  HINDZINC: "Zinc cost per tonne, silver's 45% share of profit, mine life.",
-  HINDCOPPER: "Mines, leases and grades, LME-linked pricing, cost per tonne.",
-  VEDL: "Holding structure, debt, the demerger's effect on the numbers.",
-  GRAVITA: "Hedged margins, battery-recycling rules, overseas mix.",
-  JAINREC: "Profit per tonne by metal: copper, lead and aluminium." };
 const groupBy = (rows, k) => rows.reduce((m, r) => m.set(r[k], [...(m.get(r[k]) ?? []), r]), new Map());
 const status = (done, total) => (done === total ? FULL : SAMPLE);
 const statusClass = (done, total) => (done === total ? "status--full" : "status--sample");
@@ -183,7 +164,7 @@ document.getElementById("sectors").innerHTML = sectors.filter((x) => x.done).sor
       <span class="meter" aria-hidden="true"><i style="--k:${(done / rows.length).toFixed(3)}"></i></span></summary>
     ${covered.map(({ st, rs, d }) => `<details class="subsector" open>
       <summary class="subsector__head"><span class="subsector__title">${label(st)}</span><span class="measured">${d} of ${rs.length}</span><span class="status ${statusClass(d, rs.length)}">${status(d, rs.length)}</span></summary>
-      <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="company.html?s=${s}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><p>${DESC[s] ?? ""}</p><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>
+      <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="company.html?s=${s}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>
     </details>`).join("")}
     ${rest.length ? `<p class="sector__rest"><span>Also in ${name}:</span> ${rest.map(({ st, rs }) => `${label(st)} <span class="measured">(${rs.length})</span>`).join(", ")}. <span class="status status--soon">${SOON}</span></p>` : ""}
   </details>`;
