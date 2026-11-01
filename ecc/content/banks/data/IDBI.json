@@ -1,0 +1,11 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "IDBI Bank press release on Q2 FY27 results", "date": "2026-10-17", "url": "https://nsearchives.nseindia.com/corporate/MANESHJ_17102026145022_SE_PressRelase_Results_17102026.pdf"},
+ "deposits": 355684, "casa": 155877, "casa_pct": 43.82, "cost_of_deposits_pct": 4.55,
+ "gnpa_pct": 2.12, "nnpa_pct": 0.17, "pcr_incl_two_pct": 99.24,
+ "tier1_pct": 26.55, "car_pct": 27.10, "nim_pct": 4.11, "roa_pct": 1.83, "pat": 2205,
+ "pages": {"deposits": 3, "asset_quality": 3, "capital": 4, "margins": 3},
+ "gaps": ["IDBI Bank filed no investor presentation for Q2 FY27; its press release gives only the corporate-to-retail split of gross advances (31:69), not a product loan mix or the NPA roll-forward."],
+ "notes": ["Q2 FY26 profit included a one-off ₹1,699 crore gain on selling its NSDL stake; excluding it, Q2 FY27 profit grew 14% YoY.",
+           "Strategic sale: on 14 Oct 2026 the Cabinet Committee on Economic Affairs approved Fairfax Financial (through 10955230 Canada Inc.) as buyer of 60.72% of IDBI Bank (30.48% from the government, 30.24% from LIC) for ₹52,878 crore, or ₹81 a share. The government keeps 15% and LIC 19%. RBI's fit-and-proper review of the buyer is still to come (Ministry of Finance release, filed with NSE on 14 Oct 2026)."]
+}

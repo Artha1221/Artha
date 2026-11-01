@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Unnati Lohia",
+  "title": "UCO Bank: Rating reaffirmed (Rs.10000 Crore Certificate of Deposits Crisil A1+)",
+  "date": "2026-08-14",
+  "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/UCOBank_August%2014_%202026_RR_398644.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs improved to 2.17% at March 31, 2026 and 2.08% at June 30, 2026, from 2.69% a year earlier. Net NPAs fell to 0.25% from 0.50%. Provision cover was 88.1%, and standard restructured advances were 0.49%.",
+   "Loan growth": "Total business (advances plus deposits) grew 14.95% to ₹5,90,314 crore at March 31, 2026, and reached ₹6,05,083 crore at June 30, 2026, growing 10.01% annualised year to date.",
+   "Deposit growth and CASA": "Deposits rose 11.6% year on year to ₹3,27,563 crore at March 31, 2026, and ₹3,32,315 crore at June 30, 2026. CASA share was 34.95% at June 30, 2026, versus 35.95% in March.",
+   "Margins and funding cost": "Net interest margin was 2.69% in fiscal 2026 (2.82% for the June 2026 quarter) against 2.81% in fiscal 2025. Cost of deposits improved to 4.72% from 4.85%.",
+   "Profitability": "Net profit rose to ₹2,767 crore from ₹2,445 crore. RoA was 0.73% in fiscal 2026 and 0.66% annualised for Q1 fiscal 2027. Credit costs fell to 0.54% from 0.64%.",
+   "Capital": "Tier 1 and overall CRAR were 16.59% and 18.61% at March 31, 2026, rising to 17.44% and 19.03% at June 30, 2026. GoI infused ₹22,645 crore over fiscals 2016-2025.",
+   "Overall view": "Short-term rating reaffirmed at Crisil A1+. It rests on expected strong GoI support and a moderate resource profile, partly offset by average but improving asset quality and earnings."
+  },
+  "thesis": "Crisil rates the bank Crisil A1+ because of the strong government support it expects and a stable deposit franchise, despite only average asset quality and profitability.",
+  "assumptions": "Government support continues both ongoing and in distress, the bank keeps its resource profile, and it holds asset quality at controlled levels while steadily improving profitability as business scales.",
+  "catalysts": "No upgrade path at the highest short-term rating; the release lists no upgrade factors.",
+  "risks": "Material fall in GoI shareholding or expected support; capital adequacy dropping below regulatory minimums (tier I 9.5%, overall CAR 11.5%); continued losses and sustained asset quality deterioration.",
+  "changed": "No change. Crisil A1+ on the ₹10,000 crore certificate of deposits is reaffirmed, unchanged from the August 2025, August 2024 and August 2023 ratings.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-08-14"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "UCO Bank: Ratings reaffirmed (Tier II bonds ₹500.00 crore CARE AA; Stable)",
+  "date": "2026-01-12",
+  "url": "https://www.careratings.com/upload/CompanyFiles/PR/202601120149_UCO_Bank.pdf",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA was 2.56% and net NPA 0.43% as on September 30, 2025, against 2.69% and 0.50% at March 31, 2025. Provision coverage was 83.68%. Further improvement is expected in the medium term.",
+   "Loan growth": "Gross advances rose ~18% in FY25 and ~17% in H1FY26 to ₹2,30,702 crore. Retail, agriculture and MSME made up 58% of advances as on September 30, 2025.",
+   "Deposit growth and CASA": "Deposits grew ~12% in FY25 and ~11% y-o-y in H1FY26. CASA was 35.83% of deposits at March 31, 2025, below peers, and raising low-cost deposits stays challenging.",
+   "Margins and funding cost": "NIM rose from 2.69% in FY24 to 2.89% in FY25 but eased to 2.70% in H1FY26 as yields fell faster than funding costs. Some further pressure is expected in FY26 after rate cuts.",
+   "Profitability": "PAT was ₹2,445 crore in FY25 against ₹1,654 crore in FY24, with ROTA of 0.73%. ROTA was 0.67% in H1FY26 against 0.71% a year earlier.",
+   "Capital": "Capital adequacy was 18.49% and CET I 16.03% at March 31, 2025, helped by a ₹2,000 crore QIP. CAR was 17.89% at H1FY26. Board approval exists to raise up to ₹2,700 crore more equity.",
+   "Overall view": "Tier II bonds are rated CARE AA with a Stable outlook, resting on majority Government of India ownership and support, comfortable capital and a diversified loan book, offset by moderate profitability, low CASA and smaller size."
+  },
+  "thesis": "CARE rates UCO Bank at AA because of strong Government of India ownership and support, comfortable capital and a diversified book, balanced against moderate earnings, low CASA share and regional concentration.",
+  "assumptions": "Steady business growth, comfortable capitalisation and controlled asset quality, with Government support continuing. NIM pressure in FY26 is expected to be absorbed by lower credit costs and stable operating expenses.",
+  "catalysts": "Sustained improvement in profitability with healthy scale-up in operations while keeping comfortable capitalisation levels.",
+  "risks": "Material dilution in Government shareholding or support; net NPA staying above 5%; ROTA staying below 0.3%; or capital cushion over regulatory minimum staying below 1%, all on a sustained basis.",
+  "changed": "Rating reaffirmed at CARE AA; Stable, unchanged from January 14, 2025. Rated Tier II bonds amount is ₹500.00 crore, including ₹400.00 crore proposed. Upgraded from CARE AA-; Positive in 2024.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-01-12"
+ }
+]

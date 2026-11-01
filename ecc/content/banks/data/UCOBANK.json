@@ -1,0 +1,8 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "UCO Bank results for Q2 FY27 (NSE filing)", "date": "2026-10-15", "url": "https://nsearchives.nseindia.com/corporate/UCOBANK_15102026131612_NSEFRSEpt.pdf"},
+ "gnpa_pct": 1.96, "nnpa_pct": 0.18, "cet1_pct": 17.06, "tier1_pct": 17.27, "car_pct": 18.85, "govt_pct": 90.95,
+ "pages": {"capital": 2, "asset_quality": 2},
+ "gaps": ["UCO Bank filed no investor presentation or press release for Q2 FY27, and its results do not show CASA, the loan mix or the NPA roll-forward, so those tables are not shown. The Q1 FY27 press release (22 Jul 2026) gave CASA of 36.94% and gross advances of ₹2,72,768 crore at 30 Jun 2026."],
+ "notes": ["Tier 1 is CET1 17.06% plus AT1 0.21%, from the analytical ratios in the results."]
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Rushabh Gada",
+  "title": "State Bank of India: 'Crisil AA+/Stable' assigned to Tier I Bonds (Under Basel III) (Rs.5000 Crore Tier I Bonds: Crisil AA+/Stable assigned; other ratings reaffirmed)",
+  "date": "2026-07-24",
+  "url": "https://nsearchives.nseindia.com/corporate/SBIN1_24072026195024_SE_disclosure_RATINGS_24072026dsc.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to State Bank of India's NSE filing of 2026-07-24)",
+  "summary": {
+   "NPAs and asset quality": "Standalone GNPAs improved to 1.49% as on March 31, 2026 from 1.82% a year earlier, helped by lower slippages, higher recoveries and write-offs. SMA 1 and SMA 2 accounts were 0.07% of standard advances versus 0.08%.",
+   "Loan growth": "Consolidated net advances rose to ₹49,78,013 crore as on March 31, 2026 from ₹42,50,831 crore a year earlier. The bank holds ~20% of domestic advances.",
+   "Deposit growth and CASA": "Consolidated deposits rose to ₹60,43,097 crore from ₹54,39,898 crore. CASA was ~39.5% of deposits excluding foreign deposits, after staying above 40% in earlier years.",
+   "Margins and funding cost": "The high CASA share keeps funding competitive, with domestic cost of deposits at 5.04% in Q4FY26.",
+   "Profitability": "Standalone PAT was ₹80,032 crore in fiscal 2026 (consolidated ₹83,299 crore), with standalone ROA of 1.12%. Credit costs fell to 0.25% of average assets from 1.04% in fiscal 2021.",
+   "Capital": "Tier-I and overall CAR were 13.3% and 15.4% as on March 31, 2026, up from 12.1% and 14.3%. A ₹25,000 crore QIP in July 2025 added capital. GoI holds 55.03%.",
+   "Overall view": "Crisil AA+/Stable on Tier I bonds and Crisil AAA/Stable on other long-term debt. The ratings rest on SBI's dominant market position, strong resources, adequate capital and strong expected GoI support. Tier I bonds sit one notch lower."
+  },
+  "thesis": "Crisil rates SBI at the top of the scale for senior and Tier II debt because of its dominant franchise, strong deposits, adequate capital and strong expected GoI support, with Tier I bonds notched down one level for their loss-absorption features.",
+  "assumptions": "SBI group keeps its dominant position in Indian financial services and strong resource profile over the medium term, and GoI's majority ownership brings continued need-based support.",
+  "catalysts": "No upgrade factors are listed; the Stable outlook assumes the group's market position, resources and GoI support continue.",
+  "risks": "A material change in expected GoI support, or a significant and continuous rise in delinquencies, with GNPAs crossing 10%, leading to weaker profitability.",
+  "changed": "A new ₹5,000 crore Tier I Bond programme was assigned Crisil AA+/Stable. All other ratings were reaffirmed with the outlook unchanged. Rated Tier I bonds rise to ₹50,974 crore from ₹45,974 crore.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-24"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "State Bank of India: Ratings reaffirmed, Tier-I bonds assigned (Tier-I Bonds ₹5,000.00 crore: CARE AA+; Stable)",
+  "date": "2026-07-24",
+  "url": "https://nsearchives.nseindia.com/corporate/SBIN1_24072026195024_SE_disclosure_RATINGS_24072026dsc.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to State Bank of India's NSE filing of 2026-07-24)",
+  "summary": {
+   "NPAs and asset quality": "GNPA and NNPA improved to 1.49% and 0.39% as on March 31, 2026 from 1.82% and 0.47%. The slippage ratio was 0.57% in FY26 and provision coverage was 74.36%. Asset quality remains a key monitorable.",
+   "Loan growth": "Gross advances grew 16.9% y-o-y in FY26 to ₹4,932,627 crore. Agriculture grew ~19.68%, MSME ~20.99% and overseas 20.01%. The agency expects growth above the industry.",
+   "Deposit growth and CASA": "Total deposits grew 11.03% to ₹5,975,642 crore as on March 31, 2026. CASA share slipped to 37.85% from 38.72% as depositors moved to term deposits.",
+   "Margins and funding cost": "NIM fell 18 bps to 2.43% in FY26 from 2.61%, as yield on advances dropped to 7.74% from 8.41%. Cost of deposits eased to 4.87% from 5.00%. A margin recovery is expected.",
+   "Profitability": "Net profit rose to ₹80,032 crore from ₹70,901 crore, with ROTA of 1.12%. PPOP grew 7.1% to ₹1,18,422 crore. Credit cost was 0.25% and is expected to stay below 0.5%.",
+   "Capital": "Standalone CAR was 15.40% and CET I ratio 12.29% as on March 31, 2026, against minimum requirements of 12.10% and 8.6%. A ₹25,000 crore QIP in July 2025 added capital.",
+   "Overall view": "CARE AAA; Stable on infrastructure and Tier-II bonds, and CARE AA+; Stable on Tier-I bonds. The ratings rest on GoI ownership and support, systemic importance, a strong franchise, improved asset quality and adequate capital."
+  },
+  "thesis": "CARE rates SBI AAA (AA+ for Tier-I) because of its GoI backing, systemic importance, dominant franchise, improving asset quality and earnings, and adequate capital.",
+  "assumptions": "Steady growth in advances and deposits, healthy profitability, stable asset quality and comfortable capitalisation in the near to medium term, with NIM recovery in FY27 and continued GoI support.",
+  "catalysts": "Not applicable; no positive rating factors are listed.",
+  "risks": "Reduced government support, with ownership falling below 51%, or worse asset quality, with net NPAs above 15% of net worth on a sustained basis.",
+  "changed": "A new ₹5,000 crore Tier-I bond was assigned CARE AA+; Stable. Other ratings were reaffirmed with a Stable outlook, and two matured Tier-II bonds were withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-24"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Pvt. Ltd.",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ankit Jain; Karan Gupta",
+  "title": "India Ratings Assigns State Bank of India's Additional Tier II Bonds 'IND AAA'/Stable; Affirms Existing Ratings (Basel III Tier II bonds INR75 billion assigned IND AAA/Stable; long-term issuer rating affirmed IND AAA/Stable)",
+  "date": "2026-03-05",
+  "url": "https://nsearchives.nseindia.com/corporate/SBIN1_06032026152702_SE_disclosure_dsc.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to State Bank of India's NSE filing of 2026-03-06)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 1.57% in 9MFY26 (FY25: 1.82%) and net NPAs to 0.39% (0.47%). Provision cover rose to 75.54%. Gross slippages stayed within 0.54% of net advances; retail GNPAs were 2.23%.",
+   "Loan growth": "SBI expects 12%-14% yoy credit growth in FY26, driven mainly by stronger retail loan demand after recent interest rate cuts and tax reliefs.",
+   "Deposit growth and CASA": "CASA was 39.13% at 9MFYE26 (FYE25: 39.97%). Current account deposits rose 10.32% yoy and savings deposits 8.63% at end-December 2025. Top 20 depositors are a small share of deposits.",
+   "Margins and funding cost": "NIM dropped to 2.95% in 9MFY26 (9MFY25: 3.12%) as yields fell to 8.61% (8.94%). Deposit cost was steady at 5.07%. The bank expects recovery by 4Q and aims for NIM above 3% over the medium term.",
+   "Profitability": "Return on assets is likely around 1.1% in FY26 (FY25: 1.1%). The bank targets a cost-to-income ratio of 50%-51% in FY26 (FY25: 51.6%) and return on equity above 15%. The agency expects adequate profitability.",
+   "Capital": "Consolidated CET1 was 10.99% in 9MFY26 (FY25: 10.81%) after raising INR250 billion in 2QFY26. Capital is moderate versus peers but supported by equity-raising ability. No coupon deferral or write-down risk is seen.",
+   "Overall view": "Long-term issuer rating IND AAA with Stable outlook, resting on SBI's size, systemic importance, government support, strong franchise, superior asset quality and liquidity. AT1 bonds are rated IND AA+/Stable."
+  },
+  "thesis": "The agency rates SBI IND AAA because it is India's largest, systemically important bank with strong asset quality, liquidity and franchise, and a high likelihood of government support.",
+  "assumptions": "Gross slippages rise slightly over the medium term; profitability stays adequate with sufficient internal capital generation to support advances growth; government support stance is unchanged; the bank keeps ample capital and operating buffers against credit costs.",
+  "catalysts": "No upgrade path at AAA; positive sensitivity is not applicable.",
+  "risks": "Long-term ratings sit at the support floor and change only if the government's support stance changes. AT1 bonds could be downgraded on a sharp credit profile deterioration or CET1 buffers falling below 8.5%.",
+  "changed": "Ratings and Stable outlook unchanged since 11 November 2025. New INR75 billion Tier II bonds assigned; AT1 limit reduced to INR139.74 billion from INR164.74 billion; long-term bond history corrected.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-03-05"
+ }
+]

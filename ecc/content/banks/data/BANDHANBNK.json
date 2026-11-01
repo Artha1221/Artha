@@ -1,0 +1,70 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Bandhan Bank investor presentation, Q2 FY27",
+  "date": "2026-10-28",
+  "url": "https://nsearchives.nseindia.com/corporate/BANDHANBNK_28102026161705_SE_Disclosure_Investor_PPT_Q2_28102026_sd.pdf"
+ },
+ "deposits": 172690,
+ "casa_pct": 26.7,
+ "gross_advances": 158370,
+ "loan_mix": {
+  "basis": "Gross advances including ₹266 crore of pass-through certificates (deck in ₹ billion, shown ×100)",
+  "total": 158370,
+  "segments": [
+   [
+    "Emerging entrepreneurs business (microloans) incl. small business and agri loans",
+    52620
+   ],
+   [
+    "Housing (home loans, LAP, construction)",
+    34380
+   ],
+   [
+    "Retail assets (gold, vehicle, personal loans, cards)",
+    17630
+   ],
+   [
+    "Wholesale banking (corporate, SME, NBFCs)",
+    53740
+   ]
+  ]
+ },
+ "gnpa": 4920,
+ "nnpa": 1420,
+ "gnpa_pct": 3.1,
+ "nnpa_pct": 0.9,
+ "pcr_pct": 71.2,
+ "pcr_incl_two_pct": 86.7,
+ "npa_movement": {
+  "opening": 4880,
+  "slippages": 1130,
+  "recoveries_upgrades": 480,
+  "writeoffs": 610,
+  "closing": 4920,
+  "note": "Deck figures are in ₹ billion (shown ×100)."
+ },
+ "credit_cost_pct": 1.8,
+ "cet1_pct": 17.7,
+ "car_pct": 18.3,
+ "nim_pct": 6.1,
+ "roa_pct": 1.2,
+ "roe_pct": 9.3,
+ "branches": 2001,
+ "pages": {
+  "deposits": 6,
+  "loan_mix": 10,
+  "asset_quality": 22,
+  "capital": 5,
+  "margins": 6
+ },
+ "notes": [
+  "Besides 2,001 branches the bank runs 4,414 banking units for its microloan (EEB) business.",
+  "62.4% of advances (excluding PTC and IBPC) are now outside eastern India, and the microloan share fell from 36.9% to 33.2% in a year.",
+  "On 13 Oct 2026 the bank told NSE it was not aware of any talks after press reports that Abu Dhabi's IHC was exploring buying the promoter's stake."
+ ],
+ "explained": {
+  "CET1 ratio, Q2 FY27": "Bandhan's XBRL CET1 field for this quarter holds its total capital ratio (18.32%; the deck gives 18.3%), not CET1"
+ }
+}

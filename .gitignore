@@ -7,3 +7,8 @@ __pycache__/
 
 .codex-work/
 .claude/settings.local.json
+
+# NSE downloads, refetched on demand
+ecc/data_export/cache/
+# graphify tool output
+graphify-out/

@@ -1,0 +1,124 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Axis Bank press release and investor presentation, Q2 FY27",
+  "date": "2026-10-17",
+  "url": "https://nsearchives.nseindia.com/corporate/AXISBANK1_17102026131104_PressRelease_IR_PPT_Q2FY27Signed.pdf"
+ },
+ "deposits": 1452066,
+ "casa_pct": 36,
+ "lcr_pct": 119,
+ "loan_mix": {
+  "basis": "Net advances; retail split from the retail book table",
+  "segments": [
+   [
+    "Corporate (large and mid-sized companies)",
+    469230
+   ],
+   [
+    "SME",
+    164592
+   ],
+   [
+    "Retail: home loans",
+    175261
+   ],
+   [
+    "Retail: rural loans",
+    122338
+   ],
+   [
+    "Retail: loan against property",
+    90177
+   ],
+   [
+    "Retail: small business banking",
+    85167
+   ],
+   [
+    "Retail: personal loans",
+    84954
+   ],
+   [
+    "Retail: auto loans",
+    61397
+   ],
+   [
+    "Retail: credit cards",
+    45422
+   ],
+   [
+    "Retail: loans against own FCNR deposits",
+    43759
+   ],
+   [
+    "Retail: commercial equipment and others",
+    31430
+   ]
+  ]
+ },
+ "gnpa_pct": 1.16,
+ "nnpa_pct": 0.35,
+ "pcr_pct": 70,
+ "pcr_incl_two_pct": 92,
+ "npa_movement": {
+  "slippages": 4762,
+  "recoveries_upgrades": 2380,
+  "writeoffs": 2729
+ },
+ "slippage_ratio_pct": 1.48,
+ "credit_cost_pct": 0.45,
+ "cet1_pct": 14.61,
+ "tier1_pct": 14.96,
+ "car_pct": 16.27,
+ "nim_pct": 3.36,
+ "pat": 7003.28,
+ "branches": 6414,
+ "pages": {
+  "deposits": 9,
+  "loan_mix": 23,
+  "asset_quality": 6,
+  "capital": 9,
+  "margins": 14,
+  "subsidiaries": 2
+ },
+ "notes": [
+  "Deposits and advances include FCNR (B) deposits raised in the quarter: ₹1,01,800 crore in all, of which ₹43,800 crore was backed by loans from the bank's own overseas branches. Excluding those, deposits grew 17% and retail loans 10% YoY.",
+  "Branches include extension counters (domestic)."
+ ],
+ "subsidiaries": {
+  "unit": "₹ crore, profit after tax for H1 FY27 (Indian GAAP)",
+  "columns": [
+   "Profit after tax, H1 FY27",
+   "Growth YoY"
+  ],
+  "rows": [
+   [
+    "Axis Finance (lending; net NPA 0.35%, capital ratio 22.15%)",
+    546,
+    "42%"
+   ],
+   [
+    "Axis AMC (mutual funds; average assets ₹3,82,966 crore)",
+    370,
+    "36%"
+   ],
+   [
+    "Axis Securities (broking)",
+    191,
+    "9%"
+   ],
+   [
+    "Axis Capital (investment banking)",
+    149,
+    "61%"
+   ],
+   [
+    "All domestic subsidiaries",
+    1210,
+    "29%"
+   ]
+  ]
+ }
+}

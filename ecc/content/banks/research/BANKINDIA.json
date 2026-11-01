@@ -1,0 +1,79 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Karthik Srinivasan; Anil Gupta; Sachin Sachdeva; Kuldeep Hange; Nikita Garg",
+  "title": "Bank of India: [ICRA]AA+ (Stable) Issuer Rating assigned; rating for Basel III Tier II bonds programme reaffirmed (Issuer Rating [ICRA]AA+ (Stable) assigned; ₹2,500.00 crore Basel III Tier II bonds [ICRA]AA+ (Stable) reaffirmed)",
+  "date": "2026-07-17",
+  "url": "https://nsearchives.nseindia.com/corporate/BANKINDIA5_17072026200113_ICRARATING_17072026.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Bank of India's NSE filing of 2026-07-17)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA fell to 1.98% and net NPA to 0.56% as on March 31, 2026 (3.27% and 0.82% a year earlier). Fresh NPA generation eased to 0.86% in FY2026 from 1.36%, though the overall vulnerable book remains high relative to core capital.",
+   "Deposit growth and CASA": "Domestic deposits rose 14.3% year-on-year as on March 31, 2026, above the PSB average of 9.43%. Domestic CASA was 37.64% of domestic deposits, above the PSB average of 36.27%. The top 20 depositors made up 7.31%.",
+   "Margins and funding cost": "Cost of funds was 5.02% in FY2026, slightly above the PSB average of 4.94%. The bank expects net interest margins to increase in coming quarters, while yields on advances remain lower than peers.",
+   "Profitability": "Net profit was ₹10,527 crore in FY2026 against ₹9,219 crore in FY2025. RoA was 0.96% (0.95% in FY2025), below the PSB average of 1.12%; the bank targets 1% RoA in FY2027.",
+   "Capital": "CET I was 15.05% and Tier I 15.36% as on March 31, 2026, with CRAR at 18.01%. Solvency improved to 5.68% from 8.10%. The expected-credit-loss transition impact is about 2.5% of net worth.",
+   "Overall view": "The [ICRA]AA+ (Stable) rating rests on sovereign ownership of 73.38% with a record of government capital support, strong capital, improving solvency, a granular deposit base and strong liquidity, offset by below-peer profitability."
+  },
+  "thesis": "ICRA rates the bank AA+ because of majority government ownership and proven capital support, strong capitalisation, improving solvency and a granular, low-cost deposit franchise, tempered by below-peer profitability and a high vulnerable book.",
+  "assumptions": "ICRA expects government support to be forthcoming if needed, internal capital generation to fund growth, the bank to stay sufficiently capitalised, maintain strong liquidity, and keep slippages and credit costs under control.",
+  "catalysts": "Better profitability while keeping a comfortable solvency profile and healthy capitalisation would be a positive factor.",
+  "risks": "A change in sovereign ownership would trigger reassessment. A downgrade could follow net NPA above 2.5% or a sustained RoA below 0.5%.",
+  "changed": "Issuer Rating of [ICRA]AA+ (Stable) was newly assigned. The ₹2,500.00 crore Basel III Tier II bonds rating was reaffirmed at [ICRA]AA+ (Stable), with rated amount unchanged.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-17"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Private Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Vivek Singh; Ankit Jain",
+  "title": "India Ratings Affirms Bank of India's Infrastructure and Tier 2 Bonds at 'IND AA+'/Stable; Assigns Issuer Rating (Issuer rating IND AA+/Stable assigned; infrastructure and Basel III tier 2 bonds IND AA+/Stable affirmed)",
+  "date": "2026-07-17",
+  "url": "https://nsearchives.nseindia.com/corporate/BANKINDIA5_17072026182525_Indiarating17072026.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Bank of India's NSE filing of 2026-07-17)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA ratio fell to 1.98% in FY26 (FY25: 3.27%; FY24: 4.98%) and net NPA to 0.56%, helped by write-offs of INR57.4billion and recoveries and upgrades of INR62.6 billion. Provision coverage was 72.2%.",
+   "Loan growth": "Net advances grew 17% yoy in FY26, lifting the bank's advances market share to 3.6%. Sustaining loan growth amid deposit competition is a key monitorable.",
+   "Deposit growth and CASA": "Deposits grew about 13.6% yoy in FY26, lagging credit growth. CASA fell to 32.4% (FYE25: 34.3%; FYE24: 36.6%), below peers, and bulk deposits rose to 18.2%. Loan-to-deposit ratio reached 82%.",
+   "Margins and funding cost": "Net interest margin fell to 2.52% in FY26 (FY25: 2.82%; FY24: 2.97%), and net interest income growth was muted. The cost-to-income ratio was marginally higher at 51.4%.",
+   "Profitability": "Return on assets was 0.93% in FY26 (FY25: 0.9%), with credit costs subdued at 48bp. Pre-provision operating profit grew 3.9% yoy; treasury income and recoveries made up 28.8% of it.",
+   "Capital": "Common equity tier-1 ratio was 15.05% in FY26 (FY25: 14.84%) and capital adequacy ratio 18.01%. The Gol held 73.38% of the bank at end-March 2026.",
+   "Overall view": "Ratings are IND AA+ with a Stable outlook, resting on the bank's systemic importance, expected government support, improving capital and asset quality, offset by pressure on the deposit profile."
+  },
+  "thesis": "The agency rates the bank IND AA+ because of its systemic importance, strong expected government support, adequate capital and improving asset quality, despite a weak deposit profile.",
+  "assumptions": "Government support continues if required; profitability holds near current levels over the medium term; no significant net slippages in FY27; pre-provision profit stays adequate to absorb credit costs.",
+  "catalysts": "Substantial, demonstrated franchise growth with consistent market share gains, consistent profitability, capital buffers well above regulatory levels, and a significant improvement in the deposit profile.",
+  "risks": "Unfavourable change in government support stance, equity buffers staying close to regulatory minimums, or a material market share loss to other public sector banks.",
+  "changed": "Issuer rating IND AA+/Stable newly assigned after being withdrawn earlier. Infrastructure bonds (INR150 billion) and Basel III tier 2 bonds (INR25 billion) affirmed at IND AA+/Stable; outlook unchanged.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-17"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Sri Narayanan; Suraj Madhani",
+  "title": "Bank Of India: 'Crisil AA+/Stable' assigned to Infrastructure Bonds (Rs.10000 Crore Infrastructure Bonds Crisil AA+/Stable (Assigned))",
+  "date": "2025-12-18",
+  "url": "https://nsearchives.nseindia.com/corporate/BANKINDIA5_19122025172543_CRISIL.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Bank of India's NSE filing of 2025-12-19)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA fell to 3.3% at March 31, 2025 from 4.98% a year earlier, and improved further to 2.5% at September 30, 2025. Q2 fiscal 2026 slippages were 0.14% of opening advances. Provision coverage was 93.4%.",
+   "Loan growth": "Gross advances were ₹7.1 lakh crore at September 30, 2025, up 14.0% year on year (-13.7% in fiscal 2025). Total business was ₹-15.6 lakhs crore, up 11.8% year on year.",
+   "Deposit growth and CASA": "Domestic CASA was -39.4% of domestic deposits at September 30, 2025, down from 40.3% in March 2025 and 43.2% in March 2024. Bulk deposits were around 13% of term deposits.",
+   "Margins and funding cost": "Cost of deposits was -4.8% in the first half of fiscal 2026 against 4.9% in fiscal 2025, helped by lower repo rates. Liquidity coverage ratio was around -119% against a 100% minimum.",
+   "Profitability": "Consolidated RoA was 0.9% in fiscal 2025 against 0.7% a year earlier, with credit cost at 0.4%. Standalone net profit was ₹4,807 crore in the first half of fiscal 2026, with RoA of -0.9% annualised.",
+   "Capital": "At consolidated level, Tier 1 and overall CRAR were 15.1% and 17.2% at September 30, 2025 (16.2% and 18.5% at March 31, 2025). Government holds -73.38% after the December 2023 QIP.",
+   "Overall view": "Crisil AA+/Stable on infrastructure and Tier II bonds, Crisil AA/Stable on Tier I bonds, Crisil A1+ on certificates of deposit. Ratings rest on expected government support and market position, offset by moderate asset quality and average earnings."
+  },
+  "thesis": "Crisil rates the bank at AA+ because it expects strong support from its majority owner, the Government of India, along with an established franchise and comfortable resources, despite moderate asset quality and average earnings.",
+  "assumptions": "Strong government support continues, both ongoing and in distress; the bank keeps slippages in check, improves collections and recoveries, and holds credit cost under control while lifting operating profit.",
+  "catalysts": "Sustained better asset quality and profitability with steady-state RoA above 0.8%, and considerable improvement in capitalisation with a significant cushion over regulatory requirements.",
+  "risks": "Gross NPAs rising from current levels; capital adequacy falling below regulatory minimums (Tier I 9.5%, overall CAR 11.5% including buffer) for long; material change in shareholding or expected Government of India support.",
+  "changed": "₹10,000 crore infrastructure bonds newly assigned Crisil AA+/Stable. ₹30,000 crore certificates of deposit (Crisil A1+), Tier I (₹2,852 crore, AA/Stable) and Tier II (₹6,800 crore, AA+/Stable) bonds reaffirmed.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-18"
+ }
+]

@@ -1,0 +1,149 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "City Union Bank investor presentation, Q2 FY27",
+  "date": "2026-10-28",
+  "url": "https://nsearchives.nseindia.com/corporate/CUB_28102026165006_InvestorPresentationQ2FY2027.pdf"
+ },
+ "deposits": 83893,
+ "casa": 22350,
+ "cost_of_deposits_pct": 5.56,
+ "cost_of_funds_pct": 4.74,
+ "gross_advances": 72442,
+ "loan_mix": {
+  "basis": "Gross advances by sector (deck in ₹ million, shown ÷10 as ₹ crore)",
+  "total": 72442,
+  "segments": [
+   [
+    "Agriculture (incl. agricultural gold loans)",
+    11937
+   ],
+   [
+    "MSME",
+    28084
+   ],
+   [
+    "Retail (excl. non-agri gold loans)",
+    6741
+   ],
+   [
+    "Non-agricultural gold loans",
+    11573
+   ],
+   [
+    "Commercial real estate",
+    4164
+   ],
+   [
+    "NBFCs",
+    1630
+   ],
+   [
+    "Loans to business enterprises",
+    1984
+   ],
+   [
+    "Large industries and services",
+    2261
+   ],
+   [
+    "All other loans",
+    4067
+   ]
+  ]
+ },
+ "gnpa": 1043,
+ "gnpa_pct": 1.44,
+ "nnpa_pct": 0.48,
+ "pcr_pct": 67,
+ "pcr_incl_two_pct": 82,
+ "npa_movement": {
+  "opening": 1170,
+  "slippages": 175,
+  "recoveries_upgrades": 180,
+  "writeoffs": 122,
+  "closing": 1043,
+  "note": "Recoveries ₹110 crore and upgrades ₹70 crore."
+ },
+ "npa_history": {
+  "columns": [
+   "FY22",
+   "FY23",
+   "FY24",
+   "FY25",
+   "FY26"
+  ],
+  "opening": [
+   1893,
+   1933,
+   1920,
+   1854,
+   1638
+  ],
+  "slippages": [
+   1276,
+   1329,
+   1014,
+   815,
+   745
+  ],
+  "recoveries_upgrades": [
+   606,
+   813,
+   816,
+   834,
+   711
+  ],
+  "writeoffs": [
+   630,
+   530,
+   263,
+   197,
+   399
+  ],
+  "closing": [
+   1933,
+   1920,
+   1854,
+   1638,
+   1273
+  ],
+  "gnpa_pct": [
+   4.7,
+   4.37,
+   3.99,
+   3.09,
+   1.91
+  ],
+  "nnpa_pct": [
+   2.95,
+   2.36,
+   1.97,
+   1.25,
+   0.68
+  ]
+ },
+ "tier1_pct": 20.43,
+ "car_pct": 21.26,
+ "nim_pct": 3.87,
+ "roa_pct": 1.62,
+ "roe_pct": 15.01,
+ "pat": 415.9,
+ "branches": 1002,
+ "gold_loans": 21726,
+ "pages": {
+  "deposits": 10,
+  "loan_mix": 24,
+  "asset_quality": 29,
+  "capital": 15,
+  "margins": 16,
+  "gold_loans": 25
+ },
+ "notes": [
+  "Gold loans (agricultural and non-agricultural) are ₹21,726 crore, 30% of advances, up from 28% a year earlier.",
+  "Deck figures are in ₹ million, shown ÷10 as ₹ crore."
+ ],
+ "casa_pct": 26.6,
+ "casa_basis": "Artha's calculation from the deck's CASA and deposit balances"
+}

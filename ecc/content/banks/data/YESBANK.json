@@ -1,0 +1,16 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "Yes Bank results presentation, Q2 FY27", "date": "2026-10-17", "url": "https://nsearchives.nseindia.com/corporate/YESBANK_17102026201157_SE_Intimation_signed.pdf"},
+ "deposits": 354004, "casa_pct": 30.0, "cost_of_funds_pct": 5.7, "cost_of_deposits_pct": 5.5, "lcr_pct": 131.4,
+ "loan_mix": {"basis": "Net advances by segment", "total": 309510, "segments": [
+  ["Retail banking (incl. micro enterprises)", 131252], ["Commercial banking (mid-sized companies and MSME)", 75043],
+  ["Corporate and institutional banking", 88000], ["Foreign currency term loans against FCNR (B) deposits", 15215]]},
+ "gnpa": 3875, "gnpa_pct": 1.2, "nnpa_pct": 0.2, "pcr_pct": 80.5, "pcr_incl_two_pct": 92.7,
+ "npa_movement": {"opening": 3705, "slippages": 1035, "recoveries_upgrades": 406, "writeoffs": 458, "closing": 3875,
+                  "note": "Upgrades ₹176 crore and recoveries ₹230 crore; segment figures in the deck are rounded, so the total is ₹1 crore off."},
+ "slippage_ratio_pct": 1.3, "slippage_basis": "gross slippages, % of advances (not annualised)", "cet1_pct": 13.7, "car_pct": 14.5,
+ "nim_pct": 2.6, "roa_pct": 0.9, "roe_pct": 8.2, "pat": 1080, "branches": 1300,
+ "pages": {"deposits": 19, "loan_mix": 18, "asset_quality": 20, "capital": 5, "margins": 13, "at1": 7},
+ "notes": ["On 15 Oct 2026 the Supreme Court upheld the Bombay High Court judgment on the 2020 write-down of Yes Bank's ₹8,415 crore AT1 bonds and dismissed the appeals. The bank has not yet booked any impact; its own pro forma shows Q2 FY27 turning to a ₹5,217 crore loss and CET1 falling to 11.4% if the estimated impact is recognised.",
+           "Recoveries include a ₹395 crore gain on security receipts from earlier bad-loan sales.", "Branch count is the deck's 'over 1,300'."]
+}

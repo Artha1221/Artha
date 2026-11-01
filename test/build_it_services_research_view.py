@@ -1,4 +1,4 @@
-"""Render the dated three-company research view from the captured source snapshot."""
+"""Render the dated three-company research view from the official NSE capture (capture_it_services_official.py)."""
 
 import json
 import sys
@@ -20,7 +20,6 @@ DRIVER = {"BSOFT": "AI and ERP deal conversion", "ZENSARTECH": "Cloud and large-
 CASES = {"BSOFT": ("FY26 USD revenue fell 6%; FY26 CFO fell to ₹481 crore", "AI/ERP wins and Q4 margin improvement"),
          "ZENSARTECH": ("FY26 constant-currency growth was only 1.7%; orders include renewals", "Cloud growth and larger FY26 order book"),
          "ECLERX": ("FY26 trade receivables rose ₹237 crore and leases are material", "FY26 sales, CFO and FCF expanded strongly")}
-PRICE_MOVE = {"BSOFT": "+0.94%", "ZENSARTECH": "+2.35%", "ECLERX": "−0.80%"}
 INVESTOR_HUB = {"BSOFT": "https://www.birlasoft.com/company/investors/policies-reports-filings",
                 "ZENSARTECH": "https://www.zensar.com/investors/investor-corner",
                 "ECLERX": "https://eclerx.com/investor-relations/"}
@@ -62,12 +61,11 @@ def pct(new, old):
 MATERIAL = 0.01  # a gap above 1% (or ₹1 crore for crore amounts) is a material mismatch
 
 
-def screener_value(check, company, source):
-    h = source["headline_ratios"]
+def official_value(check, company, source):
     if check.get("derive") == "shares_m":
-        result = numeric(h["Market Cap"]) / numeric(h["Current Price"]) * 10
-    elif check.get("derive") == "prior_close":
-        result = numeric(h["Current Price"]) / (1 + numeric(source["quote_change_pct"]) / 100)
+        result = source["shares_crore_by_period"]["Mar 2026"] * 10  # filed paid-up capital ÷ face value, million shares
+    elif check.get("derive") == "valuation_close":
+        result = source["valuation_close"]["close"]
     else:
         table = source["tables"][check["table"]][0]
         result = value(table, check["row"], check["period"]) - sum(
@@ -81,23 +79,23 @@ def short_name(company):
 
 
 def reconcile(company, source):
-    """Compare each model input with its recorded issuer source and the Screener snapshot."""
+    """Compare each model input with its recorded issuer source and the company's NSE filings."""
     rows, mismatches = [], 0
     for item in company.get("reconciliation", []):
         model, unit = company[item["field"]], item["unit"]
         issuer = sum(item["components"]) * item.get("scale", 1)
-        check = item.get("screener")
-        screener = screener_value(check, company, source) if check else None
+        check = item.get("official")
+        filing = official_value(check, company, source) if check else None
         tolerance = max(MATERIAL * abs(issuer), 1.0 if unit == "INR crore" else 0)
-        gaps = {"source": model - issuer} | ({"Screener": model - screener} if check else {})
+        gaps = {"source": model - issuer} | ({"NSE filing": model - filing} if check else {})
         bad = [f"{name} {gap / issuer:+.1%}" for name, gap in gaps.items() if abs(gap) > tolerance]
         mismatches += bool(bad)
         places = 3 if "shares" in unit else 2 if "INR per" in unit else 1
         fmt = lambda v: f"{v:,.{places}f}"  # noqa: E731
         rows.append((item["label"], item["field"], fmt(model), unit, fmt(issuer), f"{gaps['source']:+,.{places}f}",
                      f"[{item['source']}]({item['url']})", item["date"], item["adjustment"],
-                     fmt(screener) if check else "n/a", f"{gaps['Screener']:+,.{places}f}" if check else "n/a",
-                     check["note"] if check else "Not separately reported by Screener",
+                     fmt(filing) if check else "n/a", f"{gaps['NSE filing']:+,.{places}f}" if check else "n/a",
+                     check["note"] if check else "Not a separate line in the NSE XBRL results",
                      "MISMATCH: " + "; ".join(bad) if bad else "OK"))
     return rows, mismatches
 
@@ -112,7 +110,7 @@ def links(items, words):
 
 
 def main():
-    snap = json.loads((HERE / "it_services_research_snapshot.json").read_text(encoding="utf-8"))
+    snap = json.loads((HERE / "it_services_official.json").read_text(encoding="utf-8"))
     fixture = json.loads((HERE / "it_services_fy26.json").read_text(encoding="utf-8"))
     companies = snap["companies"]
     assert set(companies) == set(PROFILE) and len(fixture["companies"]) == 3
@@ -130,11 +128,11 @@ def main():
         name = short_name(by_symbol[symbol])
         if mismatches:
             print(f"WARNING: {name} has {mismatches} material input mismatch(es); see '{name} input reconciliation'")
-            banner.append(f"**INPUT MISMATCH — {name}: {mismatches} of {len(rows)} model inputs differ from their recorded source or the Screener snapshot by more than 1% (₹1 crore for crore amounts). See the {name} input reconciliation sheet before using the forecast.**")
+            banner.append(f"**INPUT MISMATCH — {name}: {mismatches} of {len(rows)} model inputs differ from their recorded source or the NSE-filed results by more than 1% (₹1 crore for crore amounts). See the {name} input reconciliation sheet before using the forecast.**")
         else:
-            banner.append(f"**Input reconciliation — {name}:** all {len(rows)} model inputs agree with the audited FY26 annual report or issuer release, the dated close and, where reported, the Screener snapshot (tolerance 1%, or ₹1 crore for crore amounts).")
+            banner.append(f"**Input reconciliation — {name}:** all {len(rows)} model inputs agree with the audited FY26 annual report or issuer release, the NSE bhavcopy close and, where filed, the company's NSE XBRL results (tolerance 1%, or ₹1 crore for crore amounts).")
     lines = ["# Three-company IT services research view — 27 October 2026", "",
-             f"**Captured:** {snap['captured_at_ist']} (IST). **Statements:** consolidated; ₹ crore unless noted. **Comparable valuation date:** NSE close, 26 October 2026. Source pages can update after this capture. The full captured tables, including earlier years, are in [the source snapshot](it_services_research_snapshot.json).",
+             f"**Captured:** {snap['captured_at_ist']} (IST). **Statements:** consolidated; ₹ crore unless noted. **Comparable valuation date:** NSE close, 26 October 2026. Every statement figure comes from the company's XBRL results filed on NSE; prices are NSE bhavcopy closes. The full capture, including earlier years and filing links, is in [the official capture](it_services_official.json).",
              "", *[x for line in banner for x in (line, "")], "## Profile and quote", ""]
     rows = []
     for symbol, source in companies.items():
@@ -150,19 +148,19 @@ def main():
         quote_rows.append((symbol, h["Current Price"], source["quote_change_pct"], " ".join(source["quote_timestamp_text"].split()),
                            h["Market Cap"], h["High / Low"], h["Stock P/E"], h["Book Value"],
                            h["Dividend Yield"], h["ROCE"], h["ROE"], h["Face Value"]))
-    lines += [markdown_table(["NSE", "Price", "Move", "Quote timestamp, IST", "Market cap", "52-week H/L", "P/E", "BV/share", "Yield", "ROCE", "ROE", "Face"], quote_rows), "",
-              "The quote row is an intraday Screener snapshot. The percentage move below belongs to the prior common close.", "",
-              markdown_table(["NSE", "26 Oct close", "26 Oct move", "Price source"],
-                             [(s, f"₹{by_symbol[s]['price']:,.2f}", PRICE_MOVE[s], f"[Close]({by_symbol[s]['sources'][-1]})") for s in companies]), "",
+    lines += [markdown_table(["NSE", "Price", "Move", "Price date", "Market cap", "52-week H/L", "P/E", "BV/share", "Yield", "ROCE", "ROE", "Face"], quote_rows), "",
+              "Price and move are the official NSE close (bhavcopy). Market cap uses shares from the latest NSE-filed paid-up capital; P/E is market cap ÷ trailing-twelve-month profit; book value, ROCE and ROE come from the filed statements; yield uses dividends with an ex-date in the last 12 months (NSE corporate actions). The 52-week range is from NSE bhavcopy daily prices.", "",
+              markdown_table(["NSE", "26 Oct close", "Price source"],
+                             [(s, f"₹{by_symbol[s]['price']:,.2f}", f"[NSE bhavcopy]({by_symbol[s]['sources'][-1]})") for s in companies]), "",
               "## Charts", "", "![One-year adjusted price, volume, moving averages; five-year sales and margin](it_services_charts.png)", "",
-              "Chart: adjusted NSE price/volume through 26 October from Yahoo Finance; consolidated sales and OPM from the captured Screener annual tables. Adjusted historical prices can differ from the unadjusted quote, especially after eClerx's bonus issue.", "",
-              "For **1M, 6M, 1Y, 3Y, 5Y, 10Y and full-history** views of price with volume and 50/200-day averages, P/E, sales and margin, EV/EBITDA, P/B and market-cap/sales, use the interactive chart on each [Birlasoft](https://www.screener.in/company/BSOFT/consolidated/), [Zensar](https://www.screener.in/company/ZENSARTECH/consolidated/) and [eClerx](https://www.screener.in/company/ECLERX/consolidated/) page. Those valuation-history series are linked rather than archived in this static snapshot.", "",
+              "Chart: adjusted NSE price/volume through 26 October. Adjusted historical prices can differ from the unadjusted quote, especially after eClerx's bonus issue.", "",
+              "Interactive price charts with technical indicators are on each company's page on the Artha website.", "",
               "## Automated observations and research checks", "",
-              "Screener labels its pros and cons as machine generated; confirm each against the statements. The last two columns below are our research checks.", "",
-              markdown_table(["Company", "Screener-style pro", "Screener-style con", "Strongest supporting evidence", "Fact that weakens the case"], [
-                  ("[Birlasoft](https://www.screener.in/company/BSOFT/consolidated/)", "Nearly debt free; dividend payer", "Weak five-year sales growth", CASES["BSOFT"][1], CASES["BSOFT"][0]),
-                  ("[Zensar](https://www.screener.in/company/ZENSARTECH/consolidated/)", "Low borrowings and dividend payout", "Modest five-year sales growth", CASES["ZENSARTECH"][1], CASES["ZENSARTECH"][0]),
-                  ("[eClerx](https://www.screener.in/company/ECLERX/consolidated/)", "High ROE and cash conversion", "High price/book", CASES["ECLERX"][1], CASES["ECLERX"][0])]), "",
+              "Quick pros and cons from the filed statements; the last two columns are our research checks.", "",
+              markdown_table(["Company", "Quick pro", "Quick con", "Strongest supporting evidence", "Fact that weakens the case"], [
+                  ("[Birlasoft](https://www.nseindia.com/get-quotes/equity?symbol=BSOFT)", "Nearly debt free; dividend payer", "Weak five-year sales growth", CASES["BSOFT"][1], CASES["BSOFT"][0]),
+                  ("[Zensar](https://www.nseindia.com/get-quotes/equity?symbol=ZENSARTECH)", "Low borrowings and dividend payout", "Modest five-year sales growth", CASES["ZENSARTECH"][1], CASES["ZENSARTECH"][0]),
+                  ("[eClerx](https://www.nseindia.com/get-quotes/equity?symbol=ECLERX)", "High ROE and cash conversion", "High price/book", CASES["ECLERX"][1], CASES["ECLERX"][0])]), "",
               "The supporting and weakening facts are detailed with issuer sources in [the historical comparison](it_services_comparison.md).", "",
               "## Three-company peer screen", ""]
     peer_rows = []
@@ -185,20 +183,20 @@ def main():
         growth = [pct(n, o) for n, o in zip(now, old)]
         fy_rows.append([label] + [x for n, g in zip(now, growth) for x in (f"{n:,.0f}", g)] +
                        [f"{statistics.median(now):,.0f}", f"{statistics.median(numeric(g) for g in growth):+.1f}%"])
-    for symbol, source in companies.items():  # Screener FY26 sales must agree with the audited fixture input
+    for symbol, source in companies.items():  # NSE-filed FY26 sales must agree with the audited fixture input
         assert abs(value(source["tables"]["profit-loss"][0], "Sales", "Mar 2026") - by_symbol[symbol]["revenue_fy26_cr"]) < 1
-    lines += [f"**Dates.** Price, P/E, cap and yield: Screener intraday quote, {stamp} 2026 IST (the forecast uses the 26 October close instead). "
+    lines += [f"**Dates.** Price, P/E, cap and yield: official NSE close, {stamp} (the forecast uses the 26 October close instead). "
               "P/E is on trailing-twelve-month earnings. Quarter columns: Jun 2026 quarter vs Jun 2025. ROCE and the FY26 rows: year ended 31 March 2026 vs FY25. All figures consolidated.", "",
               markdown_table(["NSE", f"Price, {stamp}", "P/E (TTM)", "Cap", "Yield", "Jun 26 qtr sales", "YoY vs Jun 25", "Jun 26 qtr profit", "YoY vs Jun 25", "ROCE (FY26)", "Comparability"], peer_rows), "",
               markdown_table(["Year ended 31 Mar 2026, ₹ crore"] + [x for s in companies for x in (s, "YoY vs FY25")] + ["Median", "Median YoY"], fy_rows), "",
-              "**Comparability.** This is a **sample median**, not an industry median: eClerx is BPO/KPO while the other two are IT services, so its growth and returns are not a like-for-like benchmark. Each linked Screener peer panel supplies its own sector median, editable columns and a company-search comparison.", ""]
+              "**Comparability.** This is a **sample median**, not an industry median: eClerx is BPO/KPO while the other two are IT services, so its growth and returns are not a like-for-like benchmark.", ""]
     for symbol, source in companies.items():
         tables = source["tables"]
         lines += [f"## {source['company_name']}: statements and ownership", "",
-                  f"[Consolidated company source]({source['source_url']}) · [Jun 2026 result source]({source['quarter_sources']['Jun 2026']})", "",
+                  f"[NSE company page]({source['source_url']}) · [Jun 2026 results, XBRL filed on NSE]({source['quarter_sources']['Jun 2026']})", "",
                   "### Quarterly profit and loss: Jun 2025–Jun 2026", "",
                   selected(tables["quarters"][0], ["Jun 2025", "Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026"]), "",
-                  "The `Raw PDF` links for every quarter are in the [source page]({}).".format(source["source_url"]), "",
+                  "All statement figures are consolidated and come from the company's XBRL results filed on NSE. Expenses exclude interest and depreciation; other income includes exceptional items.", "",
                   "### Annual profit and loss: FY22–FY26 and TTM", "",
                   selected(tables["profit-loss"][0], ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026", "TTM"]), "",
                   "### Growth and return summary cards", ""]
@@ -207,21 +205,21 @@ def main():
             lines.append("")
         lines += ["### Balance sheet: FY24–FY26", "",
                   selected(tables["balance-sheet"][0], ["Mar 2024", "Mar 2025", "Mar 2026"]), "",
-                  f"[Corporate actions and filings]({source['source_url']}#documents) include bonus issues, buybacks and share capital notes.", "",
+                  "Borrowings exclude lease liabilities, which the XBRL results don't report as a separate line. Corporate actions (bonus issues, buybacks, dividends) are on the NSE company page.", "",
                   "### Cash flow and conversion: FY22–FY26", "",
                   selected(tables["cash-flow"][0], ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026"]), "",
-                  "`CFO/EBITDA` is Screener's before-tax CFO / operating-profit measure; it differs from audited after-tax CFO / PAT and from forecast FCFF. Free cash flow is the source's reported/derived row and should be reconciled with capex before use.", "",
+                  "`CFO / Operating Profit` is filed operating cash flow (after tax) ÷ operating profit. Free cash flow is CFO less purchases of fixed and intangible assets, both from the filed cash flow statement.", "",
                   "### Operating ratios: FY22–FY26", "",
                   selected(tables["ratios"][0], ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026"]), "",
-                  "Blank operating-ratio cells mean the source did not report a meaningful value; no zero is imputed.", "",
+                  "Balance sheets entered the XBRL results in FY23, so FY22 ratios that need one are blank; nothing is imputed. Inventory days are omitted: IT services hold almost no inventory.", "",
                   "### Ownership: recent quarters", "",
-                  selected(tables["shareholding"][0], ["Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Sep 2026"], "Percent except shareholder count"), "",
+                  selected(tables["shareholding"][0], ["Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Sep 2026"], "Percent of shares"), "",
                   "### Ownership: annual filings", "",
-                  selected(tables["shareholding"][1], ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026"], "Percent except shareholder count"), "",
-                  f"[Named institutional and promoter holders]({source['source_url']}#shareholding) can be expanded in the source page.", "",
+                  selected(tables["shareholding"][1], ["Mar 2022", "Mar 2023", "Mar 2024", "Mar 2025", "Mar 2026"], "Percent of shares"), "",
+                  "From the shareholding patterns filed on NSE each quarter; the detailed filings split public holdings into FIIs, DIIs and named holders.", "",
                   "### Source documents", "",
                   links(source["documents"], ["Annual Report 2026", "Rating update", "Transcript", "Presentation"]), "",
-                  f"[Exchange announcements and full document list]({source['source_url']}#documents) · "
+                  f"[Exchange announcements and full document list]({source['source_url']}) · "
                   f"[Issuer presentation and recording archive]({INVESTOR_HUB[symbol]}).", ""]
     lines += ["## Forecast and price requirements", "",
               "Illustrative analyst scenario, **not management guidance**. Forecast uses FY26 audited consolidated operating revenue, FY26 balance-sheet cash/borrowings/leases and shares, plus the 26 October close. Assumptions: 25% tax, 11.5% discount rate, 4% terminal growth, 20% terminal ROIC, and 2% first-year INR/USD depreciation. Growth fades linearly to 4% INR by FY31. [Model and tests](../forecasts/operating/it_services.py) · [Exact inputs](it_services_fy26.json) · [Historical comparability review](it_services_comparison.md).", ""]
@@ -252,10 +250,10 @@ def main():
     for symbol, (rows, mismatches) in checks.items():
         company = by_symbol[symbol]
         lines += [f"## {short_name(company)} input reconciliation", "",
-                  "Model value is the figure in [the forecast inputs](it_services_fy26.json). Source value is recomputed from the recorded filing components every time this view is built, so an edited input, or a re-captured Screener snapshot that disagrees, is flagged in red in the Status column and in a banner on the first sheet. "
-                  "Material means a gap above 1%, or above ₹1 crore for crore amounts (Screener rounds to ₹1 crore). Annual-report source dates are the board approval dates of the audited consolidated statements, which report amounts in ₹ million. Screener cross-checks use the 27 October 14:35 IST capture.", "",
+                  "Model value is the figure in [the forecast inputs](it_services_fy26.json). Source value is recomputed from the recorded filing components every time this view is built, so an edited input, or a re-captured NSE filing that disagrees, is flagged in red in the Status column and in a banner on the first sheet. "
+                  "Material means a gap above 1%, or above ₹1 crore for crore amounts. Annual-report source dates are the board approval dates of the audited consolidated statements, which report amounts in ₹ million. Cross-checks use the company's XBRL results filed on NSE and the NSE bhavcopy.", "",
                   markdown_table(["Input", "Model field", "Model value", "Unit", "Source value", "Model − source", "Source", "Source date",
-                                  "Adjustment", "Screener cross-check", "Model − Screener", "Screener basis", "Status"], rows), "",
+                                  "Adjustment", "NSE filing cross-check", "Model − filing", "Filing basis", "Status"], rows), "",
                   f"{mismatches} material mismatch(es) in {len(rows)} inputs.", ""]
     rate = forecast_it_services.__kwdefaults__["discount_rate"]
     for symbol in checks:

@@ -22,7 +22,7 @@ def ratios(rows, opening, per_year):
         r = {"period": row["period"],
              "deposit_growth": row["deposits"] / prev["deposits"] - 1 if prev else None,
              "loan_growth": row["net_advances"] / prev["net_advances"] - 1 if prev else None,
-             "casa_ratio": (row["ca"] + row["sa"]) / row["deposits"],
+             "casa_ratio": (row["ca"] + row["sa"]) / row["deposits"] if "ca" in row else None,
              "credit_deposit_ratio": row["net_advances"] / row["deposits"],
              "cost_of_funds": (row["interest_expense"] * per_year
                                / ((p["deposits"] + p["borrowings"] + row["deposits"] + row["borrowings"]) / 2)

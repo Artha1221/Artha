@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Vineet Jain; Sudam Shrikrushna Shingade; Yogesh Rochani",
+  "title": "RBL Bank Limited: Ratings upgraded (Tier II bonds ₹800.00 crore CARE AAA; Stable; certificate of deposit ₹6,000.00 crore CARE A1+ reaffirmed)",
+  "date": "2026-07-14",
+  "url": "https://nsearchives.nseindia.com/corporate/RBLBANK_14072026193444_IntimationCreditRating_14072026Signed.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to RBL Bank's NSE filing of 2026-07-14)",
+  "summary": {
+   "NPAs and asset quality": "GNPA ratio fell to 1.45% at March 31, 2026 from 2.60%, mainly on high write-offs in unsecured loans. Gross slippages stayed elevated at 4.14% in FY26 (FY25: 4.93%). Net NPA was 0.39% and PCR 73.57%.",
+   "Loan growth": "Advances grew 23.34% in FY26 (PY: 10.28%) to ₹1,14,232 crore, with retail up 20.50% and wholesale up 27.62%. Unsecured loans were ~24% of advances, down from ~28%.",
+   "Deposit growth and CASA": "Deposits rose ~25% to ₹1,39,018 crore at March 31, 2026, then fell ~10% Q-o-Q to ₹1,24,813 crore at June 30, 2026. CASA was 33.61%, below some peers. Top 20 depositors held 15.75%.",
+   "Margins and funding cost": "Reliance on bulk deposits and a modest CASA ratio keep funding costs under pressure. NIM on average assets fell to 3.89% from 4.55%.",
+   "Profitability": "PAT rose to ₹822 crore in FY26 from ₹696 crore. Cost-to-income was 68.52% (FY25: 64.67%), credit costs ₹2,260 crore (1.38%), and ROTA 0.50%.",
+   "Capital": "CAR was 14.25% at March 31, 2026, estimated at ~35.30% after ENBD's ~₹26,016 crore infusion. Net worth rose to ~₹42,000 crore as at June 30, 2026.",
+   "Overall view": "CARE AAA with Stable outlook for Tier II bonds and A1+ for certificates of deposit, resting on strong capital, ENBD parentage and support, and steady growth, offset by unsecured-loan stress and bulk deposit reliance."
+  },
+  "thesis": "CARE rates RBL AAA because the ENBD capital infusion and expected promoter support greatly strengthen capital, outweighing moderate profitability, unsecured-loan stress and a bulk-deposit-heavy funding mix.",
+  "assumptions": "RBL keeps comfortable capital, shifts advances toward secured retail, keeps asset quality under control, combined Cards and JLG share stays below ~20%, and ENBD continues need-based support and helps scale deposits.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Weaker ENBD credit profile or diluted support, shareholding or management control; CAR cushion over regulatory minimum below 3.5%; net NPA ratio staying above 3.0% on a sustained basis.",
+  "changed": "Tier II bonds upgraded to CARE AAA; Stable from CARE AA-, removed from Rating Watch with Positive Implications, Stable outlook assigned. Certificate of deposit ₹6,000.00 crore reaffirmed at CARE A1+.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-14"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Karthik Srinivasan; Anil Gupta; Sachin Sachdeva; Nikita Garg; Sohil Mehta",
+  "title": "RBL Bank Limited: Issuer rating of [ICRA]AAA (Stable) assigned, ratings reaffirmed for other instruments (issuer rating [ICRA]AAA (Stable) assigned)",
+  "date": "2026-07-07",
+  "url": "https://nsearchives.nseindia.com/corporate/RBLBANK_07072026181446_IntimationCreditRating_07072026Signed.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to RBL Bank's NSE filing of 2026-07-07)",
+  "summary": {
+   "NPAs and asset quality": "Gross fresh slippage rate eased to 4.1% of standard advances in FY2026 from 4.9% in FY2025, but stays above the sector average of 1.7%. Net NPAs were 0.39% at March 31, 2026; credit costs were 1.4% of average total assets.",
+   "Loan growth": "The release notes healthy growth in advances, with the bank shifting towards retail secured assets. It gives no specific advances growth figure.",
+   "Deposit growth and CASA": "Deposits grew 25.3% year-on-year to ₹1.39 lakh crore at March 31, 2026. CASA ratio was 33.6%, below the private bank average of 36.9%, and granular deposits fell to 46.0%.",
+   "Margins and funding cost": "Net interest margins came under pressure in FY2026 as assets repriced faster than liabilities. Cost of interest-bearing funds was 5.69% against 5.11% for private banks; lower funding costs are expected.",
+   "Profitability": "RoA was 0.5% in FY2026, unchanged from FY2025, with profit after tax of ₹822 crore. Operating costs of 4.4% of average assets and high credit costs held back returns.",
+   "Capital": "CET I and CRAR were 12.77% and 14.25% at March 31, 2026. After the ~₹26,016 crore Emirates NBD infusion, pro forma CET I is ~34% and CRAR ~35%.",
+   "Overall view": "[ICRA]AAA (Stable) rests on strong parentage from Emirates NBD (~60% stake), much stronger capital and liquidity. Weak profitability and unsecured retail asset stress remain constraints."
+  },
+  "thesis": "ICRA rates RBL at the highest level because Emirates NBD's controlling ownership brings strong support, capital and liquidity, outweighing modest profitability and monitorable asset quality.",
+  "assumptions": "RBL keeps benefiting from Emirates NBD's parentage, scales up operations and profitability, lowers its cost of funds and credit costs, and maintains strong capitalisation and solvency above the negative triggers.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Weaker credit profile of Emirates NBD or inadequate support; sustained RoA below 1%; Tier I cushion under 4%; NNPA/core equity above 15%; or a materially weaker liability franchise.",
+  "changed": "Issuer rating of [ICRA]AAA (Stable) newly assigned. Tier II bonds (₹70.00 crore), fixed deposits and short-term ratings reaffirmed. Certificates of deposit remain ₹10,000.00 crore. Earlier AA- ratings were raised to AAA in June 2026.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-07"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Rohit Arun Dhanuka",
+  "title": "RBL Bank Limited: 'Crisil AAA/Stable' assigned to Infrastructure Bonds and Fixed Deposits; 'Crisil A1+' assigned to Certificate of Deposits (Fixed Deposits Rs.130000 Crore Crisil AAA/Stable; Infrastructure Bonds Rs.1000 Crore Crisil AAA/Stable; Certificate of Deposits Rs.19000 Crore Crisil A1+)",
+  "date": "2026-06-22",
+  "url": "https://nsearchives.nseindia.com/corporate/RBLBANK_22062026172558_IntimationCreditRating_22062026_signed.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to RBL Bank's NSE filing of 2026-06-22)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 1.45% as on March 31, 2026 from 2.60% a year earlier, but largely through technical write-offs in microfinance, credit card and personal loans. Unsecured asset quality remains volatile and monitorable.",
+   "Loan growth": "Gross advances were ₹115,464 crore as on March 31, 2026 (₹94,813 crore a year earlier), a three-year CAGR of 17.1%. Secured retail rose to 35% of advances while unsecured retail fell to 24%.",
+   "Deposit growth and CASA": "Deposits were ₹139,018 crore as on March 31, 2026, growing at a 17.9% CAGR over three fiscals. CASA was 33.6% of deposits and retail deposits 64.5%.",
+   "Margins and funding cost": "Net interest margin fell to 3.9% in fiscal 2026 from 4.5% in fiscal 2025 and 4.8% in fiscal 2024, as high-yield cards shrank and rates declined. Funding costs are expected to ease with ENBD synergies.",
+   "Profitability": "Return on assets was ~0.5% in fiscals 2026 and 2025, against 0.9% in fiscal 2024. Operating expenses (4.4% of average assets) and credit costs (1.4%) stay elevated. Improvement is expected from operating leverage.",
+   "Capital": "Tier 1 CAR was 12.8% and overall CAR 14.3% as on March 31, 2026. After ENBD's ₹26,016 crore infusion, pro-forma overall CAR is 35.3% and networth ₹42,621 crore.",
+   "Overall view": "Crisil Ratings assigned Crisil AAA/Stable to fixed deposits and infrastructure bonds, and Crisil A1+ to certificates of deposit. The ratings rest on expected strong support from majority owner ENBD, healthy capital and a more diverse asset mix."
+  },
+  "thesis": "Crisil Ratings rates RBL at AAA because it expects strong ongoing support from majority shareholder Emirates NBD, backed by RBL's strategic importance, strengthened capital and a diversifying loan book.",
+  "assumptions": "RBL is expected to receive strong financial, managerial and operational support from ENBD and maintain healthy capitalisation over the medium term. Profitability should improve through operating leverage, cross-selling and lower funding costs.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Weakening of ENBD's credit profile, or a change in its shareholding, control or support stance. Also GNPAs rising above 4% and weaker profitability, or an inability to maintain a healthy share of CASA and retail deposits.",
+  "changed": "These are fresh first-time ratings: Crisil AAA/Stable on ₹1,30,000 crore fixed deposits and ₹1,000 crore infrastructure bonds, and Crisil A1+ on ₹19,000 crore certificates of deposit. No earlier rating history exists.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-06-22"
+ }
+]

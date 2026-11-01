@@ -1,0 +1,2884 @@
+{
+ "captured_at_ist": "2026-10-30T21:19:42+05:30",
+ "source": "NSE: exchange-filed consolidated XBRL results, bhavcopy closes, shareholding patterns, corporate actions and filings; 52-week range from NSE bhavcopy daily prices",
+ "companies": {
+  "BSOFT": {
+   "source_url": "https://www.nseindia.com/get-quotes/equity?symbol=BSOFT",
+   "company_name": "Birlasoft Ltd",
+   "quote_timestamp_text": "30 Oct 2026 close",
+   "quote_change_pct": "-5.69%",
+   "valuation_close": {
+    "date": "2026-10-26",
+    "close": 306.6,
+    "url": "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261026_F_0000.csv.zip"
+   },
+   "shares_crore": 27.9665,
+   "shares_crore_by_period": {
+    "Mar 2023": 27.487,
+    "Sep 2023": 27.5555,
+    "Mar 2024": 27.5935,
+    "Sep 2024": 27.63,
+    "Mar 2025": 27.7875,
+    "Sep 2025": 27.854,
+    "Mar 2026": 27.9505,
+    "Sep 2026": 27.9665
+   },
+   "headline_ratios": {
+    "Market Cap": "₹ 9,033 Cr.",
+    "Current Price": "₹ 323.00",
+    "High / Low": "₹ 474 / 267",
+    "Stock P/E": "14.7",
+    "Book Value": "₹ 156",
+    "Dividend Yield": "2.01%",
+    "ROCE": "21.3%",
+    "ROE": "13.7%",
+    "Face Value": "₹ 2.00"
+   },
+   "summary_cards": [
+    [
+     [
+      "Compounded Sales Growth"
+     ],
+     [
+      "5 Years:",
+      "8%"
+     ],
+     [
+      "3 Years:",
+      "3%"
+     ],
+     [
+      "Last year:",
+      "-1%"
+     ]
+    ],
+    [
+     [
+      "Compounded Profit Growth"
+     ],
+     [
+      "5 Years:",
+      "10%"
+     ],
+     [
+      "3 Years:",
+      "16%"
+     ],
+     [
+      "Last year:",
+      "0%"
+     ]
+    ],
+    [
+     [
+      "Return on Equity"
+     ],
+     [
+      "Last year:",
+      "14%"
+     ]
+    ]
+   ],
+   "quarter_sources": {
+    "Mar 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_35610_11125_24052018035318_WEB_2.xml",
+    "Jun 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_37254_29285_26072018011951_WEB.xml",
+    "Sep 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_39461_54800_25102018113448_WEB.xml",
+    "Dec 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_41511_72734_16012019120215_WEB.xml",
+    "Mar 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_44783_104274_24052019083951_WEB.xml",
+    "Jun 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_46871_128587_07082019060307_WEB.xml",
+    "Sep 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_49512_162215_08112019033250_WEB.xml",
+    "Dec 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_52125_213530_31012020055044_WEB.xml",
+    "Mar 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_55238_260001_20052020090630_WEB.xml",
+    "Jun 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_59400_302886_05082020052400_WEB.xml",
+    "Sep 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_63212_355207_05112020083109_WEB.xml",
+    "Dec 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_67332_403334_06022021043827_WEB.xml",
+    "Mar 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_70219_449952_21052021072005_WEB.xml",
+    "Jun 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_73550_496722_28072021062124_WEB.xml",
+    "Sep 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_76798_546497_27102021092643_WEB.xml",
+    "Dec 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_80591_599622_28012022092842_WEB.xml",
+    "Mar 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_85132_659033_24052022114934_WEB.xml",
+    "Jun 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_627228_2782_04082022113319_WEB.xml",
+    "Sep 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_789376_5123_22102022100840_WEB.xml",
+    "Dec 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_88405_784197_02022023063642_WEB.xml",
+    "Mar 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_91388_839372_09052023021609.xml",
+    "Jun 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_94712_901832_27072023062753.xml",
+    "Sep 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_98382_973066_01112023010857.xml",
+    "Dec 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_101459_1035335_24012024071734.xml",
+    "Mar 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_104945_1111183_29042024071508.xml",
+    "Jun 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_109945_1207940_31072024050430.xml",
+    "Sep 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_113158_1286685_24102024105440.xml",
+    "Dec 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_119758_1378950_11022025105543.xml",
+    "Mar 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1456205_29052025110009_WEB.xml",
+    "Jun 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1506193_07082025090915_WEB.xml",
+    "Sep 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1567422_06112025085228_WEB.xml",
+    "Dec 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1612331_28012026085016_WEB.xml",
+    "Mar 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1664302_06052026112838_WEB.xml",
+    "Jun 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1703165_28072026052912_WEB.xml",
+    "Sep 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1748207_28102026075126_WEB.xml"
+   },
+   "tables": {
+    "quarters": [
+     [
+      [
+       "",
+       "Dec 2024",
+       "Mar 2025",
+       "Jun 2025",
+       "Sep 2025",
+       "Dec 2025",
+       "Mar 2026",
+       "Jun 2026",
+       "Sep 2026"
+      ],
+      [
+       "Sales",
+       "1,363",
+       "1,317",
+       "1,285",
+       "1,329",
+       "1,348",
+       "1,349",
+       "1,379",
+       "1,416"
+      ],
+      [
+       "Expenses",
+       "1,199",
+       "1,143",
+       "1,126",
+       "1,116",
+       "1,103",
+       "1,099",
+       "1,157",
+       "1,201"
+      ],
+      [
+       "Operating Profit",
+       "163",
+       "174",
+       "159",
+       "213",
+       "245",
+       "249",
+       "223",
+       "215"
+      ],
+      [
+       "OPM %",
+       "12%",
+       "13%",
+       "12%",
+       "16%",
+       "18%",
+       "18%",
+       "16%",
+       "15%"
+      ],
+      [
+       "Other Income incl. exceptional items",
+       "21",
+       "20",
+       "33",
+       "22",
+       "-27",
+       "-4",
+       "29",
+       "42"
+      ],
+      [
+       "Interest",
+       "7",
+       "6",
+       "5",
+       "5",
+       "6",
+       "4",
+       "4",
+       "8"
+      ],
+      [
+       "Depreciation",
+       "21",
+       "22",
+       "21",
+       "20",
+       "20",
+       "19",
+       "19",
+       "25"
+      ],
+      [
+       "Profit before tax",
+       "156",
+       "166",
+       "166",
+       "210",
+       "192",
+       "222",
+       "228",
+       "225"
+      ],
+      [
+       "Tax %",
+       "25%",
+       "27%",
+       "36%",
+       "45%",
+       "37%",
+       "21%",
+       "29%",
+       "29%"
+      ],
+      [
+       "Net Profit",
+       "117",
+       "122",
+       "106",
+       "116",
+       "120",
+       "176",
+       "161",
+       "160"
+      ],
+      [
+       "EPS in Rs",
+       "4.20",
+       "4.38",
+       "3.81",
+       "4.16",
+       "4.28",
+       "6.27",
+       "5.72",
+       "5.67"
+      ]
+     ]
+    ],
+    "profit-loss": [
+     [
+      [
+       "",
+       "Mar 2021",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026",
+       "TTM"
+      ],
+      [
+       "Sales",
+       "3,556",
+       "4,130",
+       "4,795",
+       "5,278",
+       "5,375",
+       "5,310",
+       "5,492"
+      ],
+      [
+       "Expenses",
+       "3,026",
+       "3,490",
+       "4,274",
+       "4,442",
+       "4,678",
+       "4,444",
+       "4,560"
+      ],
+      [
+       "Operating Profit",
+       "529",
+       "640",
+       "520",
+       "836",
+       "697",
+       "866",
+       "932"
+      ],
+      [
+       "OPM %",
+       "15%",
+       "15%",
+       "11%",
+       "16%",
+       "13%",
+       "16%",
+       "17%"
+      ],
+      [
+       "Other Income incl. exceptional items",
+       "19",
+       "66",
+       "23",
+       "104",
+       "109",
+       "24",
+       "40"
+      ],
+      [
+       "Interest",
+       "13",
+       "13",
+       "19",
+       "20",
+       "23",
+       "20",
+       "22"
+      ],
+      [
+       "Depreciation",
+       "80",
+       "77",
+       "82",
+       "85",
+       "86",
+       "80",
+       "84"
+      ],
+      [
+       "Profit before tax",
+       "455",
+       "617",
+       "442",
+       "835",
+       "697",
+       "790",
+       "867"
+      ],
+      [
+       "Tax %",
+       "29%",
+       "25%",
+       "25%",
+       "25%",
+       "26%",
+       "34%",
+       ""
+      ],
+      [
+       "Net Profit",
+       "321",
+       "464",
+       "332",
+       "624",
+       "517",
+       "518",
+       "616"
+      ],
+      [
+       "EPS in Rs",
+       "11.53",
+       "16.63",
+       "11.96",
+       "22.54",
+       "18.64",
+       "18.54",
+       "21.94"
+      ],
+      [
+       "Dividend Payout % (dividends paid ÷ profit)",
+       "",
+       "24%",
+       "38%",
+       "20%",
+       "35%",
+       "35%",
+       ""
+      ]
+     ]
+    ],
+    "balance-sheet": [
+     [
+      [
+       "",
+       "Mar 2023",
+       "Sep 2023",
+       "Mar 2024",
+       "Sep 2024",
+       "Mar 2025",
+       "Sep 2025",
+       "Mar 2026",
+       "Sep 2026"
+      ],
+      [
+       "Equity Capital",
+       "55",
+       "55",
+       "55",
+       "55",
+       "56",
+       "56",
+       "56",
+       "56"
+      ],
+      [
+       "Reserves",
+       "2,393",
+       "2,670",
+       "2,989",
+       "3,195",
+       "3,423",
+       "3,645",
+       "4,057",
+       "4,308"
+      ],
+      [
+       "Borrowings (excl. lease liabilities)",
+       "0",
+       "0",
+       "0",
+       "10",
+       "11",
+       "10",
+       "8",
+       "15"
+      ],
+      [
+       "Other Liabilities",
+       "739",
+       "825",
+       "882",
+       "951",
+       "973",
+       "1,041",
+       "1,145",
+       "1,153"
+      ],
+      [
+       "Total Liabilities",
+       "3,187",
+       "3,550",
+       "3,926",
+       "4,212",
+       "4,462",
+       "4,752",
+       "5,266",
+       "5,532"
+      ],
+      [
+       "Fixed Assets incl. goodwill",
+       "736",
+       "702",
+       "697",
+       "732",
+       "744",
+       "757",
+       "834",
+       "894"
+      ],
+      [
+       "CWIP",
+       "6",
+       "10",
+       "12",
+       "13",
+       "5",
+       "9",
+       "2",
+       "2"
+      ],
+      [
+       "Investments",
+       "563",
+       "964",
+       "1,320",
+       "1,412",
+       "1,754",
+       "1,901",
+       "2,171",
+       "2,428"
+      ],
+      [
+       "Other Assets",
+       "1,882",
+       "1,874",
+       "1,897",
+       "2,055",
+       "1,959",
+       "2,084",
+       "2,259",
+       "2,208"
+      ],
+      [
+       "Total Assets",
+       "3,187",
+       "3,550",
+       "3,926",
+       "4,212",
+       "4,462",
+       "4,752",
+       "5,266",
+       "5,532"
+      ]
+     ]
+    ],
+    "cash-flow": [
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Cash from Operating Activity",
+       "281",
+       "561",
+       "718",
+       "588",
+       "481"
+      ],
+      [
+       "Cash from Investing Activity",
+       "-307",
+       "252",
+       "-627",
+       "-437",
+       "-143"
+      ],
+      [
+       "Cash from Financing Activity",
+       "-147",
+       "-636",
+       "-168",
+       "-215",
+       "-233"
+      ],
+      [
+       "Net Cash Flow",
+       "-176",
+       "176",
+       "-74",
+       "-65",
+       "99"
+      ],
+      [
+       "Free Cash Flow (CFO − capex)",
+       "217",
+       "503",
+       "692",
+       "539",
+       "437"
+      ],
+      [
+       "CFO / Operating Profit",
+       "44%",
+       "108%",
+       "86%",
+       "84%",
+       "56%"
+      ]
+     ]
+    ],
+    "ratios": [
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Debtor Days",
+       "",
+       "69",
+       "72",
+       "67",
+       "83"
+      ],
+      [
+       "Days Payable",
+       "",
+       "20",
+       "23",
+       "18",
+       "21"
+      ],
+      [
+       "Cash Conversion Cycle",
+       "",
+       "49",
+       "49",
+       "48",
+       "62"
+      ],
+      [
+       "ROCE %",
+       "",
+       "19%",
+       "31%",
+       "22%",
+       "21%"
+      ]
+     ]
+    ],
+    "shareholding": [
+     [
+      [
+       "",
+       "Sep 2025",
+       "Dec 2025",
+       "Mar 2026",
+       "Jun 2026",
+       "Sep 2026"
+      ],
+      [
+       "Promoters",
+       "40.53%",
+       "40.51%",
+       "40.39%",
+       "40.38%",
+       "40.37%"
+      ],
+      [
+       "Public (incl. FIIs and DIIs)",
+       "59.46%",
+       "59.48%",
+       "59.61%",
+       "59.62%",
+       "59.63%"
+      ]
+     ],
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Promoters",
+       "40.40%",
+       "41.08%",
+       "40.92%",
+       "40.63%",
+       "40.39%"
+      ],
+      [
+       "Public (incl. FIIs and DIIs)",
+       "59.47%",
+       "58.85%",
+       "59.07%",
+       "59.36%",
+       "59.61%"
+      ]
+     ]
+    ]
+   },
+   "documents": [
+    {
+     "label": "Annual Report 2026",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_29551_BSOFT_2025_2026_A_6119813_03072026133402.pdf"
+    },
+    {
+     "label": "Annual Report 2025",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_26850_BSOFT_2024_2025_A_11072025144520.pdf"
+    },
+    {
+     "label": "Annual Report 2024",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_24340_BSOFT_2023_2024_0607202417148.pdf"
+    },
+    {
+     "label": "Annual Report 2023",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_22175_BSOFT_2022_2023_04072023191655_07042023200003.zip"
+    },
+    {
+     "label": "Annual Report 2022",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_20305_BSOFT_2021_2022_09072022173049_07092022180003.zip"
+    },
+    {
+     "label": "Annual Report 2021",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_18253_BSOFT_2020_2021_02072021171341_02072021180007.zip"
+    },
+    {
+     "label": "Annual Report 2020",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_16601_BSOFT_2019_2020_30072020172911_30072020180002.zip"
+    },
+    {
+     "label": "Annual Report 2019",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_14845_BSOFT_2018_2019_12072019172626_12072019180004.zip"
+    },
+    {
+     "label": "Annual Report 2018",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_13305_KPIT_2017_2018_04092018154250.zip"
+    },
+    {
+     "label": "Annual Report 2017",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_11235_KPIT_2016_2017_30082017153857.zip"
+    },
+    {
+     "label": "Annual Report 2016",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_9502_KPIT_2015_2016_08092016212530.zip"
+    },
+    {
+     "label": "Annual Report 2015",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_6729_KPIT_2014_2015_28072015145637.zip"
+    },
+    {
+     "label": "Annual Report 2014",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_3586_KPIT_2013_2014_01072014183422.zip"
+    },
+    {
+     "label": "Annual Report 2013",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_1245_KPIT_2012_2013_29082013114755.zip"
+    },
+    {
+     "label": "Annual Report 2012",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_1246_KPIT_2011_2012_29082013114514.zip"
+    },
+    {
+     "label": "Annual Report 2011",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_KPIT_2010_2011_15072011102628.zip"
+    },
+    {
+     "label": "Annual Report 2010",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_KPIT_2009_2010_25082010120000.zip"
+    },
+    {
+     "label": "Presentation 28 Oct 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_28102026171835_SEIntimationInvestorPresentation.pdf"
+    },
+    {
+     "label": "Rating update 24 Sep 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/Birlasoft_24092026201918_SECreditRatingIntimation.pdf"
+    },
+    {
+     "label": "Transcript 04 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_04082026201351_IntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 28 Jul 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_28072026160240_InvestorUpdateQ1FY27.pdf"
+    },
+    {
+     "label": "Transcript 13 May 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_13052026115606_SEIntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 06 May 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/Birlasoft_06052026171730_InvestorUpdateQ4FY26.pdf"
+    },
+    {
+     "label": "Transcript 04 Feb 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_04022026162018_SETranscript.pdf"
+    },
+    {
+     "label": "Presentation 28 Jan 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_28012026155917_InvestorUpdate.pdf"
+    },
+    {
+     "label": "Transcript 13 Nov 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_13112025153525_SEIntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 06 Nov 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_06112025172223_InvestorUpdate.pdf"
+    },
+    {
+     "label": "Rating update 25 Sep 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_25092025105935_CreditRatingIntimation.pdf"
+    },
+    {
+     "label": "Transcript 14 Aug 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_14082025142302_SEIntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 07 Aug 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/Birlasoft_07082025152933_InvestorUpdate.pdf"
+    },
+    {
+     "label": "Transcript 05 Jun 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_05062025212839_IntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 28 May 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_28052025210300_InvestorPPTQ4FY25.pdf"
+    },
+    {
+     "label": "Transcript 18 Feb 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_18022025200840_SEIntimation.pdf"
+    },
+    {
+     "label": "Presentation 11 Feb 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_11022025161611_InvestorPPTsigned.pdf"
+    },
+    {
+     "label": "Transcript 30 Oct 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_30102024124129_SETranscriptSigned.pdf"
+    },
+    {
+     "label": "Presentation 23 Oct 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_23102024175120_InvestorPPTSigned.pdf"
+    },
+    {
+     "label": "Transcript 07 Aug 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_07082024210231_SEIntimationtranscript.pdf"
+    },
+    {
+     "label": "Rating update 02 Aug 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_02082024160932_SEIntimationCreditRating.pdf"
+    },
+    {
+     "label": "Presentation 31 Jul 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_31072024132924_SEIntimation.pdf"
+    },
+    {
+     "label": "Transcript 07 May 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_07052024163200_Q4FY24Transcript.pdf"
+    },
+    {
+     "label": "Presentation 29 Apr 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_29042024160818_InvestorPPTQ4FY24signed.pdf"
+    },
+    {
+     "label": "Transcript 01 Feb 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_01022024144300_SEIntimation.pdf"
+    },
+    {
+     "label": "Presentation 24 Jan 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_24012024161945_SEIntimationsigned.pdf"
+    },
+    {
+     "label": "Rating update 29 Nov 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_29112023201018_SEIntimationCreditRatingsigned.pdf"
+    },
+    {
+     "label": "Transcript 03 Nov 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_03112023171810_TranscriptSigned.pdf"
+    },
+    {
+     "label": "Presentation 31 Oct 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_31102023182418_InvestorPPTSigned.pdf"
+    },
+    {
+     "label": "Transcript 03 Aug 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_03082023162201_July27Transcriptsigned.pdf"
+    },
+    {
+     "label": "Presentation 27 Jul 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_27072023132108_SEInvestorPPT.pdf"
+    },
+    {
+     "label": "Transcript 15 May 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_15052023173639_May8Transcript.pdf"
+    },
+    {
+     "label": "Presentation 08 May 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_08052023181824_InvestorUpdate.pdf"
+    },
+    {
+     "label": "Transcript 09 Feb 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_09022023182251_TranscriptFeb2023Signed.pdf"
+    },
+    {
+     "label": "Presentation 02 Feb 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_02022023172338_Q3InvestorUpdateSigned.pdf"
+    },
+    {
+     "label": "Transcript 25 Oct 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_25102022104245_TranscriptOct22signed.pdf"
+    },
+    {
+     "label": "Presentation 21 Oct 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_21102022161042_InvestorUpdateQ2.pdf"
+    },
+    {
+     "label": "Rating update 15 Sep 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_15092022185642_SEIntimationCreditRating.pdf"
+    },
+    {
+     "label": "Transcript 08 Aug 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_08082022133806_TranscriptAug22.pdf"
+    },
+    {
+     "label": "Presentation 03 Aug 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_03082022151933_InvestorUpdateQ1FY23.pdf"
+    },
+    {
+     "label": "Transcript 31 May 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_31052022191453_TranscriptEarningsCallMay2022.pdf"
+    },
+    {
+     "label": "Presentation 23 May 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_23052022222155_InvestorUpdateMar22.pdf"
+    },
+    {
+     "label": "Rating update 05 Oct 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_05102021170501_SEIntimationCreditRating.pdf"
+    },
+    {
+     "label": "Rating update 05 Nov 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_05112020191832_SEIntimation.pdf"
+    },
+    {
+     "label": "Rating update 08 Jan 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/BSOFT_08012020142207_SEIntimation_092.pdf"
+    },
+    {
+     "label": "Rating update 12 Feb 2009",
+     "url": "-"
+    },
+    {
+     "label": "Presentation 22 Nov 2005",
+     "url": "-"
+    }
+   ]
+  },
+  "ZENSARTECH": {
+   "source_url": "https://www.nseindia.com/get-quotes/equity?symbol=ZENSARTECH",
+   "company_name": "Zensar Technologies Ltd",
+   "quote_timestamp_text": "30 Oct 2026 close",
+   "quote_change_pct": "-0.34%",
+   "valuation_close": {
+    "date": "2026-10-26",
+    "close": 505.3,
+    "url": "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261026_F_0000.csv.zip"
+   },
+   "shares_crore": 22.7,
+   "shares_crore_by_period": {
+    "Mar 2023": 22.65,
+    "Sep 2023": 22.65,
+    "Mar 2024": 22.65,
+    "Sep 2024": 22.7,
+    "Mar 2025": 22.7,
+    "Sep 2025": 22.75,
+    "Mar 2026": 22.65,
+    "Sep 2026": 22.7
+   },
+   "headline_ratios": {
+    "Market Cap": "₹ 12,156 Cr.",
+    "Current Price": "₹ 535.50",
+    "High / Low": "₹ 814 / 416",
+    "Stock P/E": "15.5",
+    "Book Value": "₹ 215",
+    "Dividend Yield": "2.80%",
+    "ROCE": "23.5%",
+    "ROE": "17.6%",
+    "Face Value": "₹ 2.00"
+   },
+   "summary_cards": [
+    [
+     [
+      "Compounded Sales Growth"
+     ],
+     [
+      "5 Years:",
+      ""
+     ],
+     [
+      "3 Years:",
+      "5%"
+     ],
+     [
+      "Last year:",
+      "8%"
+     ]
+    ],
+    [
+     [
+      "Compounded Profit Growth"
+     ],
+     [
+      "5 Years:",
+      ""
+     ],
+     [
+      "3 Years:",
+      "33%"
+     ],
+     [
+      "Last year:",
+      "19%"
+     ]
+    ],
+    [
+     [
+      "Return on Equity"
+     ],
+     [
+      "Last year:",
+      "18%"
+     ]
+    ]
+   ],
+   "quarter_sources": {
+    "Jun 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_38232_33107_10082018114700_WEB.xml",
+    "Sep 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_39447_54672_24102018050308_WEB.xml",
+    "Dec 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_41611_76579_22012019113859_WEB.xml",
+    "Mar 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_43704_100093_30042019063032_WEB.xml",
+    "Jun 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_46822_128392_07082019011116_WEB.xml",
+    "Sep 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_48723_156571_22102019050543_WEB.xml",
+    "Dec 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_51683_210530_24012020033112_WEB.xml",
+    "Mar 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_55133_257711_15052020025826_WEB.xml",
+    "Jun 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_58141_296093_24072020032135_WEB.xml",
+    "Sep 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_62649_352583_30102020025108_WEB.xml",
+    "Dec 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_66222_397512_22012021050438_WEB.xml",
+    "Jun 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_73399_495812_27072021123439_WEB.xml",
+    "Sep 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_76858_546868_27102021053754_WEB.xml",
+    "Dec 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_80460_598747_25012022051350_WEB.xml",
+    "Mar 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_84230_652942_11052022022159_WEB.xml",
+    "Jun 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_634357_2421_06082022113025_WEB.xml",
+    "Sep 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_785967_4762_21102022152632_WEB.xml",
+    "Dec 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_87808_778500_25012023010748_WEB.xml",
+    "Mar 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_91588_841373_12052023034558.xml",
+    "Jun 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_94329_896565_21072023115528.xml",
+    "Sep 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_97655_958206_18102023044344.xml",
+    "Dec 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_101314_1033749_23012024035300.xml",
+    "Mar 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_104749_1108762_26042024124323.xml",
+    "Jun 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_109309_1200303_23072024053758.xml",
+    "Sep 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_113072_1285731_23102024022303.xml",
+    "Dec 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_117538_1359195_23012025031838.xml",
+    "Mar 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1425307_25042025080438_WEB.xml",
+    "Jun 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1490363_22072025042445_WEB.xml",
+    "Sep 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1562923_31102025074309_WEB.xml",
+    "Dec 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1608755_22012026094721_WEB.xml",
+    "Mar 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1658369_24042026034849_WEB.xml",
+    "Jun 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1704555_29072026083402_WEB.xml",
+    "Sep 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1748365_28102026104157_WEB.xml"
+   },
+   "tables": {
+    "quarters": [
+     [
+      [
+       "",
+       "Dec 2024",
+       "Mar 2025",
+       "Jun 2025",
+       "Sep 2025",
+       "Dec 2025",
+       "Mar 2026",
+       "Jun 2026",
+       "Sep 2026"
+      ],
+      [
+       "Sales",
+       "1,326",
+       "1,359",
+       "1,385",
+       "1,421",
+       "1,431",
+       "1,450",
+       "1,508",
+       "1,585"
+      ],
+      [
+       "Expenses",
+       "1,119",
+       "1,146",
+       "1,174",
+       "1,201",
+       "1,181",
+       "1,215",
+       "1,287",
+       "1,336"
+      ],
+      [
+       "Operating Profit",
+       "207",
+       "213",
+       "211",
+       "220",
+       "250",
+       "236",
+       "221",
+       "250"
+      ],
+      [
+       "OPM %",
+       "16%",
+       "16%",
+       "15%",
+       "15%",
+       "17%",
+       "16%",
+       "15%",
+       "16%"
+      ],
+      [
+       "Other Income incl. exceptional items",
+       "31",
+       "46",
+       "57",
+       "49",
+       "38",
+       "66",
+       "57",
+       "42"
+      ],
+      [
+       "Interest",
+       "4",
+       "5",
+       "4",
+       "4",
+       "2",
+       "2",
+       "4",
+       "3"
+      ],
+      [
+       "Depreciation",
+       "24",
+       "24",
+       "23",
+       "25",
+       "20",
+       "23",
+       "28",
+       "37"
+      ],
+      [
+       "Profit before tax",
+       "210",
+       "230",
+       "241",
+       "240",
+       "265",
+       "276",
+       "246",
+       "252"
+      ],
+      [
+       "Tax %",
+       "24%",
+       "23%",
+       "24%",
+       "24%",
+       "25%",
+       "24%",
+       "25%",
+       "24%"
+      ],
+      [
+       "Net Profit",
+       "160",
+       "176",
+       "182",
+       "182",
+       "200",
+       "211",
+       "184",
+       "190"
+      ],
+      [
+       "EPS in Rs",
+       "7.04",
+       "7.77",
+       "8.01",
+       "8.02",
+       "8.80",
+       "9.29",
+       "8.11",
+       "8.33"
+      ]
+     ]
+    ],
+    "profit-loss": [
+     [
+      [
+       "",
+       "Mar 2021",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026",
+       "TTM"
+      ],
+      [
+       "Sales",
+       "",
+       "4,244",
+       "4,848",
+       "4,902",
+       "5,281",
+       "5,687",
+       "5,975"
+      ],
+      [
+       "Expenses",
+       "",
+       "3,587",
+       "4,296",
+       "4,030",
+       "4,464",
+       "4,771",
+       "5,018"
+      ],
+      [
+       "Operating Profit",
+       "",
+       "657",
+       "552",
+       "872",
+       "817",
+       "916",
+       "956"
+      ],
+      [
+       "OPM %",
+       "",
+       "15%",
+       "11%",
+       "18%",
+       "15%",
+       "16%",
+       "16%"
+      ],
+      [
+       "Other Income incl. exceptional items",
+       "",
+       "138",
+       "103",
+       "159",
+       "160",
+       "209",
+       "203"
+      ],
+      [
+       "Interest",
+       "",
+       "35",
+       "28",
+       "21",
+       "17",
+       "12",
+       "12"
+      ],
+      [
+       "Depreciation",
+       "",
+       "185",
+       "183",
+       "134",
+       "102",
+       "91",
+       "108"
+      ],
+      [
+       "Profit before tax",
+       "",
+       "574",
+       "444",
+       "876",
+       "858",
+       "1,022",
+       "1,039"
+      ],
+      [
+       "Tax %",
+       "",
+       "27%",
+       "26%",
+       "24%",
+       "24%",
+       "24%",
+       ""
+      ],
+      [
+       "Net Profit",
+       "",
+       "422",
+       "328",
+       "665",
+       "650",
+       "775",
+       "784"
+      ],
+      [
+       "EPS in Rs",
+       "",
+       "18.43",
+       "14.47",
+       "29.36",
+       "28.65",
+       "34.12",
+       "34.53"
+      ],
+      [
+       "Dividend Payout % (dividends paid ÷ profit)",
+       "",
+       "21%",
+       "35%",
+       "19%",
+       "31%",
+       "39%",
+       ""
+      ]
+     ]
+    ],
+    "balance-sheet": [
+     [
+      [
+       "",
+       "Mar 2023",
+       "Sep 2023",
+       "Mar 2024",
+       "Sep 2024",
+       "Mar 2025",
+       "Sep 2025",
+       "Mar 2026",
+       "Sep 2026"
+      ],
+      [
+       "Equity Capital",
+       "45",
+       "45",
+       "45",
+       "45",
+       "45",
+       "46",
+       "45",
+       "45"
+      ],
+      [
+       "Reserves",
+       "2,931",
+       "3,207",
+       "3,517",
+       "3,660",
+       "4,024",
+       "4,234",
+       "4,674",
+       "4,824"
+      ],
+      [
+       "Borrowings (excl. lease liabilities)",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "Other Liabilities",
+       "1,145",
+       "1,149",
+       "1,086",
+       "1,117",
+       "1,103",
+       "1,133",
+       "1,364",
+       "1,266"
+      ],
+      [
+       "Total Liabilities",
+       "4,121",
+       "4,401",
+       "4,648",
+       "4,822",
+       "5,173",
+       "5,412",
+       "6,084",
+       "6,135"
+      ],
+      [
+       "Fixed Assets incl. goodwill",
+       "1,174",
+       "1,107",
+       "1,034",
+       "1,169",
+       "1,170",
+       "1,184",
+       "1,156",
+       "1,362"
+      ],
+      [
+       "CWIP",
+       "0",
+       "0",
+       "5",
+       "6",
+       "1",
+       "6",
+       "1",
+       "2"
+      ],
+      [
+       "Investments",
+       "899",
+       "1,013",
+       "1,408",
+       "1,564",
+       "1,714",
+       "1,594",
+       "1,921",
+       "1,767"
+      ],
+      [
+       "Other Assets",
+       "2,049",
+       "2,282",
+       "2,200",
+       "2,084",
+       "2,288",
+       "2,628",
+       "3,006",
+       "3,004"
+      ],
+      [
+       "Total Assets",
+       "4,121",
+       "4,401",
+       "4,648",
+       "4,822",
+       "5,173",
+       "5,412",
+       "6,084",
+       "6,135"
+      ]
+     ]
+    ],
+    "cash-flow": [
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Cash from Operating Activity",
+       "335",
+       "714",
+       "642",
+       "565",
+       "771"
+      ],
+      [
+       "Cash from Investing Activity",
+       "-17",
+       "-528",
+       "-475",
+       "-480",
+       "-241"
+      ],
+      [
+       "Cash from Financing Activity",
+       "-183",
+       "-219",
+       "-197",
+       "-264",
+       "-401"
+      ],
+      [
+       "Net Cash Flow",
+       "137",
+       "-31",
+       "-31",
+       "-172",
+       "146"
+      ],
+      [
+       "Free Cash Flow (CFO − capex)",
+       "278",
+       "678",
+       "626",
+       "528",
+       "717"
+      ],
+      [
+       "CFO / Operating Profit",
+       "51%",
+       "129%",
+       "74%",
+       "69%",
+       "84%"
+      ]
+     ]
+    ],
+    "ratios": [
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Debtor Days",
+       "",
+       "55",
+       "55",
+       "55",
+       "59"
+      ],
+      [
+       "Days Payable",
+       "",
+       "24",
+       "28",
+       "28",
+       "28"
+      ],
+      [
+       "Cash Conversion Cycle",
+       "",
+       "31",
+       "26",
+       "27",
+       "31"
+      ],
+      [
+       "ROCE %",
+       "",
+       "16%",
+       "27%",
+       "23%",
+       "24%"
+      ]
+     ]
+    ],
+    "shareholding": [
+     [
+      [
+       "",
+       "Sep 2025",
+       "Dec 2025",
+       "Mar 2026",
+       "Jun 2026",
+       "Sep 2026"
+      ],
+      [
+       "Promoters",
+       "49.02%",
+       "49.01%",
+       "49.00%",
+       "48.99%",
+       "48.98%"
+      ],
+      [
+       "Public (incl. FIIs and DIIs)",
+       "50.98%",
+       "50.65%",
+       "50.65%",
+       "50.66%",
+       "50.74%"
+      ]
+     ],
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Promoters",
+       "49.09%",
+       "49.21%",
+       "49.17%",
+       "49.07%",
+       "49.00%"
+      ],
+      [
+       "Public (incl. FIIs and DIIs)",
+       "50.91%",
+       "50.79%",
+       "50.83%",
+       "50.93%",
+       "50.65%"
+      ]
+     ]
+    ]
+   },
+   "documents": [
+    {
+     "label": "Annual Report 2026",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_29654_ZENSARTECH_2025_2026_A_11720625_08072026161930.pdf"
+    },
+    {
+     "label": "Annual Report 2025",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_26668_ZENSARTECH_2024_2025_A_01072025181042.pdf"
+    },
+    {
+     "label": "Annual Report 2024",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_24514_ZENSARTECH_2023_2024_1507202421929.pdf"
+    },
+    {
+     "label": "Annual Report 2023",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_22388_ZENSARTECH_2022_2023_17072023133623_07172023140003.zip"
+    },
+    {
+     "label": "Annual Report 2022",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_20186_ZENSARTECH_2021_2022_04072022150726_07042022160012.zip"
+    },
+    {
+     "label": "Annual Report 2021",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_19462_ZENSARTECH_2020_2021_06092021133536_09062021140016.zip"
+    },
+    {
+     "label": "Annual Report 2020",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_16919_ZENSARTECH_2019_2020_27082020163759_27082020180004.zip"
+    },
+    {
+     "label": "Annual Report 2019",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_14767_ZENSARTECH_2018_2019_08072019184238_08072019190012.zip"
+    },
+    {
+     "label": "Annual Report 2018",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_13013_ZENSARTECH_2017_2018_13082018154917.zip"
+    },
+    {
+     "label": "Annual Report 2017",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_10844_ZENSARTECH_2016_2017_26072017112903.zip"
+    },
+    {
+     "label": "Annual Report 2016",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_9145_ZENSARTECH_2015_2016_29072016111044.zip"
+    },
+    {
+     "label": "Annual Report 2015",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_6145_ZENSARTECH_2014_2015_24062015110907.zip"
+    },
+    {
+     "label": "Annual Report 2014",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_3599_ZENSARTECH_2013_2014_04072014102939.zip"
+    },
+    {
+     "label": "Annual Report 2013",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_1183_ZENSARTECH_2012_2013_29082013155241.zip"
+    },
+    {
+     "label": "Annual Report 2012",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_2621_ZENSARTECH_2011_2012_21102013140027.zip"
+    },
+    {
+     "label": "Annual Report 2011",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_ZENSARTECH_2010_2011_21062012125255.zip"
+    },
+    {
+     "label": "Annual Report 2010",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_ZENSARTECH_2009_2010_18082010121500.zip"
+    },
+    {
+     "label": "Presentation 28 Oct 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_28102026223340_SEIntimationPressrelease.pdf"
+    },
+    {
+     "label": "Rating update 19 Oct 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_19102026192404_SE_Intimation_NSE_ESG_Rating.pdf"
+    },
+    {
+     "label": "Rating update 31 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_31082026165109_Credit_Rating_SE_Intimation.pdf"
+    },
+    {
+     "label": "Rating update 08 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_08082026141809_Crisil_ESG_Rating.pdf"
+    },
+    {
+     "label": "Transcript 05 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_05082026205646_SE_intimation_Earning_call_transcript.pdf"
+    },
+    {
+     "label": "Presentation 29 Jul 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_29072026202536_SE_Intimation_Press_release.pdf"
+    },
+    {
+     "label": "Presentation 25 May 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_25052026213332_SEintimationInvestorPresentation.pdf"
+    },
+    {
+     "label": "Transcript 04 May 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_04052026154419_SEintimationEarningcalltranscript.pdf"
+    },
+    {
+     "label": "Presentation 24 Apr 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_24042026153018_SEIntimationPressrelease.pdf"
+    },
+    {
+     "label": "Rating update 31 Mar 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_31032026122349_SE_Intimation_ESG_Rating.pdf"
+    },
+    {
+     "label": "Rating update 18 Feb 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_18022026121118_SE_Intimation_ESG_Rating.pdf"
+    },
+    {
+     "label": "Transcript 01 Feb 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_01022026181310_SE_IntimationQ3Transcript.pdf"
+    },
+    {
+     "label": "Presentation 22 Jan 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22012026213545_SE_Intimation_Press_releaseF.pdf"
+    },
+    {
+     "label": "Transcript 10 Nov 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_10112025165630_SEIntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 31 Oct 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_31102025193538_SEIntimationPressrelease.pdf"
+    },
+    {
+     "label": "Rating update 02 Sep 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_02092025173857_SEIntimation_-_Credit_Rating.pdf"
+    },
+    {
+     "label": "Rating update 09 Aug 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_09082025094814_SE_Intimation_ESG_Rating.pdf"
+    },
+    {
+     "label": "Transcript 28 Jul 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_28072025180116_SEIntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 22 Jul 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22072025161028_SEIntimationPressRelease.pdf"
+    },
+    {
+     "label": "Presentation 02 Jun 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_02062025213626_SEIntimationIP.pdf"
+    },
+    {
+     "label": "Transcript 02 May 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_02052025162910_SE_intimation_Earning_call_transcript.pdf"
+    },
+    {
+     "label": "Presentation 25 Apr 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_25042025195618_SEIntimationPressreleaseF.pdf"
+    },
+    {
+     "label": "Transcript 29 Jan 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_29012025213959_SE_Intimation_Transcript.pdf"
+    },
+    {
+     "label": "Presentation 22 Jan 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22012025153334_SEIntimationPressrelease__1_.pdf"
+    },
+    {
+     "label": "Transcript 29 Oct 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_29102024174322_SEIntimationQ2Transcript.pdf"
+    },
+    {
+     "label": "Presentation 22 Oct 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22102024154216_SEIntimationPressreleaseandpresentation.pdf"
+    },
+    {
+     "label": "Rating update 20 Aug 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_20082024165714_SEIntimationCreditRating2024Signed.pdf"
+    },
+    {
+     "label": "Transcript 29 Jul 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_29072024181119_SEIntimationQ1TranscriptSigned.pdf"
+    },
+    {
+     "label": "Presentation 22 Jul 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22072024194242_SEIntimationPressrelease.pdf"
+    },
+    {
+     "label": "Presentation 06 Jun 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_06062024205056_SEintimationRPGAICpresentation.pdf"
+    },
+    {
+     "label": "Transcript 02 May 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_02052024190302_SEIntimationQ4TranscriptSigned.pdf"
+    },
+    {
+     "label": "Presentation 25 Apr 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_25042024170440_SEIntimationPressrelease.pdf"
+    },
+    {
+     "label": "Transcript 30 Jan 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_30012024160406_EarningcallTranscriptQ3Signed.pdf"
+    },
+    {
+     "label": "Presentation 22 Jan 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22012024180950_SEIntimationPRINV22012024signedfinal.pdf"
+    },
+    {
+     "label": "Transcript 23 Oct 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_23102023161954_SEIntimationQ2Transcript.pdf"
+    },
+    {
+     "label": "Presentation 17 Oct 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_17102023161952_SEIntimationPRINV17102023.pdf"
+    },
+    {
+     "label": "Transcript 26 Jul 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_26072023180946_SEIntimationTranscript.pdf"
+    },
+    {
+     "label": "Presentation 20 Jul 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_20072023150200_SEIntimationPressrelease20072023.pdf"
+    },
+    {
+     "label": "Rating update 28 Jun 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_28062023201658_SEIntimationCreditRating2023.pdf"
+    },
+    {
+     "label": "Transcript 17 May 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_17052023160606_SEIntimationQ4Transcript.pdf"
+    },
+    {
+     "label": "Presentation 11 May 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_11052023195531_SEIntimationPressrelease.pdf"
+    },
+    {
+     "label": "Transcript 31 Jan 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_31012023115854_SEIntimationQ3Transcript.pdf"
+    },
+    {
+     "label": "Presentation 23 Jan 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_23012023194428_SEIntimation.pdf"
+    },
+    {
+     "label": "Transcript 28 Oct 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_28102022135103_SEIntimationQ2Transcript.pdf"
+    },
+    {
+     "label": "Presentation 20 Oct 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_20102022201757_SEIntimationPRIU.pdf"
+    },
+    {
+     "label": "Presentation 13 Sep 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_13092022144555_SEIntimationZensarRPGInvestorConferencePresentation.pdf"
+    },
+    {
+     "label": "Transcript 12 Aug 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_12082022190254_SEIntimationEarningscallTranscriptQ1FY23.pdf"
+    },
+    {
+     "label": "Presentation 05 Aug 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_05082022203409_SEintimation_BMOutcomeAug52022.pdf"
+    },
+    {
+     "label": "Rating update 30 May 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_30052022174918_SEIntimation_CreditRating.pdf"
+    },
+    {
+     "label": "Transcript 17 May 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_17052022164910_SEIntimation17052022.pdf"
+    },
+    {
+     "label": "Presentation 10 May 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_10052022202152_BMOutcome_10052022.pdf"
+    },
+    {
+     "label": "Transcript 07 Feb 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_07022022195008_SEIntimation07022022.pdf"
+    },
+    {
+     "label": "Presentation 24 Jan 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_24012022205515_SEIntimation_BMoutcome.pdf"
+    },
+    {
+     "label": "Transcript 02 Nov 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_02112021171027_SEIntimation02112021.pdf"
+    },
+    {
+     "label": "Presentation 26 Jul 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_26072021205612_SEintimation_outcomeofBM.pdf"
+    },
+    {
+     "label": "Presentation 15 Jun 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_15062021095339_SE15062021.pdf"
+    },
+    {
+     "label": "Presentation 15 May 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_15052021004811_SEintimation_Acquistion_May152021.pdf"
+    },
+    {
+     "label": "Presentation 29 Apr 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_29042021210925_OutcomeofBMApril292021.pdf"
+    },
+    {
+     "label": "Rating update 26 Mar 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_26032021130701_SECR26032021.pdf"
+    },
+    {
+     "label": "Presentation 21 Jan 2021",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_21012021195208_SEintimation_BMoutcome.pdf"
+    },
+    {
+     "label": "Presentation 29 Oct 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_29102020202625_SEintimationOutcome.pdf"
+    },
+    {
+     "label": "Presentation 23 Jul 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_23072020201026_OutcomeFinal.pdf"
+    },
+    {
+     "label": "Presentation 14 May 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_14052020211049_OutcomeofBoardmeeting.pdf"
+    },
+    {
+     "label": "Rating update 25 Feb 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_25022020151843_SEIntimation25022020.pdf"
+    },
+    {
+     "label": "Presentation 23 Jan 2020",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_23012020183153_OutcomeofBoardmeeting_264.pdf"
+    },
+    {
+     "label": "Presentation 21 Oct 2019",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_21102019191518_OutcomeofBoardmeeting_Final_147.pdf"
+    },
+    {
+     "label": "Presentation 06 Aug 2019",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_06082019175518_NSE_431.pdf"
+    },
+    {
+     "label": "Presentation 30 Apr 2019",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_30042019174635_InvestorPresentation_459.pdf"
+    },
+    {
+     "label": "Presentation 22 Jan 2019",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_22012019134954_SE_investorpresentation_074.pdf"
+    },
+    {
+     "label": "Presentation 28 Nov 2018",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARTECH_28112018083715_NSE_006.pdf"
+    },
+    {
+     "label": "Presentation 29 Jul 2018",
+     "url": "https://nsearchives.nseindia.com/corporate/ZENSARNSE_29072018232302_749.zip"
+    },
+    {
+     "label": "Presentation 13 Jun 2018",
+     "url": "https://nsearchives.nseindia.com/corporate/NSE_13062018223058_312.zip"
+    },
+    {
+     "label": "Presentation 21 Mar 2018",
+     "url": "https://nsearchives.nseindia.com/corporate/NSE_21032018174601_321.zip"
+    },
+    {
+     "label": "Presentation 30 Mar 2017",
+     "url": "https://nsearchives.nseindia.com/corporate/ZensarInvestorPresentation300317NSE_30032017174831_361.zip"
+    },
+    {
+     "label": "Presentation 25 Jan 2017",
+     "url": "https://nsearchives.nseindia.com/corporate/Results250117Presentation_25012017185547_157.zip"
+    },
+    {
+     "label": "Presentation 02 Nov 2016",
+     "url": "https://nsearchives.nseindia.com/corporate/Coverletterpresentation_02112016140547_250.zip"
+    },
+    {
+     "label": "Rating update 29 Sep 2016",
+     "url": "https://nsearchives.nseindia.com/corporate/ICRA290916CreditRating_29092016173242_523.zip"
+    },
+    {
+     "label": "Presentation 22 Jul 2016",
+     "url": "https://nsearchives.nseindia.com/corporate/Q1FY17analystpresentation_22072016184829_546.zip"
+    },
+    {
+     "label": "Rating update 14 Aug 2015",
+     "url": "https://nsearchives.nseindia.com/corporate/NSE_14082015162205_654.zip"
+    },
+    {
+     "label": "Rating update 27 Jun 2014",
+     "url": "-"
+    },
+    {
+     "label": "Rating update 03 Apr 2013",
+     "url": "-"
+    },
+    {
+     "label": "Rating update 16 Feb 2012",
+     "url": "-"
+    },
+    {
+     "label": "Rating update 25 Jan 2011",
+     "url": "-"
+    },
+    {
+     "label": "Rating update 14 Oct 2010",
+     "url": "-"
+    },
+    {
+     "label": "Rating update 11 Nov 2009",
+     "url": "-"
+    }
+   ]
+  },
+  "ECLERX": {
+   "source_url": "https://www.nseindia.com/get-quotes/equity?symbol=ECLERX",
+   "company_name": "eClerx Services Ltd",
+   "quote_timestamp_text": "30 Oct 2026 close",
+   "quote_change_pct": "-6.26%",
+   "valuation_close": {
+    "date": "2026-10-26",
+    "close": 1876.6,
+    "url": "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261026_F_0000.csv.zip"
+   },
+   "shares_crore": 9.1754,
+   "shares_crore_by_period": {
+    "Mar 2023": 4.8034,
+    "Sep 2023": 4.8198,
+    "Mar 2024": 4.8232,
+    "Sep 2024": 4.6972000000000005,
+    "Mar 2025": 4.696,
+    "Sep 2025": 4.6917,
+    "Mar 2026": 9.203,
+    "Sep 2026": 9.1754
+   },
+   "headline_ratios": {
+    "Market Cap": "₹ 14,283 Cr.",
+    "Current Price": "₹ 1,556.70",
+    "High / Low": "₹ 2,498 / 1,320",
+    "Stock P/E": "19.7",
+    "Book Value": "₹ 318",
+    "Dividend Yield": "0.06%",
+    "ROCE": "40.2%",
+    "ROE": "29.0%",
+    "Face Value": "₹ 10.00"
+   },
+   "summary_cards": [
+    [
+     [
+      "Compounded Sales Growth"
+     ],
+     [
+      "5 Years:",
+      "21%"
+     ],
+     [
+      "3 Years:",
+      "16%"
+     ],
+     [
+      "Last year:",
+      "22%"
+     ]
+    ],
+    [
+     [
+      "Compounded Profit Growth"
+     ],
+     [
+      "5 Years:",
+      "20%"
+     ],
+     [
+      "3 Years:",
+      "13%"
+     ],
+     [
+      "Last year:",
+      "31%"
+     ]
+    ],
+    [
+     [
+      "Return on Equity"
+     ],
+     [
+      "Last year:",
+      "29%"
+     ]
+    ]
+   ],
+   "quarter_sources": {
+    "Mar 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_35574_10971_24052018011553_WEB_2.xml",
+    "Jun 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_37986_32325_07082018040311_WEB.xml",
+    "Sep 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_39992_57070_02112018105122_WEB.xml",
+    "Dec 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_41988_78978_31012019052221_WEB.xml",
+    "Mar 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_44686_103958_23052019072332_WEB.xml",
+    "Jun 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_46627_127487_02082019065612_WEB.xml",
+    "Sep 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_49460_161921_08112019124827_WEB.xml",
+    "Dec 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_52011_213049_30012020054840_WEB.xml",
+    "Mar 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_55724_264413_10062020095821_WEB.xml",
+    "Jun 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_59986_305853_12082020061225_WEB.xml",
+    "Sep 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_63162_355024_05112020045407_WEB.xml",
+    "Dec 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_66480_399254_28012021070510_WEB.xml",
+    "Mar 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_71103_457541_10062021062406_WEB.xml",
+    "Jun 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_75748_506949_13082021091559_WEB.xml",
+    "Sep 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_77713_551019_02112021055521_WEB.xml",
+    "Dec 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_81023_602227_02022022055656_WEB.xml",
+    "Mar 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_85224_659640_24052022064950_WEB.xml",
+    "Jun 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_643212_3209_09082022202024_WEB.xml",
+    "Sep 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_855828_5548_10112022185619_WEB.xml",
+    "Dec 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_88416_784281_02022023072721_WEB.xml",
+    "Mar 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_92714_852483_25052023081250.xml",
+    "Jun 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_95941_912353_09082023065025.xml",
+    "Sep 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_100081_983961_09112023080347.xml",
+    "Dec 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_102005_1041647_01022024051643.xml",
+    "Mar 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_106174_1127580_17052024111441.xml",
+    "Jun 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_111893_1224214_13082024072840.xml",
+    "Sep 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_114181_1297847_05112024073130.xml",
+    "Dec 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_118084_1365221_29012025081740.xml",
+    "Mar 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1439071_14052025084315_WEB.xml",
+    "Jun 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1492865_24072025082920_WEB.xml",
+    "Sep 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1556667_24102025084725_WEB.xml",
+    "Dec 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1612157_28012026070225_WEB.xml",
+    "Mar 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1666669_13052026074620_WEB.xml",
+    "Jun 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1708523_05082026062412_WEB.xml",
+    "Sep 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1748211_28102026075211_WEB.xml"
+   },
+   "tables": {
+    "quarters": [
+     [
+      [
+       "",
+       "Dec 2024",
+       "Mar 2025",
+       "Jun 2025",
+       "Sep 2025",
+       "Dec 2025",
+       "Mar 2026",
+       "Jun 2026",
+       "Sep 2026"
+      ],
+      [
+       "Sales",
+       "854",
+       "898",
+       "935",
+       "1,005",
+       "1,070",
+       "1,107",
+       "1,152",
+       "1,189"
+      ],
+      [
+       "Expenses",
+       "646",
+       "680",
+       "714",
+       "734",
+       "794",
+       "824",
+       "887",
+       "905"
+      ],
+      [
+       "Operating Profit",
+       "207",
+       "219",
+       "221",
+       "271",
+       "276",
+       "284",
+       "265",
+       "284"
+      ],
+      [
+       "OPM %",
+       "24%",
+       "24%",
+       "24%",
+       "27%",
+       "26%",
+       "26%",
+       "23%",
+       "24%"
+      ],
+      [
+       "Other Income incl. exceptional items",
+       "21",
+       "32",
+       "14",
+       "27",
+       "30",
+       "30",
+       "18",
+       "24"
+      ],
+      [
+       "Interest",
+       "8",
+       "11",
+       "10",
+       "11",
+       "10",
+       "12",
+       "15",
+       "15"
+      ],
+      [
+       "Depreciation",
+       "36",
+       "41",
+       "37",
+       "43",
+       "46",
+       "50",
+       "50",
+       "56"
+      ],
+      [
+       "Profit before tax",
+       "184",
+       "199",
+       "188",
+       "245",
+       "250",
+       "252",
+       "219",
+       "237"
+      ],
+      [
+       "Tax %",
+       "25%",
+       "23%",
+       "25%",
+       "25%",
+       "23%",
+       "25%",
+       "25%",
+       "24%"
+      ],
+      [
+       "Net Profit",
+       "137",
+       "153",
+       "142",
+       "183",
+       "192",
+       "190",
+       "164",
+       "181"
+      ],
+      [
+       "EPS in Rs",
+       "29.16",
+       "32.37",
+       "30.16",
+       "39.00",
+       "40.81",
+       "20.47",
+       "17.86",
+       "19.63"
+      ]
+     ]
+    ],
+    "profit-loss": [
+     [
+      [
+       "",
+       "Mar 2021",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026",
+       "TTM"
+      ],
+      [
+       "Sales",
+       "1,564",
+       "2,160",
+       "2,648",
+       "2,926",
+       "3,366",
+       "4,117",
+       "4,519"
+      ],
+      [
+       "Expenses",
+       "1,116",
+       "1,500",
+       "1,926",
+       "2,151",
+       "2,558",
+       "3,066",
+       "3,410"
+      ],
+      [
+       "Operating Profit",
+       "448",
+       "661",
+       "722",
+       "775",
+       "808",
+       "1,051",
+       "1,109"
+      ],
+      [
+       "OPM %",
+       "29%",
+       "31%",
+       "27%",
+       "26%",
+       "24%",
+       "26%",
+       "25%"
+      ],
+      [
+       "Other Income incl. exceptional items",
+       "34",
+       "25",
+       "66",
+       "64",
+       "87",
+       "101",
+       "102"
+      ],
+      [
+       "Interest",
+       "20",
+       "22",
+       "21",
+       "23",
+       "35",
+       "42",
+       "52"
+      ],
+      [
+       "Depreciation",
+       "82",
+       "103",
+       "114",
+       "126",
+       "141",
+       "175",
+       "201"
+      ],
+      [
+       "Profit before tax",
+       "381",
+       "560",
+       "653",
+       "689",
+       "719",
+       "935",
+       "958"
+      ],
+      [
+       "Tax %",
+       "26%",
+       "25%",
+       "25%",
+       "26%",
+       "25%",
+       "24%",
+       ""
+      ],
+      [
+       "Net Profit",
+       "283",
+       "418",
+       "489",
+       "512",
+       "541",
+       "706",
+       "726"
+      ],
+      [
+       "EPS in Rs",
+       "81.61",
+       "123.81",
+       "98.76",
+       "106.15",
+       "114.19",
+       "76.23",
+       "98.77"
+      ],
+      [
+       "Dividend Payout % (dividends paid ÷ profit)",
+       "",
+       "1%",
+       "1%",
+       "1%",
+       "1%",
+       "1%",
+       ""
+      ]
+     ]
+    ],
+    "balance-sheet": [
+     [
+      [
+       "",
+       "Mar 2023",
+       "Sep 2023",
+       "Mar 2024",
+       "Sep 2024",
+       "Mar 2025",
+       "Sep 2025",
+       "Mar 2026",
+       "Sep 2026"
+      ],
+      [
+       "Equity Capital",
+       "48",
+       "48",
+       "48",
+       "47",
+       "47",
+       "47",
+       "92",
+       "92"
+      ],
+      [
+       "Reserves",
+       "1,667",
+       "1,925",
+       "2,199",
+       "2,001",
+       "2,259",
+       "2,577",
+       "2,469",
+       "2,823"
+      ],
+      [
+       "Borrowings (excl. lease liabilities)",
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "Other Liabilities",
+       "572",
+       "556",
+       "681",
+       "656",
+       "840",
+       "906",
+       "1,136",
+       "1,146"
+      ],
+      [
+       "Total Liabilities",
+       "2,288",
+       "2,529",
+       "2,929",
+       "2,704",
+       "3,146",
+       "3,530",
+       "3,697",
+       "4,062"
+      ],
+      [
+       "Fixed Assets incl. goodwill",
+       "773",
+       "638",
+       "843",
+       "863",
+       "649",
+       "1,040",
+       "718",
+       "762"
+      ],
+      [
+       "CWIP",
+       "21",
+       "0",
+       "1",
+       "20",
+       "0",
+       "4",
+       "5",
+       "8"
+      ],
+      [
+       "Investments",
+       "275",
+       "254",
+       "406",
+       "318",
+       "309",
+       "439",
+       "308",
+       "425"
+      ],
+      [
+       "Other Assets",
+       "1,220",
+       "1,637",
+       "1,679",
+       "1,503",
+       "2,188",
+       "2,048",
+       "2,666",
+       "2,867"
+      ],
+      [
+       "Total Assets",
+       "2,288",
+       "2,529",
+       "2,929",
+       "2,704",
+       "3,146",
+       "3,530",
+       "3,697",
+       "4,062"
+      ]
+     ]
+    ],
+    "cash-flow": [
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Cash from Operating Activity",
+       "448",
+       "493",
+       "526",
+       "655",
+       "873"
+      ],
+      [
+       "Cash from Investing Activity",
+       "38",
+       "-84",
+       "-488",
+       "131",
+       "-141"
+      ],
+      [
+       "Cash from Financing Activity",
+       "-416",
+       "-440",
+       "-107",
+       "-610",
+       "-622"
+      ],
+      [
+       "Net Cash Flow",
+       "71",
+       "-2",
+       "-64",
+       "188",
+       "155"
+      ],
+      [
+       "Free Cash Flow (CFO − capex)",
+       "387",
+       "402",
+       "459",
+       "533",
+       "754"
+      ],
+      [
+       "CFO / Operating Profit",
+       "68%",
+       "68%",
+       "68%",
+       "81%",
+       "83%"
+      ]
+     ]
+    ],
+    "ratios": [
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Debtor Days",
+       "",
+       "61",
+       "62",
+       "86",
+       "90"
+      ],
+      [
+       "Days Payable",
+       "",
+       "3",
+       "3",
+       "11",
+       "12"
+      ],
+      [
+       "Cash Conversion Cycle",
+       "",
+       "57",
+       "59",
+       "74",
+       "78"
+      ],
+      [
+       "ROCE %",
+       "",
+       "39%",
+       "36%",
+       "33%",
+       "40%"
+      ]
+     ]
+    ],
+    "shareholding": [
+     [
+      [
+       "",
+       "Sep 2025",
+       "Dec 2025",
+       "Mar 2026",
+       "Jun 2026",
+       "Sep 2026"
+      ],
+      [
+       "Promoters",
+       "53.81%",
+       "53.81%",
+       "54.52%",
+       "54.52%",
+       "54.52%"
+      ],
+      [
+       "Public (incl. FIIs and DIIs)",
+       "44.67%",
+       "44.39%",
+       "43.32%",
+       "43.29%",
+       "43.06%"
+      ]
+     ],
+     [
+      [
+       "",
+       "Mar 2022",
+       "Mar 2023",
+       "Mar 2024",
+       "Mar 2025",
+       "Mar 2026"
+      ],
+      [
+       "Promoters",
+       "53.38%",
+       "53.61%",
+       "53.61%",
+       "53.81%",
+       "54.52%"
+      ],
+      [
+       "Public (incl. FIIs and DIIs)",
+       "44.47%",
+       "44.37%",
+       "44.73%",
+       "44.75%",
+       "43.32%"
+      ]
+     ]
+    ]
+   },
+   "documents": [
+    {
+     "label": "Annual Report 2026",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_32116_ECLERX_2025_2026_A_8133962_05102026183821.pdf"
+    },
+    {
+     "label": "Annual Report 2025",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_27496_ECLERX_2024_2025_A_19082025142136.pdf"
+    },
+    {
+     "label": "Annual Report 2024",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_25230_ECLERX_2023_2024_2808202417156.pdf"
+    },
+    {
+     "label": "Annual Report 2023",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_22898_ECLERX_2022_2023_23082023211059_08232023220000.zip"
+    },
+    {
+     "label": "Annual Report 2022",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_21146_ECLERX_2021_2022_02092022221242_09032022070010.zip"
+    },
+    {
+     "label": "Annual Report 2021",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_19686_ECLERX_2020_2021_07092021234211_09082021070011.zip"
+    },
+    {
+     "label": "Annual Report 2020",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_17495_ECLERX_2019_2020_07092020133711_07092020140003.zip"
+    },
+    {
+     "label": "Annual Report 2019",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_15143_ECLERX_2018_2019_06082019175458_06082019180007.zip"
+    },
+    {
+     "label": "Annual Report 2018",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_13248_ECLERX_2017_2018_29082018154058.zip"
+    },
+    {
+     "label": "Annual Report 2017",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_11418_ECLERX_2016_2017_15092017161951.zip"
+    },
+    {
+     "label": "Annual Report 2016",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_8993_ECLERX_2015_2016_13072016200003.zip"
+    },
+    {
+     "label": "Annual Report 2015",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_6186_ECLERX_2014_2015_29062015190046.zip"
+    },
+    {
+     "label": "Annual Report 2014",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_3418_ECLERX_2013_2014_17062014150550.zip"
+    },
+    {
+     "label": "Annual Report 2013",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_688_ECLERX_2012_2013_26072013170344.zip"
+    },
+    {
+     "label": "Annual Report 2012",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_ECLERX_2011_2012_18092012111406.zip"
+    },
+    {
+     "label": "Annual Report 2011",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_ECLERX_2010_2011_29062012115850.zip"
+    },
+    {
+     "label": "Annual Report 2010",
+     "url": "https://nsearchives.nseindia.com/annual_reports/AR_ECLERX_2009_2010_25082010120000.zip"
+    },
+    {
+     "label": "Presentation 28 Oct 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_28102026190944_BSENSEPR28102026.pdf"
+    },
+    {
+     "label": "Transcript 11 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_11082026182619_TranscriptEarningCall30062026.pdf"
+    },
+    {
+     "label": "Presentation 05 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_05082026184657_RevisedIPBSENSEPR050826f.pdf"
+    },
+    {
+     "label": "Presentation 05 Aug 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_05082026180639_BSENSEPR050826.pdf"
+    },
+    {
+     "label": "Transcript 19 May 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_19052026130939_TranscriptEarningCall31032026.pdf"
+    },
+    {
+     "label": "Presentation 13 May 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_13052026193401_BSENSEPR310326.pdf"
+    },
+    {
+     "label": "Transcript 04 Feb 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_04022026132842_TranscriptEarningCall31122025.pdf"
+    },
+    {
+     "label": "Presentation 29 Jan 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_29012026153748_BSENSEPR29012026.pdf"
+    },
+    {
+     "label": "Presentation 28 Jan 2026",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_28012026185354_BSENSEPR28012026.pdf"
+    },
+    {
+     "label": "Transcript 30 Oct 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_30102025194041_TranscriptEarningCall30092025.pdf"
+    },
+    {
+     "label": "Presentation 24 Oct 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_24102025202322_BSENSEPR241025.pdf"
+    },
+    {
+     "label": "Transcript 30 Jul 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_30072025180442_TranscriptEarningCall30062025.pdf"
+    },
+    {
+     "label": "Transcript 21 May 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_21052025193726_TranscriptEarningCall31032025.pdf"
+    },
+    {
+     "label": "Presentation 14 May 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_14052025181435_BSENSEPR310325.pdf"
+    },
+    {
+     "label": "Transcript 05 Feb 2025",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_05022025192136_TranscriptEarningCall31122024.pdf"
+    },
+    {
+     "label": "Transcript 11 Nov 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_11112024183730_TranscriptEarningCall30092024.pdf"
+    },
+    {
+     "label": "Presentation 05 Nov 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_05112024192402_BSENSEPR051124.pdf"
+    },
+    {
+     "label": "Transcript 21 Aug 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_21082024124756_TranscriptEarningCall30062024.pdf"
+    },
+    {
+     "label": "Presentation 13 Aug 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_13082024191119_2BSENSEPR300624.pdf"
+    },
+    {
+     "label": "Transcript 24 May 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_24052024151809_TranscriptEarningCall31032024.pdf"
+    },
+    {
+     "label": "Presentation 16 May 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_16052024212222_BSENSEPR310324.pdf"
+    },
+    {
+     "label": "Transcript 06 Feb 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_06022024184627_TranscriptEarningCall31122023.pdf"
+    },
+    {
+     "label": "Presentation 01 Feb 2024",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_01022024165931_BSENSEPR01Feb24.pdf"
+    },
+    {
+     "label": "Transcript 14 Nov 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_14112023161926_TranscriptEarningCall30092023.pdf"
+    },
+    {
+     "label": "Presentation 09 Nov 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_09112023193727_BSENSEPR091123.pdf"
+    },
+    {
+     "label": "Transcript 16 Aug 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_16082023120933_TranscriptEarningCall30062023.pdf"
+    },
+    {
+     "label": "Presentation 09 Aug 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_09082023183107_BSENSEPR090823.pdf"
+    },
+    {
+     "label": "Transcript 31 May 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_31052023125134_TranscriptEarningCall31032023.pdf"
+    },
+    {
+     "label": "Presentation 25 May 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_25052023191740_BSENSEPR310323.pdf"
+    },
+    {
+     "label": "Transcript 07 Feb 2023",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_07022023130247_TranscriptEarningCall31122022.pdf"
+    },
+    {
+     "label": "Transcript 15 Nov 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_15112022133451_TranscriptEarningCall30092022.pdf"
+    },
+    {
+     "label": "Transcript 16 Aug 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_16082022191418_TranscriptEarningCall30062022.pdf"
+    },
+    {
+     "label": "Transcript 27 May 2022",
+     "url": "https://nsearchives.nseindia.com/corporate/ECLERX_27052022181437_TranscriptEarningCall31022022.pdf"
+    }
+   ]
+  }
+ }
+}

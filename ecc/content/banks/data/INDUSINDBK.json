@@ -1,0 +1,80 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "IndusInd Bank investor presentation, Q2 FY27",
+  "date": "2026-10-23",
+  "url": "https://nsearchives.nseindia.com/corporate/INDUSINDBK4_23102026161027_Investor_Presentationmergedfinalsigned.pdf"
+ },
+ "deposits": 428832,
+ "ca": 36742,
+ "sa": 83024,
+ "lcr_pct": 127,
+ "loan_mix": {
+  "basis": "Loan book, end of period",
+  "total": 363104,
+  "segments": [
+   [
+    "Retail: vehicle finance",
+    100651
+   ],
+   [
+    "Retail: rural banking (incl. microfinance)",
+    33338
+   ],
+   [
+    "Retail: consumer banking (incl. ₹16,564 crore against FCNR deposits)",
+    76341
+   ],
+   [
+    "Wholesale: large corporates",
+    58631
+   ],
+   [
+    "Wholesale: institutional and government banking",
+    37197
+   ],
+   [
+    "Wholesale: commercial banking, mid-market and others",
+    56947
+   ]
+  ]
+ },
+ "gnpa": 10106,
+ "nnpa": 3012,
+ "gnpa_pct": 2.73,
+ "nnpa_pct": 0.83,
+ "pcr_pct": 70,
+ "npa_movement": {
+  "opening": 10849,
+  "slippages": 1460,
+  "recoveries_upgrades": 532,
+  "writeoffs": 1671,
+  "closing": 10106
+ },
+ "credit_cost_pct": 1.4,
+ "tier1_pct": 15.55,
+ "car_pct": 16.59,
+ "nim_pct": 3.23,
+ "roa_pct": 0.87,
+ "pat": 1242,
+ "promoter_pct": 15.08,
+ "pages": {
+  "deposits": 7,
+  "loan_mix": 14,
+  "asset_quality": 25,
+  "capital": 4,
+  "margins": 5,
+  "shareholding": 34
+ },
+ "notes": [
+  "NIM fell to 3.23% from 3.57% in Q1, which the bank attributes to FCNR (B) deposits raised in the quarter.",
+  "Promoters (the Hinduja group's IndusInd International Holdings and related entities) hold 15.08%."
+ ],
+ "casa_pct": 27.9,
+ "casa_basis": "Artha's calculation from the deck's CA, SA and deposit balances",
+ "pat_basis": "consolidated",
+ "explained": {
+  "Net profit, Q2 FY27 (₹ crore)": "The deck's profit (₹1,242 crore) is consolidated; NSE's XBRL figure (₹1,176 crore) is the bank alone"
+ }
+}

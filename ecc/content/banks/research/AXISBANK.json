@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CRISIL Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Dhwani Vazir",
+  "title": "Axis Bank Limited: Ratings reaffirmed (Tier II Bonds and Infrastructure Bonds Crisil AAA/Stable; Tier I Bonds Crisil AA+/Stable; Certificates of Deposit Crisil A1+)",
+  "date": "2026-07-13",
+  "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/AxisBankLimited_July%2013_%202026_RR_378479.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs and net NPAs were 1.23% and 0.37% as on March 31, 2026 (1.28% and 0.33% a year earlier). Provision coverage excluding technical write-offs was 70% (75% a year earlier). Asset quality is rated average.",
+   "Loan growth": "Advances grew at a compound annual rate of ~12% over the five fiscals through 2026, led by corporate loans. Retail loans were 55% of the book, corporate 33% and small and medium enterprise 12%.",
+   "Deposit growth and CASA": "CASA deposits were 40% of total deposits as on March 31, 2026 (41% in 2025, 43% in 2024). Retail deposits were 72% of the total. The bank has 6,275 domestic branches.",
+   "Margins and funding cost": "A high share of retail deposits supports a competitive cost of deposits, which cushions the net interest margin.",
+   "Profitability": "Standalone profit after tax was ₹24,457 crore in fiscal 2026 (₹26,373 crore in fiscal 2025); return on assets was 1.40% (1.71%). Consolidated profit after tax was ₹26,385 crore.",
+   "Capital": "Networth was ₹205,536 crore. Tier 1 and overall capital adequacy were 14.8% and 16.4% as on March 31, 2026 (15.1% and 17.1% a year earlier). Networth to net NPA was 42.9 times.",
+   "Overall view": "Crisil AAA/Crisil AA+/Stable/Crisil A1+ ratings rest on healthy capitalisation, strong market position and a comfortable resource profile, partly offset by average asset quality. Tier I bonds are rated one notch lower."
+  },
+  "thesis": "Crisil rates Axis Bank at AAA because of its strong capital, healthy deposit base and top-three private bank position, with average asset quality as the main constraint.",
+  "assumptions": "The bank is expected to keep healthy capitalisation through cash accrual and equity raising, sustain its resource profile, improve market share over the medium term, and keep earnings comfortable while growing credit.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "A larger-than-expected weakening in asset quality that hurts earnings, or a sustained fall in capital adequacy with common equity tier-1 (including capital conservation buffer) staying below 11%.",
+  "changed": "All ratings were reaffirmed with a Stable outlook. Tier II bonds of ₹3,930 crore and infrastructure bonds of ₹3,000 crore were withdrawn after full redemption.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-13"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Sudam Shrikrushna Shingade",
+  "title": "Axis Bank Limited: Ratings reaffirmed and issuer rating assigned (issuer rating CARE AAA; Stable)",
+  "date": "2025-12-30",
+  "url": "https://www.careratings.com/upload/CompanyFiles/PR/202512131242_Axis_Bank_Limited.pdf",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA was 1.46% and net NPA 0.44% as on September 30, 2025, up from 1.28% GNPA in March 2025. Annualised slippages rose to 2.68% in H1FY26, reflecting stress in unsecured retail loans.",
+   "Loan growth": "The advances book is becoming more granular, led by retail lending. The bank is expected to report steady growth in advances.",
+   "Deposit growth and CASA": "Total deposits grew 11% y-o-y to ₹12,03,487 crore as on September 30, 2025. CASA was 40.77% in March 2025 and 40.30% in June 2025, as customers shifted to term deposits.",
+   "Margins and funding cost": "NIM was 3.54% in FY25 (FY24: 3.59%) and 3.32% in H1FY26. Faster pass-through of repo rate cuts to yields than to funding costs is expected to pressure margins for a couple of quarters.",
+   "Profitability": "PAT rose to ₹26,373 crore in FY25. RoTA fell from 1.79% in FY24 to 1.72% in FY25 and 1.33% annualised in H1FY26 on higher credit costs and softer margins; further moderation is expected.",
+   "Capital": "CAR was 16.55% and Tier I CAR 14.83% as on September 30, 2025 (March 31, 2025: CAR 17.07%, CET I 14.67%), comfortably above regulatory requirements.",
+   "Overall view": "CARE AAA with a Stable outlook, resting on strong capitalisation, a granular retail-led book, healthy CASA mix, comfortable liquidity and strong market position as the third largest private bank, offset by rising credit costs."
+  },
+  "thesis": "CARE rates Axis Bank AAA because of its strong capital, diversified and granular franchise, comfortable liquidity and market position, which outweigh rising unsecured retail stress and margin pressure.",
+  "assumptions": "Steady growth in advances and deposits, healthy profitability, stable asset quality and comfortable capitalisation, with margins under pressure for a few quarters before recovering towards March 2025 levels.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Net NPA ratio rising above 3% on a sustained basis, or sustained weaker profitability leaving the capital cushion over regulatory minimums below 3.5%.",
+  "changed": "Issuer rating of CARE AAA; Stable newly assigned. Infrastructure Bonds of ₹5,000 crore and ₹3,500 crore and Tier II Bonds of ₹3,350 crore reaffirmed at CARE AAA; Stable. Three matured instruments withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-30"
+ }
+]

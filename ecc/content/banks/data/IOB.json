@@ -1,0 +1,15 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "Indian Overseas Bank investor presentation, Q2 FY27", "date": "2026-10-26", "url": "https://nsearchives.nseindia.com/corporate/IOB_26102026161138_investorpresentation.pdf"},
+ "deposits": 407428, "casa": 165862, "casa_pct": 40.71,
+ "loan_mix": {"basis": "Gross advances by segment", "total": 345650, "segments": [
+  ["Retail", 105364], ["Agriculture", 122305], ["MSME", 55186], ["Corporate and others", 62795]]},
+ "gnpa": 4114, "nnpa": 544, "gnpa_pct": 1.19, "nnpa_pct": 0.16, "pcr_incl_two_pct": 97.69,
+ "npa_movement": {"opening": 4292, "slippages": 244, "recoveries_upgrades": 219, "writeoffs": 190, "sold": 13, "closing": 4114,
+                  "note": "Slippages are ₹220 crore of fresh slippages plus ₹24 crore of other debits; cash recoveries ₹159 crore and upgrades ₹60 crore; ₹13 crore sold to asset reconstruction companies."},
+ "recovery_written_off": 405,
+ "slippage_ratio_pct": 0.07, "credit_cost_pct": 0.17, "cet1_pct": 16.26, "car_pct": 18.60,
+ "nim_pct": 3.37, "roa_pct": 1.53, "roe_pct": 24.58, "pat": 1912,
+ "pages": {"deposits": 13, "loan_mix": 14, "asset_quality": 20, "capital": 3, "margins": 3},
+ "notes": ["Recoveries from technically written-off accounts were ₹405 crore in the quarter, more than the ₹220 crore of fresh slippages.", "PCR is the headline figure including technical write-offs."]
+}

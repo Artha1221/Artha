@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Private Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Jinay Gala; Ankit Jain",
+  "title": "India Ratings Affirms The Federal Bank's Debt Instruments at 'IND AA+'/Stable (Infrastructure bond and Basel III Tier 2 debt ratings affirmed at IND AA+ (Stable))",
+  "date": "2026-09-21",
+  "url": "https://nsearchives.nseindia.com/corporate/FEDERALBNK_22092026155208_FBL_India_Ratings_220926_S.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Federal Bank's NSE filing of 2026-09-22)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs eased to 1.52% in 1QFY27 (FY26: 1.62%; FY25: 1.84%), with net NPA at 0.18% and provision coverage of 88.2%. Slippages were 0.6% and credit costs 67bp.",
+   "Loan growth": "Gross loans grew 10.9% yoy in 1QFY27 to INR2,775 billion. Retail grew 8.4%, commercial banking 22.4% and the gold loan book 32.7% to INR414 billion. Kerala's share of advances fell to 27.7%.",
+   "Deposit growth and CASA": "Deposits were INR3,201 billion, with granular deposits at 85% and CASA at 32.2% in 1QFY27. CASA grew 18.2% yoy. Non-resident external deposits were 29.9% of the total.",
+   "Margins and funding cost": "Adjusted net interest margin rose 13bp qoq to 3.33% in 1QFY27 (FY26: 3.2%), helped by lower funding costs and a better loan mix. Granular funding keeps costs below large peers.",
+   "Profitability": "Return on assets was 1.18% in 1QFY27 (FY26: 1.13%) and pre-provision operating profit was 2.01% of average assets. Both remain lower than higher-rated peers. Cost/income guidance is 52%-54%.",
+   "Capital": "Tier 1 ratio was 15.9% in 1QFY27 (FY26: 13.9%). Management guides to a CET1 floor of 12%, and warrant proceeds due until August 2027 add headroom for growth.",
+   "Overall view": "Debt instruments are rated IND AA+ with a Stable outlook, resting on a strengthening franchise, diversification beyond Kerala, healthy asset quality and granular funding, offset by profitability below higher-rated peers."
+  },
+  "thesis": "Ind-Ra rates the bank IND AA+ because of its growing, more diversified franchise, sound asset quality, adequate capital and granular deposits, tempered by returns that trail higher-rated peers.",
+  "assumptions": "Credit costs stay stable absent large stressed exposures, the impaired book stabilises, the retail/wholesale mix stays near 55:45, unsecured lending is capped at 10% of AUM, and CET1 stays above 12%.",
+  "catalysts": "Better asset diversification beyond core geographies, sustained market share gains in assets and liabilities, traction in seasoned new retail products, growth in non-interest revenue, and operating geographies comparable to peers.",
+  "risks": "Weaker funding from falling low-cost deposits, higher operating expenses, a prolonged profitability decline from asset quality stress, CET1 below 12% on a sustained basis, or sustained market share loss in advances or deposits.",
+  "changed": "Nothing changed: the Infrastructure bond (INR15,000 million) and Basel III Tier 2 debt (INR17,000 million) stay at IND AA+/Stable, as on 17 October 2025 and 21 October 2024.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-21"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Sri Narayanan; Divackar Chandrasekhar",
+  "title": "The Federal Bank Limited: Ratings reaffirmed (fixed deposits Crisil AAA/Stable; short term fixed deposits and certificate of deposits Crisil A1+)",
+  "date": "2025-12-30",
+  "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/TheFederalBankLimited_December%2030_%202025_RR_385602.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Standalone GNPA stayed flat at around 1.83% over H1 2026 (1.84% as on March 31, 2025, 2.13% a year earlier). Net NPAs held at 0.48% with provision coverage of ~73.45%. Agriculture GNPA rose to 3.5% on microfinance slippages.",
+   "Loan growth": "Advances and deposits grew at a 5-year compounded annual rate of 14% and 13% through fiscal 2025. Standalone advances were ₹2.45 lakh crore as on September 30, 2025, with market share of 1.3%.",
+   "Deposit growth and CASA": "Standalone deposits rose 12.3% on-year to ₹2.84 lakh crore as on March 31, 2025, and ₹2.89 lakh crore by September 30, 2025. CASA was 31.0% of deposits, against 29.4% on March 31, 2024. NRIs were around 29%.",
+   "Margins and funding cost": "Cost of deposits rose to 5.98% in Q4 fiscal 2025, then fell to 5.57% in Q2 fiscal 2026, with further decline expected in H2. A shift to mid-yield segments should support better net interest margin.",
+   "Profitability": "PAT was ₹4,201 crore in fiscal 2025 (RoA 1.24%) and ₹1,966 crore in H1FY26 (RoA 1.08%). Credit cost rose to 0.46% of average assets in H1FY26 on microfinance slippages.",
+   "Capital": "Consolidated CAR was 16.06% as on September 30, 2025 (16.84% on March 31, 2025). Networth was ₹36,266 crore. A ₹6,196 crore warrant issue to a Blackstone arm awaits regulatory approval.",
+   "Overall view": "Rated Crisil AAA/Stable on fixed deposits, resting on asset quality resilience, healthy capital and resources, and strong NRI brand. Average profitability and modest, regionally concentrated scale partly offset these."
+  },
+  "thesis": "Crisil rates Federal Bank AAA because it has sustained asset quality across cycles, keeps healthy capital and a granular NRI-backed deposit base, despite average profitability and regional concentration.",
+  "assumptions": "Federal Bank is expected to keep comfortable capitalisation and a healthy resource profile, while profitability improves gradually on stable asset quality and lower credit cost in H2 fiscal 2026.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Gross NPAs rising to and staying above 4% on a sustained basis, or a significant reduction in profitability, could lead to a downgrade.",
+  "changed": "Ratings reaffirmed: fixed deposits Crisil AAA/Stable, short term fixed deposits and certificates of deposit Crisil A1+. Fixed deposits rated ₹2,00,000 Crore and certificates of deposit ₹15,000 Crore, unchanged from the prior rating. The fixed deposit rating was upgraded from AA+/Positive in 2023.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-30"
+ }
+]

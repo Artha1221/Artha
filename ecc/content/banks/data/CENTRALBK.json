@@ -1,0 +1,15 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "Central Bank of India analyst presentation, Q2 FY27", "date": "2026-10-17", "url": "https://nsearchives.nseindia.com/corporate/CENTRALBK_17102026133527_Final_SE_Presentation.pdf"},
+ "deposits": 508509, "casa": 226774, "casa_pct": 44.65, "cost_of_deposits_pct": 4.60, "cd_ratio_pct": 75.02,
+ "gross_advances": 381032,
+ "loan_mix": {"basis": "Global gross advances", "total": 381032, "segments": [
+  ["Retail, agriculture and MSME (RAM)", 254273], ["Corporate", 118666], ["Overseas (IFSC banking unit)", 8093]]},
+ "gnpa": 9109, "gnpa_pct": 2.39, "nnpa_pct": 0.31, "pcr_incl_two_pct": 97.16,
+ "npa_movement": {"opening": 9225, "slippages": 830, "recoveries_upgrades": 870, "writeoffs": 76, "closing": 9109,
+                  "note": "Slippages are ₹734 crore of new NPAs plus ₹96 crore of increases in existing NPAs; upgrades ₹247 crore, recoveries ₹613 crore and ₹10 crore recovered by adjustment."},
+ "slippage_ratio_pct": 0.24, "slippage_basis": "quarterly, not annualised", "credit_cost_pct": 0.53, "cet1_pct": 15.97, "tier1_pct": 15.97, "car_pct": 17.68,
+ "nim_pct": 3.01, "roa_pct": 1.03, "roe_pct": 15.78, "pat": 1469, "branches": 4622,
+ "pages": {"deposits": 28, "loan_mix": 28, "asset_quality": 22, "capital": 26, "margins": 11},
+ "notes": ["Central Bank has no AT1 capital outstanding, so Tier 1 equals CET1.", "Deposits include ₹9,550 crore of certificates of deposit, up from nil a year earlier."]
+}

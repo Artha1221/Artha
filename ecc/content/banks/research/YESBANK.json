@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Private Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ankit Jain; Vivek Singh",
+  "title": "India Ratings Upgrades Yes Bank and Its Bonds to 'IND AA+'/Stable (issuer rating IND AA+/Stable)",
+  "date": "2026-08-14",
+  "url": "https://nsearchives.nseindia.com/corporate/YESBANK_14082026182555_YBL_SE_Intimation_India_Rating_Signed.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Yes Bank's NSE filing of 2026-08-14)",
+  "summary": {
+   "NPAs and asset quality": "GNPA ratio fell to 1.3% and NNPA ratio to 0.2% at end-1QFY27, with PCR around 82%. SMA-1 and SMA-2 combined were about 0.9% of advances. Asset quality is expected to stay stable near term.",
+   "Loan growth": "Retail loan growth moderated to 6.9% yoy in 1QFY27 (FY26: 4.7%; FY25: 14.5%) on calibrated growth and run-off of old assets. Retail disbursements rose 27.5% yoy. Retail share of advances was 44.6%.",
+   "Deposit growth and CASA": "Deposit market share improved to 1.3% in FY26 (FY21: 1.1%). CASA ratio was around 32% in 1QFY27 (FY26: 35.1%; FY25: 34.0%). Retail and branch-led deposits rose to nearly 59% of total deposits.",
+   "Margins and funding cost": "NIM was 2.7% in 1QFY27 (1QFY26: 2.5%), still below similarly rated peers. Low-yielding RIDF balances, around 5.9% of total assets, weigh on margins but are expected to decline further.",
+   "Profitability": "RoA improved to 0.9% in 1QFY27 (FY26: 0.8%; FY25: 0.6%). Credit costs were 0.6%. Cost-to-income ratio fell to around 62% (FY26: 67%), but remains higher than peers.",
+   "Capital": "CRAR was 15.1% and Tier 1 ratio 14.0% at end-1QFY27. DTAs of INR43.8 billion add capital potential. Board approved raising up to INR75 billion equity. An adverse AT1 ruling could cut CET1 by around 250bp.",
+   "Overall view": "Issuer rating and bonds upgraded to IND AA+ with Stable outlook, resting on better profitability, asset quality, deposit franchise and the SMBC stake of 24.9%, with adequate capital. Modest margins from RIDF deposits constrain it."
+  },
+  "thesis": "India Ratings rates Yes Bank at IND AA+ because improved profitability, asset quality, granular franchise, adequate capital and SMBC's strategic backing outweigh still-modest margins.",
+  "assumptions": "Asset quality stays stable; RIDF balances keep falling; profitability improves gradually; internal accruals fund growth; SMBC stays involved; capital keeps building until the AT1 matter is resolved.",
+  "catalysts": "Consistent market-share gains in assets and liabilities, seasoned retail products, a large granular funding base comparable to higher-rated banks, sustained profitability gains with capital buffers well above requirements, and stable asset quality.",
+  "risks": "Weaker SMBC linkages or major stake dilution, CET1 buffer below 12% on a sustained basis, prolonged profitability decline, continued elevated slippages, or funding and liquidity weakness from lower low-cost deposits.",
+  "changed": "Issuer rating, INR32,500 million infrastructure bonds and INR110,000 million Basel III Tier 2 bonds upgraded to IND AA+ from IND AA-; the outlook remains Stable.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-08-14"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Rohit Arun Dhanuka",
+  "title": "YES Bank Limited: Long-term rating upgraded to 'Crisil AA+/Stable'; Short-term rating reaffirmed (Infrastructure and Tier II bonds upgraded to Crisil AA+/Stable from Crisil AA-/Stable; certificates of deposit Crisil A1+ reaffirmed)",
+  "date": "2026-08-04",
+  "url": "https://nsearchives.nseindia.com/corporate/YESBANK_05082026083412_YBL_SE_Intimation_CRISIL_update_Signed.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Yes Bank's NSE filing of 2026-08-05)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA fell to 1.3% as on March 31, 2026 from 1.6% a year earlier and stayed at 1.3% on June 30, 2026. Slippages were ₹4,858 crore in fiscal 2026; retail personal loan slippages remain high but are declining.",
+   "Loan growth": "Net advances grew ~18% year-on-year to ₹2,85,118 crore as on June 30, 2026, after ~11% growth in fiscal 2026. Corporate lending drove growth while retail was subdued but improving sequentially.",
+   "Deposit growth and CASA": "Deposits rose ~14% year-on-year to ₹3,15,373 crore as on June 30, 2026. CASA ratio was 32.7%, down from 35.1% in March 2026 but above the historical 30-31% range.",
+   "Margins and funding cost": "NIM was 2.2% in fiscal 2026 and 2.4% annualised in Q1 fiscal 2027. Average cost of deposits fell to 5.4% in Q1 fiscal 2027 from 5.7% in fiscal 2026 and 6.1% in fiscal 2025.",
+   "Profitability": "RoA rose to 0.9% in Q1 fiscal 2027 and 0.8% in fiscal 2026 from 0.6% in fiscal 2025. PAT was ₹3,476 crore in fiscal 2026 and ₹1,071 crore in Q1 fiscal 2027; still below larger peers.",
+   "Capital": "CET 1, Tier 1 and overall CAR were 14.0%, 14.0% and 15.1% as on June 30, 2026. An adverse Supreme Court ruling on written-off AT-I bonds could cut CET 1 by ~230-250 bps.",
+   "Overall view": "Long-term rating upgraded to Crisil AA+/Stable and Crisil A1+ reaffirmed, resting on improving profitability, stronger deposits, controlled asset quality, comfortable capital and expected support from largest shareholder SMBC."
+  },
+  "thesis": "Crisil rates Yes Bank at AA+ because its profitability, liabilities and capital have improved and it expects ongoing and distress support from its largest shareholder, SMBC.",
+  "assumptions": "Strong financial, managerial, operational and strategic support from SMBC; stable deposit profile and asset quality; gradual improvement in profitability as deposit costs ease and low-yield RIDF investments decline.",
+  "catalysts": "SMBC shareholding above 50% or name sharing; significant, sustained market position gains with healthy asset quality; sustained RoA above 1.5%.",
+  "risks": "Significant cut in SMBC's shareholding or weaker strategic importance or support expectation; major asset quality deterioration with RoA sustained below 0.6%.",
+  "changed": "Long-term rating on ₹2,135 crore infrastructure bonds and ₹10,042 crore Tier II bonds raised to Crisil AA+/Stable from Crisil AA-/Stable; Crisil A1+ on ₹20,000 crore CDs reaffirmed; ₹3,345 crore Tier II bonds withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-08-04"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Karthik Srinivasan; Anil Gupta; Sachin Sachdeva; Kuldeep Hange; Sohil Mehta",
+  "title": "Yes Bank Limited: Ratings upgraded/reaffirmed; upgraded and withdrawn for matured instruments (Infrastructure bonds and Basel III Tier II bonds upgraded to [ICRA]AA (Stable) from [ICRA]AA- (Stable))",
+  "date": "2026-07-09",
+  "url": "https://nsearchives.nseindia.com/corporate/YESBANK_09072026180151_YBL_SE_Intimation_ICRA_Rating_Signed.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Yes Bank's NSE filing of 2026-07-09)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs and net NPAs improved to 1.3% and 0.2% as on March 31, 2026 from 1.6% and 0.3%. Fresh NPA generation fell to 2.0% in FY2026 from 2.2% in FY2025. Vulnerable book fell to ~7% of core capital from ~10%.",
+   "Loan growth": "Advances grew 11% in FY2026 to ₹2.73 lakh crore as on March 31, 2026 from ₹2.46 lakh crore. The retail book (including micro-enterprise) rose to 46% from around 24% as on March 31, 2020.",
+   "Deposit growth and CASA": "Deposits rose 12% in FY2026 to ₹3.19 lakh crore from ₹2.85 lakh crore. CASA and retail term deposits were 64% of deposits, while wholesale deposits remain relatively high versus peers.",
+   "Margins and funding cost": "NIM rose slightly to 2.19% of ATA in FY2026 from 2.16%, helped by a fall in low-yielding assets to 6% from 9%. Funding cost gap to private peers narrowed to 40 bps from 72 bps.",
+   "Profitability": "Profit after tax rose to ₹3,476 crore in FY2026 from ₹2,406 crore. Core operating profitability was 1.07% of ATA versus a private sector average of 2.45%. Operating expenses remained high at 2.47% of ATA.",
+   "Capital": "Tier I capital was 13.78% as on March 31, 2026 (13.52% a year earlier), and CRAR was 15.27%. A full write-back of the ₹8,415 crore AT-1 bonds could cut CET I by ~255 bps.",
+   "Overall view": "Infrastructure and Basel III Tier II bonds are rated [ICRA]AA with a Stable outlook, resting on scale, better asset quality, comfortable capital and SMBC's stake. Low spreads, high costs and the AT-1 court case constrain it. Tier I bonds stay at [ICRA]D."
+  },
+  "thesis": "ICRA rates the bank at AA because its scale, granular loan mix, improving asset quality, comfortable capital and stronger shareholder base outweigh weak core profitability and high wholesale deposits.",
+  "assumptions": "Bank keeps a steady credit profile while scaling up, core operating profitability improves, recoveries from security receipts moderate, and net credit cost does not rise materially from the FY2026 level.",
+  "catalysts": "Core operating profitability improving with RoA above 1.0% sustained, healthy asset quality, Tier I capital cushion over 3% above the regulatory level, and growing business synergies with SMBC.",
+  "risks": "Asset quality deterioration with NNPA above 3%, or the Tier I capital cushion eroding below 2% over the regulatory level. An adverse Supreme Court ruling on the AT-1 bonds is a key monitorable.",
+  "changed": "Infrastructure and Basel III Tier II bonds upgraded to [ICRA]AA (Stable) from [ICRA]AA- (Stable). ₹315.00 crore and ₹3,345.00 crore were withdrawn on redemption. Total rated amount fell to ₹20,800.80 crore from ₹24,460.80 crore. Tier I bonds stay [ICRA]D.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-09"
+ }
+]

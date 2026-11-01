@@ -1,0 +1,18 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "IDFC FIRST Bank investor presentation, Q2 FY27", "date": "2026-10-24", "url": "https://nsearchives.nseindia.com/corporate/IDFCFIRSTB_24102026172636_Investor_Presentation_Q2FY27.pdf"},
+ "deposits": 348583, "casa": 165963, "casa_pct": 47.6, "lcr_pct": 139,
+ "loan_mix": {"basis": "Loan assets net of IBPC, including ₹7,984 crore of credit substitutes", "total": 346913, "segments": [
+  ["Retail: mortgages (home loans and LAP)", 64211], ["Retail: vehicle loans", 35464], ["Retail: consumer loans (personal, small business, durables)", 60324],
+  ["Retail: education loans", 3783], ["Retail: credit cards", 9875], ["Retail: gold loans", 5850], ["Retail: loans against FCNR (B) deposits", 24885],
+  ["Retail: others", 7221], ["Rural finance (incl. ₹6,825 crore microfinance)", 25248], ["MSME: business banking", 14381],
+  ["MSME: commercial vehicle and equipment", 11062], ["MSME: business term loans", 14295], ["Wholesale (corporate)", 70312]]},
+ "gnpa": 4467, "gnpa_pct": 1.32, "nnpa_pct": 0.40, "pcr_pct": 70.1,
+ "npa_movement": {"opening": 4510, "slippages": 1893, "recoveries_upgrades": 684, "writeoffs": 1252, "closing": 4467},
+ "slippage_ratio_pct": 1.6, "slippage_basis": "net slippages", "credit_cost_pct": 1.01, "credit_cost_basis": "% of average assets",
+ "cet1_pct": 13.00, "car_pct": 14.67,
+ "nim_pct": 5.58, "roa_pct": 0.93, "pat": 1045, "branches": 1200,
+ "pages": {"deposits": 25, "loan_mix": 33, "asset_quality": 41, "capital": 58, "margins": 47},
+ "notes": ["The bank raised ₹34,390 crore of FCNR (B) deposits in the quarter and lent ₹24,885 crore against them through its GIFT City unit; excluding these, the CASA ratio is 52.8% and loan growth 22.2% YoY.",
+           "LCR is for the month of September 2026; the bank says it normally runs about 115%.", "Branch count is approximate (about 1,200)."]
+}

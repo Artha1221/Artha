@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ashish Modani; Sachin Sachdeva; Sohil Mehta; Mayank Mehta; Varun Dhapade",
+  "title": "Canara Bank: [ICRA]AA+ assigned to Basel III Tier I bonds; ratings reaffirmed (Basel III Tier I bonds ₹4,500.00 crore assigned [ICRA]AA+ (Stable); Tier II bonds [ICRA]AAA (Stable) and certificates of deposit [ICRA]A1+ reaffirmed)",
+  "date": "2026-09-08",
+  "url": "https://nsearchives.nseindia.com/corporate/CANBK_08092026190334_Ratingletter.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Canara Bank's NSE filing of 2026-09-08)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 1.57% as on June 30, 2026 from 2.69% a year earlier, and fresh NPA generation was 0.59% in Q1 FY2027. Asset quality stays monitorable given loan seasoning and West Asia conflict uncertainty.",
+   "Loan growth": "Advances growth was much higher than deposit growth, lifting the credit-to-deposit ratio to 79% from 73% as on June 30, 2025. ICRA flags seasoning of the recently fast-growing loan book as a point to monitor.",
+   "Deposit growth and CASA": "Global deposits grew ~10% year-on-year in the quarter ended June 30, 2026. Domestic CASA was 29.7%, lower than the public sector bank average, supported by 10,131 domestic branches.",
+   "Margins and funding cost": "Net interest margin was 2.15% in Q1 FY2027 versus 2.09% in FY2026. Cost of funds was 5.45% in FY2026 against the PSB average of 4.94%; deployment lags may weigh on near-term margins.",
+   "Profitability": "Return on assets was 1.02% in Q1 FY2027 (1.08% in FY2026), with profit after tax of ₹4,856 crore. Credit costs were 0.29% annualised, and profitability is expected to stay broadly stable.",
+   "Capital": "CET I was 12.91% and Tier I 15.00% as on June 30, 2026. The bank expects an ₹12,000-13,000 crore impact from moving to expected credit loss norms, seen as manageable.",
+   "Overall view": "Ratings are [ICRA]AA+ (Stable) for Tier I bonds, [ICRA]AAA (Stable) for Tier II bonds and [ICRA]A1+ for certificates of deposit, resting on sovereign ownership, a strong deposit franchise, healthy capital and profitability."
+  },
+  "thesis": "ICRA rates Canara Bank at these levels because of its government ownership, strong deposit franchise, comfortable capital and healthy profitability, with Tier I bonds one notch lower for their loss-absorption features.",
+  "assumptions": "ICRA expects stable asset quality, healthy profitability and capitalisation, internal accruals covering growth needs, capital cushions well above regulatory levels, a strong liquidity profile, and government capital support if required.",
+  "catalysts": "Not applicable as all the ratings are at the highest level for the respective instruments.",
+  "risks": "A change in sovereign ownership, RoA below 0.3%, or capital cushions falling below 100 bps over regulatory levels on a sustained basis. For Tier I bonds, sharp profit deterioration or weaker distributable reserves.",
+  "changed": "Ratings and Stable outlook were unchanged. New ₹4,500.00 crore Tier I bonds were assigned [ICRA]AA+ (Stable); the ₹3,000.00 crore Tier II bonds were withdrawn after redemption. Total rated amount rose to ₹44,000.00 crore from ₹42,500.00 crore.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-08"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Private Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ankit Jain; Karan Gupta",
+  "title": "India Ratings Assigns Canara Bank's AT1 Bonds 'IND AA+'; Affirms Existing Ratings (Issuer rating IND AAA/Stable affirmed; new Basel III AT1 bonds INR 45 billion IND AA+/Stable assigned)",
+  "date": "2026-09-04",
+  "url": "https://nsearchives.nseindia.com/corporate/CANBK_04092026154847_CreditRating.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Canara Bank's NSE filing of 2026-09-04)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 1.57% at 1QFY27 (FY26: 1.84%) and net NPAs to 0.36% (0.43%). Gross slippage was 0.15%, and provision cover (excluding technical write-offs) was 77.14%. The bank guides for FY27 gross NPAs of 1.50% and net NPAs of 0.40%.",
+   "Loan growth": "Share in net advances improved to 5.9% at 1QFY27 (FY26: 5.8%). The bank targets credit growth of 11%-12% yoy, which the agency believes its capital buffers and profits can support.",
+   "Deposit growth and CASA": "Total deposits grew 10.06% yoy in 1QFY27 and CASA about 10.59%. CASA ratio was 29.7% (FY26: 29.8%; FY25: 31.2%), below most PSBs. Management expects 32% in FY27.",
+   "Margins and funding cost": "NIMs moderated because advances and deposits repriced at different times. Cost of domestic deposits fell to 5.27% in 1QFY27, yield on advances fell to 8.0%. Management expects NIM of 2.50%-2.60% in FY27 (FY26: 2.51%).",
+   "Profitability": "RoA was 1.04% in 1QFY27 (FY26: 1.10%; FY25: 1.09%). FY26 profit rose 12.7% yoy to INR191.87 billion, with credit cost of 59bp. The agency expects RoA of around 1% near to medium term.",
+   "Capital": "CET1 improved to 12.91% in 1QFY27 (FY26: 12.44%; FY25: 12.0%), though it is lower than most PSBs with comparable net NPAs. Capital adequacy ratio was 17.0% in FY26.",
+   "Overall view": "Issuer rating, Tier 2 and infrastructure bonds are IND AAA/Stable, and AT1 bonds IND AA+/Stable. They rest on systemic importance, likely government of India support, adequate capital, improving profitability and high provision cover."
+  },
+  "thesis": "Ind-Ra rates Canara at the top of its scale because the bank is systemically important with a large pan-India franchise and is likely to receive government of India support, while AT1 bonds are notched lower for their loss-absorption features.",
+  "assumptions": "Gross slippages stay near FY26 levels, RoA holds around 1%, credit growth runs at 11%-12% yoy, and the bank at least maintains its deposit profile while keeping adequate capital buffers.",
+  "catalysts": "Positive sensitivities: not applicable.",
+  "risks": "A change in government support stance or a material drop in systemic importance or deposit franchise could affect Tier 2 and issuer ratings. AT1 notching could widen if support for hybrids dilutes or capital buffers stay near regulatory levels.",
+  "changed": "AT1 bonds of INR 45 billion newly assigned IND AA+/Stable. All other ratings and Stable outlooks were affirmed. Total AT1 limit is now INR 165 billion in the rating history, with Tier 2 at INR 95 billion and infrastructure bonds at INR 100 billion.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-04"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "Canara Bank: Ratings assigned, reaffirmed and withdrawn (Tier I bonds ₹3,500.00 crore assigned CARE AA+; Stable; Infrastructure and Tier II bonds reaffirmed CARE AAA; Stable)",
+  "date": "2025-11-06",
+  "url": "https://nsearchives.nseindia.com/corporate/CANBK_06112025203826_RATINGS.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Canara Bank's NSE filing of 2025-11-06)",
+  "summary": {
+   "NPAs and asset quality": "Asset quality is moderate but improving. GNPA was 2.35% and NNPA 0.54% as on September 30, 2025, versus 2.94% and 0.70% on March 31, 2025, helped by write-offs. PCR was 93.59% including technical write-offs.",
+   "Loan growth": "Credit growth was about 13% in FY25. Gross advances were ₹11.51 lakh crore as on September 30, 2025, and the agency expects steady growth in advances in the medium term.",
+   "Deposit growth and CASA": "Deposits grew 11% to ₹14.57 lakh crore as on March 31, 2025, and reached ₹15.28 lakh crore by September 30, 2025. CASA was relatively low at 28.02% as on September 30, 2025, versus 28.75% a year earlier.",
+   "Margins and funding cost": "NIM fell to 2.36% in FY25 from 2.60% in FY24 on higher deposit costs and lower advance yields. H1FY26 NIM was 2.11% (annualised) versus 2.41%; further pressure is expected in FY26.",
+   "Profitability": "Net profit rose about 17% to ₹17,027 crore in FY25. H1FY26 net profit was ₹9,526 crore versus ₹7,919 crore, with annualised ROTA of 1.11% against 1.03%.",
+   "Capital": "CAR was 16.20% with CET I of 12.21% as on September 30, 2025 (16.33% and 12.03% on March 31, 2025). Government of India holds 62.93% and has a record of capital support.",
+   "Overall view": "CARE rates the bank's infrastructure and Tier II bonds CARE AAA; Stable and the new Tier I bonds CARE AA+; Stable, resting on government ownership, franchise and capital, partly offset by low CASA and moderate asset quality."
+  },
+  "thesis": "CARE rates Canara Bank highly because of majority Government of India ownership and demonstrated support, a strong southern franchise, comfortable capital and improving profitability, tempered by low CASA and moderate asset quality.",
+  "assumptions": "Steady growth in advances and deposits in the medium term, stable asset quality, comfortable capitalisation, continued government support, and NIM pressure in FY26 from faster repricing of advances than deposits.",
+  "catalysts": "No upgrade path at AAA; positive factors are not applicable (Tier I bonds are rated AA+).",
+  "risks": "Significant slippages with NNPA staying above 3.5% on a sustained basis; capital falling short of a 1% cushion over regulatory minimum; or Government of India support weakening or its stake falling below 51%.",
+  "changed": "Tier I bonds of ₹3,500.00 crore newly assigned CARE AA+; Stable. Infrastructure and Tier II bonds reaffirmed at CARE AAA; Stable. One Tier II issue reduced to ₹750.00 crore from ₹2,150.00 crore; three Tier II issues withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-11-06"
+ }
+]

@@ -1,0 +1,53 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CRISIL Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Aparna Kirubakaran; Raghul Vignesh",
+  "title": "Indian Bank: 'Crisil AAA/Stable' assigned to Infrastructure Bonds (Rs.5000 Crore Infrastructure Bonds Crisil AAA/Stable assigned; other ratings reaffirmed)",
+  "date": "2026-03-16",
+  "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/IndianBank_March%2016_%202026_RR_391731.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 2.23% as on December 31, 2025 from 3.09% as on March 31, 2025. Net NPAs eased to 0.15% from 0.19% on higher PCR. Asset quality is still called modest, though improving.",
+   "Deposit growth and CASA": "Domestic CASA deposits were 39.08% of total domestic deposits as on December 31, 2025, against 40.17% as on March 31, 2025. Cost of deposits dropped to 4.93% from 5.18% for the nine-month comparison.",
+   "Margins and funding cost": "NIM was 2.9% in nine months of fiscal 2026 against 3.02% in fiscal 2025. Cost of deposits fell to 4.93% from 5.18% in the corresponding period.",
+   "Profitability": "Profit was ₹9,053 crore with annualised RoA of 1.32% in nine months of fiscal 2026, versus ₹7,962 crore and 1.31% a year earlier. Fiscal 2025 profit was ₹10,918 crore.",
+   "Capital": "CET 1, tier 1 and overall CRAR were 14.54%, 14.54% and 16.58% as on December 31, 2025, up from 13.27%, 13.77% and 15.92% a year earlier. GoI holds 73.84%.",
+   "Overall view": "Crisil AAA/Stable on senior and Tier II debt, AA+/Stable on Tier I bonds and A1+ on certificates of deposit. Ratings rest on strong GoI support, scale, healthy resources and adequate capital, offset by modest asset quality and earnings."
+  },
+  "thesis": "Crisil rates Indian Bank AAA because it expects strong support from majority owner GoI, and the bank has large scale, a healthy low-cost deposit base and adequate capital, despite modest but improving asset quality and earnings.",
+  "assumptions": "Continued strong government support, adequate capitalisation, a healthy resource profile, and sustained profitability helped by high provisioning cover and lower incremental slippages over the medium term.",
+  "catalysts": "No upgrade path at AAA; the release lists no upgrade factors (Tier I bonds are rated AA+, and it names none for them either).",
+  "risks": "Material change in GoI shareholding or expected support; gross NPAs crossing 13% and hurting earnings; capital ratios below regulatory minimums (Tier I 9.5%, overall CAR 11.5%) for an extended period.",
+  "changed": "Crisil assigned AAA/Stable to a new ₹5,000 crore infrastructure bond. Other ratings were reaffirmed as on 06-02-26; infrastructure bonds outstanding total ₹15,000 crore, with the outlook Stable.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-03-16"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "Indian Bank: Ratings assigned and reaffirmed (infrastructure bonds ₹5,000.00 crore CARE AAA; Stable)",
+  "date": "2026-03-16",
+  "url": "https://www.careratings.com/upload/CompanyFiles/PR/202603140303_Indian_Bank.pdf",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "GNPA and NNPA improved to 2.23% and 0.15% as on December 31, 2025, from 3.09% and 0.19% at March 31, 2025. Slippages ratio fell from 2.89% in FY22 to 1.13% in FY25. Unsecured retail stress remains a monitorable.",
+   "Loan growth": "Gross advances grew 14.24% (y-o-y) to ₹638,848 crore as on December 31, 2025, versus 10.20% growth in FY25. Corporate loans grew 8.16% and RAM segments 16.65%.",
+   "Deposit growth and CASA": "Deposits grew 12.62% (y-o-y) as on December 31, 2025, and CASA deposits grew about 9.86%. CASA stood at 37.38% of deposits, down from 38.37% at March 31, 2025.",
+   "Margins and funding cost": "NIM fell from 3.12% in FY24 to 3.05% in FY25 and 2.91% in 9MFY26. Faster pass-through of repo rate cuts to yields than to funding costs is expected to pressure margins.",
+   "Profitability": "PAT rose to ₹10,918 crore in FY25 from ₹8,063 crore, with ROTA of 1.32%. In 9MFY26, PAT was ₹9,053 crore with annualised ROTA of 1.33%, though NII grew only 4.89%.",
+   "Capital": "CAR was 16.58% and CET I ratio 14.54% as on December 31, 2025 (FY25: 17.94% and 15.36%). Internal accruals are expected to fund near-term growth.",
+   "Overall view": "Debt instruments are rated CARE AAA; Stable (Tier-I bonds CARE AA+; Stable), resting on strong capital, improving asset quality, higher earnings, 73.84% government ownership and a strong pan-India franchise."
+  },
+  "thesis": "CARE rates the bank AAA because of its majority government ownership and expected support, strong capitalisation, improving asset quality with high provisioning, and a low-cost deposit franchise.",
+  "assumptions": "The bank stays strategically important to the Government of India and receives need-based support, while maintaining steady advances growth and adequate capitalisation in the medium term.",
+  "catalysts": "No upgrade path at AAA (positive factors not applicable).",
+  "risks": "Government stake falling below 51% or reduced support; capital cushion under 1% above requirement; sustained net NPA of 3.5% or more; sustained decline in profitability.",
+  "changed": "Ratings reaffirmed at CARE AAA; Stable, Tier-I at CARE AA+; Stable, with proposed ₹5,000.00 crore infrastructure bonds assigned. Ratings on Additional Tier-I bonds and a Tier-II bond were withdrawn after redemption.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-03-16"
+ }
+]

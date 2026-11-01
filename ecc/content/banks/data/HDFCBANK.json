@@ -1,0 +1,20 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "HDFC Bank earnings presentation, Q2 FY27", "date": "2026-10-17", "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/about-us/financial-results/2026-2027/quarter-2/q2fy27-earnings-presentation.pdf"},
+ "deposits": 3327400, "ca": 335600, "sa": 716300, "casa_pct": 32, "cost_of_funds_pct": 4.4, "lcr_pct": 113,
+ "cet1_pct": 17.1, "tier1_pct": 17.2, "car_pct": 18.9,
+ "nim_pct": 3.16, "roa_pct": 1.78, "pat": 19510, "gnpa_pct": 1.11,
+ "rounding": 50,
+ "explained": {
+  "CET1 ratio, Q2 FY27": "HDFC Bank's XBRL CET1 field for this quarter holds its total capital ratio (18.87%; the deck gives 18.9%), not CET1",
+  "Tier 1 ratio, Q2 FY27 (CET1 + AT1 in XBRL)": "HDFC Bank's XBRL CET1 field for this quarter holds its total capital ratio (18.87%; the deck gives 18.9%), not CET1"
+ },
+ "subsidiaries": {"unit": "HDFC Bank's stake and its investment at 30 Sep 2026, and each company's profit after tax for Q2 FY27 (₹ crore)",
+  "columns": ["Stake held by HDFC Bank", "Investment (₹ crore)", "Profit after tax, Q2 FY27 (₹ crore)"], "rows": [
+  ["HDB Financial Services", "74.08%", 2900, 780], ["HDFC Life Insurance", "50.53%", 6600, 510], ["HDFC AMC", "52.29%", 200, 750],
+  ["HDFC ERGO General Insurance", "50.24%", 2800, 160], ["HDFC Securities", "93.93%", 1300, 270]]},
+ "pages": {"deposits": "5, 6, 9 and 15", "capital": "3 and 6", "subsidiaries": 22},
+ "notes": ["Deck figures are in ₹ billion, shown here ×100 as ₹ crore.",
+           "Cost of funds includes shareholders' funds, as the deck reports it.",
+           "The bank's NSE filing of 17 Oct 2026 points to this presentation on its website; the deck itself is not filed on NSE."]
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CRISIL Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Malvika Bhotika; Raghav Juneja",
+  "title": "Punjab National Bank: Ratings reaffirmed (Tier II and Infrastructure Bonds Crisil AAA/Stable; Tier I Bonds Crisil AA+/Stable; Certificate of Deposits Crisil A1+)",
+  "date": "2025-12-12",
+  "url": "https://nsearchives.nseindia.com/corporate/pnb2_12122025202339_Intimation_Crisil_Rating_12122025_DS.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Punjab National Bank's NSE filing of 2025-12-12)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA improved to 3.4% as on September 30, 2025 from 3.9% as on March 31, 2025 and 5.7% a year earlier. Provision coverage is 90.0% and net NPA is 0.4%. Agriculture and MSME GNPAs remain high at 10.3% and 10.2%.",
+   "Loan growth": "Gross advances were ₹11,69,592 crore as on September 30, 2025. Global advances grew 9.5% (annualised) in the first half of fiscal 2026, after 13.6% growth in fiscal 2025.",
+   "Deposit growth and CASA": "Deposits grew to ₹16,29,131 crore as on September 30, 2025. Domestic CASA ratio slipped to ~37.3% from 37.9% in March 2025 and 41.4% in March 2024.",
+   "Margins and funding cost": "Net interest income to average total assets dipped to 2.3% (annualised) in first half of fiscal 2026 from 2.5% in fiscal 2025, on slow transmission of rate cuts. Cost of domestic deposits was 5.26% in the second quarter of fiscal 2026.",
+   "Profitability": "Consolidated RoA was 0.7% (annualised) in first half of fiscal 2026, down from 1.0% in fiscal 2025, due to a deferred tax asset reversal. Credit costs stayed at 0.1% and operating costs eased to 1.7%.",
+   "Capital": "Consolidated networth was ₹1,42,905 crore as on September 30, 2025. Tier I and overall CAR (Basel III) were 14.41% and 17.19%. Networth coverage of net NPA rose to 35.5 times.",
+   "Overall view": "Ratings are Crisil AAA (Tier II, infrastructure bonds), Crisil AA+ (Tier I bonds) and Crisil A1+ (certificates of deposit), with a Stable outlook. They rest on strong expected government support, market position, capital and resources, offset by modest asset quality and profitability."
+  },
+  "thesis": "Crisil rates PNB on expected strong support from its majority owner, the Government of India, plus its market position, adequate capital and healthy resources, tempered by modest but improving asset quality and profitability.",
+  "assumptions": "Crisil expects PNB to keep its strong market position, continue receiving strong Government of India support, maintain adequate capital and a healthy resource profile, and sustain improving asset quality.",
+  "catalysts": "No upgrade factors are stated; the Tier I bonds are rated two notches below the bank's corporate credit rating under Crisil's criteria for Basel III instruments.",
+  "risks": "Material change in government shareholding or support; substantial asset quality deterioration hurting earnings; capital ratios below minimum requirements (Tier I 9.5%, overall CAR 11.5%) for long; fall in eligible reserves for Tier I bonds.",
+  "changed": "All ratings reaffirmed with Stable outlook. Rated amounts of some Tier II and infrastructure bonds were reduced, and ratings on redeemed Tier II bonds (₹2,494 crore) and infrastructure bonds (₹2,800 crore) were withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-12"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Pvt. Ltd.",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ankit Jain; Karan Gupta",
+  "title": "India Ratings Affirms Punjab National Bank and its Debt at 'IND AAA'/Stable (Long-term issuer rating IND AAA/Stable affirmed)",
+  "date": "2025-12-11",
+  "url": "https://nsearchives.nseindia.com/corporate/pnb2_11122025191058_Intimation_IndiaRatings_11122025_DS.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Punjab National Bank's NSE filing of 2025-12-11)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 3.45% and net NPAs to 0.36% in 2QFY26 (FY25: 3.95% and 0.40%). Provision coverage was 90.02%. The agency says the bank needs to raise provisions under the ECL framework; the restructured pool of INR50.1 billion is a slippage risk.",
+   "Loan growth": "Net loan growth was 15.3% yoy in FY25, though advance growth has since moderated compared with the system. Market share in gross advances was about 5.9% in FY25, up 20bp yoy.",
+   "Deposit growth and CASA": "Domestic deposits grew 10.4% yoy and overall deposits 10.9% yoy in 2QFY25, driven by term deposits up 14.7%. CASA ratio on global deposits slipped to 36.1% in 2QFY26 from 36.6% in FY25.",
+   "Margins and funding cost": "Global net interest margin fell 16bp yoy to 2.93% in FY25. Deposit costs peaked at 5.36% in 4QFY25 and eased to 5.18% in 2QFY26, so margin pressure is seen as low in the medium term.",
+   "Profitability": "FY25 profit after tax grew 101.7% yoy to INR166.3 billion, with return on assets of 0.97%. Return on assets was 0.71% in 1HFY26 under the new tax regime. Credit cost was 0.19% in FY25.",
+   "Capital": "CET-1 ratio was 12.75% in 2QFY26 (FY25: 12.33%) and capital adequacy ratio 17.19%. Buffers are seen staying well above regulatory levels, though growth and ECL readiness remain key monitorables.",
+   "Overall view": "Long-term issuer rating is IND AAA/Stable, with AT1 bonds at IND AA+/Stable. The ratings rest on PNB's systemic importance, likely government support, adequate capital, a stable low-cost deposit base and better operating profitability."
+  },
+  "thesis": "Ind-Ra rates PNB IND AAA because its large pan-India franchise makes it systemically important and likely to receive government support, backed by adequate capital and improving earnings.",
+  "assumptions": "Return on assets stabilises near 1%, margins face low pressure, capital buffers stay well above regulatory minimums through internal accruals, and the bank grows advances while building buffers ahead of ECL norms.",
+  "catalysts": "No upgrade path at AAA; positive sensitivities are not applicable.",
+  "risks": "A change in government support stance for public sector banks, or a material fall in PNB's market share or deposit franchise, could hit Tier 2 and issuer ratings. AT1 notching could widen if buffers stay close to regulatory levels.",
+  "changed": "Ratings and Stable outlook unchanged from December 2024. AT1 bond size reduced to INR122.95 billion from INR137.95 billion, Tier 2 to INR170.06 billion from INR195.00 billion, and senior infrastructure bonds to INR50.00 billion from INR60.00 billion.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-11"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "Punjab National Bank: Ratings reaffirmed (Tier-II bonds CARE AAA; Stable; Tier-I bonds CARE AA+; Stable; certificate of deposit CARE A1+)",
+  "date": "2025-12-08",
+  "url": "https://nsearchives.nseindia.com/corporate/pnb2_08122025191518_Intimation_CareRatings_08122025_DS.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Punjab National Bank's NSE filing of 2025-12-08)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA ratio improved to 3.95% and net NPA to 0.40% at March 31, 2025 (5.73% and 0.73% a year earlier), and 3.45% and 0.36% at September 30, 2025. Provision coverage excluding technical write-offs was 90.27%, though gross NPAs remain above peers.",
+   "Loan growth": "Gross advances grew 13.56% y-o-y to ₹1,116,637 crore at March 31, 2025, and were ₹1,169,592 crore at September 30, 2025. Retail, agriculture and MSME advances grew 15.89%, corporate 10.94% in FY25.",
+   "Deposit growth and CASA": "Total deposits grew 14.38% in FY25, led by term deposits up 21.52%. CASA share fell to 36.61% at March 31, 2025 from 40.34%, and was 36.06% at September 30, 2025.",
+   "Margins and funding cost": "NIM fell to 2.58% in FY25 from 2.71% in FY24, and to 2.28% in H1FY26 from 2.59%, as advances repriced faster than deposits. Some further NIM pressure is expected in FY26.",
+   "Profitability": "PAT doubled to ₹16,630 crore in FY25 from ₹8,245 crore, with ROTA of 1.00%. H1FY26 PAT was ₹6,579 crore (₹7,555 crore in H1FY25), hit by the shift to the new tax regime; ROTA 0.71% annualised.",
+   "Capital": "Capital adequacy was 17.19% at September 30, 2025, with Tier-I at 14.41% and CET-I at 12.75%. The bank raised ₹5,000 crore equity via QIP and ₹3,000 crore Tier-II bonds in FY25.",
+   "Overall view": "Ratings reaffirmed at CARE AAA (Tier-II), CARE AA+ (Tier-I), CARE A1+ (CDs), outlook Stable. They rest on 70.08% government ownership, strong franchise, comfortable capital and improved asset quality, offset by subpar returns."
+  },
+  "thesis": "CARE rates PNB highly because the Government of India owns 70.08% and is expected to support it, and it has a strong deposit franchise and comfortable capital, despite moderate asset quality and returns.",
+  "assumptions": "Steady growth in advances and deposits, healthy profitability, good asset quality, and capital kept at least 2.5% above regulatory minimums, with need-based government support continuing.",
+  "catalysts": "No upgrade path at AAA; positive factors are not applicable.",
+  "risks": "Government ownership below 51%, net NPA above 3% sustained, sustained profit decline, capital cushion under 2.5% sustained, or significant fall in distributable reserves for AT I bonds.",
+  "changed": "All ratings and Stable outlook were reaffirmed from December 2024. Infrastructure bonds were cut to ₹2,200.00 crore from ₹3,000.00 crore and one Tier-II issue to ₹1,500.00 crore from ₹2,500.00 crore; redeemed bonds were withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-08"
+ }
+]

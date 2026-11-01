@@ -1,0 +1,67 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Bank of Maharashtra investor presentation, Q2 FY27",
+  "date": "2026-10-26",
+  "url": "https://nsearchives.nseindia.com/corporate/MAHABANK_26102026154108_LettertoSE_InvestorPresentation26102026.pdf"
+ },
+ "deposits": 376407,
+ "casa": 174576,
+ "casa_pct": 46.47,
+ "casa_basis": "share of domestic deposits",
+ "cd_ratio_pct": 82.85,
+ "gross_advances": 329359,
+ "loan_mix": {
+  "basis": "Domestic advances by sector (global gross advances are ₹3,29,359 crore; the deck does not break down the remaining ₹18,095 crore)",
+  "total": 311264,
+  "segments": [
+   [
+    "Retail",
+    94582
+   ],
+   [
+    "Agriculture",
+    44408
+   ],
+   [
+    "MSME",
+    58049
+   ],
+   [
+    "Corporate and others",
+    114225
+   ]
+  ]
+ },
+ "gnpa": 4114,
+ "gnpa_pct": 1.25,
+ "nnpa_pct": 0.12,
+ "pcr_incl_two_pct": 98.53,
+ "npa_movement": {
+  "opening": 4434,
+  "slippages": 871,
+  "recoveries_upgrades": 705,
+  "writeoffs": 486,
+  "closing": 4114,
+  "note": "The deck gives total reductions (₹1,191 crore) and recoveries plus upgrades (₹705 crore); write-offs are the difference."
+ },
+ "cet1_pct": 15.61,
+ "tier1_pct": 16.37,
+ "car_pct": 18.51,
+ "nim_pct": 3.86,
+ "roa_pct": 2.02,
+ "roe_pct": 26.98,
+ "pat": 2310,
+ "branches": 2859,
+ "pages": {
+  "deposits": 7,
+  "loan_mix": 7,
+  "asset_quality": 25,
+  "capital": 22,
+  "margins": 9
+ },
+ "notes": [
+  "Figures from the press release and deck filed with NSE. PCR is the headline figure including technical write-offs."
+ ]
+}

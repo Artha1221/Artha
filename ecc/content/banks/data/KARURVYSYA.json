@@ -1,0 +1,17 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "Karur Vysya Bank investor presentation, Q2 FY27", "date": "2026-10-15", "url": "https://nsearchives.nseindia.com/corporate/KARURVYSYA_15102026154151_NSE_BSE_IP_DSC.pdf"},
+ "deposits": 128123, "ca": 11483, "sa": 23782, "casa_pct": 27.52,
+ "gross_advances": 111589,
+ "loan_mix": {"basis": "Gross advances by business vertical", "total": 111589, "segments": [
+  ["Commercial (small and mid-sized businesses)", 39407], ["Retail / personal banking (incl. ₹6,193 crore of retail jewel loans)", 29024],
+  ["Agriculture (mostly agricultural gold loans)", 27145], ["Corporate", 16013]]},
+ "gnpa": 765, "nnpa": 199, "gnpa_pct": 0.69, "nnpa_pct": 0.18, "pcr_incl_two_pct": 96.13,
+ "npa_movement": {"opening": 772, "slippages": 123, "recoveries_upgrades": 75, "writeoffs": 54, "closing": 765,
+                  "note": "The deck shows fresh slippages, upgrades and write-offs only; the ₹1 crore gap to the closing figure is not explained in the deck."},
+ "slippage_ratio_pct": 0.44, "slippage_basis": "quarterly, not annualised", "credit_cost_pct": 0.43, "car_pct": 17.97,
+ "nim_pct": 4.26, "roa_pct": 2.10, "roe_pct": 20.47, "pat": 788, "branches": 921, "gold_loans": 32153,
+ "pages": {"deposits": 14, "loan_mix": 16, "asset_quality": 23, "capital": 12, "margins": 5, "gold_loans": 19},
+ "notes": ["NIM excludes a one-off ₹28.35 crore of interest recovered from written-off accounts.", "Jewel (gold) loans: agricultural ₹24,887 crore and non-agricultural ₹7,266 crore, together about 29% of advances.",
+           "PCR shown is the bank's headline figure, which includes technical write-offs."]
+}

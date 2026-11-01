@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "City Union Bank Limited: Ratings reaffirmed, outlook revised to Positive (issuer rating CARE AA- (Positive))",
+  "date": "2026-04-08",
+  "url": "https://www.careratings.com/upload/CompanyFiles/PR/202604160412_City_Union_Bank_Limited.pdf",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "GNPA fell to 3.09% and NNPA to 1.25% at March 31, 2025, with PCR at 78%. By December 31, 2025 GNPA was 2.17% and NNPA 0.78%. Asset quality is still moderate versus peers.",
+   "Loan growth": "Advances grew 14.4% in FY25 versus industry 11.1%, and 22.6% in 9MFY26, led by agri-gold loans (51.24%) and corporate (27.4%). Tamil Nadu is 67% of advances.",
+   "Deposit growth and CASA": "Deposits grew 14.1% in FY25 to ₹63,526 crore and 14.7% y-o-y at December 31, 2025. CASA share is relatively low at 27.28% at December 31, 2025, down from 28.5% in March 2025.",
+   "Margins and funding cost": "NIM was 3.12% in FY25 (PY: 3.09%) and 3.29% in 9MFY26. CareEdge expects some NIM pressure in FY27 from lower yields.",
+   "Profitability": "PAT rose to ₹1,124 crore in FY25 from ₹1,016 crore, with ROTA of 1.51%. 9MFY26 PAT was ₹967 crore, ROTA 1.56% annualised. Credit cost eased to 0.35%.",
+   "Capital": "CAR was 23.75% and Tier-1 22.70% at March 31, 2025. At 9MFY26 (excluding profits) CAR was 20.13% and Tier-1 19.18%, supported by internal accruals.",
+   "Overall view": "CARE AA- with Positive outlook, resting on long track record, south India presence, comfortable capital and healthy profitability, offset by moderate scale, regional concentration and moderate asset quality."
+  },
+  "thesis": "CARE rates the bank AA- with a positive outlook because strong capital, improving asset quality and profitability and above-industry growth outweigh its modest scale, concentration and low CASA share.",
+  "assumptions": "Continued improvement in asset quality and profitability, above-industry business growth, strong capitalisation, stable asset quality via recoveries and lower slippages, some NIM pressure in FY27, and profitability staying near current levels.",
+  "catalysts": "Significant increase in scale with geographic and sectoral diversification of advances, while keeping asset quality and profitability stable.",
+  "risks": "CAR cushion over regulatory minimum below 3.5%; NNPA ratio staying above 3.0% on a sustained basis; ROTA below 1% on a sustained basis.",
+  "changed": "Issuer rating reaffirmed at CARE AA-, with outlook revised to Positive from Stable (previously CARE AA-; Stable on 24-Jun-25). Rated amount stays ₹0.00 crore.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-04-08"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Karthik Srinivasan; Anil Gupta; Sachin Sachdeva; Varun Dhapade; Sohil Mehta",
+  "title": "City Union Bank Limited: Ratings reaffirmed; amount enhanced for certificates of deposit programme (issuer rating [ICRA]AA (Stable); certificates of deposit [ICRA]A1+ reaffirmed/assigned for enhanced amount)",
+  "date": "2026-03-20",
+  "url": "https://www.icra.in/Rating/GetRationalReportFilePdf?id=141731",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross and net NPAs improved to 2.17% and 0.78% as on December 31, 2025 (3.36% and 1.42% a year earlier). The vulnerable book is still sizeable at 2.7% of standard advances, so it stays a monitorable.",
+   "Loan growth": "Cash credit and demand loans grew more than 18% YoY as on December 31, 2025, and made up 63% of the loan book. Gold loans were 28% of gross advances and MSMEs about 39%.",
+   "Deposit growth and CASA": "CASA share was 27.3% as on December 31, 2025 (27.7% a year earlier). Over 67% of term deposits had a ticket size below ₹1 crore, but the top 20 depositors were 12.13% of deposits as on March 31, 2025.",
+   "Margins and funding cost": "NIM rose to 3.3% in 9M FY2026 from 3.1% in FY2025, as deposits repriced faster than advances. Cost of interest-bearing funds stayed high at 5.68% versus the private bank average of 5.30%.",
+   "Profitability": "RoA improved to 1.6% in 9M FY2026 from 1.5% in FY2025, with credit costs at 0.4% annualised. Net profit was ₹967 crore in 9M FY2026 versus ₹836 crore in 9M FY2025.",
+   "Capital": "CET I and Tier I ratios were 19.18% each as on December 31, 2025 (21.29% a year earlier), well above the 8.0% and 9.5% requirements. The capital adequacy ratio was 20.13%.",
+   "Overall view": "Issuer rating is [ICRA]AA (Stable) and certificates of deposit are [ICRA]A1+. This rests on strong capital, improving asset quality and profitability, a granular franchise and strong liquidity, offset by regional concentration and a lower CASA share."
+  },
+  "thesis": "ICRA rates City Union Bank at AA because of its strong capital, improving asset quality and earnings, and granular retail franchise, tempered by southern-India concentration and a costlier funding base.",
+  "assumptions": "Healthy earnings, steady asset quality and capital cushions above negative triggers; manageable gold loan rule changes and ECL transition; credit costs normalise but profitability stays healthy; regional concentration persists.",
+  "catalysts": "A material increase in scale of operations and meaningful geographical diversification, while keeping asset quality and profitability healthy, would be positive triggers.",
+  "risks": "Tier I cushion over the regulatory requirement falling below 2% on a sustained basis, RoA below 1.0% (inability to generate growth capital), or a weaker liability franchise would be negative triggers.",
+  "changed": "Ratings reaffirmed at [ICRA]AA (Stable) for the issuer rating and [ICRA]A1+ for certificates of deposit. The certificates of deposit amount was raised to ₹4,000.00 crore from ₹2,000.00 crore. The outlook is unchanged.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-03-20"
+ }
+]

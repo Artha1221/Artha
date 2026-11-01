@@ -131,7 +131,7 @@ def parse(path):
     return sections
 
 
-def main():
+def sections():
     sections = parse(SRC)
     # Summary sheet only holds the capture note; merge it into the first real sheet.
     first = sections.pop(0)
@@ -144,10 +144,13 @@ def main():
             by_name[name][1:] = [title, lines]
         else:
             sections.append([name, title, lines])
+    return sections
 
+
+def main():
     wb = Workbook()
     wb.remove(wb.active)
-    for name, title, lines in sections:
+    for name, title, lines in sections():
         write_sheet(wb.create_sheet(name), title, lines)
     wb.save(OUT)
     print(f"Wrote {OUT}: {', '.join(wb.sheetnames)}")

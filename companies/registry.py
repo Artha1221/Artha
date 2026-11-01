@@ -4,10 +4,10 @@ Company registry: one reviewed profile per company, stored in registry.csv
 
     ticker                   NSE symbol with .NS
     name                     company name
-    sector                   broad sector, e.g. "Pharma & Healthcare"
+    sector                   NSE's official sector, e.g. "Healthcare"
     subtype                  a key from taxonomy.SUBTYPES, e.g. "API_BULK"
     valuation_type_override  optional key from taxonomy.VALUATION_TYPES; leave blank
-                             to use the subtype's default
+                             to use taxonomy.SECTOR_RULES or the subtype's default
     notes                    why the company is classified this way
 
 get_profile() returns the profile for any ticker: from the registry when
@@ -20,10 +20,10 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 try:
-    from .taxonomy import SUBTYPES, VALUATION_TYPES
+    from .taxonomy import SUBTYPES, VALUATION_TYPES, resolve_valuation_type
     from .classifier import infer_from_vendor
 except ImportError:  # loaded as a top-level module
-    from taxonomy import SUBTYPES, VALUATION_TYPES
+    from taxonomy import SUBTYPES, VALUATION_TYPES, resolve_valuation_type
     from classifier import infer_from_vendor
 
 REGISTRY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "registry.csv")
@@ -36,7 +36,7 @@ class CompanyProfile:
     sector: str
     subtype: str            # "" when inferred
     valuation_type: str
-    source: str             # "registry" | "registry override" | "inferred"
+    source: str             # "registry" | "registry override" | "registry sector rule" | "inferred"
     notes: str = ""
     flags: list = field(default_factory=list)
 
@@ -99,7 +99,7 @@ def tickers_with_valuation_type(*valuation_types) -> set:
     """All registry tickers whose resolved valuation type is one of the given types."""
     out = set()
     for t, row in load_registry().items():
-        vt = row["valuation_type_override"] or SUBTYPES[row["subtype"]]["valuation_type"]
+        vt, _ = resolve_valuation_type(row["sector"], row["subtype"], row["valuation_type_override"])
         if vt in valuation_types:
             out.add(t)
     return out
@@ -110,11 +110,10 @@ def get_profile(ticker_symbol: str, ticker_obj=None) -> CompanyProfile:
     t = _normalise(ticker_symbol)
     row = load_registry().get(t)
     if row:
-        override = row["valuation_type_override"]
-        vt = override or SUBTYPES[row["subtype"]]["valuation_type"]
+        vt, source = resolve_valuation_type(row["sector"], row["subtype"], row["valuation_type_override"])
         return CompanyProfile(
             ticker=t, name=row["name"], sector=row["sector"], subtype=row["subtype"],
-            valuation_type=vt, source="registry override" if override else "registry",
+            valuation_type=vt, source=source,
             notes=row["notes"],
         )
 

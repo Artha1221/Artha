@@ -1,0 +1,72 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "AU Small Finance Bank investor presentation, Q2 FY27",
+  "date": "2026-10-24",
+  "url": "https://nsearchives.nseindia.com/corporate/SUMIT1_24102026153558_Investor_Presentation.pdf"
+ },
+ "deposits": 170460,
+ "casa_pct": 29.5,
+ "cost_of_funds_pct": 6.41,
+ "cd_ratio_pct": 80,
+ "lcr_pct": 116,
+ "gross_advances": 150291,
+ "loan_mix": {
+  "basis": "Gross loan portfolio, including ₹3,478 crore of loans sold down or securitised",
+  "segments": [
+   [
+    "Retail secured: vehicle, home and gold loans",
+    100849
+   ],
+   [
+    "Commercial banking: business banking, SME, renewables",
+    35356
+   ],
+   [
+    "Inclusive banking: microfinance and farmer groups",
+    7933
+   ],
+   [
+    "Digital unsecured: credit cards and personal loans",
+    3575
+   ],
+   [
+    "Others and older SME book",
+    6056
+   ]
+  ]
+ },
+ "gnpa": 2988,
+ "nnpa": 1205,
+ "gnpa_pct": 1.99,
+ "nnpa_pct": 0.81,
+ "pcr_pct": 60,
+ "pcr_incl_two_pct": 83,
+ "npa_movement": {
+  "opening": 2948,
+  "slippages": 906,
+  "recoveries_upgrades": 397,
+  "writeoffs": 469,
+  "closing": 2988,
+  "note": "The deck shows recoveries and write-offs together (₹866 crore); recoveries are that less the ₹469 crore written off."
+ },
+ "slippage_ratio_pct": 2.6,
+ "credit_cost_pct": 0.8,
+ "tier1_pct": 16.8,
+ "car_pct": 18.5,
+ "nim_pct": 5.8,
+ "roa_pct": 1.7,
+ "roe_pct": 16.1,
+ "pat": 858,
+ "pages": {
+  "deposits": 8,
+  "loan_mix": 31,
+  "asset_quality": 17,
+  "capital": 14,
+  "margins": 14
+ },
+ "explained": {
+  "Tier 1 ratio, Q2 FY27 (CET1 + AT1 in XBRL)": "AU's XBRL CET1 field for this quarter holds its total capital ratio (18.54%; the deck gives 18.5%), not CET1"
+ }
+}

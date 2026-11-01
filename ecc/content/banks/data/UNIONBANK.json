@@ -1,0 +1,16 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "Union Bank of India analyst presentation, Q2 FY27", "date": "2026-10-19", "url": "https://nsearchives.nseindia.com/corporate/UNIONBANK_19102026122926_Presentation_Sept2026.pdf"},
+ "deposits": 1319455, "casa": 460728, "casa_pct": 34.93, "casa_basis": "share of domestic deposits",
+ "gross_advances": 1155876,
+ "loan_mix": {"basis": "Global gross advances", "total": 1155876, "segments": [
+  ["Retail", 265323], ["Agriculture", 189810], ["MSME", 180394], ["Large corporates and others (incl. ₹50,123 crore overseas)", 520349]]},
+ "gnpa": 27916, "nnpa": 4768, "gnpa_pct": 2.42, "nnpa_pct": 0.42, "pcr_incl_two_pct": 95.20,
+ "npa_movement": {"opening": 29093, "slippages": 1909, "recoveries_upgrades": 1541, "writeoffs": 1544, "closing": 27916,
+                  "note": "Slippages are ₹1,856 crore of fresh slippages plus ₹53 crore of increases in existing NPAs; cash recovery ₹1,226 crore and upgrades ₹315 crore. The deck's figures leave a ₹1 crore rounding gap."},
+ "recovery_written_off": 740,
+ "slippage_ratio_pct": 0.72, "slippage_basis": "delinquency ratio as reported", "credit_cost_pct": 0.21, "cet1_pct": 16.05, "car_pct": 17.94,
+ "nim_pct": 2.86, "roa_pct": 1.38, "roe_pct": 17.21, "pat": 5537, "branches": 8713,
+ "pages": {"deposits": 4, "loan_mix": 4, "asset_quality": 33, "capital": 5, "margins": 6},
+ "notes": ["Core ROA, which excludes treasury gains and recoveries from written-off accounts, was 1.03% against a reported 1.38%.", "Recoveries from accounts written off in earlier years were ₹740 crore in the quarter."]
+}

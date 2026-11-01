@@ -1,0 +1,22 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "ICICI Bank investor presentation, Q2 FY27", "date": "2026-10-17", "url": "https://nsearchives.nseindia.com/corporate/ICICI2022_17102026164525_BSENSE17102026.pdf"},
+ "deposits": 2049874, "ca": 265247, "sa": 475604, "casa_pct": 36.1, "cost_of_funds_pct": 4.59, "cost_of_deposits_pct": 4.50,
+ "loan_mix": {"basis": "Total advances; retail and rural split from the retail portfolio table", "total": 1831580, "segments": [
+  ["Retail: mortgages", 531088], ["Retail: auto loans", 64507], ["Retail: commercial vehicles and equipment", 39143],
+  ["Retail: personal loans", 141905], ["Retail: credit cards", 53091], ["Rural: gold (jewel) loans", 55794],
+  ["Rural: farmer finance", 32333], ["Retail: others", 27737], ["Business banking", 389168], ["Domestic corporate", 354771],
+  ["Less: loans sold under BRDS/IBPC", -1000], ["Overseas (mostly loans against FCNR deposits)", 142954]]},
+ "gnpa": 23335, "gnpa_pct": 1.20, "pcr_pct": 75.0,
+ "npa_movement": {"opening": 23847, "slippages": 4833, "recoveries_upgrades": 3620, "writeoffs": 1592, "sold": 133, "closing": 23335},
+ "cet1_pct": 16.01, "tier1_pct": 16.01, "car_pct": 16.68,
+ "nim_pct": 4.18, "roa_pct": 2.26, "roe_pct": 16.6, "pat": 14843, "branches": 7656,
+ "subsidiaries": {"unit": "₹ crore, profit after tax", "columns": ["FY26", "Q2 FY26", "Q2 FY27", "H1 FY27"], "rows": [
+  ["ICICI Prudential Life Insurance", 1600, 299, 374, 760], ["ICICI Lombard General Insurance", 2772, 820, 946, 1350],
+  ["ICICI Prudential Asset Management", 3313, 838, 889, 1854], ["ICICI Securities (consolidated)", 1713, 425, 439, 858],
+  ["ICICI Securities Primary Dealership", 447, -32, 6, 104], ["ICICI Home Finance", 861, 203, 220, 420], ["ICICI Venture", 148, 131, 11, 97]]},
+ "pages": {"deposits": 13, "loan_mix": 15, "asset_quality": 19, "capital": 36, "margins": 45, "subsidiaries": 38},
+ "notes": ["Deck figures are in ₹ billion, shown here ×100 as ₹ crore.",
+           "Deposits include FCNR (B) deposits raised in the quarter; excluding them, deposits grew 17.0% YoY. The overseas loan book jumped to ₹1,42,954 crore from ₹50,275 crore in June, mostly loans by overseas branches against those deposits.",
+           "Gross additions include ₹706 crore from the kisan credit card portfolio."]
+}

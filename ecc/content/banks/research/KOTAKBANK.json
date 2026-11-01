@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Karthik Srinivasan; Anil Gupta; Sachin Sachdeva; Nikita Garg; Kuldeep Hange",
+  "title": "Kotak Mahindra Bank Limited: Rating reaffirmed (infrastructure bonds [ICRA]AAA (Stable))",
+  "date": "2026-06-05",
+  "url": "https://www.icra.in/Rating/GetRationalReportFilePdf?id=143481",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs improved to 1.2% in FY2026 from 1.4% as fresh slippages eased to 1.4%. Stress in microfinance and unsecured retail is stabilising, though West Asia conflict risks keep asset quality monitorable. Net NPAs were 0.25%.",
+   "Loan growth": "Net advances stood at ₹4,96,009 crore as on March 31, 2026. The unsecured retail share of net advances fell to 8.9% from 10.5% on moderate credit card, personal loan and consumer durable growth.",
+   "Deposit growth and CASA": "Deposits grew 14.7% to ₹5.72 lakh crore as on March 31, 2026 (11.2% a year earlier), led by current accounts. CASA share was 43.3% against 43.0%.",
+   "Margins and funding cost": "NIM fell to 4.1% in FY2026 from 4.4%, as advance yields dropped faster than deposits repriced. Cost of average borrowed funds was 4.60% versus 5.30% for private banks in 9M FY2026. Further moderation is expected.",
+   "Profitability": "PAT was ₹14,008 crore in FY2026 against ₹16,450 crore. RoA declined to 1.90% from 2.1% (excluding one-time gains), on lower margins and fee income, with credit costs at 0.47% of ATA.",
+   "Capital": "Standalone CET I was 21.3% and CRAR 22.4% as on March 31, 2026. The expected credit loss transition is guided at about 2% of net worth from April 1, 2027.",
+   "Overall view": "[ICRA]AAA (Stable) reaffirmed on strong capital, a solid deposit franchise, strong liquidity and healthy profitability, tempered by asset quality that remains monitorable. A ₹150.00 crore redeemed bond rating was withdrawn."
+  },
+  "thesis": "ICRA rates the bank AAA because of its very strong capitalisation, strong deposit franchise and liquidity, and healthy profitability, despite margin pressure and monitorable asset quality.",
+  "assumptions": "The bank keeps a steady credit profile on its retail franchise, with solvency, RoA and capital cushions better than negative triggers; margins moderate, credit costs rise but stay comfortable against operating profit.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "NNPA/core equity above 15% on a continued basis, RoA sustained below 1.0%, CET I cushion over regulatory level below 4%, or material weakening of the liability franchise.",
+  "changed": "Rating and Stable outlook unchanged at [ICRA]AAA. Rated amount is ₹10,888.00 crore; the ₹150.00 crore of matured infrastructure bonds was reaffirmed and withdrawn, cutting the total from ₹11,038.00 crore.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-06-05"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CRISIL Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Fresha Thakkar",
+  "title": "Kotak Mahindra Bank Limited: Ratings reaffirmed at 'Crisil AAA/Stable/Crisil A1+'; Rated amount enhanced for Certificate of Deposits (Fixed Deposits Crisil AAA/Stable; Infrastructure Bonds Crisil AAA/Stable; Certificate of Deposits Crisil A1+)",
+  "date": "2026-04-06",
+  "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/KotakMahindraBankLimited_April%2006_%202026_RR_390924.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Group gross NPAs were 1.3% on December 31, 2025 versus 1.4% on March 31, 2025, with provisioning cover of 73%. Bank gross and net NPA were 1.3% and 0.3%. Delinquencies could inch up in a challenging macro environment.",
+   "Loan growth": "Bank advances were ₹480,673 crore on December 31, 2025, with annualised growth of 16.8%. About 32% of advances are chunky corporate loans, largely to higher-rated corporates.",
+   "Deposit growth and CASA": "Low-cost current and savings accounts made up 41.3% of total deposits on December 31, 2025. Liquidity is superior, with a daily average liquidity coverage ratio of 134.8% for the Group against the 100% requirement.",
+   "Margins and funding cost": "Bank net interest margin (excluding other income) was 4.1% for nine months of fiscal 2026, versus 4.4% for fiscal 2025 and 4.8% for fiscal 2024. Cost of funds was competitive at 4.54%.",
+   "Profitability": "The Bank earned ₹9,981 crore profit after tax with RoA of 1.9% for nine months of fiscal 2026. The Group earned ₹13,865 crore with RoA of 2%.",
+   "Capital": "Group networth was ₹175,251 crore, with CET-1 of 22.4% and overall CAR of 23.3% on December 31, 2025. Bank CET-1 and CAR were 21.5% and 22.6%.",
+   "Overall view": "Crisil AAA/Stable/Crisil A1+ is reaffirmed, resting on the Kotak Group's strong capitalisation, healthy asset quality, comfortable earnings and superior liquidity."
+  },
+  "thesis": "Crisil rates Kotak Mahindra Bank AAA because the Kotak Group combines strong capital, consistently healthy asset quality, diversified comfortable earnings and superior liquidity.",
+  "assumptions": "Steady growth in lending, healthy asset quality and strong capitalisation backed by internal accruals over the medium term, with earnings supported by a diversified business, high interest spreads and healthy fee income.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Higher-than-expected asset quality deterioration hurting earnings, or overall CAR (including capital conservation buffer) staying below 15% on a sustained basis.",
+  "changed": "Ratings reaffirmed with no change in rating or outlook. Certificate of Deposits rated amount enhanced to ₹41,500 Crore from ₹35,000 Crore; Fixed Deposits rated amount shown as ₹41,500 Crore.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-04-06"
+ }
+]

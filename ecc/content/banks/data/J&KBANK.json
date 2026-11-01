@@ -1,0 +1,33 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "J&K Bank press release on Q2 FY27 results",
+  "date": "2026-10-22",
+  "url": "https://nsearchives.nseindia.com/corporate/MARYA_22102026133750_PRESS_RELEASE_22102026.pdf"
+ },
+ "deposits": 176796,
+ "casa_pct": 41.97,
+ "gross_advances": 133551,
+ "gnpa_pct": 2.23,
+ "nnpa_pct": 0.51,
+ "pcr_incl_two_pct": 91.76,
+ "slippage_ratio_pct": 0.4,
+ "slippage_basis": "annualised gross slippage ratio for H1 FY27",
+ "car_pct": 16.57,
+ "roa_pct": 1.07,
+ "pat": 546.36,
+ "pages": {
+  "deposits": 3,
+  "asset_quality": 3,
+  "capital": 4,
+  "margins": 2
+ },
+ "gaps": [
+  "J&K Bank filed no investor presentation with NSE in the last 12 months, and its results do not break advances down by product or show the NPA roll-forward, so this view has no loan mix or quarterly slippage table."
+ ],
+ "notes": [
+  "PCR is the bank's headline figure, which includes technical write-offs."
+ ],
+ "promoter_label": "Promoter holding (Government of the Union Territory of Jammu & Kashmir)"
+}

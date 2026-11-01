@@ -1,0 +1,76 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Bank of India analyst presentation, Q2 FY27",
+  "date": "2026-10-23",
+  "url": "https://nsearchives.nseindia.com/corporate/BANKINDIA6_23102026171023_presentationQ2FY27.pdf"
+ },
+ "deposits": 1037530,
+ "casa": 307031,
+ "casa_pct": 34.16,
+ "cost_of_deposits_pct": 4.85,
+ "gross_advances": 855071,
+ "loan_mix": {
+  "basis": "Gross advances: domestic by segment, plus overseas (deck pages 7 and 10)",
+  "total": 855071,
+  "segments": [
+   [
+    "Retail",
+    173862
+   ],
+   [
+    "Agriculture",
+    121140
+   ],
+   [
+    "MSME",
+    117668
+   ],
+   [
+    "Corporate and others (domestic)",
+    291241
+   ],
+   [
+    "Overseas",
+    151160
+   ]
+  ]
+ },
+ "gnpa": 13648,
+ "nnpa": 3557,
+ "gnpa_pct": 1.6,
+ "nnpa_pct": 0.42,
+ "pcr_incl_two_pct": 94.45,
+ "npa_movement": {
+  "opening": 14454,
+  "slippages": 1201,
+  "recoveries_upgrades": 1770,
+  "writeoffs": 236,
+  "closing": 13648,
+  "note": "Slippages are ₹1,160 crore of fresh slippages plus ₹41 crore of debits to existing NPAs; cash recovery ₹1,635 crore and upgrades ₹135 crore. The deck's figures leave a ₹1 crore rounding gap."
+ },
+ "recovery_written_off": 415,
+ "credit_cost_pct": 0.12,
+ "cet1_pct": 15.49,
+ "tier1_pct": 15.78,
+ "car_pct": 17.78,
+ "nim_pct": 2.47,
+ "roa_pct": 1.01,
+ "roe_pct": 16.36,
+ "pat": 3202,
+ "branches": 5634,
+ "pages": {
+  "deposits": 9,
+  "loan_mix": 10,
+  "asset_quality": 28,
+  "capital": 31,
+  "margins": 25
+ },
+ "notes": [
+  "Deposits and advances include FCNR deposits raised in the quarter and loans against them (deck page 8).",
+  "Total capital ratio is Tier 1 (15.78%) plus Tier 2 (2.00%) from the capital table.",
+  "Recoveries in previously written-off accounts (URI/UCI) were ₹415 crore in the quarter. PCR is the headline figure including technical write-offs."
+ ],
+ "casa_basis": "share of domestic deposits"
+}

@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CRISIL Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Rushabh Gada",
+  "title": "Bandhan Bank Limited: Ratings reaffirmed at 'Crisil AA-/Stable/Crisil A1+' (₹230 Crore Non Convertible Debentures Crisil AA-/Stable; ₹6,000 Crore Certificates of Deposit Crisil A1+)",
+  "date": "2026-09-28",
+  "url": "https://www.crisilratings.com/mnt/winshare/Ratings/RatingList/RatingDocs/BandhanBankLimited_September%2028_%202026_RR_405750.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "GNPA and NNPA improved to 3.1% and 0.9% as on June 30, 2026, from 5.0% and 1.4% a year earlier. Fiscal 2026 slippage ratio was 4.2% of net advances, down from 4.4% in fiscal 2025.",
+   "Loan growth": "Gross advances were ₹1,55,560 crore as on June 30, 2026, after growth of 12.4% in fiscal 2026 and 9.8% in fiscal 2025. Microfinance share fell to 34% from 40% a year earlier, with secured loans ~56%.",
+   "Deposit growth and CASA": "Deposits were ₹1,64,890 crore as on June 30, 2026, up 6.6% on-year. CASA share was 29.4%, up from 27.1% a year earlier but below 31.4% in March 2025. Restoring CASA remains monitorable.",
+   "Margins and funding cost": "Cost of funds was 6.4% (annualised) in the first quarter of fiscal 2027, against 6.5% in the prior quarter, and 6.8% for fiscal 2026. Net interest margin was squeezed by more secured lending and interest reversals.",
+   "Profitability": "RoAA was 1.0% for the first quarter of fiscal 2027 versus 0.8% a year earlier. Fiscal 2026 RoAA was 0.6% against 1.5% in fiscal 2025, with credit cost at 2.1%.",
+   "Capital": "Networth was ₹26,170 crore, with tier I at 17.5% and overall CAR at 18.2% as on June 30, 2026. Networth covered NNPAs 18.5 times. The bank is expected to stay well-capitalised.",
+   "Overall view": "Crisil Ratings reaffirmed Crisil AA-/Stable/Crisil A1+, resting on its micro-loan market position, growing secured lending, strong capital and stable resources, offset by moderate asset quality and profitability and regional concentration."
+  },
+  "thesis": "Crisil rates Bandhan Bank AA- because its established micro-loan franchise, diversifying book, strong capital and stable resource profile outweigh moderate, though improving, asset quality and profitability and geographic concentration.",
+  "assumptions": "The bank is expected to keep its market position in micro loans, strong capitalisation and healthy resource profile over the medium term, while sustaining improvement in asset quality and profitability.",
+  "catalysts": "Significant, sustained asset quality improvement, with total stressed assets (GNPAs plus restructured portfolio) falling and staying below 3% on a steady-state basis, and a material, sustained revival in RoA.",
+  "risks": "Prolonged asset quality stress constraining overall profitability, or overall capital adequacy ratio staying below 15% for a prolonged period.",
+  "changed": "Ratings reaffirmed at Crisil AA-/Stable (NCDs) and Crisil A1+ (certificates of deposit). NCDs outstanding reduced to ₹230 crore from ₹1,295 crore after ₹1,065 crore was repaid and withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-28"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ashish Modani; Sachin Sachdeva; Sohil Mehta; Mayank Mehta; Varun Dhapade",
+  "title": "Bandhan Bank Limited: Ratings reaffirmed (non-convertible debentures [ICRA]AA- (Stable); certificates of deposit [ICRA]A1+)",
+  "date": "2026-09-25",
+  "url": "https://www.icra.in/Rating/GetRationalReportFilePdf?id=145844",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross and net NPAs fell to 3.15% and 0.93% as on June 30, 2026 from 4.96% and 1.35% a year earlier. Net stress pool is 3.1% and still elevated; the emerging enterprise business segment remains vulnerable.",
+   "Loan growth": "Advances are growing healthily, led by the non-EEB book rising to 66% of total advances as of June 2026 from 59% in March 2025. Secured portfolio reached 57% of advances from 52%.",
+   "Deposit growth and CASA": "Deposits were ₹1,64,886 crore as on June 30, 2026, up 7% YoY. CASA share rose to 29.4% from 27.1%, still below the private bank average of 36%; CASA plus retail is 74%.",
+   "Margins and funding cost": "Net interest margins are lower, as the high-yielding unsecured book shrinks and assets repriced faster than deposits in FY2026. Cost of interest-bearing funds was 6.04% in Q1 FY2027 versus the 5.00% private bank average.",
+   "Profitability": "RoA was 0.61% in FY2026 against 1.48% in FY2025, weighed down by credit costs and high operating expenses. It improved to 0.95% in Q1 FY2027 on lower credit costs, which ICRA expects to continue.",
+   "Capital": "Capitalisation is strong, with Tier I at 17.54% and CRAR at 18.22% as on June 30, 2026, down from 18.27% and 19.08% a year earlier.",
+   "Overall view": "Rated [ICRA]AA- (Stable) for NCDs and [ICRA]A1+ for certificates of deposit, resting on strong capital, a diversifying loan mix and a granular deposit base, balanced against elevated stress and weaker earnings."
+  },
+  "thesis": "ICRA rates Bandhan at AA- because strong capital, a long microfinance track record and a more secured, granular book offset elevated stress in marginal borrower segments and subdued earnings.",
+  "assumptions": "ICRA expects Bandhan to keep healthy capital cushions and a steady liability profile, with improving asset quality, steady profitability and lower credit costs, supporting internal capital generation.",
+  "catalysts": "RoA of 1.6% sustained, healthy capitalisation maintained, and net stressed book (NPA + SMA-1 + SMA-2) kept below 3.5% of the portfolio would be positive factors.",
+  "risks": "Net stressed book rising above 5% of the portfolio and Tier I ratio falling below 13% on a sustained basis would be negative factors.",
+  "changed": "Nothing changed: NCDs stay [ICRA]AA- (Stable) and certificates of deposit [ICRA]A1+, with rated amounts unchanged at ₹75.00 crore and ₹3,000.00 crore (total ₹3,075.00 crore).",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-25"
+ }
+]

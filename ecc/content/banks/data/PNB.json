@@ -1,0 +1,76 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Punjab National Bank analyst presentation, Q2 FY27",
+  "date": "2026-10-16",
+  "url": "https://nsearchives.nseindia.com/corporate/pnb2_16102026162720_Intimation_AnalystPresentation_16102026_DS_.pdf"
+ },
+ "deposits": 1777240,
+ "casa": 625945,
+ "casa_pct": 36.6,
+ "casa_basis": "share of domestic deposits",
+ "gross_advances": 1341194,
+ "loan_mix": {
+  "basis": "Global gross advances",
+  "total": 1341194,
+  "segments": [
+   [
+    "Retail (home, vehicle, personal, gold and others)",
+    296925
+   ],
+   [
+    "Agriculture",
+    210451
+   ],
+   [
+    "MSME",
+    214619
+   ],
+   [
+    "Corporate and others",
+    535088
+   ],
+   [
+    "Overseas branches",
+    84110
+   ]
+  ]
+ },
+ "gnpa": 34190,
+ "nnpa": 3313,
+ "gnpa_pct": 2.55,
+ "nnpa_pct": 0.25,
+ "pcr_pct": 90.31,
+ "pcr_incl_two_pct": 97.32,
+ "npa_movement": {
+  "opening": 35381,
+  "slippages": 2395,
+  "recoveries_upgrades": 1762,
+  "writeoffs": 1824,
+  "closing": 34190,
+  "note": "Slippages are ₹2,233 crore of fresh slippages plus ₹162 crore of debits to existing NPAs; cash recovery ₹1,092 crore and upgrades ₹670 crore."
+ },
+ "recovery_written_off": 1043,
+ "slippage_ratio_pct": 0.77,
+ "credit_cost_pct": 0.25,
+ "cet1_pct": 14.44,
+ "tier1_pct": 15.89,
+ "car_pct": 17.95,
+ "roa_pct": 1.05,
+ "pat": 5532,
+ "pages": {
+  "deposits": 11,
+  "loan_mix": 12,
+  "asset_quality": 29,
+  "capital": 35,
+  "margins": 5
+ },
+ "notes": [
+  "PNB also recovered ₹1,043 crore from accounts written off in earlier years in the quarter; this goes to other income, not to the NPA roll-forward.",
+  "PCR excluding technical write-offs is 90.31%; including them, 97.32%."
+ ],
+ "xbrl_quarter_is_half_year": [
+  "2025-09-30"
+ ]
+}

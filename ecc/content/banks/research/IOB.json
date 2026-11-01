@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Private Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ankit Jain; Krushabh Naik",
+  "title": "India Ratings Upgrades Indian Overseas Bank and its Basel III Tier 2 Bonds to 'IND AA+'/Stable (Issuer rating IND AA+/Stable; Basel III Tier 2 bonds of INR11.65 billion IND AA+/Stable)",
+  "date": "2026-10-05",
+  "url": "https://nsearchives.nseindia.com/corporate/IOB_05102026170719_FINAL.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Indian Overseas Bank's NSE filing of 2026-10-05)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA fell to 1.33% in 1QFY27 (FY26: 1.42%; FY25: 2.14%) and net NPA to 0.18%. Annualised gross slippage ratio was 0.26% and provision coverage (excluding technical write-offs) rose to 86.3%.",
+   "Loan growth": "Net advances grew 22.75% yoy in 1QFY27, outpacing deposits. Management guides for around 15% yoy advances growth in FY27, helped by a rising share of granular RAM advances. Gold-backed lending concentration is rising.",
+   "Deposit growth and CASA": "Total deposits grew 13.72% yoy in 1QFY27, below advances growth, lifting the loan-to-deposit ratio to 85.63% (FY26: 84.31%). CASA ratio was stable at 41.05% (FY26: 40.99%); retail deposits are around 94% of the total.",
+   "Margins and funding cost": "Global net interest margin was 3.37% in 1QFY27 (FY26: 3.21%; FY25: 3.42%). Net interest income grew 34.3% yoy (FY26: 15.5%; FY25: 10.8%).",
+   "Profitability": "ROA was 1.41% in 1QFY27 (FY26: 1.20%; FY25: 0.92%), with credit cost at 0.14% (FY26: 0.90%). Ind-Ra expects ROA to stay above 1.2% over the near-to-medium term.",
+   "Capital": "CET1 and Tier 1 ratio was 16.88% and overall capital adequacy 19.36% at 1QFYE27. Capital should suffice for growth and ECL transition even without the planned equity raise of up to INR50 billion.",
+   "Overall view": "Issuer rating and Basel III Tier 2 bonds upgraded to IND AA+ with Stable outlook. This rests on government support (92.44% stake), better asset quality, stronger profitability and adequate capital, partly offset by geographical concentration."
+  },
+  "thesis": "Ind-Ra rates IOB at IND AA+ because of continued government support, improved asset quality and profitability, adequate capital and a granular deposit base, despite concentration risks.",
+  "assumptions": "Continued government support; internal accruals and capital adequate for growth and ECL provisioning; asset quality manageable without significant net slippages; ROA above 1.2%; deposit growth sustained alongside rapid advances expansion.",
+  "catalysts": "Substantial, demonstrated franchise growth with consistent market share gains, consistent profitability, capital buffers materially above regulatory levels, and a significant improvement in the deposit profile could lead to positive action.",
+  "risks": "An unfavourable shift in government support stance, equity buffers staying close to regulatory minimums, or a material loss of market share versus other public sector banks could lead to a downgrade.",
+  "changed": "Issuer rating and Basel III Tier 2 bonds (INR11.65 billion) upgraded to IND AA+/Stable from IND AA/Positive (rating of 17 February 2026). Rated amount unchanged.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-10-05"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "Indian Overseas Bank: Ratings upgraded (Tier-II bonds CARE AA+; Stable, upgraded from CARE AA; Stable; certificate of deposit CARE A1+ reaffirmed)",
+  "date": "2026-07-30",
+  "url": "https://nsearchives.nseindia.com/corporate/IOB_31072026144553_FINAL.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Indian Overseas Bank's NSE filing of 2026-07-31)",
+  "summary": {
+   "NPAs and asset quality": "GNPA improved to 1.42% at March 31, 2026 from 2.14%, and NNPA to 0.21% from 0.37%. By June 30, 2026 they were 1.33% and 0.18%. Slippage ratio fell to 0.57% in FY26 from 1.66%.",
+   "Loan growth": "Gross advances grew 24.16% in FY26 to ₹310,423 crore, and reached ₹322,132 crore at June 30, 2026. Retail, agriculture and MSME made up 81.21% of advances at that date.",
+   "Deposit growth and CASA": "Deposits grew 18.03% in FY26 to ₹368,191 crore and reached ₹376,193 crore at June 30, 2026. CASA was 41.05% at June 30, 2026 against 40.99% at March 31, 2026.",
+   "Margins and funding cost": "NIM slipped to 2.90% in FY26 from 2.93% in FY25 because of recent rate cuts. Bulk term deposits rose to 9.14% of deposits from 6.39%. NIM was 3.09% in Q1FY27.",
+   "Profitability": "PAT rose to ₹5,208 crore in FY26 from ₹3,335 crore, with ROTA at 1.20% against 0.90%. Credit cost fell to 0.87%. Q1FY27 PAT was ₹1,659 crore against ₹1,111 crore a year earlier.",
+   "Capital": "CAR was 19.78% and CET-I 16.94% at March 31, 2026. At June 30, 2026 they were 19.36% and 16.88%. The bank plans a QIP in FY27, and GoI holds 92.44%.",
+   "Overall view": "Tier-II bonds are rated CARE AA+ with a Stable outlook, and certificates of deposit CARE A1+. The upgrade rests on better asset quality and profitability, strong government support, comfortable capital and a diversified loan book, offset by regional concentration."
+  },
+  "thesis": "CARE rates the bank AA+ because its asset quality, profitability and capital have improved and are likely to hold, backed by majority government ownership and expected support, despite concentration in south India.",
+  "assumptions": "Advances grow faster than the industry, capitalisation stays comfortable, profitability stays healthy with moderate credit costs, CASA stays stable, the retail, agriculture and MSME share stays similar, and GoI remains the majority owner.",
+  "catalysts": "Significant growth in the bank's size while keeping healthy profitability, comfortable capitalisation and good asset quality.",
+  "risks": "GoI support diluting or its stake falling below 51%; capital cushion over regulatory requirement dropping below 1%; or NNPA staying at 2.5% or more on a sustained basis.",
+  "changed": "Tier-II bonds of ₹2,665.00 crore were upgraded to CARE AA+; Stable from CARE AA; Stable. The ₹20,000.00 crore certificate of deposit rating of CARE A1+ was reaffirmed.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-07-30"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Aparna Kirubakaran; Prasad Ganurkar",
+  "title": "Indian Overseas Bank: Ratings upgraded to 'Crisil AAA/Crisil AA+/Stable'; FD rating continues on 'Notice of Withdrawal' (Rs.500 Crore Tier II Bonds (Under Basel III) upgraded to Crisil AA+/Stable)",
+  "date": "2026-06-25",
+  "url": "https://nsearchives.nseindia.com/corporate/IOB_25062026203916_BSE_NSE_FINAL.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Indian Overseas Bank's NSE filing of 2026-06-25)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs fell to 1.4% as of March 31, 2026 from 2.1% in March 2025 and 3.1% in March 2024. Slippage ratio improved to 0.5% in fiscal 2026 from 1.7%, and credit costs eased to 0.9% from 1.1%.",
+   "Loan growth": "Gross advances grew about 24% to ₹3,10,423 crore as of March 31, 2026, from ₹2,50,019 crore a year earlier. Retail, Agriculture and MSME segments make up 79% of gross advances, up from 73%.",
+   "Deposit growth and CASA": "Total deposits were ₹368,191 crore as of March 31, 2026. CASA ratio was 40.99% (43.65% a year earlier), and retail deposits are around 90% of total deposits.",
+   "Margins and funding cost": "Low-cost deposits, meaning CASA and retail term deposits, support earnings and give room to expand the asset base. Liquidity coverage ratio was 122% as of March 31, 2026.",
+   "Profitability": "Net profit was ₹5,208 crore in fiscal 2026 (RoA 1.2%) versus ₹3,335 crore in fiscal 2025 (RoA 0.89%). RoA stayed at 1.1-1.3% annualised over five consecutive quarters.",
+   "Capital": "Tier-I and overall capital adequacy were 16.94% and 19.78% as of March 2026, up from 16.44% and 19.04%. Management plans to raise an additional ₹5,000 crore in fiscal 2027.",
+   "Overall view": "Tier II bonds are rated Crisil AA+/Stable after an upgrade, resting on better earnings, stronger asset quality and expected strong support from majority owner Government of India. Fixed deposits are at Crisil AAA/Stable, on Notice of Withdrawal."
+  },
+  "thesis": "Crisil rates the bank at AA+ because sustained gains in asset quality and earnings add to expected strong Government of India support, offset by geographic concentration.",
+  "assumptions": "Government support continues both ongoing and in distress; asset quality and profitability maintain their positive trajectory; capital stays adequate, helped by internal accrual and the planned ₹5,000 crore raise.",
+  "catalysts": "Significant improvement in overall market position over the medium term; RoA held above 1.5% on a steady basis; gross NPAs maintained below 1.0%.",
+  "risks": "Material change in shareholding or expected government support; capital adequacy falling below regulatory minimums, including Tier I of 9.5% and overall CAR of 11.5% with buffer.",
+  "changed": "Tier II bonds (₹500 Crore) upgraded to Crisil AA+/Stable from Crisil AA/Stable; fixed deposits (₹2,00,000 Crore) upgraded to Crisil AAA/Stable from Crisil AA+/Stable, still on Notice of Withdrawal.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-06-25"
+ }
+]

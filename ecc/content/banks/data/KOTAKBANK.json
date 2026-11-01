@@ -1,0 +1,157 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Kotak Mahindra Bank investor presentation, Q2 FY27",
+  "date": "2026-10-24",
+  "url": "https://nsearchives.nseindia.com/corporate/KMBLTAB_24102026133347_InvestorPresentationOct242026SIGNED.pdf"
+ },
+ "deposits": 651491,
+ "casa": 249105,
+ "casa_pct": 38.2,
+ "cost_of_funds_pct": 4.52,
+ "loan_mix": {
+  "basis": "Advances by business, less loans sold under IBPC/BRDS (equals net advances)",
+  "total": 577295,
+  "segments": [
+   [
+    "Retail: home loans and loan against property",
+    157217
+   ],
+   [
+    "Retail: personal, business and consumer durable loans",
+    26548
+   ],
+   [
+    "Retail: credit cards",
+    13264
+   ],
+   [
+    "Retail: microcredit",
+    6779
+   ],
+   [
+    "Retail: loans against FCNR (B) deposits",
+    16110
+   ],
+   [
+    "Retail: others",
+    8111
+   ],
+   [
+    "Corporate banking",
+    139786
+   ],
+   [
+    "SME",
+    138700
+   ],
+   [
+    "Institutional: others",
+    8885
+   ],
+   [
+    "Commercial vehicles and construction equipment",
+    47038
+   ],
+   [
+    "Tractor finance",
+    20417
+   ],
+   [
+    "Less: loans sold under IBPC/BRDS",
+    -5560
+   ]
+  ]
+ },
+ "gnpa": 6081,
+ "gnpa_pct": 1.04,
+ "nnpa_pct": 0.24,
+ "pcr_pct": 78,
+ "npa_movement": {
+  "opening": 6122,
+  "slippages": 1230,
+  "recoveries_upgrades": 642,
+  "writeoffs": 629,
+  "closing": 6081
+ },
+ "slippage_ratio_pct": 0.85,
+ "credit_cost_pct": 0.35,
+ "cet1_pct": 21.4,
+ "car_pct": 21.9,
+ "nim_pct": 4.31,
+ "roa_pct": 1.92,
+ "pat": 4212,
+ "branches": 2327,
+ "subsidiaries": {
+  "unit": "₹ crore",
+  "columns": [
+   "Profit after tax, Q2 FY27",
+   "Net worth, Sep 2026"
+  ],
+  "rows": [
+   [
+    "Kotak Mahindra Prime (car finance)",
+    251,
+    11745
+   ],
+   [
+    "Kotak Mahindra Investments",
+    135,
+    4483
+   ],
+   [
+    "Kotak Infrastructure Debt Fund",
+    15,
+    662
+   ],
+   [
+    "BSS Sonata Microcredit",
+    36,
+    1328
+   ],
+   [
+    "Kotak Securities",
+    348,
+    12418
+   ],
+   [
+    "Kotak Mahindra Capital (investment banking)",
+    80,
+    3778
+   ],
+   [
+    "Kotak Mahindra Life Insurance",
+    198,
+    6999
+   ],
+   [
+    "Kotak AMC and trustee company",
+    287,
+    5200
+   ],
+   [
+    "Kotak Alternate Asset Managers",
+    87,
+    1696
+   ],
+   [
+    "International subsidiaries",
+    11,
+    2743
+   ]
+  ]
+ },
+ "pages": {
+  "deposits": 12,
+  "loan_mix": 14,
+  "asset_quality": 15,
+  "capital": 9,
+  "margins": 16,
+  "subsidiaries": 7
+ },
+ "notes": [
+  "Deposits include about ₹55,344 crore of FCNR (B) deposits raised under RBI's swap window; net advances include ₹16,110 crore of loans against them by overseas branches.",
+  "Credit cost is on specific provisions only."
+ ]
+}

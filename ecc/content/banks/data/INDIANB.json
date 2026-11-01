@@ -1,0 +1,16 @@
+{
+ "period": "Q2 FY27", "end": "2026-09-30",
+ "deck": {"title": "Indian Bank analyst presentation, Q2 FY27", "date": "2026-10-15", "url": "https://nsearchives.nseindia.com/corporate/INDIANB_15102026142033_SE_Presentation30092026.pdf"},
+ "deposits": 874036, "ca": 51351, "sa": 277269, "casa_pct": 39.36, "casa_basis": "share of domestic deposits", "cost_of_deposits_pct": 4.89, "cd_ratio_pct": 82.60,
+ "gross_advances": 721982,
+ "loan_mix": {"basis": "Gross advances: domestic by segment, plus overseas", "total": 721982, "segments": [
+  ["Retail (home, auto and other retail loans)", 153165], ["Agriculture", 171320], ["MSME", 117817], ["Corporate (domestic)", 217494], ["Overseas", 62186]]},
+ "gnpa": 11613, "nnpa": 983, "gnpa_pct": 1.61, "nnpa_pct": 0.14, "pcr_pct": 91.54, "pcr_incl_two_pct": 98.22,
+ "npa_movement": {"opening": 12710, "slippages": 1183, "recoveries_upgrades": 853, "writeoffs": 1428, "closing": 11613,
+                  "note": "Slippages are ₹1,136 crore of fresh slippages plus ₹47 crore added to old NPAs; write-offs are ₹1,300 crore technical and ₹128 crore normal. The deck's figures leave a ₹1 crore rounding gap."},
+ "recovery_written_off": 518,
+ "slippage_ratio_pct": 0.69, "credit_cost_pct": 0.22, "cet1_pct": 15.18, "tier1_pct": 15.18, "car_pct": 16.21,
+ "nim_pct": 3.31, "roa_pct": 1.31, "roe_pct": 19.66, "pat": 3462, "branches": 6017,
+ "pages": {"deposits": 8, "loan_mix": 9, "asset_quality": 28, "capital": 26, "margins": 22},
+ "notes": ["Indian Bank has no AT1 capital outstanding, so Tier 1 equals CET1.", "Recoveries and upgrades in accounts already written off (AUC) were ₹518 crore in the quarter."]
+}

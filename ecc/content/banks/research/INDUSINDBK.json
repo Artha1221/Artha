@@ -1,0 +1,54 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "Crisil Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Malvika Bhotika; Shruti Shah",
+  "title": "IndusInd Bank Limited: Rating outlook revised to 'Stable'; Ratings Reaffirmed (Tier II bonds Crisil AA+/Stable)",
+  "date": "2026-08-19",
+  "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/IndusIndBankLimited_August%2019_%202026_RR_402664.html",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA narrowed to 3.25% as on June 30, 2026 from 3.64% a year earlier. The microfinance book shrank to ~5% of advances after run-down and write-offs. Asset quality is still called average and remains a key monitorable.",
+   "Loan growth": "Advances growth has been muted since fiscal 2026. The bank is building a diversified book across retail, SME and corporate loans, with SME expected to reach 10–15% of the loan book over the medium term.",
+   "Deposit growth and CASA": "Deposits were ₹4.14 lakh crore as on June 30, 2026, against ₹3.99 lakh crore as on March 31, 2026. CASA was stable at 30%, below peers. Average retail deposits rose to 49.5% of the total.",
+   "Margins and funding cost": "Margins were 3.4% (annualised) in the first quarter of fiscal 2027, against 3.3% in fiscal 2026. Cost of deposits fell to 5.95% from 6.07% in the previous quarter.",
+   "Profitability": "Profit was ₹1,037 crore in the first quarter of fiscal 2027, with return on assets of 0.8%. Credit cost eased to around 1%. Pre-provisioning profit was 2.0% of average assets, and sustaining the improvement is monitorable.",
+   "Capital": "CET1 ratio was 16.1% and overall capital adequacy 17.2% as on June 30, 2026. Networth was ₹64,798 crore, and promoters are committed to infuse equity if required.",
+   "Overall view": "Crisil AA+ with a Stable outlook (revised from Negative) and A1+ on short-term debt. The rating rests on healthy capital and adequate pre-provisioning profit, offset by average asset quality and a modest resource profile."
+  },
+  "thesis": "Crisil rates the bank AA+ because strong capitalisation and adequate pre-provisioning profit outweigh its average asset quality and weaker deposit franchise compared with peers.",
+  "assumptions": "The bank is expected to maintain healthy capitalisation and adequate pre-provisioning profitability, with a gradually improving earnings profile, a more granular deposit base and a shift toward stable asset segments.",
+  "catalysts": "Better resource profile with a higher retail deposit share and lower deposit cost than peers; continued growth with comfortable asset quality and CET1 (including CCB) above 13% on a sustained basis; sustained earnings improvement.",
+  "risks": "Deterioration in asset quality or earnings, or a decline in capital adequacy ratios (including CCB) with CET1 staying below 11% on a sustained basis.",
+  "changed": "Outlook on long-term debt revised to Stable from Negative (August 2025: AA+/Negative); AA+ and A1+ reaffirmed. Rated amounts unchanged: ₹1,500 Crore infrastructure bonds, ₹4,000 Crore Tier II bonds, ₹40,000 Crore certificates of deposit.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-08-19"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Sudam Shrikrushna Shingade",
+  "title": "IndusInd Bank Limited: Ratings reaffirmed (certificate of deposit ₹10,000.00 crore CARE A1+)",
+  "date": "2026-04-08",
+  "url": "https://www.careratings.com/upload/CompanyFiles/PR/202604140407_IndusInd_Bank_Limited.pdf",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "GNPA rose to 3.56% as on December 31, 2025 from 3.13% as on March 31, 2025, driven by microfinance stress and credit card delinquencies. Microfinance GNPA was 22.93%. Provision coverage was 72% and NNPA to net worth was 4.03%.",
+   "Loan growth": "Advances fell to ₹317,536 crore as on December 31, 2025 from ₹345,019 crore as on March 31, 2025, due to lower corporate loans and caution in unsecured lending. Retail was ~65% of the book.",
+   "Deposit growth and CASA": "Total deposits fell to ₹393,815 crore from ₹411,078 crore as the bank cut bulk deposits. CASA declined to 30.24% as on December 31, 2025. Retail deposits were 48%.",
+   "Margins and funding cost": "NIM moderated to 3.36% in 9MFY26 from 3.56% in FY25 on higher deposit cost, interest reversals and a smaller microfinance book. Cost of deposits rose to 6.09% from 5.69%.",
+   "Profitability": "ROTA slipped to 0.10% in 9MFY26 from 0.49% in FY25 and 1.84% in FY24. Credit cost rose to 1.59% from 1.32%. Profitability is expected to improve with better NIM and lower credit cost.",
+   "Capital": "CAR was 16.94% and CET1 15.74% as on December 31, 2025, above the regulatory requirements of 11.5% and 8%. Internal accruals are expected to sustain the cushion.",
+   "Overall view": "CARE A1+ is reaffirmed on comfortable capital and a growing retail-focused franchise, balanced against weaker asset quality, lower profitability and a moderate resource profile with high bulk deposits. Outlook is not applicable."
+  },
+  "thesis": "CARE rates the bank A1+ because strong capital and a diversified, growing retail franchise offset weaker asset quality, thinner profits and reliance on bulk deposits.",
+  "assumptions": "Capital cushions stay sufficient through internal accruals, the loan mix stays balanced with retail focus, microfinance slippages ease, credit cost falls, NIM improves and retail deposits grow to lower deposit cost.",
+  "catalysts": "Not applicable: the rating is already the highest on the agency's scale",
+  "risks": "NNPA to net worth above 10% on a sustained basis, a worse deposit profile with more bulk deposits, or capital cushion over the regulatory minimum below 2.5% on a sustained basis.",
+  "changed": "No change: CARE A1+ reaffirmed on the certificate of deposit programme of ₹10,000.00 crore, same rating as assigned in May 2025, May 2024 and May 2023.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-04-08"
+ }
+]

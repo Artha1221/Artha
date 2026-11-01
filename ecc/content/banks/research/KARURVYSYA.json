@@ -1,0 +1,53 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Karthik Srinivasan; Anil Gupta; Sachin Sachdeva; Sohil Mehta; Varun Dhapade",
+  "title": "The Karur Vysya Bank Limited: Ratings reaffirmed; rated amount enhanced (issuer rating [ICRA]AA (Stable); certificates of deposit [ICRA]A1+ on ₹12,000.00 crore)",
+  "date": "2026-06-29",
+  "url": "https://www.icra.in/Rating/GetRationalReportFilePdf?id=143926",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA was 0.75% and net NPA 0.19% as on March 31, 2026, against 0.76% and 0.20% a year earlier and a private bank average of 1.60% and 0.47%. MSME exposure, the West Asia conflict and gold loan exposure keep asset quality monitorable.",
+   "Deposit growth and CASA": "CASA ratio was 26.9% as on March 31, 2026, below the private bank average. About 75% of deposits are retail term deposits and CASA, but the top 20 depositors rose to 11.21% of deposits from 4.62% in March 2022.",
+   "Margins and funding cost": "Net interest margin improved to 3.86% of average total assets in FY2026 from 3.79% in FY2025, helped by faster deposit repricing in a low interest rate cycle. Raising deposits in a rising rate scenario could pressure margins.",
+   "Profitability": "Return on average total assets rose to 1.96% in FY2026 from 1.73% in FY2025, and return on equity was 17.79%. Net profit was ₹2,510 crore, against ₹1,942 crore in FY2025, helped by lower credit costs.",
+   "Capital": "CET I was 17.72% and CRAR 18.76% as on March 31, 2026, well above the regulatory Tier I requirement of 9.5%. Gold loans, about 30% of net advances, carry nil risk weight and keep risk-weighted density low.",
+   "Overall view": "Issuer rating is [ICRA]AA (Stable) and certificates of deposit are [ICRA]A1+. The ratings rest on comfortable capital buffers, healthy earnings and a granular retail franchise, offset by regional concentration and monitorable asset quality. Liquidity is strong."
+  },
+  "thesis": "ICRA rates the bank at AA because strong capital buffers, improved earnings and a granular retail base outweigh its modest scale, southern India concentration and MSME-linked asset quality risk.",
+  "assumptions": "ICRA expects steady credit profile, healthy earnings, stable asset quality and comfortable capital cushions above negative triggers, with RoA staying above 1% in the near-to-medium term and operations remaining regionally concentrated.",
+  "catalysts": "ICRA could upgrade if the bank keeps healthy asset quality and profitability while increasing the geographical diversification of its assets and liabilities.",
+  "risks": "Downgrade if solvency stays weaker than 20%, Tier I cushion over the regulatory requirement falls below 3% on a sustained basis, RoA stays below 1.0%, or the liability franchise deteriorates.",
+  "changed": "Certificates of deposit rated amount raised to ₹12,000.00 crore from ₹10,000.00 crore, with [ICRA]A1+ reaffirmed. Issuer rating [ICRA]AA (Stable) is unchanged from June 20, 2025.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-06-29"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "The Karur Vysya Bank Limited: Ratings reaffirmed (fixed deposit CARE AA; Stable / CARE A1+)",
+  "date": "2025-12-18",
+  "url": "https://www.careratings.com/upload/CompanyFiles/PR/202512121228_The_Karur_Vysya_Bank_Limited.pdf",
+  "access": "Public, free PDF (agency website)",
+  "summary": {
+   "NPAs and asset quality": "GNPA and NNPA were 0.76% and 0.19% as on September 30, 2025, versus 1.40% and 0.40% on March 31, 2024. Provisioning coverage including technical write-offs was 96.76%; slippages were 0.87% in H1FY26.",
+   "Loan growth": "Gross advances grew 13.53% year-on-year in FY25 and stood at ₹93,804 crore (including credit substitutes) on September 30, 2025. Commercial, retail and agriculture segments led growth while corporate shrank to ~15%.",
+   "Deposit growth and CASA": "Deposits grew 14.50% in FY25 and 15.30% in H1FY26 to ₹1,10,492 crore. CASA ratio moderated to 27.65% as on September 30, 2025 from 30.39% on March 31, 2024.",
+   "Margins and funding cost": "NIM was 3.79% in FY25 versus 3.89% in FY24, and 3.86% in H1FY26. The agency expects pressure in FY26 as repo rate cuts pass into loan yields faster than funding costs.",
+   "Profitability": "PAT rose to ₹1,942 crore in FY25 from ₹1,605 crore, with ROTA at 1.73%. H1FY26 PAT was ₹1,095 crore versus ₹932 crore a year earlier.",
+   "Capital": "Capital adequacy ratio was 18.17% and Tier-I 17.12% as on March 31, 2025, and CAR was 16.58% on September 30, 2025. CAR has stayed above 15% for five years.",
+   "Overall view": "Long-term fixed deposits are rated CARE AA with Stable outlook and short-term CARE A1+, resting on a long track record, comfortable capital, diversified advances, healthy earnings and better asset quality, offset by moderate scale and regional concentration."
+  },
+  "thesis": "CARE rates the bank AA because of its century-long track record, comfortable capital, stable deposits and improving asset quality, tempered by moderate scale and concentration in Tamil Nadu and South India.",
+  "assumptions": "Steady growth in advances with comfortable capitalisation, healthy profitability despite NIM pressure in FY26, stable asset quality in the medium term, adequate CAR for growth, and advances staying regionally concentrated.",
+  "catalysts": "Significant increase in scale of operations and geographical diversification of advances while maintaining stable asset quality and profitability.",
+  "risks": "CAR cushion over regulatory minimum falling below 3.5%, sustained NNPA above 3.0%, sustained ROTA below 1%, or a sustained decline in the retail term deposits share of total term deposits.",
+  "changed": "No change: CARE AA; Stable and CARE A1+ were both reaffirmed, matching the ratings assigned on 04-Nov-24. Rated amounts are ₹0.00 crore long term and ₹12,000.00 crore short term.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2026-12-18"
+ }
+]

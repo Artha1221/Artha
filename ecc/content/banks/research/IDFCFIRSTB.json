@@ -1,0 +1,80 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CRISIL Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Ajit Velonie; Subha Sri Narayanan; Shubham Agrawal",
+  "title": "IDFC FIRST Bank Limited: Ratings reaffirmed (Fixed Deposits ₹1,60,000 crore Crisil AAA/Stable; Tier II Bonds ₹8000 crore Crisil AA+/Stable; Certificate of Deposits ₹45,000 crore Crisil A1+)",
+  "date": "2026-10-16",
+  "url": "https://nsearchives.nseindia.com/corporate/IDFCFIRSTB_17102026180945_IDFCFIRSTB_Credit_Rating_Crisil_17102026.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to IDFC First Bank's NSE filing of 2026-10-17)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs were 1.61% (₹4,559 crore) at March 31, 2026, against 1.87% a year earlier, and improved to 1.51% in the first quarter of fiscal 2027. Stage III provision coverage was 71.5% at June 30, 2026.",
+   "Loan growth": "Funded assets grew 20% year-on-year to ₹2,90,278 crore at March 31, 2026, and reached ₹3,05,370 crore at June 30, 2026. Retail, rural and MSME made up 79% of the total. Advances grew 29.9% to ₹3,38,749 crore by September 30, 2026.",
+   "Deposit growth and CASA": "Total deposits reached ₹3,11,892 crore at June 30, 2026, and CASA was 50.8% of deposits. Provisional September 30, 2026 data show deposits up 25.9% to ₹3,48,582 crore with CASA at 47.6%.",
+   "Margins and funding cost": "Net interest margin fell to 5.7% in fiscal 2026 from 6.0% in fiscal 2025, on microfinance interest reversals and more lower-yielding secured loans. It improved to 5.8% (annualised) in the first quarter of fiscal 2027.",
+   "Profitability": "Consolidated net profit was ₹1,611 crore in fiscal 2026 with RoA of 0.4%, hurt by a ₹646 crore one-time deposit fraud loss. First quarter of fiscal 2027 profit was ₹1,148 crore with RoA of 1.1%.",
+   "Capital": "Tier 1 CAR was 13.3% and overall CAR 15.1% at June 30, 2026. Consolidated networth was ₹48,776 crore, covering net NPAs 37.9 times. The bank raised ₹7,500 crore in fiscal 2026.",
+   "Overall view": "Crisil reaffirmed AAA/Stable on fixed deposits, AA+/Stable on Tier II bonds and A1+ on certificates of deposit. The ratings rest on business scale-up, a strong liability franchise and healthy capital, offset by weaker profitability."
+  },
+  "thesis": "Crisil rates the bank at AAA for deposits because of its steady scale-up, strengthening retail assets and deposits, and healthy capital, with profitability held back by high operating expenses and credit costs.",
+  "assumptions": "The bank is expected to keep capitalisation healthy while growing its retail asset portfolio and strengthening its liability franchise, with limited capital consumption as legacy infrastructure loans shrink.",
+  "catalysts": "Substantial, sustained gains in market position and retail liabilities; CET1 (including CCB) staying above 13%; and asset quality and profitability staying above average on a steady-state basis.",
+  "risks": "GNPAs rising beyond 6%, significantly weakening profitability and capital, or an inability to maintain a healthy share of CASA and retail deposits in overall liabilities.",
+  "changed": "No change. Fixed deposits AAA/Stable, Tier II bonds AA+/Stable and certificates of deposit A1+ were reaffirmed, with the same rated amounts of ₹1,60,000 crore, ₹8,000 crore and ₹45,000 crore as on 02-03-26.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-10-16"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "India Ratings and Research Private Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Jinay Gala; Ankit Jain",
+  "title": "India Ratings Affirms IDFC FIRST Bank' Bonds and Tier 2 Debt at 'IND AA+'/Stable, Withdraws NCD Rating (Infrastructure bonds and Basel III Tier 2 debt IND AA+/Stable affirmed; non-convertible debentures rating withdrawn)",
+  "date": "2026-09-30",
+  "url": "https://nsearchives.nseindia.com/corporate/IDFCFIRSTB_01102026165613_IDFCFIRSTB_IndRa_CARE_2026.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to IDFC First Bank's NSE filing of 2026-10-01)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPAs improved to 1.51% in 1QFY27 (FY26: 1.61%; FY25: 1.87%), with provision coverage at 71.5%. Credit cost was 153bp annualised in 1QFY27 versus 213bp in FY26; the unsecured book was 39.7% of advances in FY26.",
+   "Loan growth": "Retail, agri and MSME loans were 79% of funded exposure in 1QFY27. Funded assets grew 20.6% yoy, and corporate lending, mainly emerging corporates and financial institutions, grew substantially.",
+   "Deposit growth and CASA": "The CASA ratio was 50.8% in 1QFY27 (FY26: 49.8%). Top 20 deposits were 9.39% of total deposits in FY26 (FY25: 7.95%). Recent FCNR deposits will be used to retire wholesale debt.",
+   "Margins and funding cost": "NIM improved to 5.96% in 1QFY27 (1QFY26: 5.71%) on a lower cost of funds and better-yielding assets. Funding costs remain higher than larger rated peers.",
+   "Profitability": "Return on assets rose to 1.06% in 1QFY27 (FY26: 0.4%), helped by treasury gain and a tax refund. Cost-to-income was 69.2% (FY26: 75.2%), still higher than peers.",
+   "Capital": "CET1 ratio was 13.3% (FY26: 13.7%; FY25: 13.2%) as growth outpaced internal accruals. A capital raise is likely in FY28.",
+   "Overall view": "IND AA+/Stable affirmed, resting on retail franchise, stable liabilities and adequate capital, constrained by high operating costs, credit costs and weak internal accruals versus peers."
+  },
+  "thesis": "Ind-Ra rates the bank IND AA+ for its diversified retail franchise, stable funding and adequate capital, held back by high operating expenses and credit costs that limit internal accruals.",
+  "assumptions": "Income growth outpaces operating expense growth, lowering cost-to-income; credit cost normalises to 150bp-160bp in FY27, taking return on assets towards 100bp; a capital raise happens in FY28.",
+  "catalysts": "Substantially larger franchise, granular retail funding in line with higher-rated banks, consistent profitability and returns, stable through-the-cycle asset quality and stronger capital buffers.",
+  "risks": "Higher-than-expected credit costs, weaker provision cover or diluted tangible capital; CET1 staying below 12.5%; slower deposit granularisation or a sustained loss of advances or deposits market share.",
+  "changed": "Rating and outlook unchanged at IND AA+/Stable on infrastructure bonds (INR95.2 billion) and Basel III Tier 2 debt (INR80 billion); the INR4.08 billion non-convertible debentures were withdrawn after redemption.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-30"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Vineet Jain; Sudam Shrikrushna Shingade; Yogesh Rochani",
+  "title": "IDFC First Bank Limited: Ratings reaffirmed (long-term bank facilities ₹692.38 crore and long-term instruments ₹248.10 crore at CARE AA+; Stable)",
+  "date": "2026-09-29",
+  "url": "https://nsearchives.nseindia.com/corporate/IDFCFIRSTB_01102026165613_IDFCFIRSTB_IndRa_CARE_2026.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to IDFC First Bank's NSE filing of 2026-10-01)",
+  "summary": {
+   "NPAs and asset quality": "GNPA fell to 1.51% and NNPA to 0.44% as of June 30, 2026 (FY26: 1.61% and 0.48%). Microfinance is 2.19% of the loan book, with GNPA down to 3.61% from 9.73%. Credit cost was 1.12% in Q1FY27.",
+   "Loan growth": "Advances grew 21% year-on-year to ₹3,05,370 crore as of June 30, 2026 (March 31, 2026: ₹2,90,278 crore). Retail, rural and MSME are ~80% of the book.",
+   "Deposit growth and CASA": "Deposits reached ₹3,11,892 crore at June 30, 2026, up 17.8% year-on-year. The CASA ratio was 50.82% (March 31, 2026: 49.80%), and retail deposits are ~80% of customer deposits.",
+   "Margins and funding cost": "NIM was 5.96% in Q1FY27 after falling to 5.72% in FY26 from 6.05%. Management guides FY27 NIM near 5.80%. Cost of funds remains higher than private peers.",
+   "Profitability": "ROTA rose to 1.05% in Q1FY27 from 0.53% in Q1FY26, though FY26 was 0.44%. Cost-to-income eased to 69.18% from 75.21% in FY26 and stays a key monitorable.",
+   "Capital": "CAR was 15.05% and CET-1 13.33% as of June 30, 2026, above the 11.5% and 9% requirements. The board approved raising up to ₹20,000 crore in July 2026.",
+   "Overall view": "CARE AA+/Stable reaffirmed on comfortable capital, a diversified retail-led loan book and a strengthening CASA-led liability base, offset by moderate profitability and asset quality that needs monitoring."
+  },
+  "thesis": "CareEdge rates the bank CARE AA+ for comfortable capital, a granular loan book and a strong CASA franchise, tempered by a high cost structure and moderate profitability.",
+  "assumptions": "Healthy advances growth, improving profitability and asset quality, and adequate capitalisation in line with other private banks; credit costs improve in line with FY27 management guidance.",
+  "catalysts": "Sustained improvement in market share and resource profile with a higher share of retail deposits, and better operating performance with an improving cost-to-income ratio.",
+  "risks": "GNPA rising above 5%; capital cushion over regulatory minimum staying below 3.5% on a sustained basis; ROTA falling below 1% on a sustained basis.",
+  "changed": "No change: CARE AA+; Stable reaffirmed, as in the 30-Sep-25 rating. Rated amounts are ₹692.38 crore of bank facilities and ₹248.10 crore of instruments; several matured NCDs are withdrawn.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-09-29"
+ }
+]

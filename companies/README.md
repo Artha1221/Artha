@@ -23,7 +23,7 @@ new exchange lists with the registry and add only companies not already mapped.
 
 | Level | Example | Where |
 |---|---|---|
-| Sector | Pharma & Healthcare | `registry.csv`, column `sector` |
+| Sector | Healthcare (NSE's official sector names, 22 in all) | `registry.csv`, column `sector` |
 | Subtype | `API_BULK`, `CDMO_CRAMS`, `PHARMA_RND` | `taxonomy.py`, `SUBTYPES` |
 | Valuation type | `OPERATING`, `CYCLICAL_COMMODITY`, `RND_PIPELINE` | `taxonomy.py`, `VALUATION_TYPES` |
 
@@ -43,6 +43,9 @@ shown with the result.
    - free cash flow negative in each of the last 3 years -> a DCF is "not meaningful"
      (checked only for types valued with a DCF)
    - interest coverage below 1 -> flag only
+   The valuation type comes from the company's override in `registry.csv`, else a sector + archetype rule
+   (`taxonomy.SECTOR_RULES`, e.g. a Financial Services conglomerate is valued as a holding company), else the
+   archetype's default.
 3. The valuation type picks the model:
 
 | Valuation type | Model today | Ideal methods (from `taxonomy.py`) |

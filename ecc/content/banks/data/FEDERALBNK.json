@@ -1,0 +1,68 @@
+{
+ "period": "Q2 FY27",
+ "end": "2026-09-30",
+ "deck": {
+  "title": "Federal Bank investor presentation, Q2 FY27",
+  "date": "2026-10-16",
+  "url": "https://nsearchives.nseindia.com/corporate/FEDERALBNK_16102026132852_FBL_Investor_Presentation_Q2.pdf"
+ },
+ "results_note": {
+  "title": "Federal Bank press release, Q2 FY27",
+  "date": "2026-10-16"
+ },
+ "deposits": 342694,
+ "casa": 109803,
+ "casa_pct": 32.04,
+ "cost_of_deposits_pct": 5.18,
+ "gross_advances": 301688,
+ "loan_mix": {
+  "basis": "Net customer assets, including credit substitutes and excluding loans sold under IBPC/BRDS",
+  "total": 300875,
+  "segments": [
+   [
+    "Retail book: home, LAP, auto, personal, cards, gold, agri, micro and business banking",
+    163429
+   ],
+   [
+    "Commercial banking",
+    32780
+   ],
+   [
+    "Corporate and institutional banking",
+    104666
+   ]
+  ]
+ },
+ "gnpa": 3990,
+ "gnpa_pct": 1.32,
+ "nnpa_pct": 0.17,
+ "pcr_pct": 86.78,
+ "pcr_incl_two_pct": 94.49,
+ "npa_movement": {
+  "opening": 4282,
+  "slippages": 426,
+  "recoveries_upgrades": 220,
+  "writeoffs": 498,
+  "closing": 3990,
+  "note": "Slippages are ₹420 crore of fresh slippages plus ₹6 crore of increases in existing NPAs; recoveries include sales to asset reconstruction companies."
+ },
+ "credit_cost_pct": 0.31,
+ "tier1_pct": 15.76,
+ "car_pct": 16.84,
+ "nim_pct": 3.32,
+ "roa_pct": 1.32,
+ "roe_pct": 13.57,
+ "pat": 1386.09,
+ "branches": 1662,
+ "pages": {
+  "deposits": 2,
+  "loan_mix": 14,
+  "asset_quality": 10,
+  "capital": 22,
+  "margins": 2
+ },
+ "notes": [
+  "Press release figures (pages 2–3 of the press release filed the same day). FCNR (B) deposits rose to ₹23,548 crore from about ₹6,900 crore a year earlier.",
+  "Branch count is banking outlets."
+ ]
+}

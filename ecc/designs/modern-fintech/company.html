@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artha</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/marked.umd.js"></script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/">Artha<span>.</span></a>
+  <div class="links"><a href="/#search">Search companies</a><span>API: coming soon</span></div>
+</div></nav>
+
+<main class="wrap">
+  <div class="head">
+    <div><h1 id="name">Loading…</h1><div class="sub" id="sub"></div></div>
+    <div class="price" id="price"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card chart-card">
+    <div class="toolbar" id="toolbar">
+      <span class="seg"><button data-range="30">1M</button><button data-range="91">3M</button><button data-range="182">6M</button><button data-range="365" class="on">1Y</button><button data-range="0">2Y</button></span>
+      <span class="sep"></span>
+      <label title="Simple moving average"><input type="checkbox" data-ind="sma1" checked> SMA <input type="number" data-len="sma1" value="20" min="2" max="200"></label>
+      <label title="Simple moving average"><input type="checkbox" data-ind="sma2" checked> SMA <input type="number" data-len="sma2" value="50" min="2" max="200"></label>
+      <label title="Exponential moving average"><input type="checkbox" data-ind="ema"> EMA <input type="number" data-len="ema" value="20" min="2" max="200"></label>
+      <label title="Bollinger bands: 20-day average ± 2 standard deviations"><input type="checkbox" data-ind="bb"> Bollinger</label>
+      <label title="Relative strength index, 14 days"><input type="checkbox" data-ind="rsi"> RSI</label>
+      <label title="MACD 12, 26, 9"><input type="checkbox" data-ind="macd"> MACD</label>
+    </div>
+    <div id="chart"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="section" id="section"></div>
+
+  <footer>
+    Educational information only, not investment advice. Figures come from company filings, annual reports and investor decks,
+    and official NSE end-of-day prices, with dates in the Sources tab where available. Valuations are model outputs, not price targets.
+  </footer>
+</main>
+<script type="module" src="company.js"></script>
+</body>
+</html>

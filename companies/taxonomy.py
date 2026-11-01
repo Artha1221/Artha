@@ -302,6 +302,24 @@ SUBTYPES = {
 }
 
 
+# Sector + archetype rules: where a company's NSE sector changes how its archetype should be valued.
+# Checked after the company's own override in registry.csv and before the archetype's default.
+SECTOR_RULES = {
+    # Bajaj Finserv, Aditya Birla Capital, Max Financial, Cholamandalam Financial Holdings: groups of lenders
+    # and insurers held through stakes, where a consolidated FCFF DCF does not apply.
+    ("Financial Services", "CONGLOMERATE"): "HOLDING_COMPANY",
+}
+
+
+def resolve_valuation_type(sector: str, subtype: str, override: str = "") -> tuple:
+    """(valuation_type, source): the company's override, else a sector rule, else the archetype's default."""
+    if override:
+        return override, "registry override"
+    if (sector, subtype) in SECTOR_RULES:
+        return SECTOR_RULES[(sector, subtype)], "registry sector rule"
+    return SUBTYPES[subtype]["valuation_type"], "registry"
+
+
 def valuation_type_info(valuation_type: str) -> dict:
     """The definition of a valuation type, or KeyError for an unknown one."""
     return VALUATION_TYPES[valuation_type]

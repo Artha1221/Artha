@@ -1,4 +1,4 @@
-"""Build the HDFC Bank pilot workbook (test_bank/hdfc_bank_view.xlsx) from the sourced fixture and Screener snapshot.
+"""Build the HDFC Bank pilot workbook (test_bank/hdfc_bank_view.xlsx) from the sourced fixture and NSE-filed figures.
 
 Run from the repo root: python test_bank/build_hdfc_bank_view.py
 Refresh after new results: python test_bank/capture_hdfc_bank_snapshot.py, add the quarter to hdfc_bank.json, rebuild.
@@ -19,12 +19,12 @@ sys.path.insert(0, str(HERE))
 from bank_core import (apply_scenario, forecast, implied_terminal_roe, npa_roll_forward_gap,  # noqa: E402
                        ratios, roll_forward, value)
 from bank_fields import METRICS, load  # noqa: E402
-from build_it_services_research_view import markdown_table, numeric  # noqa: E402
-from build_it_services_research_view import value as screener_cell  # noqa: E402
+from build_it_services_research_view import markdown_table  # noqa: E402
 from md_to_xlsx import write_sheet  # noqa: E402
 
 DATA = load(HERE / "hdfc_bank.json")
-SNAP = json.loads((HERE / "hdfc_bank_snapshot.json").read_text(encoding="utf-8"))
+OFFICIAL = json.loads((HERE / "hdfc_bank_official.json").read_text(encoding="utf-8"))  # capture_hdfc_bank_official.py
+XBRL = "NSE-filed results (XBRL)"
 OUT = HERE / "hdfc_bank_view.xlsx"
 MATERIAL = 0.01  # a gap above 1% of the reference, beyond source rounding, is unexplained
 THIRD_PARTY = {  # figures quoted in the public rating rationales on the Research sheet
@@ -34,6 +34,24 @@ THIRD_PARTY = {  # figures quoted in the public rating rationales on the Researc
 }
 TOPICS = ("NPAs and asset quality", "Loan growth", "Deposit growth and CASA", "Margins and funding cost",
           "Profitability", "Capital", "Overall view")  # order research summaries are shown in
+
+
+def research_lines(entries):
+    """The Research tab: each third-party view's source card, its summary by topic and its thesis. Also used by every bank page."""
+    research = []
+    for e in entries:
+        research += [f"### {e['label']}: {e['publisher']}", markdown_table(["Field", "Detail"], [
+            ["Label", e["label"]], ["Publisher", e["publisher"]], ["SEBI registration", e["registration"]],
+            ["Analyst", e["analyst"]], ["Title", e["title"]], ["Date", e["date"]],
+            ["Original source", f"[Open original]({e['url']})"], ["Access", e["access"]]]),
+            markdown_table(["Summary", "Detail"], [[t, e["summary"][t]] for t in TOPICS if t in e["summary"]]),
+            markdown_table(["Field", "Detail"], [
+                ["Thesis", e["thesis"]], ["Assumptions", e["assumptions"]], ["Catalysts", e["catalysts"]],
+                ["Risks", e["risks"]], ["What changed since prior report", e["changed"]],
+                ["Last reviewed", e["reviewed"]], ["Stale after", e["stale_after"]]])]
+    research.append("Reports are linked, never hosted or reproduced. Summaries are paraphrased; ratings and target prices "
+                    "are the publisher's. Descriptive research only, not investment advice.")
+    return research
 
 
 def cr(x):
@@ -49,16 +67,23 @@ def link(key):
     return f"[{key}]({s['url']})" if s["url"].startswith("http") else key
 
 
-def screener(table, row, end):
-    """Screener value for a period; columns are labelled like 'Mar 2026'."""
-    tables = SNAP["company"]["tables"][table][0]
-    return screener_cell(tables, row, date.fromisoformat(end).strftime("%b %Y"))
+def official(table, row, end):
+    """Exchange-filed figure for the period ending `end` (ISO date), or None where nothing was filed."""
+    return OFFICIAL["tables"][table][row].get(end)
+
+
+def filed(table, end):
+    if table == "balance-sheet" and end in ("2022-03-31", "2023-03-31"):  # bank balance sheets entered XBRL in FY24
+        return {"2022-03-31": "Annual report FY22 (original filing)", "2023-03-31": "Annual report FY24 (FY23 comparative)"}[end]
+    return XBRL
 
 
 def reconcile(annual, quarters, annual_ratios):
     rows = []
 
     def check(name, period, artha, ref, source, rounding):
+        if ref is None:  # no exchange filing for this period (bank balance sheets entered XBRL in FY24)
+            return
         gap = artha - ref
         ok = abs(gap) <= max(MATERIAL * abs(ref), rounding)
         rows.append({"check": name, "period": period, "artha": artha, "reference": ref, "gap": gap,
@@ -66,15 +91,16 @@ def reconcile(annual, quarters, annual_ratios):
 
     for a in annual:
         p, end = a["period"], a["end"]
-        check("Interest earned", p, a["interest_income"], screener("profit-loss", "Revenue", end), "Screener P&L", 1)
-        check("Interest expended", p, a["interest_expense"], screener("profit-loss", "Interest", end), "Screener P&L", 1)
-        check("Profit after tax", p, a["pat"], screener("profit-loss", "Net Profit", end), "Screener P&L", 1)
-        check("Deposits", p, a["deposits"], screener("balance-sheet", "Deposits", end), "Screener balance sheet", 1)
-        check("Borrowings", p, a["borrowings"], screener("balance-sheet", "Borrowing", end), "Screener balance sheet", 1)
-        check("Total assets", p, a["total_assets"], screener("balance-sheet", "Total Liabilities", end),
-              "Screener balance sheet", 1)
-        check("Net worth", p, a["equity"], screener("balance-sheet", "Equity Capital", end)
-              + screener("balance-sheet", "Reserves", end), "Screener balance sheet", 2)
+        for name, key, table, row in (("Interest earned", "interest_income", "profit-loss", "Interest earned"),
+                                      ("Interest expended", "interest_expense", "profit-loss", "Interest expended"),
+                                      ("Profit after tax", "pat", "profit-loss", "Net profit"),
+                                      ("Deposits", "deposits", "balance-sheet", "Deposits"),
+                                      ("Borrowings", "borrowings", "balance-sheet", "Borrowings"),
+                                      ("Total assets", "total_assets", "balance-sheet", "Total assets")):
+            check(name, p, a[key], official(table, row, end), filed(table, end), 1)
+        capital, reserves = official("balance-sheet", "Capital", end), official("balance-sheet", "Reserves", end)
+        check("Net worth", p, a["equity"], capital + reserves if capital is not None else None,
+              filed("balance-sheet", end), 2)
         check("NII = interest earned - expended", p, a["nii"], a["interest_income"] - a["interest_expense"],
               "Annual report identity", 0.02)
         check("PBT = NII + other income - opex - provisions", p,
@@ -96,19 +122,19 @@ def reconcile(annual, quarters, annual_ratios):
                   0.005 if name.startswith("CARE") else 0.05)
     for q in quarters:
         p, end = q["period"], q["end"]
-        check("Net interest income", p, q["nii"], screener("quarters", "Revenue", end)
-              - screener("quarters", "Interest", end), "Screener quarterly results", 50)
-        check("Profit after tax", p, q["pat"], screener("quarters", "Net Profit", end), "Screener quarterly results", 50)
-        check("Gross NPA %", p, q["gnpa_pct"], screener("quarters", "Gross NPA", end), "Screener quarterly results", 0.005)
+        check("Net interest income", p, q["nii"], official("quarters", "Interest earned", end)
+              - official("quarters", "Interest expended", end), XBRL, 50)
+        check("Profit after tax", p, q["pat"], official("quarters", "Net profit", end), XBRL, 50)
+        check("Gross NPA %", p, q["gnpa_pct"], official("quarters", "Gross NPA %", end), XBRL, 0.005)
         check("PBT = NII + other income - opex - provisions", p,
               q["nii"] + q["other_income"] - q["opex"] - q["provisions"], q["pbt"], "Deck identity (rounded)", 30)
         if q["slippages"] is not None:
             check("GNPA roll-forward closes", p, q["gnpa_cr"] + npa_roll_forward_gap(q), q["gnpa_cr"],
                   "Deck NPA movement (rounded)", 150)
     sep26, mar26, fy26 = quarters[-1], quarters[5], annual[-1]
-    for field, row in (("deposits", "Deposits"), ("borrowings", "Borrowing"), ("total_assets", "Total Liabilities")):
+    for field, row in (("deposits", "Deposits"), ("borrowings", "Borrowings"), ("total_assets", "Total assets")):
         check(f"{field.replace('_', ' ').capitalize()} (half-year balance sheet)", sep26["period"], sep26[field],
-              screener("balance-sheet", row, sep26["end"]), "Screener balance sheet", 50)
+              official("balance-sheet", row, sep26["end"]), XBRL, 50)
     for field in ("deposits", "borrowings", "total_assets", "equity", "net_advances"):
         check(f"{field.replace('_', ' ').capitalize()} (deck vs annual report)", mar26["period"], mar26[field],
               fy26[field], "Annual report FY26", 50)
@@ -118,12 +144,10 @@ def reconcile(annual, quarters, annual_ratios):
 def run():
     """Every number the workbook and tests use."""
     annual, quarters, fc = DATA["annual"], DATA["quarters"], DATA["forecast"]
-    company = SNAP["company"]
-    price = numeric(company["headline_ratios"]["Current Price"])
-    shares = numeric(company["headline_ratios"]["Market Cap"]) / price  # crore shares
-    price_date = SNAP["captured_at_ist"][:10]
+    price, price_date = OFFICIAL["price"]["close"], OFFICIAL["price"]["date"]
+    shares = OFFICIAL["shares_crore"]
     vi = DATA["valuation_inputs"]
-    beta = SNAP["beta"]["value"]
+    beta = OFFICIAL["beta"]["value"]
     ke = vi["risk_free_rate"] + beta * vi["equity_risk_premium"]
     fy26 = annual[-1]
     book0 = fy26["equity"] - fy26["final_dividend_per_share"] * shares
@@ -192,8 +216,8 @@ def sheets(m, tests):
     ]
     complete = all(s == "PASS" for _, s, _ in gate) and not missing
     out.append(("Summary", f"{DATA['bank']} pilot: bank analytical core ({DATA['basis']})", [
-        f"Data as of {DATA['as_of']}; price Rs {m['price']:,.2f} captured {SNAP['captured_at_ist']} from "
-        f"[Screener]({SNAP['company']['source_url']}). Amounts in Rs crore unless noted. "
+        f"Data as of {DATA['as_of']}; price Rs {m['price']:,.2f} is the official NSE close on {m['price_date']} "
+        f"([bhavcopy]({DATA['sources']['NSE_CLOSE']['url']})). Amounts in Rs crore unless noted. "
         "Descriptive research only, not investment advice.",
         markdown_table(["Headline", "Value", "Read it as"], [
             ["Pilot status", "COMPLETE" if complete else "NOT COMPLETE",
@@ -335,13 +359,13 @@ def sheets(m, tests):
         markdown_table(["Input", "Value", "Source"], [
             ["Risk-free rate", pct(vi["risk_free_rate"]), link("REPO_DEFAULTS")],
             ["Equity risk premium", pct(vi["equity_risk_premium"]), link("REPO_DEFAULTS")],
-            ["Beta", f"{m['beta']:.3f}", f"{SNAP['beta']['method']}, {SNAP['beta']['date']}"],
+            ["Beta", f"{m['beta']:.3f}", f"{OFFICIAL['beta']['method']}, {OFFICIAL['beta']['date']}"],
             ["Cost of equity (Rf + beta x ERP)", pct(m["ke"]), "CAPM"],
             ["Terminal growth", pct(vi["terminal_growth"]), vi["rationale"]],
             ["Terminal ROE", pct(vi["terminal_roe"]), "Artha assumption; see rationale above"],
             ["Opening book value per share (Rs, after FY26 final dividend)", f"{m['book0'] / m['shares']:.2f}", link("AR26")],
-            ["Shares (crore)", f"{m['shares']:,.2f}", "Screener market cap / price"],
-            ["Price (Rs)", f"{m['price']:,.2f}", f"Screener, {m['price_date']}"],
+            ["Shares (crore)", f"{m['shares']:,.2f}", OFFICIAL["shares_source"]],
+            ["Price (Rs)", f"{m['price']:,.2f}", OFFICIAL["price"]["source"]],
         ]),
         "### Residual income: value = book value + PV(EPS - Ke x opening book)",
         markdown_table(["Rs per share", "Opening BVPS", "EPS", "Ke x opening BVPS", "Residual income", "Discount factor",
@@ -384,26 +408,15 @@ def sheets(m, tests):
 
     out.append(("Reconciliation", "Reconciliation of every material input", [
         f"OK means the gap is within 1% of the reference or within the source's rounding. {len(bad)} of "
-        f"{len(m['recon'])} checks unexplained.",
+        f"{len(m['recon'])} checks unexplained. References are the bank's exchange-filed XBRL results on NSE; "
+        "bank balance sheets entered XBRL in FY24, so FY22 is checked against the original FY22 annual report "
+        "and FY23 against the FY23 comparative column of the FY24 annual report.",
         markdown_table(["Check", "Period", "Artha", "Reference", "Gap", "Gap %", "Reference source", "Status"],
                        [[r["check"], r["period"], f"{r['artha']:,.2f}", f"{r['reference']:,.2f}", f"{r['gap']:+,.2f}",
                          f"{r['gap_pct']:+.2%}", r["source"], "OK" if r["ok"] else "MISMATCH"] for r in m["recon"]]),
     ]))
 
-    research = []
-    for e in DATA["research"]:
-        research += [f"### {e['label']}: {e['publisher']}", markdown_table(["Field", "Detail"], [
-            ["Label", e["label"]], ["Publisher", e["publisher"]], ["SEBI registration", e["registration"]],
-            ["Analyst", e["analyst"]], ["Title", e["title"]], ["Date", e["date"]],
-            ["Original source", f"[Open original]({e['url']})"], ["Access", e["access"]]]),
-            markdown_table(["Summary", "Detail"], [[t, e["summary"][t]] for t in TOPICS if t in e["summary"]]),
-            markdown_table(["Field", "Detail"], [
-                ["Thesis", e["thesis"]], ["Assumptions", e["assumptions"]], ["Catalysts", e["catalysts"]],
-                ["Risks", e["risks"]], ["What changed since prior report", e["changed"]],
-                ["Last reviewed", e["reviewed"]], ["Stale after", e["stale_after"]]])]
-    research.append("Reports are linked, never hosted or reproduced. Summaries are paraphrased; ratings and target prices "
-                    "are the publisher's. Descriptive research only, not investment advice.")
-    out.append(("Research", "Research & Perspectives", research))
+    out.append(("Research", "Research & Perspectives", research_lines(DATA["research"])))
 
     quiz = [("What share of HDFC Bank's deposits is CASA in the latest quarter?", pct(qr[-1]["casa_ratio"], 1)),
             ("What is the latest gross NPA ratio?", f"{last['gnpa_pct']:.2f}%"),

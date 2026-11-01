@@ -1,0 +1,53 @@
+[
+ {
+  "label": "Third-Party View",
+  "publisher": "CARE Ratings Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Sanjay Agarwal; Priyesh Ruparelia; Aditya R Acharekar",
+  "title": "Bank of Baroda: Ratings reaffirmed (Tier II bonds ₹500.00 crore, ₹400.00 crore and ₹2,000.00 crore, Green infrastructure bonds ₹10,000.00 crore: CARE AAA; Stable; Certificate of deposit ₹1,10,000.00 crore: CARE A1+)",
+  "date": "2026-02-27",
+  "url": "https://nsearchives.nseindia.com/corporate/BANKBARODA_27022026193849_CARE_Ratings_270226.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Bank of Baroda's NSE filing of 2026-02-27)",
+  "summary": {
+   "NPAs and asset quality": "GNPA ratio improved to 2.26% at March 31, 2025 from 2.92% a year earlier, and was 2.04% at December 31, 2025. Net NPA ratio was 0.57% at December 31, 2025. Slippages ratio was 0.91% annualised in 9MFY26.",
+   "Loan growth": "Gross advances grew 12.83% in FY25 and net advances 13.49%, above the industry's 11.1%. In 9MFY26 advances grew ~15% y-o-y. Retail, agriculture and MSME made up ~47% of gross advances.",
+   "Deposit growth and CASA": "Deposits grew ~11% to ₹1,472,035 crore in FY25, above industry growth of ~10.4%. In 9MFY26 deposits grew ~10%. Domestic CASA share was 38.45% at December 31, 2025.",
+   "Margins and funding cost": "NIM fell to 2.73% in FY25 from 2.96%, and to 2.56% in 9MFY26 from 2.83%, as advances repriced faster than deposits. Cost of deposits rose to 4.85% in FY25 from 4.73%.",
+   "Profitability": "Net profit rose ~10% to ₹19,581 crore in FY25, with ROTA of 1.17%. 9MFY26 profit was ₹14,405 crore against ₹14,533 crore in 9MFY25. Profitability is expected to moderate near term.",
+   "Capital": "CAR was 15.29%, Tier-I 13.10% and CET I 12.45% at December 31, 2025, against 17.19% CAR and 13.78% CET I at March 31, 2025. Cushion over regulatory minimums remains comfortable.",
+   "Overall view": "CARE AAA; Stable on long-term instruments and A1+ on certificates of deposit, resting on Government of India majority ownership (63.97%) and support, a strong pan-India franchise, comfortable capital and strong liquidity."
+  },
+  "thesis": "CARE rates the bank at the top of its scale because of its Government of India ownership and support, systemic importance as a large public sector bank, wide franchise and comfortable capitalisation.",
+  "assumptions": "Steady growth in advances and deposits in line with the industry, stable asset quality with slippages under 1%, comfortable capital above regulatory minimums, and some NIM pressure in FY26.",
+  "catalysts": "No upgrade path at AAA",
+  "risks": "Government ownership or support falling below 51%; net NPA ratio above 3% on a sustained basis; ROTA below 0.50% sustained; capital cushion under 2.5% above the regulatory minimum.",
+  "changed": "Ratings reaffirmed at CARE AAA; Stable and CARE A1+. Certificate of deposit amount enhanced to ₹1,10,000.00 crore from ₹20,000.00 crore. Green infrastructure bonds of ₹10,000.00 crore (proposed) first rated 25-Feb-26.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-02-27"
+ },
+ {
+  "label": "Third-Party View",
+  "publisher": "ICRA Limited",
+  "registration": "SEBI-registered credit rating agency",
+  "analyst": "Anil Gupta; Sachin Sachdeva; Mayank Mehta; Sohil Mehta",
+  "title": "Bank of Baroda: [ICRA]AAA (Stable) assigned to infrastructure bonds; ratings reaffirmed (Infrastructure bonds ₹10,000.00 crore [ICRA]AAA (Stable) assigned)",
+  "date": "2026-02-25",
+  "url": "https://nsearchives.nseindia.com/corporate/BANKBARODA_25022026183558_SEICRA.pdf",
+  "access": "Public, free PDF (the agency's press release, attached to Bank of Baroda's NSE filing of 2026-02-25)",
+  "summary": {
+   "NPAs and asset quality": "Gross NPA fell to 2.04% on December 31, 2025 from 2.43% a year earlier, and net NPA was 0.57%. Fresh NPA generation was 1.08% in 9M FY2026. The vulnerable book has moderated but remains a monitorable.",
+   "Deposit growth and CASA": "Domestic CASA share was 38.45% of domestic deposits on December 31, 2025, above the PSB average. Market share was 6.5% of total deposits, backed by a large branch network.",
+   "Margins and funding cost": "Net interest margin compressed in 9M FY2026 but is expected to stabilise and improve from Q1 FY2027. Cost of interest-bearing funds was 4.82% in 9M FY2026 versus 5.02% in FY2025.",
+   "Profitability": "RoA was 1.05% in 9M FY2026 versus 1.17% in FY2025, with net profit of ₹14,405 crore. Core operating profit fell to 1.44% of ATA, cushioned by credit cost of 0.29% and trading gains of ₹3,453 crore.",
+   "Capital": "CET I was 12.45% and Tier I 13.10% on December 31, 2025, with capital adequacy at 15.29%. Solvency improved to 6.3%. ICRA sees the bank as self-sufficient for capital, with ECL rollout a monitorable.",
+   "Overall view": "[ICRA]AAA (Stable) rests on sovereign ownership of 63.97%, strong franchise, competitive funding, strong capital and superior liquidity. AT-I bonds are at [ICRA]AA+ (Stable), one notch lower for loss-absorption features."
+  },
+  "thesis": "ICRA rates Bank of Baroda AAA because of government ownership and support, its position as the second largest public sector bank, a strong deposit franchise, solid capital and improving asset quality.",
+  "assumptions": "NIMs stabilise at current levels and improve from Q1 FY2027; asset quality and internal capital generation stay steady; credit costs remain low; the GoI supports capital if needed; liquidity stays superior.",
+  "catalysts": "No upgrade path at AAA; positive factors are not applicable as all ratings are at the highest level for their instruments (AT-I bonds are at AA+).",
+  "risks": "Dilution of expected GoI capital support, RoA below 0.3%, or capital cushions over regulatory levels falling below 100 bps on a sustained basis. Sharp profit decline weakening distributable reserves would hurt AT-I bonds.",
+  "changed": "New ₹10,000.00 crore Green Infrastructure Bonds assigned [ICRA]AAA (Stable). ₹450.00 crore Tier II bonds reaffirmed and withdrawn after redemption. Other ratings and Stable outlook unchanged; total rated amount rose from ₹6,950.00 crore to ₹16,500.00 crore.",
+  "reviewed": "2026-11-01",
+  "stale_after": "2027-02-25"
+ }
+]

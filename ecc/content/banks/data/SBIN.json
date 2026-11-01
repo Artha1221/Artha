@@ -1,0 +1,21 @@
+{
+ "period": "Q1 FY27", "end": "2026-06-30",
+ "deck": {"title": "State Bank of India analyst presentation, Q1 FY27", "date": "2026-08-07", "url": "https://nsearchives.nseindia.com/corporate/SBIN_07082026135619_Presentation.pdf"},
+ "deposits": 6005805, "ca": 334649, "sa": 1926277, "casa_pct": 39.24, "casa_basis": "share of domestic deposits", "lcr_pct": 126.05, "cd_ratio_pct": 74.23,
+ "gross_advances": 5047222,
+ "loan_mix": {"basis": "Gross advances; retail personal split from the retail portfolio slide", "total": 5047222, "segments": [
+  ["Retail: home loans", 959369], ["Retail: Xpress Credit (salaried personal loans)", 375348], ["Retail: auto loans", 136556],
+  ["Retail: personal gold loans", 125406], ["Retail: other personal loans", 176468], ["Agriculture", 436820], ["SME", 646030],
+  ["Corporate", 1420652], ["Foreign offices", 770574]]},
+ "gnpa": 74272, "gnpa_pct": 1.47, "nnpa_pct": 0.38, "pcr_pct": 74.20, "pcr_incl_two_pct": 91.82,
+ "npa_movement": {"opening": 73452, "slippages": 7359, "recoveries_upgrades": 3574, "writeoffs": 2965, "closing": 74272,
+                  "note": "Slippages are ₹7,046 crore of fresh slippages plus ₹313 crore of increases in existing NPAs. The deck gives total reductions (₹6,539 crore) and recoveries plus upgrades (₹3,574 crore); write-offs are the difference."},
+ "credit_cost_pct": 0.27, "cet1_pct": 12.89, "tier1_pct": 13.90, "car_pct": 15.67,
+ "nim_pct": 2.86, "roa_pct": 1.11, "pat": 21121,
+ "subsidiaries": {"unit": "₹ crore", "columns": ["SBI stake %", "Profit after tax, Q1 FY27", "ROE %"], "rows": [
+  ["SBI Card (listed)", 68.58, 664, 16.50], ["SBI Life Insurance (listed)", 55.32, 725, 14.80], ["SBI Funds Management (listed July 2026; stake now 55.56%)", 61.86, 873, 55.06],
+  ["SBI General Insurance", 73.87, 166, 12.62], ["SBI Capital Markets", 100, 193, 12.41], ["SBI Payment Services", 74, 55, 15.09], ["SBI SG Global Securities", 65, 43, 21.62]]},
+ "pages": {"deposits": 14, "loan_mix": 10, "asset_quality": 30, "capital": 27, "margins": 20, "subsidiaries": 42},
+ "notes": ["SBI had not reported Q2 FY27 when this view was built, so its figures are for the quarter to 30 Jun 2026.",
+           "Tier 1 is CET1 12.89% plus AT1 1.01%. PCR including accounts written off but still being recovered (AUCA) is 91.82%."]
+}
