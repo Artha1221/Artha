@@ -1,0 +1,139 @@
+"""Public HTML rendering; independent of the private research API."""
+import json
+import os
+import re
+from datetime import datetime, timezone
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+import bleach
+import markdown
+
+ROOT = Path(__file__).resolve().parent
+SITE = "https://artha-ruddy.vercel.app"
+
+
+def registry():
+    return json.loads((ROOT / "data/registry.json").read_text(encoding="utf-8"))
+
+
+def company_url(symbol):
+    return "/companies/" + quote(symbol, safe="")
+
+
+def structured(value):
+    return '<script type="application/ld+json">' + json.dumps(value).replace("<", "\\u003c") + '</script>'
+
+
+def metadata(title, description, path, noindex=False):
+    url = SITE + path
+    data = f'''<title>{escape(title)}</title>
+<meta name="description" content="{escape(description, quote=True)}">
+<link rel="canonical" href="{escape(url, quote=True)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Artha">
+<meta property="og:title" content="{escape(title, quote=True)}">
+<meta property="og:description" content="{escape(description, quote=True)}">
+<meta property="og:url" content="{escape(url, quote=True)}">
+<meta property="og:image" content="{SITE}/social-card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Artha â€” Indian company research, fundamentals and charts">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/social-card.png">'''
+    if noindex:
+        data += '<meta name="robots" content="noindex,follow">'
+    verification = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
+    if verification:
+        data += f'<meta name="google-site-verification" content="{escape(verification, quote=True)}">'
+    return data
+
+
+def enhance(html, title, description, path, noindex=False):
+    html = re.sub(r'<title>.*?</title>', '', html, flags=re.S)
+    html = re.sub(r'<meta name="description"[^>]*>', '', html)
+    html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
+    html = html.replace('</head>', '<link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>')
+    html = html.replace('<div class="links">', '<div class="links"><a href="/account" data-account-link>Sign up / Log in</a>', 1)
+    footer = '<div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div>'
+    return html.replace('</body>', footer + '</body>')
+
+
+def simple(title, description, path, body, noindex=False):
+    html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head><body>
+<a class="skip" href="#main">Skip to content</a><nav><div class="wrap"><a class="logo" href="/">Artha<span>.</span></a><div class="links"><a href="/companies">Companies</a></div></div></nav>
+<main id="main" class="wrap prose-page">''' + body + '</main></body></html>'
+    return enhance(html, title, description, path, noindex)
+
+
+def breadcrumbs(items):
+    nav = '<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>' + ''.join(
+        f'<li><a href="{escape(path, quote=True)}">{escape(name)}</a></li>' for name, path in items) + '</ol></nav>'
+    return nav + structured({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + path} for i, (name, path) in enumerate(items)]})
+
+
+def research_html(section):
+    md = re.sub(r'^#\s+', '## ', section.get("markdown", ""), flags=re.M)
+    rendered = markdown.markdown(md, extensions=["tables", "fenced_code"])
+    return bleach.clean(rendered, tags=set(bleach.sanitizer.ALLOWED_TAGS) | {
+        "p", "h2", "h3", "h4", "h5", "h6", "table", "thead", "tbody", "tr", "th", "td", "hr", "br", "pre"},
+        attributes={"a": ["href", "title"], "th": ["align"], "td": ["align"]}, protocols=["http", "https", "mailto"], strip=True)
+
+
+def render_company(symbol):
+    row = next((r for r in registry() if r[0] == symbol), None)
+    if not row:
+        return None
+    _, name, sector, subtype, covered = row
+    path = company_url(symbol)
+    title = f"{name} ({symbol}) Research, Financials & Charts | Artha"
+    description = f"Explore {name} ({symbol}) on Artha: {'company research, financials, valuation and' if covered else ''} price charts and exchange announcements. {sector} research for Indian investors."
+    html = (ROOT / "company.html").read_text(encoding="utf-8")
+    html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
+    html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
+    html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} Â· {escape(sector)} Â· {escape(subtype.replace("_", " ").lower())}</div>')
+    prices_path = ROOT / 'data/prices' / (symbol + '.json')
+    bars = json.loads(prices_path.read_text(encoding='utf-8')) if prices_path.exists() else []
+    if bars:
+        last = bars[-1]
+        day = datetime.fromtimestamp(last[0], timezone.utc).date().isoformat()
+        html = html.replace('<div class="price" id="price"></div>', f'<div class="price" id="price"><b>â‚¹{last[4]:,.2f}</b><div class="sub">Exported close on {day}</div></div>')
+    html = html.replace('<div class="head">', breadcrumbs([("Home", "/"), ("Companies", "/companies"), (name, path)]) + '<div class="head">', 1)
+    research = ROOT / "data/research" / (symbol + ".json")
+    sections = json.loads(research.read_text(encoding="utf-8")).get("sections", []) if research.exists() else []
+    content = ''.join(f'<section data-research-name="{escape(s["name"], quote=True)}" data-server-rendered="true"><h2>{escape(s.get("title") or s["name"])}</h2>{research_html(s)}</section>' for s in sections)
+    if not content:
+        content = f'<h2>About this listing</h2><p>{escape(name)} is listed in Arthaâ€™s {escape(sector)} directory. Full research is being prepared. Price charts and exchange announcements are available where exported.</p>'
+    html = html.replace('<div class="section" id="section"></div>', f'<div class="section" id="section">{content}</div>')
+    peers = [r for r in registry() if r[3] == subtype and r[0] != symbol][:8]
+    links = '<aside class="related"><h2>Explore related companies</h2><ul>' + ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in peers) + '</ul></aside>' if peers else ''
+    html = html.replace('<footer>', links + '<footer>', 1)
+    return enhance(html, title, description, path)
+
+
+def render_home():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    links = '<div class="directory-teaser"><h2>Explore company research</h2><ul>' + ''.join(
+        f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in registry() if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
+    html = html.replace('<div id="sectors"></div>', '<div id="sectors">' + links + '</div>')
+    html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#organization", "name": "Artha", "url": SITE, "logo": SITE + "/social-card.png"}) + '</head>')
+    return enhance(html, "Artha | Indian Stock Research, Financials & NSE Charts", "Research NSE-listed Indian companies with sector-specific financial analysis, valuations, exchange announcements and interactive price charts on Artha.", "/")
+
+
+def directory():
+    rows = registry()
+    body = breadcrumbs([("Home", "/"), ("Companies", "/companies")]) + '<h1>Indian companies by sector</h1><p>Explore NSE-listed companies and their research coverage.</p>'
+    for sector in sorted({r[2] for r in rows}):
+        body += f'<section><h2>{escape(sector)}</h2><ul class="company-directory">'
+        body += ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" â€” Full research" if r[4] else ""}</li>' for r in rows if r[2] == sector)
+        body += '</ul></section>'
+    return simple("NSE Company Directory by Sector | Artha", "Browse Indian companies by sector and find financial research, price charts and exchange announcements on Artha.", "/companies", body)
+
+
+def sitemap():
+    paths = ["/", "/companies", "/privacy", "/contact"] + [company_url(r[0]) for r in registry()]
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(SITE + path)}</loc></url>' for path in paths) + '</urlset>'
+
+
+def not_found():
+    return simple("Page not found | Artha", "Find Indian company research in the Artha company directory.", "/404", '<h1>Page not found</h1><p>This page may have moved, or the address may be incorrect.</p><p><a href="/companies">Find a company</a> or <a href="/">return to Artha</a>.</p>', True)

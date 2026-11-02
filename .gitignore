@@ -12,3 +12,5 @@ __pycache__/
 ecc/data_export/cache/
 # graphify tool output
 graphify-out/
+
+.venv-seo/

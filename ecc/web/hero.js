@@ -92,7 +92,7 @@ export function liveChart(root) {
 
     const name = root.querySelector("#live-name");
     name.textContent = label;
-    name.href = `company.html?s=${symbol}`;
+    name.href = `/companies/${encodeURIComponent(symbol)}`;
     const last = bars.at(-1), year = bars.filter((b) => b[0] >= last[0] - 365 * 86400), chg = last[4] / year[0][4] - 1;
     const readout = (i) => {
       countTo(root.querySelector("#live-close"), bars[i][4], inr, i === bars.length - 1 ? 800 : 0);

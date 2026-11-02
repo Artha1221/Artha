@@ -2,12 +2,12 @@ import { sma, ema, bollinger, rsi, macd } from "./indicators.js";
 import { PriceChart } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
-const symbol = new URLSearchParams(location.search).get("s") || "";
+const symbol = document.body.dataset.symbol || new URLSearchParams(location.search).get("s") || "";
 const inr = (x, d = 2) => "₹" + x.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const getJSON = (url) => fetch(url).then((r) => (r.ok ? r.json() : null));
 
 const [registry, research, bars, news] = await Promise.all([getJSON("data/registry.json"),
-  getJSON(`data/research/${symbol}.json`), getJSON(`data/prices/${symbol}.json`), getJSON(`data/news/${symbol}.json`)]);
+  getJSON(`data/research/${encodeURIComponent(symbol)}.json`), getJSON(`data/prices/${encodeURIComponent(symbol)}.json`), getJSON(`data/news/${encodeURIComponent(symbol)}.json`)]);
 const row = registry.find((r) => r[0] === symbol);
 if (!row) {
   $("name").textContent = "Company not found";
@@ -85,7 +85,7 @@ search.addEventListener("input", () => {
   const q = search.value.trim().toLowerCase();
   const hits = q ? registry.filter((r) => [r[0], r[1], r[2], r[3].replace(/_/g, " ")].some((x) => x.toLowerCase().includes(q)))
     .sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1])).slice(0, 8) : [];
-  results.innerHTML = hits.map(([s, name, sector]) => `<li><a href="company.html?s=${encodeURIComponent(s)}"><b>${esc(name)}</b><span class="meta">${esc(s)} · ${esc(sector)}</span></a></li>`).join("");
+  results.innerHTML = hits.map(([s, name, sector]) => `<li><a href="/companies/${encodeURIComponent(s)}"><b>${esc(name)}</b><span class="meta">${esc(s)} · ${esc(sector)}</span></a></li>`).join("");
   search.setAttribute("aria-expanded", String(hits.length > 0));
 });
 search.addEventListener("keydown", (e) => {
@@ -97,6 +97,8 @@ results.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSear
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".search--nav")) closeSearch(); });
 
 function decorate(el) {
+  el.querySelectorAll("h1").forEach(h => { const heading = document.createElement("h2"); heading.innerHTML = h.innerHTML; h.replaceWith(heading); });
+  el.querySelectorAll("img").forEach(img => { img.loading = "lazy"; img.decoding = "async"; if (!img.hasAttribute("alt")) img.alt = ""; });
   el.querySelectorAll("table").forEach((t) => {
     const wrap = document.createElement("div");
     wrap.className = "table-wrap";
@@ -118,11 +120,20 @@ function decorate(el) {
   el.querySelectorAll("a[href^=http]").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
 }
 
+function panel(name) {
+  const host = $("section");
+  for (const child of host.children) child.hidden = true;
+  let target = [...host.children].find(child => child.dataset.researchName === name);
+  if (!target) { target = document.createElement("section"); target.dataset.researchName = name; host.appendChild(target); }
+  target.hidden = false;
+  return target;
+}
 function showNews(filter = "All") {
+  const target = panel("News");
   const list = news ?? [], groups = ["All", ...new Set(list.map((n) => n.group))];
   const shown = list.filter((n) => filter === "All" || n.group === filter);
   const day = (d) => new Date(d.replace(" ", "T")).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  $("section").innerHTML = `<h2>News</h2>
+  target.innerHTML = `<h2>News</h2>
     <p class="sub">Official announcements ${esc(name)} filed with NSE in the last 12 months. Routine filings such as ESOP allotments, lost share certificates and newspaper copies are left out.${list.some((n) => n.summary) ? " Each summary is written automatically from the filing itself; the link opens the original on NSE." : ""}</p>
     <div class="chips">${groups.map((g) => `<button data-g="${g}" class="${g === filter ? "on" : ""}">${g}</button>`).join("")}</div>
     ${shown.length ? `<ul class="news">${shown.map((n) => `<li>
@@ -130,16 +141,17 @@ function showNews(filter = "All") {
       <p>${esc(n.summary || n.text)}${/^https:\/\/nsearchives\.nseindia\.com\//.test(n.pdf) ? ` — <a href="${esc(n.pdf)}" target="_blank" rel="noopener">Read on NSE</a>` : ""}</p>
     </li>`).join("")}</ul>` : '<p class="empty">No material announcements in the last 12 months.</p>'}
     ${curated ? `<h2 class="later">Context and analysis</h2>${marked.parse(curated.markdown)}` : ""}`;
-  $("section").querySelectorAll(".chips button").forEach((b) => b.addEventListener("click", () => showNews(b.dataset.g)));
-  decorate($("section"));
+  target.querySelectorAll(".chips button").forEach((b) => b.addEventListener("click", () => showNews(b.dataset.g)));
+  decorate(target);
 }
 
 function show(i) {
   document.querySelectorAll(".tabs button").forEach((b, j) => b.classList.toggle("on", i === j));
   const s = sections[i];
   if (s.news) return showNews();
-  $("section").innerHTML = marked.parse(s.title && !s.markdown.startsWith("#") ? `## ${s.title}\n\n${s.markdown}` : s.markdown);
-  decorate($("section"));
+  const target = panel(s.name);
+  if (!target.dataset.serverRendered) target.innerHTML = marked.parse(s.title && !s.markdown.startsWith("#") ? `## ${s.title}\n\n${s.markdown}` : s.markdown);
+  if (!target.dataset.decorated) { decorate(target); target.dataset.decorated = "true"; }
 }
 
 $("tabs").innerHTML = sections.map((s) => `<button>${s.name}</button>`).join("");

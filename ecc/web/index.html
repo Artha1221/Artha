@@ -103,7 +103,7 @@
     </div>
     <div>
       <p class="site-foot__title">Full research views</p>
-      <ul><li><a href="company.html?s=HDFCBANK">HDFC Bank</a></li><li><a href="company.html?s=BSOFT">Birlasoft</a></li><li><a href="company.html?s=ZENSARTECH">Zensar Technologies</a></li><li><a href="company.html?s=ECLERX">eClerx Services</a></li></ul>
+      <ul><li><a href="/companies/HDFCBANK">HDFC Bank</a></li><li><a href="/companies/BSOFT">Birlasoft</a></li><li><a href="/companies/ZENSARTECH">Zensar Technologies</a></li><li><a href="/companies/ECLERX">eClerx Services</a></li></ul>
     </div>
     <div>
       <p class="site-foot__title">Artha</p>
@@ -162,7 +162,7 @@ document.getElementById("sectors").innerHTML = sectors.filter((x) => x.done).sor
       <span class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</span></summary>
     ${covered.map(({ st, rs, d }) => `<details class="subsector" open>
       <summary class="subsector__head"><span class="subsector__title">${label(st)}</span><span class="measured">${d} of ${rs.length}</span><span class="status ${statusClass(d, rs.length)}">${status(d, rs.length)}</span></summary>
-      <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="company.html?s=${s}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>
+      <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="/companies/${encodeURIComponent(s)}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>
     </details>`).join("")}
     ${rest.length ? `<p class="sector__rest"><span>Also in ${name}:</span> ${rest.map(({ st, rs }) => `${label(st)} <span class="measured">(${rs.length})</span>`).join(", ")}. <span class="status status--soon">${SOON}</span></p>` : ""}
   </details>`;
@@ -184,7 +184,12 @@ for (const el of document.querySelectorAll(".featured .px")) {
 
 // Sparklines draw once as their row scrolls in.
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
-for (const el of document.querySelectorAll(".spark")) prices(el.dataset.s).then((bars) => { if (bars) { spark(el, lastYear(bars)); io.observe(el); } });
+const sparkLoader = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  sparkLoader.unobserve(entry.target);
+  prices(entry.target.dataset.s).then(bars => { if (bars) { spark(entry.target, lastYear(bars)); io.observe(entry.target); } }).catch(() => {});
+}), { rootMargin: "200px" });
+for (const el of document.querySelectorAll(".spark")) sparkLoader.observe(el);
 
 // The ticker: latest close and the day's move for the largest names and the research views.
 const TICK = ["RELIANCE", "HDFCBANK", "TCS", "ICICIBANK", "INFY", "SBIN", "BHARTIARTL", "ITC", "LT", "BSOFT", "ZENSARTECH", "ECLERX", "TATASTEEL", "HINDZINC", "NMDC"];
@@ -201,7 +206,7 @@ q.addEventListener("input", () => {
     .filter((r) => [r[0], r[1], r[2], subtype(r[3])].some((f) => f.toLowerCase().includes(t)))
     .sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1])).slice(0, 12);
   results.innerHTML = hits.map(([s, name, sector, st, has]) =>
-    `<li><a href="company.html?s=${s}"><b>${name}</b> <span class="badge ${has ? "" : "core"}">${has ? "Full research" : "Core"}</span>
+    `<li><a href="/companies/${encodeURIComponent(s)}"><b>${name}</b> <span class="badge ${has ? "" : "core"}">${has ? "Full research" : "Core"}</span>
      <span class="meta">${s}<br>${sector} · ${subtype(st)}</span></a></li>`).join("");
 });
 

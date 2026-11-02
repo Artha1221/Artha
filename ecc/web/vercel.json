@@ -1,5 +1,49 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {"api/index.py": {"includeFiles": "data/**"}},
-  "rewrites": [{"source": "/api/v1/:path*", "destination": "/api"}]
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "data/**"
+    },
+    "api/pages.py": {
+      "includeFiles": "{data/**,*.html}"
+    }
+  },
+  "routes": [
+    {
+      "src": "/.*",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+      },
+      "continue": true
+    },
+    {
+      "src": "/api/v1(?:/.*)?",
+      "dest": "/api"
+    },
+    {
+      "src": "/api/site/.*",
+      "dest": "/api/site"
+    },
+    {
+      "src": "/(?:index\\.html|company\\.html)?",
+      "dest": "/api/pages"
+    },
+    {
+      "src": "/companies(?:/.*)?",
+      "dest": "/api/pages"
+    },
+    {
+      "src": "/(?:sitemap\\.xml|privacy|contact|account)/?",
+      "dest": "/api/pages"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/api/pages"
+    }
+  ]
 }

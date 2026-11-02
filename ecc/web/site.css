@@ -1,0 +1,18 @@
+.prose-page { max-width: 72rem; padding-block: 3rem; min-height: 65vh; }
+.prose-page h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1.5rem; }
+.prose-page h2 { margin-top: 2rem; }
+.prose-page p { max-width: 75ch; line-height: 1.7; margin-block: 1rem; }
+.company-directory, .directory-teaser ul { columns: 3 18rem; padding-left: 1.25rem; }
+.company-directory li, .directory-teaser li { break-inside: avoid; margin-block: .5rem; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; padding: 1rem 0; }
+.breadcrumbs li + li::before { content: '/'; margin-right: .75rem; color: var(--color-muted); }
+.utility-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding-block: 2rem; }
+.related { margin-top: 2rem; }
+.related ul { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; padding: 1rem 0; }
+#contact-form { max-width: 40rem; }
+#contact-form label { display: grid; gap: .5rem; margin-block: 1rem; }
+#contact-form input, #contact-form textarea { padding: .8rem; font: inherit; border: 1px solid var(--color-rule-2); background: var(--color-paper); color: var(--color-ink); border-radius: 6px; }
+#contact-form .honeypot { display: none; }
+.cookie-choice { position: fixed; z-index: 100; bottom: 1rem; left: 1rem; right: 1rem; max-width: 38rem; padding: 1.5rem; background: var(--color-paper-2); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 10px; box-shadow: 0 6px 24px #0004; }
+.cookie-choice p { margin-bottom: 1rem; }
+button:disabled { opacity: .6; cursor: wait; }
