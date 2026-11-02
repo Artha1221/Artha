@@ -42,6 +42,10 @@
       "dest": "/api/pages"
     },
     {
+      "src": "/favicon\\.ico",
+      "dest": "/favicon.svg"
+    },
+    {
       "handle": "filesystem"
     },
     {

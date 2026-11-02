@@ -52,7 +52,7 @@ def enhance(html, title, description, path, noindex=False):
     html = re.sub(r'<title>.*?</title>', '', html, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
-    html = html.replace('</head>', '<link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>')
+    html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a><a class="btn btn--primary" href="/account/new" data-account-new>Create account</a>'
     html = re.sub(r'(<div class="links">.*?)</div>', lambda m: m.group(1) + actions + '</div>', html, count=1, flags=re.S)
     footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
