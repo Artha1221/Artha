@@ -22,6 +22,17 @@ def company_url(symbol):
     return "/companies/" + quote(symbol, safe="")
 
 
+def load(name, default=None):
+    """A data file the server reads; /data itself is not served to browsers."""
+    path = ROOT / "data" / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def embed(value):
+    """A page's own data, inline, so the browser never fetches the raw files."""
+    return '<script type="application/json" id="page-data">' + json.dumps(value, separators=(",", ":")).replace("<", "\\u003c") + '</script>'
+
+
 def structured(value):
     return '<script type="application/ld+json">' + json.dumps(value).replace("<", "\\u003c") + '</script>'
 
@@ -94,15 +105,14 @@ def render_company(symbol):
     html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
     html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
     html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} · {escape(sector)} · {escape(subtype.replace("_", " ").lower())}</div>')
-    prices_path = ROOT / 'data/prices' / (symbol + '.json')
-    bars = json.loads(prices_path.read_text(encoding='utf-8')) if prices_path.exists() else []
+    bars = load(f'prices/{symbol}.json', [])
     if bars:
         last = bars[-1]
         day = datetime.fromtimestamp(last[0], timezone.utc).date().isoformat()
         html = html.replace('<div class="price" id="price"></div>', f'<div class="price" id="price"><b>₹{last[4]:,.2f}</b><div class="sub">Exported close on {day}</div></div>')
     html = html.replace('<div class="head">', breadcrumbs([("Home", "/"), ("Companies", "/companies"), (name, path)]) + '<div class="head">', 1)
-    research = ROOT / "data/research" / (symbol + ".json")
-    sections = json.loads(research.read_text(encoding="utf-8")).get("sections", []) if research.exists() else []
+    research = load(f"research/{symbol}.json")
+    sections = (research or {}).get("sections", [])
     content = ''.join(f'<section data-research-name="{escape(s["name"], quote=True)}" data-server-rendered="true"><h2>{escape(s.get("title") or s["name"])}</h2>{research_html(s)}</section>' for s in sections)
     if not content:
         content = f'<h2>About this listing</h2><p>{escape(name)} is listed in Artha’s {escape(sector)} directory. Full research is being prepared. Price charts and exchange announcements are available where exported.</p>'
@@ -110,6 +120,7 @@ def render_company(symbol):
     peers = [r for r in registry() if r[3] == subtype and r[0] != symbol][:8]
     links = '<aside class="related"><h2>Explore related companies</h2><ul>' + ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in peers) + '</ul></aside>' if peers else ''
     html = html.replace('<footer>', links + '<footer>', 1)
+    html = html.replace('</body>', embed({"registry": registry(), "research": research, "bars": bars, "news": load(f"news/{symbol}.json")}) + '</body>')
     return enhance(html, title, description, path)
 
 
@@ -118,6 +129,10 @@ def render_home():
     links = '<div class="directory-teaser"><h2>Explore company research</h2><ul>' + ''.join(
         f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in registry() if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
     html = html.replace('<div id="sectors"></div>', '<div id="sectors">' + links + '</div>')
+    views = {s: {"sections": [{"name": x["name"], "markdown": x["markdown"] if x["name"] in ("Summary", "Sources") else ""}
+                              for x in (load(f"research/{s}.json") or {}).get("sections", [])]} for s in ("HDFCBANK", "TATASTEEL", "HINDZINC")}
+    html = html.replace('</body>', embed({"registry": registry(), "subtypes": load("subtypes.json", {}), "research": views,
+                                          "news": (load("news/HDFCBANK.json") or [])[:1]}) + '</body>')
     html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#organization", "name": "Artha", "url": SITE, "logo": SITE + "/social-card.png"}) + '</head>')
     return enhance(html, "Artha | Indian Stock Research, Financials & NSE Charts", "Research NSE-listed Indian companies with sector-specific financial analysis, valuations, exchange announcements and interactive price charts on Artha.", "/")
 

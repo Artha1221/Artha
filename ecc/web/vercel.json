@@ -42,7 +42,7 @@
       "dest": "/api/pages"
     },
     {
-      "src": "/(?:.*\\.py|requirements\\.txt|package\\.json|\\.gitignore|\\.vercelignore)",
+      "src": "/(?:data(?:/.*)?|.*\\.py|requirements\\.txt|package\\.json|\\.gitignore|\\.vercelignore)",
       "dest": "/api/pages"
     },
     {

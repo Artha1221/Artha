@@ -1,5 +1,6 @@
 import http.client
 import json
+import re
 import os
 import sys
 import threading
@@ -66,7 +67,12 @@ class SiteTests(unittest.TestCase):
     def test_html_is_useful_without_javascript(self):
         html = render_company('HDFCBANK')
         self.assertIn('Deposits', html)
-        self.assertNotIn('| Headline', html)  # the summary table follows its note line directly
+        self.assertNotIn('| Headline', re.sub(r'<script type="application/json".*?</script>', '', html, flags=re.S))  # the summary table follows its note line directly
+        for page in (html, render_home()):  # each page carries its own data; nothing points at the raw files
+            data = json.loads(re.search(r'<script type="application/json" id="page-data">(.*?)</script>', page).group(1))
+            self.assertTrue(data['registry'])
+            self.assertIsNone(re.search(r"[\"'`(]/?data/",re.sub(r'<script type="application/json".*?</script>', '', page, flags=re.S)))
+        self.assertTrue(json.loads(re.search(r'id="page-data">(.*?)</script>', html).group(1))['bars'])
         self.assertIn('HDFC Bank', html)
         self.assertEqual(html.count('<h1 '), 1)
         self.assertIn('rel="canonical" href="' + SITE + '/companies/HDFCBANK"', html)

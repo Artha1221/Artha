@@ -4,10 +4,9 @@ import { PriceChart } from "./chart.js";
 const $ = (id) => document.getElementById(id);
 const symbol = document.body.dataset.symbol || new URLSearchParams(location.search).get("s") || "";
 const inr = (x, d = 2) => "₹" + x.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-const getJSON = (url) => fetch(url).then((r) => (r.ok ? r.json() : null));
 
-const [registry, research, bars, news] = await Promise.all([getJSON("data/registry.json"),
-  getJSON(`data/research/${encodeURIComponent(symbol)}.json`), getJSON(`data/prices/${encodeURIComponent(symbol)}.json`), getJSON(`data/news/${encodeURIComponent(symbol)}.json`)]);
+// The server puts this company's data in the page; /data is not served to browsers.
+const { registry = [], research = null, bars = null, news = null } = JSON.parse(document.getElementById("page-data")?.textContent || "{}");
 const row = registry.find((r) => r[0] === symbol);
 if (!row) {
   $("name").textContent = "Company not found";

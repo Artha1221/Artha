@@ -115,7 +115,7 @@
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const day = (t) => new Date(t * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const page = JSON.parse(document.getElementById("page-data")?.textContent || "{}");
 const table = (md) => md.split("\n").filter((l) => /^\|/.test(l) && !/^\|[-\s|:]+\|$/.test(l)).map((l) => l.slice(1, -1).split("|").map((c) => c.trim()));
 const section = (doc, n) => doc?.sections.find((s) => s.name === n)?.markdown ?? "";
 
@@ -137,12 +137,12 @@ function countUp(el, text, ms = 900) {
 const reveal = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); reveal.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
 const watch = (root = document) => root.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => reveal.observe(el));
 
-const registry = await (await fetch("data/registry.json")).json();
+const registry = page.registry ?? [];
 const SOON = "Full research view coming soon.", SAMPLE = "Sample view. Full research view coming soon.", FULL = "Full research views.";
 const LABEL = { PRIVATE_BANK: "Private banks", PSU_BANK: "Public sector banks", IT_SERVICES: "IT services", STEEL_INTEGRATED: "Integrated steel",
   ALUMINIUM: "Aluminium", COAL_ORE_MINING: "Iron ore and minerals", ZINC_SILVER_MINING: "Zinc and silver", COPPER_MINING: "Copper",
   DIVERSIFIED_RESOURCES: "Diversified resources", METAL_PRODUCTS: "Metal recycling and products", NBFC_HFC: "NBFCs and housing finance" };
-const SUB = await json("data/subtypes.json") ?? {};
+const SUB = page.subtypes ?? {};
 const label = (st) => LABEL[st] ?? SUB[st] ?? st.charAt(0) + st.slice(1).replace(/_/g, " ").toLowerCase();
 const short = (name) => name.replace(/\s*(Ltd\.?|Limited)$/i, "");
 const groupBy = (rows, k) => rows.reduce((m, r) => m.set(r[k], [...(m.get(r[k]) ?? []), r]), new Map());
@@ -235,7 +235,7 @@ setInterval(() => {
 // The hero card: one research view per sector, each with the sections and headline numbers its business is read by.
 const VIEWS = [["HDFCBANK", "Private bank"], ["TATASTEEL", "Integrated steel"], ["HINDZINC", "Zinc and silver"]];
 const GENERIC = new Set(["Summary", "Profile and quote", "Observations", "Peer screen", "Quarterly", "Annual", "Ratios", "Forecast", "Valuation", "Scenarios", "Reconciliation", "Research", "Prospects and risks", "Sources", "Fields", "Balance sheet", "Cash flow", "News", "Regulation and policy", "Policy and trade", "Subsidiaries"]);
-const docs = await Promise.all(VIEWS.map(([s]) => json(`data/research/${s}.json`)));
+const docs = VIEWS.map(([s]) => page.research?.[s]);
 const views = VIEWS.map(([s, type], i) => ({ s, type, name: short(registry.find((r) => r[0] === s)?.[1] ?? s),
   sections: (docs[i]?.sections ?? []).map((x) => x.name).filter((n) => !GENERIC.has(n)).slice(0, 4),
   rows: table(section(docs[i], "Summary")).slice(1).filter(([h, val]) => !/^latest quarter/i.test(h) && /[%₹$]|[a-z]{3}/i.test(val ?? "")).slice(0, 4) })).filter((v) => v.rows.length);
@@ -267,7 +267,7 @@ if (views.length) select(0); else view.hidden = true;
 
 // The three cards: HDFC Bank's summary, its sources and its latest filings.
 const linked = (c) => c.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
-const news = await json("data/news/HDFCBANK.json"), hdfc = docs[0];
+const news = page.news, hdfc = docs[0];
 document.getElementById("demo-research").innerHTML = `<p class="shot__title">HDFC Bank, summary, amounts in ₹ crore unless noted</p><table><tbody>${table(section(hdfc, "Summary")).slice(2, 7).map(([h, v], k) => `<tr style="--i:${k}"><td>${esc(h)}</td><td class="num measured">${esc(v)}</td></tr>`).join("")}</tbody></table>`;
 document.getElementById("demo-sources").innerHTML = `<p class="shot__title">HDFC Bank, sources</p><table><tbody>${table(section(hdfc, "Sources")).slice(1, 6).map(([, t, d], k) => `<tr style="--i:${k}"><td>${linked(esc(t))}</td><td class="num measured">${esc(d)}</td></tr>`).join("")}</tbody></table>`;
 document.getElementById("demo-news").innerHTML = `<p class="shot__title">HDFC Bank, latest filing</p><ul class="news">${(news ?? []).slice(0, 1).map((n, k) => `<li style="--i:${k}"><p class="news-meta"><time class="measured" datetime="${esc(n.date.slice(0, 10))}">${day(Date.parse(n.date.slice(0, 10)) / 1000)}</time> ${esc(n.category)}</p><p class="news__text">${esc(n.summary || n.text)}</p>${/^https:\/\/nsearchives\.nseindia\.com\//.test(n.pdf) ? `<a href="${esc(n.pdf)}" target="_blank" rel="noopener">Read on NSE</a>` : ""}</li>`).join("")}</ul>`;
