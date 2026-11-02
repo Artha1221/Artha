@@ -25,7 +25,7 @@
 }
 
 /* Dark: the nav, hero, search band, footer and sign-in screens */
-.dark, body > nav, .masthead, .site-foot, .utility-bar, .auth-page {
+.dark, body > nav, .masthead, .site-foot, .utility-bar, .auth-page, .cookie-choice {
   color-scheme: dark;
   --color-paper: oklch(17% 0.03 260); --color-paper-2: oklch(21.5% 0.032 260); --color-paper-3: oklch(14% 0.026 260);
   --color-ink: oklch(97% 0.006 255); --color-ink-2: oklch(86% 0.015 255); --color-muted: oklch(72% 0.022 255);
