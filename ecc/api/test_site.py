@@ -66,6 +66,7 @@ class SiteTests(unittest.TestCase):
     def test_html_is_useful_without_javascript(self):
         html = render_company('HDFCBANK')
         self.assertIn('Deposits', html)
+        self.assertNotIn('| Headline', html)  # the summary table follows its note line directly
         self.assertIn('HDFC Bank', html)
         self.assertEqual(html.count('<h1 '), 1)
         self.assertIn('rel="canonical" href="' + SITE + '/companies/HDFCBANK"', html)

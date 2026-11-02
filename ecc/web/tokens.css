@@ -1,23 +1,40 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-display-s: clamp(2.25rem, 3vw + 0.75rem, 3.25rem); --text-display: clamp(2.25rem, 2vw + 1.25rem, 3.25rem);
+  --text-section: clamp(1.875rem, 1.6vw + 1.1rem, 2.75rem); --text-title: clamp(1.2rem, 0.5vw + 0.95rem, 1.45rem); --text-lead: clamp(1.0625rem, 0.3vw + 0.95rem, 1.25rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 520ms;
+  --container: 1320px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(17% 0.008 250); --color-paper-2: oklch(21% 0.009 250); --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250); --color-ink-2: oklch(83% 0.008 250); --color-muted: oklch(71% 0.01 250);
-  --color-rule: oklch(31% 0.01 250); --color-rule-2: oklch(42% 0.012 250);
-  --color-accent: oklch(82% 0.15 80); --color-accent-ink: oklch(18% 0.04 75); --color-accent-soft: oklch(29% 0.05 80); --color-focus: oklch(82% 0.15 80);
-  --color-cool: oklch(77% 0.12 245); --color-cool-soft: oklch(29% 0.05 245);
-  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
+  /* Light: content pages and light bands */
+  --color-paper: oklch(97.4% 0.006 255); --color-paper-2: oklch(100% 0 0); --color-paper-3: oklch(95% 0.008 255);
+  --color-ink: oklch(22% 0.035 258); --color-ink-2: oklch(38% 0.03 258); --color-muted: oklch(49% 0.022 258);
+  --color-rule: oklch(91.5% 0.01 258); --color-rule-2: oklch(85% 0.014 258);
+  --color-accent: oklch(80% 0.155 78); --color-accent-ink: oklch(22% 0.05 70); --color-accent-soft: oklch(94% 0.05 85); --color-accent-text: oklch(52% 0.13 62); --color-focus: oklch(48% 0.17 258);
+  --color-cool: oklch(50% 0.15 250); --color-cool-soft: oklch(94.5% 0.03 250);
+  --color-ok: oklch(52% 0.14 150); --color-ok-soft: oklch(95% 0.04 150); --color-bad: oklch(54% 0.19 27); --color-bad-soft: oklch(95.5% 0.03 25);
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(52% 0.13 150);
+  --shadow-card: 0 1px 2px color-mix(in oklab, var(--color-ink) 6%, transparent), 0 12px 32px -12px color-mix(in oklab, var(--color-ink) 14%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in oklab, var(--color-ink) 6%, transparent), 0 20px 40px -16px color-mix(in oklab, var(--color-ink) 22%, transparent);
   --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
   --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-pill: 6px; --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: -0.03em; --display-weight: 500;
+  --radius-card: 14px; --radius-pill: 8px; --rule-hair: 1px;
+  --tracking-display: -0.025em; --display-weight: 500;
+}
+
+/* Dark: the nav, hero, search band, footer and sign-in screens */
+.dark, body > nav, .masthead, .site-foot, .utility-bar, .auth-page {
+  color-scheme: dark;
+  --color-paper: oklch(17% 0.03 260); --color-paper-2: oklch(21.5% 0.032 260); --color-paper-3: oklch(14% 0.026 260);
+  --color-ink: oklch(97% 0.006 255); --color-ink-2: oklch(86% 0.015 255); --color-muted: oklch(72% 0.022 255);
+  --color-rule: oklch(30% 0.03 260); --color-rule-2: oklch(40% 0.035 260);
+  --color-accent: oklch(82% 0.15 80); --color-accent-ink: oklch(20% 0.045 72); --color-accent-soft: oklch(30% 0.06 80); --color-accent-text: oklch(84% 0.14 82); --color-focus: oklch(82% 0.15 80);
+  --color-cool: oklch(78% 0.12 245); --color-cool-soft: oklch(30% 0.06 250);
+  --color-ok: oklch(77% 0.15 150); --color-ok-soft: oklch(27% 0.04 150); --color-bad: oklch(71% 0.17 25); --color-bad-soft: oklch(27% 0.045 25);
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  --color-glow-a: oklch(58% 0.18 258); --color-glow-b: oklch(70% 0.13 245);
+  --shadow-card: 0 24px 60px -24px oklch(5% 0.02 260);
+  --shadow-lift: var(--shadow-card);
 }

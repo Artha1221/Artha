@@ -53,13 +53,14 @@ def enhance(html, title, description, path, noindex=False):
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
     html = html.replace('</head>', '<link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>')
-    html = html.replace('<div class="links">', '<div class="links"><a href="/account" data-account-link>Sign in</a>', 1)
-    footer = '<div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div>'
+    actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a><a class="btn btn--primary" href="/account/new" data-account-new>Create account</a>'
+    html = re.sub(r'(<div class="links">.*?)</div>', lambda m: m.group(1) + actions + '</div>', html, count=1, flags=re.S)
+    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
 
 
-def simple(title, description, path, body, noindex=False):
-    html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head><body>
+def simple(title, description, path, body, noindex=False, page=''):
+    html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head><body''' + (f' class="{page}"' if page else '') + '''>
 <a class="skip" href="#main">Skip to content</a><nav><div class="wrap"><a class="logo" href="/">Artha<span>.</span></a><div class="links"><a href="/companies">Companies</a></div></div></nav>
 <main id="main" class="wrap prose-page">''' + body + '</main></body></html>'
     return enhance(html, title, description, path, noindex)
@@ -74,6 +75,7 @@ def breadcrumbs(items):
 
 def research_html(section):
     md = re.sub(r'^#\s+', '## ', section.get("markdown", ""), flags=re.M)
+    md = re.sub(r'^([^|\n].*)\n(?=\|)', r'\1\n\n', md, flags=re.M)  # a table straight after a paragraph line stays a table
     rendered = markdown.markdown(md, extensions=["tables", "fenced_code"])
     return bleach.clean(rendered, tags=set(bleach.sanitizer.ALLOWED_TAGS) | {
         "p", "h2", "h3", "h4", "h5", "h6", "table", "thead", "tbody", "tr", "th", "td", "hr", "br", "pre"},

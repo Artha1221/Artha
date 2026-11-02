@@ -5,7 +5,10 @@ const post = async (route, data) => {
   if (!r.ok) throw new Error(result.error || 'Please try again later.');
   return result;
 };
-if (config?.signedIn) document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
+if (config?.signedIn) {
+  document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
+  document.querySelectorAll('[data-account-new]').forEach(a => a.hidden = true);
+}
 const account = document.getElementById('account-status');
 const googleSlot = document.getElementById('google-signin');
 if (googleSlot && config?.googleClientId) {

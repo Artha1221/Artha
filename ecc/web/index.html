@@ -3,93 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Artha: the research workstation for the Indian investor</title>
-<meta name="description" content="Reconciled fundamentals, sector-aware analytics, valuation and interactive charts for NSE-listed companies, with every number traced to its source.">
+<title>Artha: Indian company research, read the way each business works</title>
+<meta name="description" content="Sector-specific research for NSE-listed companies, built from exchange filings, annual reports and official NSE prices.">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="masthead" id="masthead">
-  <div class="ticker" data-loop aria-label="Latest NSE closes">
-    <div class="ticker__run" id="ticker"></div>
-    <button class="ticker__toggle" type="button" data-loop-toggle>Pause</button>
-  </div>
   <nav><div class="wrap">
     <a class="logo" href="/" aria-label="Artha, home">Artha<span>.</span></a>
-    <div class="links"><a href="#search">Companies</a><a href="#about">About</a><span>API: coming soon</span></div>
+    <div class="links"><a href="/companies">Companies</a><a href="#coverage">Coverage</a><a href="#about">About</a><span>API: coming soon</span></div>
   </div></nav>
 </header>
 
 <main id="main">
-  <section class="hero" id="search">
+  <section class="hero dark" id="search">
+    <div class="hero__sky" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1>The research workstation for the Indian investor.</h1><!-- placeholder: founder will supply the final headline -->
-        <p class="lead">Fundamentals, sector-aware analytics, valuation and interactive charts for NSE-listed companies in one place, with every number traced to its source.</p>
+        <h1>Indian companies, read the way their business works</h1>
+        <p class="lead">Sector-specific research for NSE-listed companies, built from exchange filings, annual reports and official NSE prices.</p>
         <div class="search">
           <label class="visually-hidden" for="q">Search company, ticker or sector</label>
+          <svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75"/><path d="m13 13 4.5 4.5"/></svg>
           <input id="q" type="search" placeholder="Search company, ticker or sector" autocomplete="off" autofocus>
           <ul class="results" id="results"></ul>
         </div>
-        <p class="stats" id="stats"></p>
+        <p class="popular"><span>Full research:</span><a href="/companies/HDFCBANK">HDFC Bank</a><a href="/companies/TATASTEEL">Tata Steel</a><a href="/companies/HINDZINC">Hindustan Zinc</a><a href="/companies/BSOFT">Birlasoft</a></p>
       </div>
 
-      <figure class="reading" data-loop id="reading" aria-label="One-year weekly closes for major Indian market benchmarks">
-        <div class="reading__tabs" role="tablist" aria-label="Market benchmarks">
-          <button type="button" role="tab" aria-selected="true" data-s="NIFTY50">Nifty 50<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="BANKNIFTY">Bank Nifty<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="GIFTNIFTY">GIFT Nifty<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="SMALLCAP">Nifty Smallcap 100<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="MIDCAP">Nifty Midcap 100<span class="reading__bar"></span></button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-s="LARGECAP">Nifty 100 · Largecap<span class="reading__bar"></span></button>
-        </div>
-        <div class="reading__stage">
-        <div class="reading__body" role="tabpanel" aria-live="polite">
-          <p class="reading__type" id="r-type">NSE cash index · weekly closes</p>
-          <p class="reading__value" id="r-price"></p>
-          <p class="reading__meta"><span id="r-chg"></span><span class="reading__date" id="r-date"></span></p>
-        </div>
-        <div class="reading__chart" id="r-chart"></div>
-        </div>
-        <figcaption class="reading__foot">
-          <a href="https://www.nseindia.com/reports-indices-historical-index-data" id="r-link" target="_blank" rel="noopener">View index source</a>
-          <button class="btn btn--quiet" type="button" data-loop-toggle>Pause</button>
-        </figcaption>
+      <figure class="view" id="view" data-loop aria-label="Research views for three companies in different sectors">
+        <div class="view__tabs" role="tablist" aria-label="Example research views"></div>
+        <div class="view__body" role="tabpanel" aria-live="polite"></div>
+        <figcaption class="view__foot"><a href="/companies/HDFCBANK" id="view-link">Open the full research</a><button class="btn btn--quiet" type="button" data-loop-toggle>Pause</button></figcaption>
       </figure>
     </div>
+    <p class="container hero__stats" id="stats"></p>
   </section>
 
-  <section class="block">
+  <section class="explain" id="about">
     <div class="container">
-      <div class="block-head"><h2>Full research views</h2><span>By NSE sector</span></div>
-      <div id="sectors"></div>
-      <div class="block-head block-head--later"><h2>Sectors still to explore</h2><span>Full research view coming soon</span></div>
-      <ul class="sector-grid" id="sector-grid"></ul>
+      <header class="section-head section-head--center">
+        <h2>One page for every company, built for its sector</h2>
+        <p class="lead">Each research view reads a business by the numbers that matter for it, from sources you can check.</p>
+      </header>
+      <ul class="cards">
+        <li class="card-x" data-reveal style="--i:0"><div class="card-x__shot" id="demo-research"></div><h3>Read by its own numbers</h3><p>A bank by its deposits, margins and bad loans; a steelmaker by its spread and profit per tonne.</p></li>
+        <li class="card-x" data-reveal style="--i:1"><div class="card-x__shot" id="demo-sources"></div><h3>Official sources, dated</h3><p>Figures come from exchange filings, annual reports and NSE’s own prices. Every company lists its sources.</p></li>
+        <li class="card-x" data-reveal style="--i:2"><div class="card-x__shot" id="demo-news"></div><h3>News from filings</h3><p>Material announcements each company files with NSE, summarised in a few lines and linked to the original.</p></li>
+      </ul>
+      <p class="section-link"><a href="/companies/HDFCBANK">Open HDFC Bank’s full research</a></p>
     </div>
   </section>
 
-  <section class="about" id="about">
+  <section class="find dark" id="find">
+    <div class="find__grid" aria-hidden="true"></div>
     <div class="container">
-      <div class="about__head">
-        <h2>What is Artha</h2>
-        <p class="lead">Each company gets one page: statements, ratios, valuation, research, news and price chart, explained in plain English.</p>
-      </div>
-      <div class="pinned">
-        <ol class="points">
-          <li data-step="research"><h3>Research view</h3><p>Statements, ratios, peers, valuation scenarios and observations, read the way that kind of business should be read: a bank by its deposits, margins and bad loans; an IT company by its growth, margins and cash conversion.</p></li>
-          <li data-step="sources"><h3>Official sources</h3><p>Figures come from exchange filings, annual reports and NSE’s own end-of-day prices, and are cross-checked before they are shown. Every company lists its sources.</p></li>
-          <li data-step="news"><h3>News from filings</h3><p>Material announcements each company files with the exchange, summarised in a few lines and linked to the original.</p></li>
-          <li data-step="charts"><h3>Charts</h3><p>An interactive price chart with moving averages, Bollinger bands, RSI and MACD on the same chart.</p></li>
-        </ol>
-        <div class="stage" id="stage">
-          <figure class="demo" data-demo="research"><div class="demo__body" id="demo-research"></div><figcaption>HDFC Bank’s summary, from its research view</figcaption></figure>
-          <figure class="demo" data-demo="sources"><div class="demo__body" id="demo-sources"></div><figcaption>HDFC Bank’s sources, each with its date</figcaption></figure>
-          <figure class="demo" data-demo="news"><div class="demo__body" id="demo-news"></div><figcaption>HDFC Bank’s latest filings with NSE</figcaption></figure>
-          <figure class="demo" data-demo="charts"><div class="demo__body demo__chart" id="demo-chart"></div><figcaption>HDFC Bank, one year, 20 and 50-day averages, RSI 14</figcaption></figure>
+      <header class="section-head section-head--center">
+        <h2>Find a company by what it does</h2>
+        <p class="lead" id="find-lead">Search NSE companies by name, ticker, sector or business type.</p>
+      </header>
+      <div class="console-wrap">
+        <div class="console" id="console" data-loop>
+          <div class="console__bar"><svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75"/><path d="m13 13 4.5 4.5"/></svg><span class="console__q" id="demo-q" aria-live="off"></span><span class="console__caret" aria-hidden="true"></span><button class="btn btn--quiet" type="button" data-loop-toggle>Pause</button></div>
+          <ol class="console__results" id="demo-results" aria-label="Example search results"></ol>
         </div>
+        <ul class="floaters" id="types" aria-label="Search by business type"></ul>
       </div>
+    </div>
+  </section>
+
+  <section class="coverage" id="coverage">
+    <div class="container">
+      <header class="section-head">
+        <h2>Research coverage</h2>
+        <p class="lead">Full research views so far, by sector and business type. More are added every week.</p>
+      </header>
+      <dl class="figures" id="figures"></dl>
+      <div id="sectors"></div>
+      <h3 class="later-head">Sectors still to explore</h3>
+      <ul class="sector-grid" id="sector-grid"></ul>
+      <p class="section-link"><a class="btn btn--primary" href="/companies">Browse every company by sector</a></p>
     </div>
   </section>
 </main>
@@ -109,216 +105,174 @@
       <p class="site-foot__title">Artha</p>
       <ul><li><a href="#search">Companies</a></li><li><a href="#about">About</a></li><li><span>API: coming soon</span></li></ul>
     </div>
+    <div>
+      <p class="site-foot__title">Account</p>
+      <ul><li><a href="/account">Sign in</a></li><li><a href="/account/new">Create account</a></li></ul>
+    </div>
   </div>
 </footer>
 
 <script type="module">
-import { sma, rsi } from "./indicators.js";
-import { PriceChart } from "./chart.js";
-
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const cache = new Map();
-const prices = (s) => cache.get(s) ?? cache.set(s, fetch(`data/prices/${s}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(s);
-const inr = (x) => "₹" + x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const points = (x) => x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const yearMove = (bars) => { const last = bars.at(-1), ago = bars.find((b) => b[0] >= last[0] - 365 * 86400); return last[4] / ago[4] - 1; };
-const pct = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(d)}%`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const day = (t) => new Date(t * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const lastYear = (bars) => { const end = bars.at(-1)[0]; return bars.filter((b) => b[0] >= end - 365 * 86400); };
+const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const table = (md) => md.split("\n").filter((l) => /^\|/.test(l) && !/^\|[-\s|:]+\|$/.test(l)).map((l) => l.slice(1, -1).split("|").map((c) => c.trim()));
+const section = (doc, n) => doc?.sections.find((s) => s.name === n)?.markdown ?? "";
 
-// A line of closes as SVG, sized to its box. The plot group is what the draw reveals.
-function spark(el, bars, { area = false, pad = 4, top = pad } = {}) {
-  const W = el.clientWidth, H = el.clientHeight, c = bars.map((b) => b[4]);
-  const lo = Math.min(...c), hi = Math.max(...c), x = (i) => (i / (c.length - 1)) * W, y = (v) => top + (1 - (v - lo) / (hi - lo || 1)) * (H - top - pad);
-  const line = c.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-  const up = c.at(-1) >= c[0];
-  // The hero chart redraws on resize and keeps its end mark; row sparklines stretch with their cell instead.
-  const size = area ? `width="${W}" height="${H}"` : `width="100%" height="100%" preserveAspectRatio="none"`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" ${size} aria-hidden="true"><g class="plot ${up ? "is-up" : "is-down"}">
-    ${area ? `<path class="area" d="${line}L${W},${H}L0,${H}Z"/>` : ""}<path class="line" d="${line}"/>
-    ${area ? `<circle class="end" cx="${x(c.length - 1).toFixed(1)}" cy="${y(c.at(-1)).toFixed(1)}" r="4"/>` : ""}</g></svg>`;
-  return { lo, hi };
+// Counts a value's first number up from zero, keeping its own formatting and the words around it.
+function countUp(el, text, ms = 900) {
+  const m = String(text).match(/\d[\d,]*(\.\d+)?/);
+  if (reduce || !m) { el.textContent = text; return; }
+  const to = +m[0].replace(/,/g, ""), dec = m[1] ? m[1].length - 1 : 0, t0 = performance.now();
+  const fmt = (x) => x.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[0].includes(",") });
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms);
+    el.textContent = k < 1 ? text.slice(0, m.index) + fmt(to * (1 - (1 - k) ** 3)) + text.slice(m.index + m[0].length) : text;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
-// Sectors: every NSE sector gets a section. Researched ones list their research views by business type;
-// partly covered ones say so; the rest wait in the grid below.
+// Sections and cards rise in once as they scroll into view.
+const reveal = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); reveal.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+const watch = (root = document) => root.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => reveal.observe(el));
+
 const registry = await (await fetch("data/registry.json")).json();
 const SOON = "Full research view coming soon.", SAMPLE = "Sample view. Full research view coming soon.", FULL = "Full research views.";
 const LABEL = { PRIVATE_BANK: "Private banks", PSU_BANK: "Public sector banks", IT_SERVICES: "IT services", STEEL_INTEGRATED: "Integrated steel",
   ALUMINIUM: "Aluminium", COAL_ORE_MINING: "Iron ore and minerals", ZINC_SILVER_MINING: "Zinc and silver", COPPER_MINING: "Copper",
   DIVERSIFIED_RESOURCES: "Diversified resources", METAL_PRODUCTS: "Metal recycling and products", NBFC_HFC: "NBFCs and housing finance" };
-const SUB = await fetch("data/subtypes.json").then((r) => r.json()).catch(() => ({}));
+const SUB = await json("data/subtypes.json") ?? {};
 const label = (st) => LABEL[st] ?? SUB[st] ?? st.charAt(0) + st.slice(1).replace(/_/g, " ").toLowerCase();
+const short = (name) => name.replace(/\s*(Ltd\.?|Limited)$/i, "");
 const groupBy = (rows, k) => rows.reduce((m, r) => m.set(r[k], [...(m.get(r[k]) ?? []), r]), new Map());
-const status = (done, total) => (done === total ? FULL : SAMPLE);
-const statusClass = (done, total) => (done === total ? "status--full" : "status--sample");
+const subtype = (s) => s.replace(/_/g, " ").toLowerCase();
+const find = (t) => !t ? [] : registry
+  .filter((r) => [r[0], r[1], r[2], subtype(r[3]), label(r[3])].some((f) => f.toLowerCase().includes(t)))
+  .sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1]));
+const badge = (has) => `<span class="badge ${has ? "" : "core"}">${has ? "Full research" : "Core"}</span>`;
+
+// Search
+const q = document.getElementById("q"), results = document.getElementById("results");
+q.addEventListener("input", () => {
+  results.innerHTML = find(q.value.trim().toLowerCase()).slice(0, 12).map(([s, name, sector, st, has]) =>
+    `<li><a href="/companies/${encodeURIComponent(s)}"><b>${esc(name)}</b> ${badge(has)}
+     <span class="meta">${esc(s)}<br>${esc(sector)}, ${esc(subtype(st))}</span></a></li>`).join("");
+});
+const searchFor = (text) => {
+  q.value = text; q.dispatchEvent(new Event("input"));
+  document.getElementById("search").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  q.focus({ preventScroll: true });
+};
+
+// Coverage figures, sector panels and the sectors still to come
 const sectors = [...groupBy(registry, 2)].map(([name, rows]) => ({ name, rows, done: rows.filter((r) => r[4]).length }));
-let n = 0;
-document.getElementById("sectors").innerHTML = sectors.filter((x) => x.done).sort((a, b) => b.done - a.done).map(({ name, rows, done }) => {
+const full = registry.filter((r) => r[4]).length, types = new Set(registry.map((r) => r[3])).size;
+document.getElementById("stats").innerHTML = `<span><b class="measured" data-n="${registry.length}">${registry.length}</b> NSE companies</span><span><b class="measured" data-n="${types}">${types}</b> business types</span><span><b class="measured" data-n="${full}">${full}</b> full research views</span>`;
+document.getElementById("find-lead").textContent = `Search ${registry.length} NSE companies by name, ticker, sector or business type.`;
+document.getElementById("figures").innerHTML = [[full, "Full research views"], [sectors.filter((x) => x.done).length, "Sectors with research"], [registry.length, "NSE companies listed"], [sectors.length, "Sectors in the directory"]]
+  .map(([n, t], i) => `<div data-reveal style="--i:${i}"><dt>${t}</dt><dd class="measured" data-n="${n}">${n}</dd></div>`).join("");
+const status = (d, n) => `<span class="status ${d === n ? "status--full" : "status--sample"}">${d === n ? FULL : SAMPLE}</span>`;
+document.getElementById("sectors").innerHTML = sectors.filter((x) => x.done).sort((a, b) => b.done - a.done).map(({ name, rows, done }, i) => {
   const subs = [...groupBy(rows, 3)].map(([st, rs]) => ({ st, rs, d: rs.filter((r) => r[4]).length })).sort((a, b) => b.d - a.d || b.rs.length - a.rs.length);
-  const covered = subs.filter((x) => x.d), rest = subs.filter((x) => !x.d);
-  return `<details class="sector" open>
-    <summary class="sector__head"><span class="sector__title">${name}</span>
-      <span class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</span></summary>
-    ${covered.map(({ st, rs, d }) => `<details class="subsector" open>
-      <summary class="subsector__head"><span class="subsector__title">${label(st)}</span><span class="measured">${d} of ${rs.length}</span><span class="status ${statusClass(d, rs.length)}">${status(d, rs.length)}</span></summary>
-      <ol class="featured">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="/companies/${encodeURIComponent(s)}"><div class="featured__name"><h3>${nm.replace(/\s*(Ltd\.?|Limited)$/i, "")}</h3><span class="type">${label(st)}</span></div><span class="spark" data-s="${s}" style="--i:${n++ % 6}" aria-hidden="true"></span><span class="px" data-s="${s}"></span></a></li>`).join("")}</ol>
-    </details>`).join("")}
-    ${rest.length ? `<p class="sector__rest"><span>Also in ${name}:</span> ${rest.map(({ st, rs }) => `${label(st)} <span class="measured">(${rs.length})</span>`).join(", ")}. <span class="status status--soon">${SOON}</span></p>` : ""}
-  </details>`;
+  const rest = subs.filter((x) => !x.d);
+  return `<article class="sector" data-reveal style="--i:${i % 3}">
+    <header class="sector__head"><h3>${esc(name)}</h3><p class="sector__count"><span class="measured">${done}</span> of <span class="measured">${rows.length}</span> companies researched</p></header>
+    ${subs.filter((x) => x.d).map(({ st, rs, d }) => `<div class="subsector"><p class="subsector__head"><span class="subsector__title">${esc(label(st))}</span><span class="measured">${d} of ${rs.length}</span>${status(d, rs.length)}</p>
+      <ul class="companies">${rs.filter((r) => r[4]).map(([s, nm]) => `<li><a href="/companies/${encodeURIComponent(s)}">${esc(short(nm))}</a></li>`).join("")}</ul></div>`).join("")}
+    ${rest.length ? `<p class="sector__rest"><span>Also in ${esc(name)}:</span> ${rest.map(({ st, rs }) => `${esc(label(st))} <span class="measured">(${rs.length})</span>`).join(", ")}. <span class="status status--soon">${SOON}</span></p>` : ""}
+  </article>`;
 }).join("");
 document.getElementById("sector-grid").innerHTML = sectors.filter((x) => !x.done).sort((a, b) => b.rows.length - a.rows.length).map(({ name, rows }) => {
   const groups = [...groupBy(rows, 3)].sort((a, b) => b[1].length - a[1].length);
-  const top = groups.slice(0, 3).map(([st]) => label(st)).join(", ");
-  return `<li><details class="sector-card"><summary><b>${name}</b><span class="measured">${rows.length} ${rows.length === 1 ? "company" : "companies"}</span><span class="sector-grid__types">${top}</span><span class="status status--soon">${SOON}</span></summary>
-    <div class="sector-card__body"><button type="button" data-sector="${name}">Browse all companies</button>${groups.map(([st, rs]) => `<button type="button" data-subtype="${st}">${label(st)} <span class="measured">(${rs.length})</span></button>`).join("")}</div></details></li>`;
+  return `<li><details class="sector-card"><summary><b>${esc(name)}</b><span class="measured">${rows.length} ${rows.length === 1 ? "company" : "companies"}</span><span class="sector-grid__types">${groups.slice(0, 3).map(([st]) => esc(label(st))).join(", ")}</span><span class="status status--soon">${SOON}</span></summary>
+    <div class="sector-card__body"><button type="button" data-sector="${esc(name)}">Browse all companies</button>${groups.map(([st, rs]) => `<button type="button" data-subtype="${st}">${esc(label(st))} <span class="measured">(${rs.length})</span></button>`).join("")}</div></details></li>`;
 }).join("");
-
-// Featured rows show the latest official close and the one-year move.
-for (const el of document.querySelectorAll(".featured .px")) {
-  prices(el.dataset.s).then((bars) => {
-    const last = bars.at(-1), chg = yearMove(bars);
-    el.innerHTML = `₹${last[4].toLocaleString("en-IN", { minimumFractionDigits: 2 })}<small class="${chg >= 0 ? "up" : "down"}">${chg >= 0 ? "+" : ""}${(chg * 100).toFixed(1)}% in 1 year</small>`;
-  }).catch(() => {});
-}
-
-// Sparklines draw once as their row scrolls in.
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
-const sparkLoader = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (!entry.isIntersecting) return;
-  sparkLoader.unobserve(entry.target);
-  prices(entry.target.dataset.s).then(bars => { if (bars) { spark(entry.target, lastYear(bars)); io.observe(entry.target); } }).catch(() => {});
-}), { rootMargin: "200px" });
-for (const el of document.querySelectorAll(".spark")) sparkLoader.observe(el);
-
-// The ticker: latest close and the day's move for the largest names and the research views.
-const TICK = ["RELIANCE", "HDFCBANK", "TCS", "ICICIBANK", "INFY", "SBIN", "BHARTIARTL", "ITC", "LT", "BSOFT", "ZENSARTECH", "ECLERX", "TATASTEEL", "HINDZINC", "NMDC"];
-
-const subtype = (s) => s.replace(/_/g, " ").toLowerCase();
-const full = registry.filter((r) => r[4]).length;
-document.getElementById("stats").textContent =
-  `${registry.length} NSE companies, ${new Set(registry.map((r) => r[3])).size} business types, ${full} full research views, more every week`;
-
-const q = document.getElementById("q"), results = document.getElementById("results");
-q.addEventListener("input", () => {
-  const t = q.value.trim().toLowerCase();
-  const hits = !t ? [] : registry
-    .filter((r) => [r[0], r[1], r[2], subtype(r[3])].some((f) => f.toLowerCase().includes(t)))
-    .sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1])).slice(0, 12);
-  results.innerHTML = hits.map(([s, name, sector, st, has]) =>
-    `<li><a href="/companies/${encodeURIComponent(s)}"><b>${name}</b> <span class="badge ${has ? "" : "core"}">${has ? "Full research" : "Core"}</span>
-     <span class="meta">${s}<br>${sector} · ${subtype(st)}</span></a></li>`).join("");
-});
-
 document.getElementById("sector-grid").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-sector], button[data-subtype]");
-  if (!b) return;
-  q.value = b.dataset.sector ?? b.dataset.subtype.replace(/_/g, " ");
-  q.dispatchEvent(new Event("input"));
-  document.getElementById("search").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-  q.focus({ preventScroll: true });
+  if (b) searchFor(b.dataset.sector ?? b.dataset.subtype.replace(/_/g, " "));
 });
 
-const short = (s) => (registry.find((r) => r[0] === s)?.[1] ?? s).replace(/\s*(Ltd\.?|Limited)$/i, "");
-Promise.all(TICK.map((s) => prices(s).then((b) => [s, b]))).then((rows) => {
-  const items = rows.filter(([, b]) => b?.length > 1).map(([s, b]) => {
-    const chg = b.at(-1)[4] / b.at(-2)[4] - 1;
-    return `<li><span>${short(s)}</span><span class="measured">${inr(b.at(-1)[4])}</span><span class="measured ${chg >= 0 ? "up" : "down"}">${pct(chg, 2)}</span></li>`;
-  }).join("");
-  if (!items) return;
-  document.getElementById("ticker").innerHTML = `<ul>${items}</ul><ul aria-hidden="true">${items}</ul>`;
-});
-
-// The hero reading: weekly exchange closes for major cash indices and near-month GIFT Nifty futures.
-const indices = await fetch("data/indices.json").then((r) => r.json());
-const reading = document.getElementById("reading"), tabs = [...reading.querySelectorAll("[role=tab]")];
-let shown = 0, current = null;
-function countTo(el, to) {
-  const from = shown, t0 = performance.now();
-  shown = to;
-  if (reduce || !from) { el.textContent = points(to); return; }
-  const step = (t) => { const k = Math.min(1, (t - t0) / 700), e = 1 - (1 - k) ** 3; el.textContent = points(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}
-function select(i, focus = false) {
-  tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); t.tabIndex = i === j ? 0 : -1; });
-  if (focus) tabs[i].focus();
-  const s = tabs[i].dataset.s, bars = indices.series[s], gift = s === "GIFTNIFTY";
-  current = i;
-  document.getElementById("r-type").textContent = gift ? "NSE IX near-month futures · weekly closes" : "NSE cash index · weekly closes";
-  document.getElementById("r-link").href = gift ? "https://www.nseix.com/markets/reports" : "https://www.nseindia.com/reports-indices-historical-index-data";
-  document.getElementById("r-link").textContent = gift ? "View NSE IX reports" : "View NSE index history";
-  if (!bars?.length) { document.getElementById("r-price").textContent = "Data unavailable"; document.getElementById("r-chart").replaceChildren(); return; }
-  const yr = lastYear(bars), chg = yearMove(bars), chgEl = document.getElementById("r-chg");
-  countTo(document.getElementById("r-price"), bars.at(-1)[4]);
-  chgEl.textContent = `${pct(chg)} in 1 year`; chgEl.className = chg >= 0 ? "up" : "down";
-  document.getElementById("r-date").textContent = `Close on ${day(bars.at(-1)[0])}`;
-  const box = document.getElementById("r-chart");
-  box.classList.remove("is-in");
-  const top = document.querySelector(".reading__body").offsetHeight + 32;
-  const { lo, hi } = spark(box, yr, { area: true, pad: 24, top });
-  box.insertAdjacentHTML("beforeend", `<span class="axis measured" style="top:${top}px">${points(hi)}</span><span class="axis axis--lo measured">${points(lo)}</span>`);
-  void box.offsetWidth;
-  box.classList.add("is-in");
-}
-tabs.forEach((t, i) => {
-  t.addEventListener("click", () => select(i));
-  t.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) select((i + d + tabs.length) % tabs.length, true); });
-  t.querySelector(".reading__bar").addEventListener("animationend", () => { if (!reduce && current === i) select((i + 1) % tabs.length); });
-});
-new ResizeObserver(() => current !== null && select(current)).observe(document.getElementById("r-chart"));
-select(0);
+// Figures count up the first time they are seen.
+const counter = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { countUp(e.target, e.target.dataset.n, 1100); counter.unobserve(e.target); } }));
+document.querySelectorAll("[data-n]").forEach((el) => counter.observe(el));
 
 // Loops pause on hover and focus, off-screen, under reduced motion, and by their button.
 document.querySelectorAll("[data-loop]").forEach((el) => {
-  const btns = [...el.querySelectorAll(":scope > [data-loop-toggle], :scope > figcaption > [data-loop-toggle]")];
+  const btns = [...el.querySelectorAll("[data-loop-toggle]")];
   const s = { seen: false, hover: false, focus: false, held: reduce };
-  const sync = () => { el.classList.toggle("is-running", s.seen && !s.hover && !s.focus && !s.held); btns.forEach((b) => (b.textContent = s.held ? "Play" : "Pause")); };
+  const sync = () => { el.classList.toggle("is-running", s.seen && !s.hover && !s.focus && !s.held); el.classList.toggle("is-held", s.held); btns.forEach((b) => (b.textContent = s.held ? "Play" : "Pause")); };
   btns.forEach((b) => b.addEventListener("click", () => { s.held = !s.held; sync(); }));
   [["pointerenter", "hover", true], ["pointerleave", "hover", false], ["focusin", "focus", true], ["focusout", "focus", false]].forEach(([t, k, v]) => el.addEventListener(t, () => { s[k] = v; sync(); }));
   new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; sync(); }).observe(el);
 });
 
-// The bar tucks the ticker away while reading down, and brings it back on the way up.
+// The nav gains its edge once the page moves.
 const mast = document.getElementById("masthead");
-let lastY = scrollY, ticking = false;
-addEventListener("scroll", () => {
-  if (ticking) return; ticking = true;
-  requestAnimationFrame(() => { const y = scrollY; mast.classList.toggle("is-tucked", y > 120 && y > lastY); lastY = y; ticking = false; });
-}, { passive: true });
+addEventListener("scroll", () => mast.classList.toggle("is-scrolled", scrollY > 8), { passive: true });
 
-// What Artha is: the step in the middle of the screen picks what the stage shows.
-const steps = [...document.querySelectorAll("[data-step]")], demos = [...document.querySelectorAll("[data-demo]")];
-const wide = matchMedia("(min-width: 60rem)");
-let active = "research";
-// On wide screens the demos share one stage, so the ones not shown leave the reading order; on a phone they all stay.
-const show = (name = active) => {
-  active = name;
-  steps.forEach((s) => s.classList.toggle("is-on", s.dataset.step === name));
-  demos.forEach((d) => { const on = d.dataset.demo === name, off = wide.matches && !on; d.classList.toggle("is-on", on); d.toggleAttribute("inert", off); off ? d.setAttribute("aria-hidden", "true") : d.removeAttribute("aria-hidden"); });
+// Find: the console types example searches and shows what the real search returns.
+const typeList = [...groupBy(registry.filter((r) => r[4]), 3)].sort((a, b) => b[1].length - a[1].length).map(([st]) => st);
+const typesEl = document.getElementById("types");
+typesEl.innerHTML = typeList.map((st, i) => `<li style="--i:${i}"><button type="button" data-type="${st}">${esc(label(st))}</button></li>`).join("");
+typesEl.addEventListener("click", (e) => { const b = e.target.closest("button[data-type]"); if (b) searchFor(label(b.dataset.type)); });
+const con = document.getElementById("console"), demoQ = document.getElementById("demo-q"), demoR = document.getElementById("demo-results");
+const queries = typeList.slice(0, 6).map((st) => label(st).toLowerCase());
+const showResults = (text) => {
+  demoR.innerHTML = find(text).slice(0, 5).map(([s, name, sector, st, has], i) =>
+    `<li style="--i:${i}"><a href="/companies/${encodeURIComponent(s)}" tabindex="-1"><b>${esc(short(name))}</b><span class="meta">${esc(s)}, ${esc(label(st))}</span>${badge(has)}</a></li>`).join("");
 };
-wide.addEventListener("change", () => show());
-const sio = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(e.target.dataset.step)), { rootMargin: "-45% 0px -45% 0px" });
-steps.forEach((s) => sio.observe(s));
-show("research");
+let qi = 0, typed = 0, wait = 0;
+if (reduce) { demoQ.textContent = queries[0]; showResults(queries[0]); }
+setInterval(() => {
+  if (!con.classList.contains("is-running") || !queries.length) return;
+  const text = queries[qi];
+  if (wait > 0) { wait--; return; }
+  if (typed < text.length) { demoQ.textContent = text.slice(0, ++typed); if (typed === text.length) { showResults(text); wait = 34; } return; }
+  demoQ.textContent = ""; demoR.innerHTML = ""; typed = 0; qi = (qi + 1) % queries.length; wait = 4;
+}, 85);
 
-const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const table = (md) => md.split("\n").filter((l) => /^\|/.test(l) && !/^\|[-\s|]+\|$/.test(l)).map((l) => l.slice(1, -1).split("|").map((c) => c.trim()));
-const link = (c) => c.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, (_, t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`);
-const [research, news, hdfc] = await Promise.all([fetch("data/research/HDFCBANK.json").then((r) => r.json()), fetch("data/news/HDFCBANK.json").then((r) => r.json()), prices("HDFCBANK")]);
-const sec = (n) => research.sections.find((s) => s.name === n)?.markdown ?? "";
-const summary = table(sec("Summary")).slice(1, 8);
-document.getElementById("demo-research").innerHTML = `<table><thead><tr><th>Headline</th><th class="num">Value</th></tr></thead><tbody>${summary.map(([h, v]) => `<tr><td>${esc(h)}</td><td class="num measured">${esc(v)}</td></tr>`).join("")}</tbody></table>`;
-const sources = table(sec("Sources")).slice(1, 6);
-document.getElementById("demo-sources").innerHTML = `<table><thead><tr><th>Source</th><th class="num">Date</th><th></th></tr></thead><tbody>${sources.map(([, t, d, l]) => `<tr><td>${esc(t)}</td><td class="num measured">${esc(d)}</td><td>${link(l)}</td></tr>`).join("")}</tbody></table>`;
-document.getElementById("demo-news").innerHTML = `<ul class="news">${news.slice(0, 3).map((n) => `<li><p class="news-meta"><time class="measured" datetime="${n.date.slice(0, 10)}">${day(Date.parse(n.date.slice(0, 10)) / 1000)}</time> ${esc(n.category)}</p><p class="news__text">${esc(n.summary || n.text)}</p>${/^https:\/\/nsearchives\.nseindia\.com\//.test(n.pdf) ? `<a href="${esc(n.pdf)}" target="_blank" rel="noopener">Read on NSE</a>` : ""}</li>`).join("")}</ul>`;
-if (hdfc?.length > 1) {
-  const chart = new PriceChart(document.getElementById("demo-chart"), hdfc, { zoom: false });
-  const closes = hdfc.map((b) => b[4]), css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  chart.range(365);
-  chart.set({ overlays: [{ label: "SMA 20", color: css("--color-cool"), values: sma(closes, 20) }, { label: "SMA 50", color: css("--color-accent"), values: sma(closes, 50) }],
-    panes: [{ label: "RSI 14", lines: [{ color: css("--color-cool"), values: rsi(closes) }], levels: [70, 30], range: [0, 100] }] });
+// The hero card: one research view per sector, each with the sections and headline numbers its business is read by.
+const VIEWS = [["HDFCBANK", "Private bank"], ["TATASTEEL", "Integrated steel"], ["HINDZINC", "Zinc and silver"]];
+const GENERIC = new Set(["Summary", "Profile and quote", "Observations", "Peer screen", "Quarterly", "Annual", "Ratios", "Forecast", "Valuation", "Scenarios", "Reconciliation", "Research", "Prospects and risks", "Sources", "Fields", "Balance sheet", "Cash flow", "News", "Regulation and policy", "Policy and trade", "Subsidiaries"]);
+const docs = await Promise.all(VIEWS.map(([s]) => json(`data/research/${s}.json`)));
+const views = VIEWS.map(([s, type], i) => ({ s, type, name: short(registry.find((r) => r[0] === s)?.[1] ?? s),
+  sections: (docs[i]?.sections ?? []).map((x) => x.name).filter((n) => !GENERIC.has(n)).slice(0, 4),
+  rows: table(section(docs[i], "Summary")).slice(1).filter(([h, val]) => !/^latest quarter/i.test(h) && /[%₹$]|[a-z]{3}/i.test(val ?? "")).slice(0, 4) })).filter((v) => v.rows.length);
+const view = document.getElementById("view");
+const tabsEl = view.querySelector(".view__tabs"), body = view.querySelector(".view__body"), link = document.getElementById("view-link");
+tabsEl.innerHTML = views.map((v) => `<button type="button" role="tab" aria-selected="false" tabindex="-1">${esc(v.name)}<span class="view__bar"></span></button>`).join("");
+const tabs = [...tabsEl.children];
+let current = -1;
+function select(i, focus = false) {
+  if (i === current) return;
+  current = i;
+  const v = views[i];
+  tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); t.tabIndex = i === j ? 0 : -1; });
+  if (focus) tabs[i].focus();
+  body.innerHTML = `<div class="view__panel">
+    <p class="view__type">${esc(v.type)}, research view</p>
+    <ul class="view__sections" aria-label="Sections built for this business">${v.sections.map((n, k) => `<li style="--i:${k}">${esc(n)}</li>`).join("")}</ul>
+    <dl class="view__rows">${v.rows.map(([h, , why], k) => `<div style="--i:${k}"><dt>${esc(h)}</dt><dd><span class="view__value measured"></span><small>${esc(why ?? "")}</small></dd></div>`).join("")}</dl></div>`;
+  body.querySelectorAll(".view__value").forEach((el, k) => countUp(el, v.rows[k][1], 1000));
+  link.href = `/companies/${encodeURIComponent(v.s)}`;
+  link.textContent = `Open ${v.name}’s full research`;
 }
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => select(i));
+  t.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) select((i + d + tabs.length) % tabs.length, true); });
+  t.querySelector(".view__bar").addEventListener("animationend", () => { if (view.classList.contains("is-running") && current === i) select((i + 1) % tabs.length); });
+});
+if (views.length) select(0); else view.hidden = true;
+
+// The three cards: HDFC Bank's summary, its sources and its latest filings.
+const linked = (c) => c.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+const news = await json("data/news/HDFCBANK.json"), hdfc = docs[0];
+document.getElementById("demo-research").innerHTML = `<p class="shot__title">HDFC Bank, summary, amounts in ₹ crore unless noted</p><table><tbody>${table(section(hdfc, "Summary")).slice(2, 7).map(([h, v], k) => `<tr style="--i:${k}"><td>${esc(h)}</td><td class="num measured">${esc(v)}</td></tr>`).join("")}</tbody></table>`;
+document.getElementById("demo-sources").innerHTML = `<p class="shot__title">HDFC Bank, sources</p><table><tbody>${table(section(hdfc, "Sources")).slice(1, 6).map(([, t, d], k) => `<tr style="--i:${k}"><td>${linked(esc(t))}</td><td class="num measured">${esc(d)}</td></tr>`).join("")}</tbody></table>`;
+document.getElementById("demo-news").innerHTML = `<p class="shot__title">HDFC Bank, latest filing</p><ul class="news">${(news ?? []).slice(0, 1).map((n, k) => `<li style="--i:${k}"><p class="news-meta"><time class="measured" datetime="${esc(n.date.slice(0, 10))}">${day(Date.parse(n.date.slice(0, 10)) / 1000)}</time> ${esc(n.category)}</p><p class="news__text">${esc(n.summary || n.text)}</p>${/^https:\/\/nsearchives\.nseindia\.com\//.test(n.pdf) ? `<a href="${esc(n.pdf)}" target="_blank" rel="noopener">Read on NSE</a>` : ""}</li>`).join("")}</ul>`;
+watch();
 </script>
 </body>
 </html>
