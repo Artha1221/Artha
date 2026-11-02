@@ -120,6 +120,9 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertIn('Secure; HttpOnly; SameSite=Strict', response_headers['Set-Cookie'])
                 self.assertIn('Sign-in method</dt><dd>Google', self.page('/account', session(response_headers)))
+                # Google's script sets g_state, a JSON cookie that made SimpleCookie drop the session after it
+                browser = '__Host-artha-csrf=token; g_state={"i_l":0,"i_ll":1793615028}; ' + session(response_headers)
+                self.assertIn('Sign-in method</dt><dd>Google', self.page('/account', browser))
 
     def post(self, route, data, cookie=''):
         headers = {'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': '__Host-artha-csrf=token; ' + cookie, 'X-CSRF-Token': 'token', 'X-Real-IP': '203.0.113.9'}

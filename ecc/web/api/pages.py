@@ -1,9 +1,8 @@
-from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from site_pages import SITE, company_url, directory, not_found, render_company, render_home, sitemap
-from site_services import account_page, contact_page, privacy_page, session_user
+from site_services import account_page, contact_page, privacy_page, read_cookie, session_user
 
 
 class handler(BaseHTTPRequestHandler):
@@ -29,8 +28,8 @@ class handler(BaseHTTPRequestHandler):
         routes = {'/': render_home, '/companies': directory, '/privacy': privacy_page,
                   '/contact': contact_page, '/sitemap.xml': sitemap}
         if path in ('/account', '/account/new', '/account/reset', '/account/verify'):
-            cookie = SimpleCookie(self.headers.get('Cookie', '')).get('__Host-artha-session')
-            routes[path] = lambda: account_page(path[len('/account/'):], session_user(cookie and cookie.value),
+            token = read_cookie(self.headers.get('Cookie'), '__Host-artha-session')
+            routes[path] = lambda: account_page(path[len('/account/'):], session_user(token),
                                                 parse_qs(url.query).get('token', [''])[0])
         html = routes[path]() if path in routes else render_company(path[len('/companies/'):]) if path.startswith('/companies/') else None
         status = 200 if html is not None else 404

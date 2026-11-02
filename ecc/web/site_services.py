@@ -86,6 +86,15 @@ def allowed(key, limit, window):
     return count <= limit
 
 
+def read_cookie(header, name):
+    # Not SimpleCookie: it stops at the first value it cannot parse (Google's g_state cookie is JSON) and drops the rest.
+    for part in (header or '').split(';'):
+        key, _, value = part.strip().partition('=')
+        if key == name:
+            return value
+    return ''
+
+
 def get_user(uid):
     raw = redis(['GET', 'user:' + uid])[0]
     return json.loads(raw) if raw else None

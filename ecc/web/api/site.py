@@ -2,7 +2,6 @@ import json
 import os
 import secrets
 from datetime import datetime, timezone
-from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
@@ -15,14 +14,8 @@ LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
 
 
 class handler(BaseHTTPRequestHandler):
-    def cookies(self):
-        result = SimpleCookie()
-        result.load(self.headers.get('Cookie', ''))
-        return result
-
     def cookie(self, name):
-        item = self.cookies().get(name)
-        return item.value if item else ''
+        return accounts.read_cookie(self.headers.get('Cookie'), name)
 
     def ip(self):
         return self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '').split(',')[0].strip() or self.client_address[0]
