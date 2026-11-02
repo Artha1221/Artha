@@ -42,6 +42,10 @@
       "dest": "/api/pages"
     },
     {
+      "src": "/(?:.*\\.py|requirements\\.txt|package\\.json|\\.gitignore|\\.vercelignore)",
+      "dest": "/api/pages"
+    },
+    {
       "src": "/favicon\\.ico",
       "dest": "/favicon.svg"
     },
