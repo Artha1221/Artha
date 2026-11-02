@@ -1,29 +1,62 @@
 const config = await fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null);
 const post = async (route, data) => {
   const r = await fetch(`/api/site/${route}`, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf}, body: JSON.stringify(data)});
-  const result = await r.json();
+  const result = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(result.error || 'Please try again later.');
   return result;
 };
-if (config?.user) document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
+if (config?.signedIn) document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
 const account = document.getElementById('account-status');
-if (account && config) {
-  if (config.user) {
-    account.textContent = `Signed in as ${config.user.name || config.user.email}.`;
-    const logout = document.getElementById('logout'); logout.hidden = false;
-    logout.onclick = async () => { try { await post('logout', {}); location.reload(); } catch (e) { account.textContent = e.message; } };
-  } else if (config.googleClientId) {
-    const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client';
-    script.onload = () => {
-      google.accounts.id.initialize({client_id: config.googleClientId, nonce: config.csrf, callback: async response => {
-        try { await post('login', {credential: response.credential}); location.reload(); } catch (e) { account.textContent = e.message; }
-      }});
-      google.accounts.id.renderButton(document.getElementById('google-signin'), {theme: 'outline', size: 'large', text: 'continue_with'});
-    };
-    script.onerror = () => { account.textContent = 'Google sign-in could not load. Please try again.'; };
-    document.head.appendChild(script);
-  }
+const googleSlot = document.getElementById('google-signin');
+if (googleSlot && config?.googleClientId) {
+  const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client';
+  script.onload = () => {
+    google.accounts.id.initialize({client_id: config.googleClientId, nonce: config.csrf, callback: async response => {
+      try { await post('login', {credential: response.credential}); location.assign('/account'); } catch (e) { account.textContent = e.message; }
+    }});
+    google.accounts.id.renderButton(googleSlot, {theme: 'filled_black', size: 'large', text: 'continue_with', width: googleSlot.clientWidth});
+  };
+  script.onerror = () => { account.textContent = 'Google sign-in could not load. Use your email and password instead.'; };
+  document.head.appendChild(script);
 }
+document.getElementById('logout')?.addEventListener('click', async () => {
+  try { await post('logout', {}); location.assign('/account'); } catch (e) { document.querySelector('.account__head p').textContent = e.message; }
+});
+document.querySelectorAll('[data-reveal-password]').forEach(b => b.addEventListener('click', () => {
+  const input = document.getElementById(b.getAttribute('aria-controls')), show = input.type === 'password';
+  input.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show); b.textContent = show ? 'Hide' : 'Show';
+}));
+function check(input) {
+  const label = input.labels[0].textContent, v = input.validity;
+  const message = v.valueMissing ? `${label} is required.` : v.typeMismatch ? 'Write the email as name@example.com.' : v.tooShort ? `Use at least ${input.minLength} characters.` : '';
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+  document.getElementById(input.getAttribute('aria-describedby')).textContent = message;
+  return !message;
+}
+document.querySelectorAll('form[data-route]').forEach(form => {
+  const inputs = [...form.querySelectorAll('input:not([type=hidden])')];
+  inputs.forEach(input => {
+    input.addEventListener('blur', () => { if (input.value) check(input); });
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') check(input); });
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const status = form.querySelector('.form-status') || account, button = form.querySelector('[type=submit]');
+    const bad = inputs.filter(input => !check(input));
+    if (bad.length) { bad[0].focus(); return; }
+    status.classList.remove('is-error');
+    if (!config) { status.textContent = 'Connection unavailable. Please refresh and try again.'; status.classList.add('is-error'); return; }
+    button.disabled = true; status.textContent = '';
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      if ('everywhere' in form.dataset) data.everywhere = '1';
+      await post(form.dataset.route, data);
+      if (!form.dataset.done) return location.assign('/account');
+      status.textContent = form.dataset.done; form.reset();
+    } catch (error) { status.textContent = error.message; status.classList.add('is-error'); }
+    finally { button.disabled = false; }
+  });
+});
 const form = document.getElementById('contact-form');
 if (form) form.addEventListener('submit', async e => {
   e.preventDefault(); const status = document.getElementById('contact-status'), button = form.querySelector('button');
@@ -59,8 +92,8 @@ function choose(value) {
 function consent() {
   document.getElementById('cookie-choice')?.remove();
   const box = document.createElement('section'); box.id = 'cookie-choice'; box.className = 'cookie-choice'; box.setAttribute('aria-label', 'Analytics preferences');
-  box.innerHTML = '<p>Allow optional analytics to help us understand how Artha is used? <a href="/privacy">Privacy policy</a></p><button data-value="granted">Allow analytics</button> <button data-value="denied">Decline</button>';
-  if (!config?.analyticsId) box.innerHTML = '<p>Optional analytics is not currently enabled.</p><button>Close</button>';
+  box.innerHTML = '<p>Allow optional analytics to help us understand how Artha is used? <a href="/privacy">Privacy policy</a></p><button class="btn" data-value="granted">Allow analytics</button><button class="btn" data-value="denied">Decline</button>';
+  if (!config?.analyticsId) box.innerHTML = '<p>Optional analytics is not currently enabled.</p><button class="btn">Close</button>';
   box.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.value) { if (config?.analyticsId) window[`ga-disable-${config.analyticsId}`] = b.dataset.value !== 'granted'; choose(b.dataset.value); } box.remove(); });
   document.body.appendChild(box);
 }

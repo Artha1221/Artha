@@ -1,17 +1,17 @@
 import json
 import os
-import re
 import secrets
-import smtplib
-import ssl
-import time
-from email.message import EmailMessage
+from datetime import datetime, timezone
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
 from site_pages import SITE
-from site_services import auth_ready, contact_ready, seal, unseal
+import site_services as accounts
+from site_services import EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
+
+SESSION = '__Host-artha-session'
+LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
 
 
 class handler(BaseHTTPRequestHandler):
@@ -23,6 +23,9 @@ class handler(BaseHTTPRequestHandler):
     def cookie(self, name):
         item = self.cookies().get(name)
         return item.value if item else ''
+
+    def ip(self):
+        return self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '').split(',')[0].strip() or self.client_address[0]
 
     def reply(self, status, data, cookies=()):
         body = json.dumps(data).encode()
@@ -36,14 +39,16 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def signed_in(self, uid):
+        return self.reply(200, {'ok': True}, [(SESSION, accounts.start_session(uid), SESSION_AGE)])
+
     def do_GET(self):
         if urlsplit(self.path).path.rstrip('/') != '/api/site/config':
             return self.reply(404, {'error': 'Not found'})
         csrf = secrets.token_urlsafe(32)
-        user = unseal(self.cookie('__Host-artha-session'))
+        user = accounts.session_user(self.cookie(SESSION))
         self.reply(200, {'csrf': csrf, 'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
-                         'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''),
-                         'user': {k: user.get(k, '') for k in ('name', 'email')} if user else None},
+                         'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''), 'signedIn': bool(user)},
                    [('__Host-artha-csrf', csrf, 3600)])
 
     def do_POST(self):
@@ -57,53 +62,147 @@ class handler(BaseHTTPRequestHandler):
             if not 0 < size <= 16000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 return self.reply(400, {'error': 'Invalid request.'})
             data = json.loads(self.rfile.read(size))
-            if not isinstance(data, dict):
+            if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
                 raise ValueError()
         except (ValueError, UnicodeDecodeError):
             return self.reply(400, {'error': 'Invalid request.'})
-        route = urlsplit(self.path).path.rstrip('/')
-        if route == '/api/site/logout':
-            return self.reply(200, {'ok': True}, [('__Host-artha-session', '', 0)])
-        if route == '/api/site/login':
-            if not auth_ready():
-                return self.reply(503, {'error': 'Sign-in is not configured yet.'})
-            from google.auth.transport.requests import Request
-            from google.oauth2 import id_token
+        route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
+        if route == 'contact':
+            return self.contact(data)
+        if not accounts_ready():
+            return self.reply(503, {'error': 'Accounts are not available yet.'})
+        try:
+            return self.account(route, data, csrf)
+        except Exception:
+            return self.reply(503, {'error': 'Accounts are temporarily unavailable. Please try again shortly.'})
+
+    def account(self, route, data, csrf):
+        token = self.cookie(SESSION)
+        email = data.get('email', '').strip().lower()
+        password = data.get('password', '')
+        if route == 'signin':
+            if not (accounts.allowed('in:ip:' + self.ip(), 30, 900) and accounts.allowed('in:' + email, 10, 900)):
+                return self.reply(429, {'error': LIMITED})
+            user = accounts.get_user('e:' + email) if EMAIL.fullmatch(email) else None
+            if not accounts.check_password(password, (user or {}).get('password')):
+                return self.reply(401, {'error': 'That email and password do not match. Try again or reset your password.'})
+            return self.signed_in('e:' + email)
+        if route == 'register':
+            name = data.get('name', '').strip()
+            if not (1 <= len(name) <= 100 and len(email) <= 254 and EMAIL.fullmatch(email)):
+                return self.reply(400, {'error': 'Please enter your name and a valid email address.'})
+            if not accounts.valid_password(password):
+                return self.reply(400, {'error': 'Your password needs 10 to 128 characters.'})
+            if not accounts.allowed('reg:ip:' + self.ip(), 10, 3600):
+                return self.reply(429, {'error': LIMITED})
+            user = {'name': name, 'email': email, 'created': datetime.now(timezone.utc).date().isoformat(), 'verified': False, 'password': accounts.hash_password(password)}
+            if not accounts.redis(['SET', 'user:e:' + email, json.dumps(user), 'NX'])[0]:
+                return self.reply(409, {'error': 'An account already uses this email. Sign in, or reset your password.'})
             try:
-                claims = id_token.verify_oauth2_token(data.get('credential', ''), Request(), os.environ['GOOGLE_CLIENT_ID'])
-                if claims.get('nonce') != csrf or not claims.get('sub'):
-                    raise ValueError()
-            except (ValueError, TypeError):
-                return self.reply(401, {'error': 'Google sign-in could not be verified. Please try again.'})
+                accounts.send_verification('e:' + email, user)
             except Exception:
-                return self.reply(503, {'error': 'Google verification is temporarily unavailable.'})
-            session = seal({'sub': claims['sub'], 'name': claims.get('name', ''), 'email': claims.get('email', ''), 'exp': time.time() + 604800})
-            return self.reply(200, {'ok': True}, [('__Host-artha-session', session, 604800)])
-        if route == '/api/site/contact':
+                pass  # the account exists either way; the account page offers to resend
+            return self.signed_in('e:' + email)
+        if route == 'login':
+            return self.google(data, csrf)
+        if route == 'forgot':
             if not contact_ready():
-                return self.reply(503, {'error': 'Message delivery is not configured yet.'})
-            fields = {k: data.get(k, '') for k in ('name', 'email', 'message', 'website')}
-            if not all(isinstance(v, str) for v in fields.values()):
-                return self.reply(400, {'error': 'Invalid message.'})
-            if fields['website']:
-                return self.reply(400, {'error': 'Invalid message.'})
-            if not (1 <= len(fields['name'].strip()) <= 100 and 10 <= len(fields['message'].strip()) <= 5000
-                    and len(fields['email']) <= 254 and re.fullmatch(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+', fields['email'])):
-                return self.reply(400, {'error': 'Please enter a valid name, email and message (10–5000 characters).'})
-            # shortcut: browser cooldown is not a global rate limit; add a shared limiter before high-volume use.
-            if self.cookie('__Host-artha-contact-cooldown'):
-                return self.reply(429, {'error': 'Please wait one minute before sending another message.'})
-            message = EmailMessage()
-            message['From'] = os.environ['CONTACT_FROM']
-            message['To'] = os.environ['CONTACT_TO']
-            message['Reply-To'] = fields['email']
-            message['Subject'] = 'Artha website contact'
-            message.set_content(f"Name: {fields['name']}\nEmail: {fields['email']}\n\n{fields['message']}")
+                return self.reply(503, {'error': 'Password reset by email is not available yet.'})
+            if not accounts.allowed('reset:ip:' + self.ip(), 10, 3600):
+                return self.reply(429, {'error': LIMITED})
+            # Same answer whether or not the account exists, so the form cannot be used to find members.
+            if EMAIL.fullmatch(email) and accounts.allowed('reset:' + email, 3, 3600) and accounts.get_user('e:' + email):
+                link = secrets.token_urlsafe(32)
+                accounts.redis(['SET', 'reset:' + accounts.digest(link), 'e:' + email, 'EX', 1800])
+                try:
+                    send_mail(email, 'Reset your Artha password', f'Someone asked to reset the password for your Artha account.\n\nChoose a new password within 30 minutes:\n{SITE}/account/reset?token={link}\n\nIf this was not you, ignore this email; your password has not changed.')
+                except Exception:
+                    return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
+            return self.reply(200, {'ok': True})
+        if route == 'reset':
+            if not accounts.valid_password(password):
+                return self.reply(400, {'error': 'Your password needs 10 to 128 characters.'})
+            uid = accounts.redis(['GETDEL', 'reset:' + accounts.digest(data.get('token', ''))])[0]
+            user = uid and accounts.get_user(uid)
+            if not user:
+                return self.reply(400, {'error': 'This reset link has expired or was already used. Request a new one.'})
+            accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'verified': True, 'password': accounts.hash_password(password)}), 'XX'])
+            accounts.end_sessions(uid)
+            return self.signed_in(uid)
+        session = accounts.session_user(token)
+        if route == 'logout':
+            if session:
+                accounts.end_sessions(session[0]) if data.get('everywhere') else accounts.end_session(session[0], token)
+            return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
+        if not session:
+            return self.reply(401, {'error': 'Your session has ended. Please sign in again.'})
+        uid, user = session
+        if not accounts.allowed('acct:' + uid, 10, 900):
+            return self.reply(429, {'error': LIMITED})
+        if route == 'verify':
+            if user.get('verified'):
+                return self.reply(200, {'ok': True})
+            if not contact_ready():
+                return self.reply(503, {'error': 'Email confirmation is not available yet.'})
+            if not accounts.allowed('verify:' + uid, 3, 3600):
+                return self.reply(429, {'error': 'Too many emails sent. Please wait an hour and try again.'})
             try:
-                with smtplib.SMTP_SSL(os.environ['SMTP_HOST'], int(os.environ.get('SMTP_PORT', '465')), context=ssl.create_default_context(), timeout=15) as smtp:
-                    smtp.login(os.environ['SMTP_USER'], os.environ['SMTP_PASSWORD'])
-                    smtp.send_message(message)
+                accounts.send_verification(uid, user)
             except Exception:
-                return self.reply(503, {'error': 'Your message was not sent. Please try again later.'})
-            return self.reply(200, {'ok': True}, [('__Host-artha-contact-cooldown', '1', 60)])
+                return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
+            return self.reply(200, {'ok': True})
+        if route == 'password':
+            if not accounts.check_password(data.get('current', ''), user.get('password')):
+                return self.reply(401, {'error': 'Your current password is not correct.'})
+            if not accounts.valid_password(data.get('new')):
+                return self.reply(400, {'error': 'Your new password needs 10 to 128 characters.'})
+            accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'password': accounts.hash_password(data['new'])}), 'XX'])
+            accounts.end_sessions(uid, keep=token)
+            return self.reply(200, {'ok': True})
+        if route == 'delete':
+            if data.get('confirm', '').strip().lower() != user.get('email', '').lower():
+                return self.reply(400, {'error': 'Type the email address on this account to confirm.'})
+            if 'password' in user and not accounts.check_password(password, user['password']):
+                return self.reply(401, {'error': 'Your password is not correct.'})
+            accounts.end_sessions(uid)
+            accounts.redis(['DEL', 'user:' + uid, 'sessions:' + uid])
+            return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
         return self.reply(404, {'error': 'Not found'})
+
+    def google(self, data, csrf):
+        if not auth_ready():
+            return self.reply(503, {'error': 'Google sign-in is not configured yet.'})
+        from google.auth.transport.requests import Request
+        from google.oauth2 import id_token
+        try:
+            claims = id_token.verify_oauth2_token(data.get('credential', ''), Request(), os.environ['GOOGLE_CLIENT_ID'])
+            if claims.get('nonce') != csrf or not claims.get('sub'):
+                raise ValueError()
+        except (ValueError, TypeError):
+            return self.reply(401, {'error': 'Google sign-in could not be verified. Please try again.'})
+        except Exception:
+            return self.reply(503, {'error': 'Google verification is temporarily unavailable.'})
+        uid = 'g:' + claims['sub']
+        user = accounts.get_user(uid) or {'created': datetime.now(timezone.utc).date().isoformat()}
+        accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'name': claims.get('name', ''), 'email': claims.get('email', ''), 'verified': claims.get('email_verified') is True})])
+        return self.signed_in(uid)
+
+    def contact(self, data):
+        if not contact_ready():
+            return self.reply(503, {'error': 'Message delivery is not configured yet.'})
+        fields = {k: data.get(k, '') for k in ('name', 'email', 'message', 'website')}
+        if not all(isinstance(v, str) for v in fields.values()):
+            return self.reply(400, {'error': 'Invalid message.'})
+        if fields['website']:
+            return self.reply(400, {'error': 'Invalid message.'})
+        if not (1 <= len(fields['name'].strip()) <= 100 and 10 <= len(fields['message'].strip()) <= 5000
+                and len(fields['email']) <= 254 and EMAIL.fullmatch(fields['email'])):
+            return self.reply(400, {'error': 'Please enter a valid name, email and message (10–5000 characters).'})
+        # shortcut: browser cooldown is not a global rate limit; add a shared limiter before high-volume use.
+        if self.cookie('__Host-artha-contact-cooldown'):
+            return self.reply(429, {'error': 'Please wait one minute before sending another message.'})
+        try:
+            send_mail(os.environ['CONTACT_TO'], 'Artha website contact', f"Name: {fields['name']}\nEmail: {fields['email']}\n\n{fields['message']}", fields['email'])
+        except Exception:
+            return self.reply(503, {'error': 'Your message was not sent. Please try again later.'})
+        return self.reply(200, {'ok': True}, [('__Host-artha-contact-cooldown', '1', 60)])

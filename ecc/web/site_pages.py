@@ -37,7 +37,7 @@ def metadata(title, description, path, noindex=False):
 <meta property="og:url" content="{escape(url, quote=True)}">
 <meta property="og:image" content="{SITE}/social-card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Artha â€” Indian company research, fundamentals and charts">
+<meta property="og:image:alt" content="Artha — Indian company research, fundamentals and charts">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/social-card.png">'''
     if noindex:
@@ -53,7 +53,7 @@ def enhance(html, title, description, path, noindex=False):
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
     html = html.replace('</head>', '<link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>')
-    html = html.replace('<div class="links">', '<div class="links"><a href="/account" data-account-link>Sign up / Log in</a>', 1)
+    html = html.replace('<div class="links">', '<div class="links"><a href="/account" data-account-link>Sign in</a>', 1)
     footer = '<div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div>'
     return html.replace('</body>', footer + '</body>')
 
@@ -91,19 +91,19 @@ def render_company(symbol):
     html = (ROOT / "company.html").read_text(encoding="utf-8")
     html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
     html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
-    html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} Â· {escape(sector)} Â· {escape(subtype.replace("_", " ").lower())}</div>')
+    html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} · {escape(sector)} · {escape(subtype.replace("_", " ").lower())}</div>')
     prices_path = ROOT / 'data/prices' / (symbol + '.json')
     bars = json.loads(prices_path.read_text(encoding='utf-8')) if prices_path.exists() else []
     if bars:
         last = bars[-1]
         day = datetime.fromtimestamp(last[0], timezone.utc).date().isoformat()
-        html = html.replace('<div class="price" id="price"></div>', f'<div class="price" id="price"><b>â‚¹{last[4]:,.2f}</b><div class="sub">Exported close on {day}</div></div>')
+        html = html.replace('<div class="price" id="price"></div>', f'<div class="price" id="price"><b>₹{last[4]:,.2f}</b><div class="sub">Exported close on {day}</div></div>')
     html = html.replace('<div class="head">', breadcrumbs([("Home", "/"), ("Companies", "/companies"), (name, path)]) + '<div class="head">', 1)
     research = ROOT / "data/research" / (symbol + ".json")
     sections = json.loads(research.read_text(encoding="utf-8")).get("sections", []) if research.exists() else []
     content = ''.join(f'<section data-research-name="{escape(s["name"], quote=True)}" data-server-rendered="true"><h2>{escape(s.get("title") or s["name"])}</h2>{research_html(s)}</section>' for s in sections)
     if not content:
-        content = f'<h2>About this listing</h2><p>{escape(name)} is listed in Arthaâ€™s {escape(sector)} directory. Full research is being prepared. Price charts and exchange announcements are available where exported.</p>'
+        content = f'<h2>About this listing</h2><p>{escape(name)} is listed in Artha’s {escape(sector)} directory. Full research is being prepared. Price charts and exchange announcements are available where exported.</p>'
     html = html.replace('<div class="section" id="section"></div>', f'<div class="section" id="section">{content}</div>')
     peers = [r for r in registry() if r[3] == subtype and r[0] != symbol][:8]
     links = '<aside class="related"><h2>Explore related companies</h2><ul>' + ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in peers) + '</ul></aside>' if peers else ''
@@ -125,7 +125,7 @@ def directory():
     body = breadcrumbs([("Home", "/"), ("Companies", "/companies")]) + '<h1>Indian companies by sector</h1><p>Explore NSE-listed companies and their research coverage.</p>'
     for sector in sorted({r[2] for r in rows}):
         body += f'<section><h2>{escape(sector)}</h2><ul class="company-directory">'
-        body += ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" â€” Full research" if r[4] else ""}</li>' for r in rows if r[2] == sector)
+        body += ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" — Full research" if r[4] else ""}</li>' for r in rows if r[2] == sector)
         body += '</ul></section>'
     return simple("NSE Company Directory by Sector | Artha", "Browse Indian companies by sector and find financial research, price charts and exchange announcements on Artha.", "/companies", body)
 

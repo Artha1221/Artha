@@ -14,7 +14,52 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
 from api.pages import handler as Pages
 from api.site import handler as Services
 from site_pages import SITE, registry, render_company, render_home, sitemap
-from site_services import seal, unseal
+import site_services
+
+
+STORE = {'KV_REST_API_URL': 'https://store.test', 'KV_REST_API_TOKEN': 'test'}
+
+
+def session(headers):
+    cookie = headers.get('Set-Cookie', '')
+    return cookie.split(';')[0] if cookie.startswith('__Host-artha-session=') else ''
+
+
+class FakeRedis:
+    """In-memory stand-in for the Upstash pipeline; expiry is not simulated."""
+    def __init__(self):
+        self.data = {}
+
+    def __call__(self, *commands):
+        return [self.run(*c) for c in commands]
+
+    def run(self, op, key, *args):
+        d = self.data
+        if op == 'GET':
+            return d.get(key)
+        if op == 'GETDEL':
+            return d.pop(key, None)
+        if op == 'SET':
+            if ('NX' in args and key in d) or ('XX' in args and key not in d):
+                return None
+            d[key] = args[0]
+            return 'OK'
+        if op == 'DEL':
+            return sum(d.pop(k, None) is not None for k in (key, *args))
+        if op == 'INCR':
+            d[key] = int(d.get(key, 0)) + 1
+            return d[key]
+        if op == 'EXPIRE':
+            return 1
+        if op == 'SADD':
+            d.setdefault(key, set()).update(args)
+            return 1
+        if op == 'SREM':
+            d.get(key, set()).difference_update(args)
+            return 1
+        if op == 'SMEMBERS':
+            return list(d.get(key, ()))
+        raise AssertionError(op)
 
 
 class SiteTests(unittest.TestCase):
@@ -27,6 +72,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('BreadcrumbList', html)
         self.assertIn('Organization', render_home())
         self.assertIsNone(render_company('../registry'))
+        self.assertNotIn('\u00e2\u20ac', html + render_home())  # UTF-8 read as cp1252 shows up as â€
 
     def test_sitemap_matches_registry(self):
         tree = ET.fromstring(sitemap())
@@ -34,14 +80,6 @@ class SiteTests(unittest.TestCase):
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/companies/J%26KBANK', urls)
         self.assertNotIn(SITE + '/account', urls)
-
-    def test_signed_session_expiry_and_tampering(self):
-        with patch.dict(os.environ, {'SESSION_SECRET': 's' * 32}):
-            token = seal({'sub': 'google-subject', 'exp': time.time() + 60})
-            self.assertEqual(unseal(token)['sub'], 'google-subject')
-            self.assertIsNone(unseal(token + 'x'))
-            self.assertIsNone(unseal(seal({'exp': 0})))
-            self.assertIsNone(unseal('invalid'))
 
     def call(self, handler, method, path, body=None, headers=None):
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
@@ -69,16 +107,109 @@ class SiteTests(unittest.TestCase):
     def test_auth_and_contact_fail_closed(self):
         headers = {'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': '__Host-artha-csrf=token', 'X-CSRF-Token': 'token'}
         self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{}')[0], 403)
-        with patch.dict(os.environ, {'GOOGLE_CLIENT_ID': '', 'SMTP_HOST': ''}):
+        with patch.dict(os.environ, {'KV_REST_API_URL': '', 'GOOGLE_CLIENT_ID': '', 'SMTP_HOST': ''}):
             self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{}', headers)[0], 503)
+            self.assertEqual(self.call(Services, 'POST', '/api/site/signin', '{}', headers)[0], 503)
             self.assertEqual(self.call(Services, 'POST', '/api/site/contact', '{}', headers)[0], 503)
-        with patch.dict(os.environ, {'GOOGLE_CLIENT_ID': 'test', 'SESSION_SECRET': 's' * 32}):
+            self.assertIn('Accounts are being set up', self.call(Pages, 'GET', '/account')[2].decode())
+        with patch.dict(os.environ, {**STORE, 'GOOGLE_CLIENT_ID': 'test'}), patch('site_services.redis', FakeRedis()):
             with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'wrong'}):
                 self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{"credential":"bad"}', headers)[0], 401)
-            with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'token', 'name': 'Example'}):
+            with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'token', 'name': 'Example', 'email': 'g@example.com'}):
                 status, response_headers, _ = self.call(Services, 'POST', '/api/site/login', '{"credential":"verified"}', headers)
                 self.assertEqual(status, 200)
                 self.assertIn('Secure; HttpOnly; SameSite=Strict', response_headers['Set-Cookie'])
+                self.assertIn('Sign-in method</dt><dd>Google', self.page('/account', session(response_headers)))
+
+    def post(self, route, data, cookie=''):
+        headers = {'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': '__Host-artha-csrf=token; ' + cookie, 'X-CSRF-Token': 'token', 'X-Real-IP': '203.0.113.9'}
+        status, headers, body = self.call(Services, 'POST', '/api/site/' + route, json.dumps(data), headers)
+        return status, session(headers), json.loads(body)
+
+    def page(self, path, cookie=''):
+        return self.call(Pages, 'GET', path, None, {'Cookie': cookie})[2].decode()
+
+    def test_password_accounts_are_private_and_revocable(self):
+        store = FakeRedis()
+        with patch.dict(os.environ, STORE), patch('site_services.redis', store):
+            account = {'name': 'Asha <b>', 'email': 'Asha@Example.com', 'password': 'correct horse battery'}
+            status, me, _ = self.post('register', account)
+            self.assertEqual(status, 200)
+            self.assertEqual(self.post('register', account)[0], 409)
+            self.assertEqual(self.post('register', {**account, 'email': 'b@example.com', 'password': 'short'})[0], 400)
+            saved = json.loads(store.data['user:e:asha@example.com'])
+            self.assertNotIn('correct horse', json.dumps(saved))
+            self.assertTrue(saved['password'].startswith('scrypt$'))
+            self.assertNotIn('asha', me.lower())  # the cookie is a random key, not account data
+
+            mine, anonymous = self.page('/account', me), self.page('/account')
+            self.assertIn('asha@example.com', mine)
+            self.assertIn('Asha &lt;b&gt;', mine)
+            self.assertNotIn('asha@example.com', anonymous)
+            self.assertIn('Sign in', anonymous)
+
+            wrong = self.post('signin', {'email': 'asha@example.com', 'password': 'wrong password!'})
+            self.assertEqual(wrong[0], 401)
+            self.assertEqual(wrong[2]['error'], self.post('signin', {'email': 'nobody@example.com', 'password': 'wrong password!'})[2]['error'])
+            status, laptop, _ = self.post('signin', {'email': ' ASHA@example.com', 'password': 'correct horse battery'})
+            self.assertEqual(status, 200)
+
+            self.assertEqual(self.post('password', {'current': 'nope', 'new': 'another long phrase'}, me)[0], 401)
+            self.assertEqual(self.post('password', {'current': 'correct horse battery', 'new': 'another long phrase'}, me)[0], 200)
+            self.assertIn('asha@example.com', self.page('/account', me))
+            self.assertNotIn('asha@example.com', self.page('/account', laptop))
+
+            self.assertEqual(self.post('logout', {}, me)[0], 200)
+            self.assertNotIn('asha@example.com', self.page('/account', me))
+
+            _, me, _ = self.post('signin', {'email': 'asha@example.com', 'password': 'another long phrase'})
+            self.assertEqual(self.post('delete', {'confirm': 'other@example.com', 'password': 'another long phrase'}, me)[0], 400)
+            self.assertEqual(self.post('delete', {'confirm': 'asha@example.com', 'password': 'wrong'}, me)[0], 401)
+            self.assertEqual(self.post('delete', {'confirm': 'ASHA@example.com', 'password': 'another long phrase'}, me)[0], 200)
+            self.assertNotIn('user:e:asha@example.com', store.data)
+            self.assertFalse(any(k.startswith('sess:') for k in store.data))
+            self.assertEqual(self.post('password', {'current': 'x', 'new': 'y' * 12}, me)[0], 401)
+
+    def test_email_verification_link_is_single_use(self):
+        store = FakeRedis()
+        env = {**STORE, **{k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}}
+        with patch.dict(os.environ, env), patch('site_services.redis', store), patch('smtplib.SMTP_SSL') as smtp:
+            _, me, _ = self.post('register', {'name': 'Meera', 'email': 'meera@example.com', 'password': 'a long password here'})
+            self.assertIn('Not confirmed', self.page('/account', me))
+            mail = smtp.return_value.__enter__.return_value.send_message.call_args[0][0]
+            self.assertEqual(mail['To'], 'meera@example.com')
+            link = mail.get_content().split('token=')[1].split()[0]
+            self.assertIn('Email confirmed', self.page('/account/verify?token=' + link))
+            self.assertIn('Link expired', self.page('/account/verify?token=' + link))
+            self.assertIn('>Confirmed<', self.page('/account', me))
+            self.assertEqual(self.post('verify', {}, me)[0], 200)
+        with patch.dict(os.environ, {**STORE, 'SMTP_HOST': ''}), patch('site_services.redis', store):
+            status, other, _ = self.post('register', {'name': 'Dev', 'email': 'dev@example.com', 'password': 'a long password here'})
+            self.assertEqual(status, 200)
+            self.assertIn('Email confirmation is being set up', self.page('/account', other))
+            self.assertEqual(self.post('verify', {}, other)[0], 503)
+
+    def test_sign_in_is_rate_limited(self):
+        with patch.dict(os.environ, STORE), patch('site_services.redis', FakeRedis()):
+            codes = [self.post('signin', {'email': 'target@example.com', 'password': 'guess number one'})[0] for _ in range(11)]
+            self.assertEqual(codes[:10], [401] * 10)
+            self.assertEqual(codes[10], 429)
+
+    def test_password_reset_link_is_single_use(self):
+        store = FakeRedis()
+        env = {**STORE, **{k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}}
+        with patch.dict(os.environ, env), patch('site_services.redis', store), patch('smtplib.SMTP_SSL') as smtp:
+            self.post('register', {'name': 'Ravi', 'email': 'ravi@example.com', 'password': 'first long password'})
+            smtp.reset_mock()  # registration's confirmation email
+            self.assertEqual(self.post('forgot', {'email': 'nobody@example.com'})[0], 200)
+            smtp.return_value.__enter__.return_value.send_message.assert_not_called()
+            self.assertEqual(self.post('forgot', {'email': 'ravi@example.com'})[0], 200)
+            mail = smtp.return_value.__enter__.return_value.send_message.call_args[0][0]
+            link = mail.get_content().split('token=')[1].split()[0]
+            self.assertIn('name="token" value="' + link, self.page('/account/reset?token=' + link))
+            self.assertEqual(self.post('reset', {'token': link, 'password': 'second long password'})[0], 200)
+            self.assertEqual(self.post('reset', {'token': link, 'password': 'third long password'})[0], 400)
+            self.assertEqual(self.post('signin', {'email': 'ravi@example.com', 'password': 'second long password'})[0], 200)
 
     def test_contact_delivery_only_reports_success_after_send(self):
         env = {k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}

@@ -1,46 +1,232 @@
-"""Google identity and contact delivery configuration; no research API privileges."""
-import base64
+"""Accounts, sessions and contact delivery; no research API privileges.
+
+Accounts live in Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN):
+  user:<uid>        JSON {name, email, created, verified, password?}  uid is e:<email> or g:<google sub>
+  sess:<sha256>     uid, expires with the session; the cookie holds the token, never account data
+  sessions:<uid>    set of that user's session hashes, so sign-out-everywhere and deletion revoke them
+  reset:<sha256>    uid, a single-use password reset link for 30 minutes
+  verify:<sha256>   uid, a single-use email confirmation link for 24 hours
+  rl:<key>          attempt counters for rate limits
+"""
 import hashlib
 import hmac
 import json
 import os
-import time
+import re
+import secrets
+import smtplib
+import ssl
+from email.message import EmailMessage
 from html import escape
+from urllib.request import Request, urlopen
 
-from site_pages import simple
+from site_pages import SITE, simple
 
-
-def seal(value):
-    secret = os.environ['SESSION_SECRET']
-    body = base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip('=')
-    return body + '.' + hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+SESSION_AGE = 604800
+EMAIL = re.compile(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+')
 
 
-def unseal(value):
-    try:
-        body, signature = value.split('.')
-        expected = hmac.new(os.environ['SESSION_SECRET'].encode(), body.encode(), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(signature, expected):
-            return None
-        data = json.loads(base64.urlsafe_b64decode(body + '=' * (-len(body) % 4)))
-        return data if data['exp'] > time.time() else None
-    except (ValueError, KeyError, TypeError):
-        return None
+def redis(*commands):
+    """Run Redis commands in one Upstash pipeline and return each result."""
+    request = Request(os.environ['KV_REST_API_URL'].rstrip('/') + '/pipeline', json.dumps(commands).encode(),
+                      {'Authorization': 'Bearer ' + os.environ['KV_REST_API_TOKEN'], 'Content-Type': 'application/json'})
+    with urlopen(request, timeout=5) as response:
+        results = json.loads(response.read())
+    for item in results:
+        if 'error' in item:
+            raise RuntimeError(item['error'])
+    return [item['result'] for item in results]
+
+
+def accounts_ready():
+    return bool(os.environ.get('KV_REST_API_URL') and os.environ.get('KV_REST_API_TOKEN'))
 
 
 def auth_ready():
-    return bool(os.environ.get('GOOGLE_CLIENT_ID') and len(os.environ.get('SESSION_SECRET', '')) >= 32)
+    return accounts_ready() and bool(os.environ.get('GOOGLE_CLIENT_ID'))
 
 
 def contact_ready():
     return all(os.environ.get(k) for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM'))
 
 
-def account_page():
-    body = '<h1>Your Artha account</h1><p>Sign up or log in with your Google account. You can browse all public research without signing in.</p><div id="account-status" role="status"></div><div id="google-signin"></div><button id="logout" hidden>Log out</button><p>By continuing, you acknowledge our <a href="/privacy">privacy policy</a>.</p>'
-    if not auth_ready():
-        body += '<p>Google sign-in is being configured. Please check back soon.</p>'
-    return simple('Sign up or Log in | Artha', 'Access your Artha account using Google.', '/account', body, True)
+def send_mail(to, subject, text, reply_to=None):
+    message = EmailMessage()
+    message['From'] = os.environ['CONTACT_FROM']
+    message['To'] = to
+    if reply_to:
+        message['Reply-To'] = reply_to
+    message['Subject'] = subject
+    message.set_content(text)
+    with smtplib.SMTP_SSL(os.environ['SMTP_HOST'], int(os.environ.get('SMTP_PORT', '465')), context=ssl.create_default_context(), timeout=15) as smtp:
+        smtp.login(os.environ['SMTP_USER'], os.environ['SMTP_PASSWORD'])
+        smtp.send_message(message)
+
+
+def hash_password(password, salt=None):
+    salt = salt or secrets.token_bytes(16)
+    return 'scrypt$' + salt.hex() + '$' + hashlib.scrypt(password.encode(), salt=salt, n=2 ** 14, r=8, p=1).hex()
+
+
+def check_password(password, stored):
+    try:
+        _, salt, _ = stored.split('$')
+        return hmac.compare_digest(hash_password(password, bytes.fromhex(salt)), stored)
+    except (AttributeError, ValueError):
+        hash_password(password)  # same cost when there is no account, so timing does not reveal which emails exist
+        return False
+
+
+def digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def allowed(key, limit, window):
+    count, _ = redis(['INCR', 'rl:' + key], ['EXPIRE', 'rl:' + key, window, 'NX'])
+    return count <= limit
+
+
+def get_user(uid):
+    raw = redis(['GET', 'user:' + uid])[0]
+    return json.loads(raw) if raw else None
+
+
+def start_session(uid):
+    token = secrets.token_urlsafe(32)
+    redis(['SET', 'sess:' + digest(token), uid, 'EX', SESSION_AGE], ['SADD', 'sessions:' + uid, digest(token)],
+          ['EXPIRE', 'sessions:' + uid, SESSION_AGE])
+    return token
+
+
+def session_user(token):
+    """(uid, user) for a live session token, else None; fails closed if the store is unreachable."""
+    if not token or not accounts_ready():
+        return None
+    try:
+        uid = redis(['GET', 'sess:' + digest(token)])[0]
+        user = uid and get_user(uid)
+        return (uid, user) if user else None
+    except Exception:
+        return None
+
+
+def end_session(uid, token):
+    redis(['DEL', 'sess:' + digest(token)], ['SREM', 'sessions:' + uid, digest(token)])
+
+
+def end_sessions(uid, keep=''):
+    hashes = [h for h in redis(['SMEMBERS', 'sessions:' + uid])[0] if h != (keep and digest(keep))]
+    if hashes:
+        redis(['DEL', *('sess:' + h for h in hashes)], ['SREM', 'sessions:' + uid, *hashes])
+
+
+def send_verification(uid, user):
+    """Email a 24-hour confirmation link; returns False while email delivery is not configured."""
+    if not contact_ready():
+        return False
+    link = secrets.token_urlsafe(32)
+    redis(['SET', 'verify:' + digest(link), uid, 'EX', 86400])
+    send_mail(user['email'], 'Confirm your Artha email', f"Welcome to Artha, {user.get('name') or 'there'}.\n\nConfirm this is your email address within 24 hours:\n{SITE}/account/verify?token={link}\n\nIf you did not create an Artha account, ignore this email.")
+    return True
+
+
+def verify_email(token):
+    uid = token and redis(['GETDEL', 'verify:' + digest(token)])[0]
+    user = uid and get_user(uid)
+    if not user:
+        return False
+    redis(['SET', 'user:' + uid, json.dumps({**user, 'verified': True}), 'XX'])
+    return True
+
+
+def valid_password(password):
+    return isinstance(password, str) and 10 <= len(password) <= 128
+
+
+def field(id, label, type='text', autocomplete='', extra='', aside=''):
+    reveal = f'<button type="button" class="field__reveal" data-reveal-password aria-controls="{id}" aria-pressed="false">Show</button>' if type == 'password' else ''
+    return f'''<div class="field"><div class="field__label"><label for="{id}">{label}</label>{aside}</div><div class="field__control"><input id="{id}" name="{id.split('-')[-1]}" type="{type}" autocomplete="{autocomplete}" required aria-describedby="{id}-help" {extra}>{reveal}</div><p class="field__help" id="{id}-help"></p></div>'''
+
+
+PASSWORD_RULE = 'minlength="10" maxlength="128"'
+
+
+def auth_shell(title, lede, body, switch):
+    return f'''<div class="auth"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p></section>
+<p class="auth__switch">{switch}</p><p class="auth__legal">Your account details are private: Artha has no public profiles and never sells or shares your email. Read our <a href="/privacy">privacy policy</a>.</p></div>'''
+
+
+def unavailable():
+    return '<p class="auth__notice">Accounts are being set up. You can read all public research without signing in.</p>'
+
+
+def google_block():
+    return '<div id="google-signin" class="auth__google"></div><p class="auth__or"><span>or</span></p>' if auth_ready() else ''
+
+
+def signin_form():
+    if not accounts_ready():
+        return unavailable()
+    forgot = '<a href="/account/reset">Forgot password?</a>' if contact_ready() else ''
+    return google_block() + '<form method="post" class="auth__form" data-route="signin" novalidate>' + field('signin-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + field(
+        'signin-password', 'Password', 'password', 'current-password', 'maxlength="128"', forgot) + '<button class="btn btn--primary btn--block" type="submit">Sign in</button></form>'
+
+
+def register_form():
+    if not accounts_ready():
+        return unavailable()
+    return google_block() + '<form method="post" class="auth__form" data-route="register" novalidate>' + field('register-name', 'Full name', 'text', 'name', 'maxlength="100" autofocus') + field(
+        'register-email', 'Email address', 'email', 'email', 'maxlength="254"') + field('register-password', 'Password', 'password', 'new-password', PASSWORD_RULE) + '<p class="field__note">At least 10 characters. A short phrase is easier to remember and harder to guess.</p><button class="btn btn--primary btn--block" type="submit">Create account</button></form>'
+
+
+def dashboard(uid, user):
+    name, email = escape(user.get('name') or 'Not given'), escape(user.get('email', ''))
+    google, verified = uid.startswith('g:'), user.get('verified', False)
+    confirm_email = '' if verified else ('<form method="post" class="account__confirm" data-route="verify" data-done="Confirmation email sent. Check your inbox." novalidate><p>Confirm your email so you can always recover this account.</p><button class="btn" type="submit">Send confirmation email</button><p class="form-status" role="status" aria-live="polite"></p></form>'
+                                         if contact_ready() else '<p class="account__confirm">Email confirmation is being set up. We will ask you to confirm once it is ready.</p>')
+    password = '' if google else f'''<section class="account__part" aria-labelledby="password-title"><h2 id="password-title">Password</h2><p>Changing your password signs you out on every other device.</p>
+<form method="post" class="auth__form" data-route="password" data-done="Password changed. Other devices are signed out." novalidate>{field('password-current', 'Current password', 'password', 'current-password', 'maxlength="128"')}{field('password-new', 'New password', 'password', 'new-password', PASSWORD_RULE)}<button class="btn" type="submit">Change password</button><p class="form-status" role="status" aria-live="polite"></p></form></section>'''
+    confirm = '' if google else field('delete-password', 'Password', 'password', 'current-password', 'maxlength="128"')
+    return f'''<div class="account"><header class="account__head"><div><h1>Your account</h1><p>Signed in as {name}.</p></div><button id="logout" class="btn" type="button">Sign out</button></header>
+<div class="panels account__panels">
+<section class="account__part" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2><dl class="account__facts"><dt>Name</dt><dd>{name}</dd><dt>Email</dt><dd>{email} <span class="chip chip--{'ok' if verified else 'pending'}">{'Confirmed' if verified else 'Not confirmed'}</span></dd><dt>Sign-in method</dt><dd>{'Google' if google else 'Email and password'}</dd><dt>Member since</dt><dd class="measured">{escape(user.get('created', ''))}</dd></dl>
+{confirm_email}<p class="account__private">Only you can see these details. Artha has no public profiles and does not share your email.</p></section>
+{password}
+<section class="account__part" aria-labelledby="devices-title"><h2 id="devices-title">Devices</h2><p>Sign out of Artha everywhere, including this browser, if you used a shared or lost device.</p>
+<form method="post" data-route="logout" data-everywhere novalidate><button class="btn" type="submit">Sign out everywhere</button><p class="form-status" role="status" aria-live="polite"></p></form></section>
+<section class="account__part account__part--danger" aria-labelledby="delete-title"><h2 id="delete-title">Delete account</h2><p>This permanently erases your name, email and password from Artha and signs you out everywhere. It cannot be undone.</p>
+<form method="post" class="auth__form" data-route="delete" novalidate>{field('delete-confirm', 'Type your email to confirm', 'email', 'off', 'maxlength="254"')}{confirm}<button class="btn btn--danger" type="submit">Delete my account</button><p class="form-status" role="status" aria-live="polite"></p></form></section>
+</div></div>'''
+
+
+def account_page(view='', user=None, token=''):
+    """view is '' (sign in), 'new' (create account) or 'reset'; user is (uid, user) from session_user."""
+    back = '<a href="/account">Back to sign in</a>'
+    if view == 'verify':
+        try:
+            done = accounts_ready() and verify_email(token)
+        except Exception:
+            done = False
+        body = auth_shell('Email confirmed', 'Thank you. Your email address is confirmed.', '', '<a href="/account">Go to your account</a>') if done else auth_shell(
+            'Link expired', 'This confirmation link has expired or was already used. Sign in to send a new one.', '', '<a href="/account">Go to your account</a>')
+        return simple('Confirm email | Artha', 'Confirm your Artha email address.', '/account/verify', body, True)
+    if view == 'reset':
+        if not (accounts_ready() and contact_ready()):
+            body = auth_shell('Reset your password', 'Password reset by email is not available yet.', '', back)
+        elif token:
+            body = auth_shell('Choose a new password', 'Saving it signs you out on every device.', '<form method="post" class="auth__form" data-route="reset" novalidate><input type="hidden" name="token" value="' + escape(token, quote=True) + '">' + field(
+                'reset-password', 'New password', 'password', 'new-password', PASSWORD_RULE) + '<button class="btn btn--primary btn--block" type="submit">Save password</button></form>', back)
+        else:
+            body = auth_shell('Reset your password', 'We will email you a link that works for 30 minutes.', '<form method="post" class="auth__form" data-route="forgot" data-done="If an account uses that email, a reset link is on its way. Check your inbox." novalidate>' + field(
+                'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit">Send reset link</button></form>', back)
+        return simple('Reset password | Artha', 'Reset your Artha account password.', '/account/reset', body, True)
+    if user:
+        return simple('Your account | Artha', 'Manage your Artha account.', '/account', dashboard(*user), True)
+    if view == 'new':
+        body = auth_shell('Create your account', 'Free. Your details stay private to you.', register_form(), 'Already have an account? <a href="/account">Sign in</a>')
+        return simple('Create account | Artha', 'Create a free Artha account.', '/account/new', body, True)
+    body = auth_shell('Sign in', 'Welcome back to Artha.', signin_form(), 'New to Artha? <a href="/account/new">Create an account</a>')
+    return simple('Sign in | Artha', 'Sign in to your Artha account.', '/account', body, True)
 
 
 def contact_page():
@@ -56,9 +242,11 @@ def privacy_page():
     operator = escape(os.environ.get('SITE_OPERATOR', 'Artha'))
     body = f'''<h1>Privacy policy</h1><p>Updated 2 November 2026. This notice explains how {operator} handles information on this website.</p>
 <h2>Browsing and hosting</h2><p>Public research can be read without an account. Our hosting provider, Vercel, processes requests and technical information such as IP addresses, browser details and access times to deliver and protect the website.</p>
-<h2>Google sign-in</h2><p>When enabled, Google sign-in shares your Google account identifier, name and email address with Artha to authenticate you. We do not receive your Google password. A secure, HTTP-only session cookie keeps you signed in for up to seven days. Logging out removes that cookie. This version does not store a separate account database or grant private API access through Google sign-in.</p>
-<h2>Contact messages</h2><p>When the contact form is enabled, we send your name, email address and message through our email provider to the Artha inbox to respond to your request. Messages remain in that inbox until deleted by its operator. Do not send sensitive personal or financial information.</p>
+<h2>Your account</h2><p>If you create an account we store your name, email address, whether you have confirmed it, the date you joined and your password. We email a link to confirm your address; the link works once, for 24 hours. Your password is stored only as a salted scrypt hash; nobody at Artha can read it. Account records are kept in a private database hosted by Upstash, which is never published and has no public profiles. Your details are visible only to you when signed in, and we do not sell or share them. To limit password guessing we briefly keep counts of sign-in attempts per email address and IP address, which expire within an hour.</p>
+<h2>Google sign-in</h2><p>If you choose Google sign-in, Google shares your Google account identifier, name and email address with Artha to authenticate you. We do not receive your Google password.</p>
+<h2>Sessions</h2><p>A secure, HTTP-only cookie holds a random session key that keeps you signed in for up to seven days. It contains none of your account details. Signing out ends the session on our side as well as in your browser, and you can sign out of every device from your account page.</p>
+<h2>Contact messages</h2><p>When the contact form is enabled, we send your name, email address and message through our email provider to the Artha inbox to respond to your request. The same provider sends password reset emails. Messages remain in that inbox until deleted by its operator. Do not send sensitive personal or financial information.</p>
 <h2>Optional analytics</h2><p>If Google Analytics is configured, it loads only after you choose to allow analytics. It measures page visits and website usage. Advertising signals and advertising personalization are disabled. Your choice is stored in your browser. You may change it using Cookie settings; declining analytics does not prevent browsing or signing in. Google may process analytics information outside your country.</p>
-<h2>Your choices</h2><p>You can browse without signing in, decline analytics, log out and clear browser data. Contact us through the <a href="/contact">contact page</a> to request access, correction or deletion of information you provided. We may need to verify your identity before responding.</p>
+<h2>Your choices</h2><p>You can browse without an account, decline analytics and sign out at any time. You can see everything we hold about your account on your account page, and delete your account there: deletion erases your name, email and password hash immediately and ends all your sessions. Contact us through the <a href="/contact">contact page</a> for any other request about your information. We may need to verify your identity before responding.</p>
 <h2>External links and changes</h2><p>Links to exchanges, company filings and Google lead to services with their own privacy policies. We may update this notice when our services change.</p>'''
-    return simple('Privacy Policy | Artha', 'How Artha handles Google sign-in, cookies, optional analytics and contact messages.', '/privacy', body)
+    return simple('Privacy Policy | Artha', 'How Artha handles accounts, sign-in, cookies, optional analytics and contact messages.', '/privacy', body)
