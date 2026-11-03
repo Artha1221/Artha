@@ -55,20 +55,20 @@ def images(url, n=10, dpi=150):
 
 # Claude sees page images, not the PDF's text: many filings are scans whose OCR text layer misreads digits
 # (HDFC Bank's Q2 FY27 results text says 19,609.96 where the page prints 19,509.96), and given the PDF it trusts that text.
-def claude(pngs, text="Summarise this filing.", system=PROMPT, model="haiku", max_tokens=300):
+def claude(pngs, text="Summarise this filing.", system=PROMPT, model="haiku", max_tokens=300, timeout=300):
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(p).decode()}}
                for p in pngs] + [{"type": "text", "text": text}]
     if key := os.environ.get("ANTHROPIC_API_KEY"):
         body = {"model": f"claude-{model}-5-5", "max_tokens": max_tokens, "system": system, "messages": [{"role": "user", "content": content}]}
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(body).encode(),
                                      {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with urllib.request.urlopen(req, timeout=max(120, timeout)) as r:
             return json.loads(r.read())["content"][0]["text"].strip()
     # No tools and no project settings: the model can only answer.
     msg = {"type": "user", "message": {"role": "user", "content": content}}
     out = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--safe-mode", "--no-session-persistence",
                           "--system-prompt", system, "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"],
-                         input=json.dumps(msg) + "\n", capture_output=True, text=True, timeout=300, check=True, cwd=nse.CACHE).stdout
+                         input=json.dumps(msg) + "\n", capture_output=True, text=True, timeout=timeout, check=True, cwd=nse.CACHE).stdout
     result = json.loads(out.strip().splitlines()[-1])
     if result.get("is_error"):
         raise RuntimeError(result.get("result"))
@@ -77,7 +77,7 @@ def claude(pngs, text="Summarise this filing.", system=PROMPT, model="haiku", ma
 
 def clean(text):
     """Normalise rupees to ₹ with Indian digit grouping; None for a reply that isn't a summary (a refusal or a complaint about the input)."""
-    if re.search(r"\bI (can't|cannot|couldn't|could not|am unable)\b", text):  # summaries are third person
+    if re.search(r"\b(?:I (?:can't|cannot|couldn't|could not|am unable|need|will)|I'll|wait,)", text, re.I):
         return None
     text = re.sub(r"\bRs\.?\s*", "₹", text)
     # Filings print 133110.36; readers expect Indian grouping, 1,33,110.36.

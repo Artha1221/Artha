@@ -125,13 +125,18 @@ METALS_ORDER = ["Summary", "Profile and quote", "Observations", None, "Peer scre
                 "Prospects and risks", "Policy and trade", "Sources"]
 
 
-def metals_view(path):
-    """A Metals & Mining page; None in METALS_ORDER marks where the company's own subsector tabs go."""
-    generated = METALS / "generated" / path.name
-    secs = [section(*s) for p in (path, generated, METALS / "_sector.md") if p.exists() for s in parse(p)[1:]]
+def sector_view(path, folder=METALS, order=METALS_ORDER):
+    """A Metals & Mining or Healthcare page; None in the order marks where the company's own subsector tabs go."""
+    generated = folder / "generated" / path.name
+    secs = [section(*s) for p in (path, generated, folder / "_sector.md") if p.exists() for s in parse(p)[1:]]
     by_name = {s["name"]: s for s in secs}
-    own = [s for s in secs if s["name"] not in METALS_ORDER]
-    return [x for name in METALS_ORDER for x in (own if name is None else [by_name[name]] if name in by_name else [])]
+    own = [s for s in secs if s["name"] not in order]
+    return [x for name in order for x in (own if name is None else [by_name[name]] if name in by_name else [])]
+
+
+HEALTHCARE = HERE.parent / "content" / "healthcare"
+# The metals order, with the healthcare policy tab in the place of metals' policy and trade.
+HEALTHCARE_ORDER = [x if x != "Policy and trade" else "Regulation and policy" for x in METALS_ORDER]
 
 
 BANKS = HERE.parent / "content" / "banks"
@@ -157,9 +162,10 @@ def bank_page(path):
 
 def views():
     it = sections()
-    metals = {p.stem: metals_view(p) for p in sorted(METALS.glob("[A-Z]*.md"))}
+    metals = {p.stem: sector_view(p) for p in sorted(METALS.glob("[A-Z]*.md"))}
+    healthcare = {p.stem: sector_view(p, HEALTHCARE, HEALTHCARE_ORDER) for p in sorted(HEALTHCARE.glob("[A-Z]*.md"))}
     banks = {p.stem: bank_page(p) for p in sorted(BANKS.glob("[A-Z]*.md"))}
-    return {"HDFCBANK": hdfc(), **{symbol: it_view(symbol, it) for symbol in IT}, **metals, **banks}
+    return {"HDFCBANK": hdfc(), **{symbol: it_view(symbol, it) for symbol in IT}, **metals, **banks, **healthcare}
 
 
 def main():

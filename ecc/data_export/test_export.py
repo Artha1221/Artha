@@ -8,6 +8,32 @@ V = views()
 
 
 class ExportTest(unittest.TestCase):
+    def test_forecast_horizon_matches_constant_growth_value(self):
+        from metals_view import implied_margin, value
+
+        args = (100, 0.2, 0.2, 0.05, 0.05, 2, 0.23625, 0.12, 0, 0, 1)
+        # Constant margins/growth and matching reinvestment make this a growing perpetuity.
+        expected = (105 * 0.15 * 0.75 - 5 / 2) / (0.12 - 0.05)
+        for years in (5, 10):
+            price, rows = value(*args, years=years)
+            self.assertEqual(len(rows), years)
+            self.assertAlmostEqual(price, expected)
+            self.assertAlmostEqual(implied_margin(price, args, years), 0.2)
+
+    def test_compound_growth_does_not_turn_losses_into_growth(self):
+        import capture_it_services_official as capture
+
+        self.assertAlmostEqual(capture.growth(121, 100, 2), 0.1)
+        for end, start in ((-100, -50), (100, -50), (-100, 50), (100, 0)):
+            self.assertIsNone(capture.growth(end, start, 3))
+
+    def test_news_summary_rejects_model_self_corrections(self):
+        from summarize_news import clean
+
+        self.assertIsNone(clean("Revenue rose... wait, I'll state the figures as printed."))
+        self.assertIsNone(clean("Wait, I need to correct that. The filing says something else."))
+        self.assertEqual(clean("The company awaits approval."), "The company awaits approval.")
+
     def test_every_research_view_has_observations(self):
         for symbol, secs in V.items():
             self.assertIn("Observations", [s["name"] for s in secs], symbol)
@@ -68,6 +94,63 @@ class ExportTest(unittest.TestCase):
         for symbol in ("VAML", "VISL"):
             annual = next(s for s in V[symbol] if s["name"] == "Annual")["markdown"]
             self.assertIn("2Q available sums only 2 reported quarters", annual, symbol)
+
+    def test_nse_preserves_filed_half_year_period(self):
+        from datetime import date
+        from unittest.mock import patch
+        import nse
+
+        xml = ('<xbrl xmlns:xbrli=@http://www.xbrl.org/2003/instance@>'
+               '<xbrli:context id=@OneD@><xbrli:period><xbrli:startDate>2025-04-01</xbrli:startDate>'
+               '<xbrli:endDate>2025-09-30</xbrli:endDate></xbrli:period></xbrli:context>'
+               '<xbrli:RevenueFromOperations contextRef=@OneD@ unitRef=@INR@>32230400000</xbrli:RevenueFromOperations></xbrl>')
+        xml = xml.replace('@', chr(39)).encode()
+        end = date(2025, 9, 30)
+        with patch.object(nse, 'get', return_value=xml):
+            facts = nse.facts('unused', end)
+        self.assertEqual(facts['RevenueFromOperations'][(date(2025, 4, 1), end)], 3223.04)
+        self.assertIsNone(nse.quarter(facts, 'RevenueFromOperations', end))
+
+    def test_truncated_nse_download_is_retried_before_caching(self):
+        import http.client
+        import io
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import nse
+
+        with TemporaryDirectory() as directory, patch.object(nse, "CACHE", Path(directory)), \
+                patch.object(nse.time, "sleep"), patch.object(nse.urllib.request, "urlopen",
+                side_effect=[http.client.IncompleteRead(b"partial"), io.BytesIO(b"complete")]) as fetch:
+            self.assertEqual(nse.get("https://example.test/results"), b"complete")
+            self.assertEqual(nse.get("https://example.test/results"), b"complete")
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_healthcare_pages_carry_the_full_analysis(self):
+        import csv
+        from export_research import HEALTHCARE, ROOT
+
+        pages = [p.stem for p in HEALTHCARE.glob("[A-Z]*.md")]
+        with (ROOT / "companies" / "registry.csv").open(encoding="utf-8") as f:
+            expected = {r["ticker"].removesuffix(".NS") for r in csv.DictReader(f) if r["sector"] == "Healthcare"}
+        # Abbott has no NSE filings; Suven's merged business is covered under Cohance.
+        expected -= {"ABBOTINDIA", "SUVENPHAR"}
+        self.assertEqual(set(pages), expected)
+        self.assertEqual({p.stem for p in (HEALTHCARE / "generated").glob("*.md")}, expected)
+        core = {"Summary", "Profile and quote", "Observations", "Peer screen", "Quarterly", "Annual", "Balance sheet", "Cash flow", "Ratios",
+                "Forecast", "Valuation", "Scenarios", "Reconciliation", "Research", "Prospects and risks", "Regulation and policy", "Sources"}
+        for symbol in pages:
+            names = [s["name"] for s in V[symbol]]
+            self.assertTrue(core <= set(names), f"{symbol} lacks {core - set(names)}")
+            self.assertTrue(set(names) - core, f"{symbol} has no tabs of its own business")
+            self.assertEqual(names[-2:], ["Regulation and policy", "Sources"], symbol)
+            self.assertEqual(len(names), len(set(names)), symbol)
+            reconciliation = next(s["markdown"] for s in V[symbol] if s["name"] == "Reconciliation")
+            self.assertNotIn("| OPEN |", reconciliation, symbol)
+            written = (HEALTHCARE / f"{symbol}.md").read_text(encoding="utf-8")
+            self.assertNotRegex(written, r"(?i)not disclosed|\bTBD\b|\bN/A\b|to capture|\bNone\b", symbol)
+        for symbol in ("SPARC", "COHANCE", "ASTERDM", "ONESOURCE"):
+            self.assertNotIn("Value per share (base case)", next(s for s in V[symbol] if s["name"] == "Valuation")["markdown"], symbol)
 
     def test_bank_pages_carry_the_full_analysis(self):
         """Every bank page has the HDFC Bank view's sections plus the bank-wide ones, and no reconciliation left OPEN."""

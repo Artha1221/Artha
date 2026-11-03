@@ -38,6 +38,10 @@ def pct1(v):
     return "" if v is None else f"{v:.1%}"
 
 
+def growth(end, start, n):
+    return (end / start) ** (1 / n) - 1 if end > 0 and start > 0 else None
+
+
 def safe(f):
     try:
         return f()
@@ -153,7 +157,9 @@ def capture(symbol, valuation_day, consolidated=True):
 
     on = max(d for d in (date.today() - timedelta(days=b) for b in range(10)) if _has_bhav(symbol, d))
     close, prev_close = nse.bhav(symbol, on)
-    face = nse.quarter(s, "FaceValueOfEquityShareCapital", latest_q) or nse.year(s, "FaceValueOfEquityShareCapital", latest_q)
+    face = nse.quarter(s, 'FaceValueOfEquityShareCapital', latest_q) or nse.year(s, 'FaceValueOfEquityShareCapital', latest_q)
+    face = face or next((v for (start, end), v in s.get('FaceValueOfEquityShareCapital', {}).items()
+                         if end == latest_q and v > 0), None)  # some filings report face value in a half-year context only
     last_bs = bs[max(bs, key=lambda m: datetime.strptime(m, "%b %Y"))]
     shares_cr = last_bs["Equity Capital"] / face
     year_ago = on - timedelta(days=365)
@@ -164,7 +170,8 @@ def capture(symbol, valuation_day, consolidated=True):
     roe = safe(lambda: fy26["Net Profit"] / ((eq("Mar 2026") + eq("Mar 2025")) / 2))
     bars = json.loads((PRICES / f"{symbol}.json").read_text(encoding="utf-8"))
     year_bars = [b for b in bars if b[0] >= bars[-1][0] - 365 * 86400]
-    cagr = lambda key, n: safe(lambda: (years["Mar 2026"][key] / years[mon(date(2026 - n, 3, 31))][key]) ** (1 / n) - 1)  # noqa: E731
+    # No compound rate across a loss: a negative ratio has no real n-th root.
+    cagr = lambda key, n: safe(lambda: growth(years["Mar 2026"][key], years[mon(date(2026 - n, 3, 31))][key], n))  # noqa: E731
     val_close, _ = nse.bhav(symbol, valuation_day)
     return {
         "source_url": f"https://www.nseindia.com/get-quotes/equity?symbol={quote(symbol)}",

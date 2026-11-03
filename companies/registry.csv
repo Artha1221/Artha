@@ -464,7 +464,7 @@ CONCORDBIO.NS,Concord Biotech Ltd.,Healthcare,CDMO_CRAMS,,
 GLAND.NS,Gland Pharma,Healthcare,CDMO_CRAMS,,
 NEULANDLAB.NS,Neuland Laboratories Ltd.,Healthcare,CDMO_CRAMS,,
 ONESOURCE.NS,Onesource Specialty Pharma Ltd.,Healthcare,CDMO_CRAMS,,
-RUBICON.NS,Rubicon Research Ltd.,Healthcare,CDMO_CRAMS,,
+RUBICON.NS,Rubicon Research Ltd.,Healthcare,GENERICS_FORMULATIONS,,
 SAILIFE.NS,Sai Life Sciences Ltd.,Healthcare,CDMO_CRAMS,,
 SUVENPHAR.NS,Suven Pharmaceuticals,Healthcare,CDMO_CRAMS,,"NSE sector taken from listed peers (Divi's, Laurus): not in NSE's Nifty 500 or Total Market files; last NSE trade 2025-05-16, check for a merger or symbol change"
 SYNGENE.NS,Syngene International,Healthcare,CDMO_CRAMS,,

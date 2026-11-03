@@ -5,6 +5,7 @@ Monetary XBRL facts are converted from rupees to ₹ crore; ratios stay as fract
 """
 
 import csv
+import http.client
 import io
 import json
 import re
@@ -31,7 +32,7 @@ def get(url, refresh=False):
             with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=30) as r:
                 data = r.read()
             break
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:  # includes a body cut off mid-download
             if attempt == 2 or getattr(e, "code", None) == 404:  # 404 = no file that day (holiday); don't retry
                 raise
             time.sleep(2 ** attempt)
@@ -75,8 +76,9 @@ def facts(url, end):
             periods[c.get("id")] = (p.get("startDate"), p.get("endDate") or p.get("instant"))
     # NSE result filings name their main columns by position. Older files mis-date "FourD" (year to date) as the
     # quarter or omit these contexts entirely, so derive them from the period end.
-    periods |= {"OneD": (date(end.year, end.month - 2, 1), end), "OneI": (None, end),
-                "FourD": (date(end.year - (end.month < 4), 4, 1), end)}
+    periods.setdefault('OneD', (date(end.year, end.month - 2, 1), end))  # preserve filed half-year periods
+    periods.setdefault('OneI', (None, end))
+    periods['FourD'] = (date(end.year - (end.month < 4), 4, 1), end)
     out = {}
     for e in root:
         ctx, unit = e.get("contextRef"), e.get("unitRef") or ""
