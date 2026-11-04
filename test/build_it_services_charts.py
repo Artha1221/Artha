@@ -1,13 +1,12 @@
 """Build dated price and operating-history charts for the three-company pilot."""
 
 import json
-from datetime import date
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import yfinance as yf
+import pandas as pd
 
 
 HERE = Path(__file__).parent
@@ -19,16 +18,21 @@ def row(table, label):
 
 
 def main():
-    snapshot = json.loads((HERE / "it_services_research_snapshot.json").read_text(encoding="utf-8"))
+    snapshot = json.loads((HERE / "it_services_official.json").read_text(encoding="utf-8"))
     fig, axes = plt.subplots(3, 2, figsize=(15, 12), layout="constrained")
     for (symbol, company), (price_ax, operating_ax) in zip(snapshot["companies"].items(), axes):
-        prices = yf.Ticker(symbol + ".NS").history(start="2024-10-01", end="2026-10-27", auto_adjust=True)
-        if prices.empty or prices.index[-1].date().isoformat() < AS_OF:
+        records = json.loads((HERE.parent / "ecc/web/data/prices" / f"{symbol}.json").read_text(encoding="utf-8"))
+        prices = pd.DataFrame(records, columns=["Time", "Open", "High", "Low", "Close", "Volume"])
+        prices.index = pd.to_datetime(prices.pop("Time"), unit="s", utc=True)
+        prices = prices.loc[:AS_OF]
+        if prices.empty or prices.index[-1].date().isoformat() != AS_OF:
             raise ValueError(f"Missing 26 October adjusted price history for {symbol}")
+        assert prices.index.is_monotonic_increasing and prices.index.is_unique, symbol
+        assert len(prices) >= 200 and (prices["Close"] > 0).all(), symbol
         print(f"{symbol} 26 Oct adjusted close {prices['Close'].iloc[-1]:.2f}; "
               f"move {(prices['Close'].iloc[-1] / prices['Close'].iloc[-2] - 1):+.2%}")
         close = prices["Close"]
-        recent = prices.loc[prices.index.date >= date(2025, 10, 26)]
+        recent = prices.loc["2025-10-26":]
         price_ax.plot(recent.index, recent["Close"], label="Adjusted close", linewidth=1.5)
         price_ax.plot(recent.index, close.rolling(50).mean().loc[recent.index], label="50-day MA", linewidth=1)
         price_ax.plot(recent.index, close.rolling(200).mean().loc[recent.index], label="200-day MA", linewidth=1)
@@ -55,8 +59,10 @@ def main():
         operating_ax.set_ylabel("Revenue, INR crore")
         margin_ax.set_ylabel("OPM, %", color="#c6533c")
         operating_ax.grid(axis="y", alpha=.2)
+    fig.suptitle("Sources: NSE bhavcopy (split/bonus-adjusted prices) and exchange-filed financial results", fontsize=10)
     output = HERE / "it_services_charts.png"
     fig.savefig(output, dpi=140)
+    plt.close(fig)
     print(f"Wrote {output}")
 
 

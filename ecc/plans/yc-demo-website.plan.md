@@ -47,7 +47,7 @@
 >     - 14 company pages are live, built from `ecc/content/metals/*.md`, with quarterly results from NSE XBRL (`data_export/metals_results.py`) and a shared Policy and trade tab.
 >     - NALCO was left out because its public data is thin.
 >     - Full analysis added in the same pattern as HDFC and IT (`data_export/metals_view.py`, reusing `test/capture_it_services_official.py`). It covers Profile and quote, Peer screen, statements, Ratios, a five-year mid-cycle FCFF forecast, Valuation with a price-implied margin and sensitivity grids, Scenarios, Reconciliation, Research (rating actions and documents), and Prospects and risks.
->   - **Left:** `build_it_services_charts.py` (workbook PNG only, not on the site) still reads the Screener snapshot; `test_it_services.py` still tests the old snapshot file.  Remaining third-party links in the IT News table are news publishers, not Screener.
+>   - **Completed 4 Nov:** `build_it_services_charts.py` reads the official snapshot and stored NSE bhavcopy prices; the chart and Excel workbook were rebuilt. `test_it_services.py` now checks the official snapshot. Remaining third-party links in the IT News table are news publishers, not Screener.
 > - Screener touch points:
 >   - HDFC: `build_hdfc_bank_view.py` `screener()` reconciliation (lines 52–111), price and shares (`run()` ~121–126), summary/valuation text (195, 343–344), 13 `SCREENER` records in `hdfc_bank.json` (FY21 borrowings plus quarterly GNPA/NNPA %), Observations content (P/E, BV, ROCE).
 >   - IT: `build_it_services_research_view.py` (headline_ratios, all statement tables, summary_cards, documents, `screener_value` reconciliation, quote text) and `it_services_qualitative.md` text.

@@ -10,7 +10,7 @@ from forecasts.operating import forecast_it_services
 
 
 DATA = json.loads(Path(__file__).with_name("it_services_fy26.json").read_text(encoding="utf-8"))
-SNAPSHOT = json.loads(Path(__file__).with_name("it_services_research_snapshot.json").read_text(encoding="utf-8"))
+SNAPSHOT = json.loads(Path(__file__).with_name("it_services_official.json").read_text(encoding="utf-8"))
 sys.stdout.reconfigure(encoding="utf-8")  # Windows console default cannot print the rupee sign
 
 
@@ -46,7 +46,7 @@ class ITServicesForecastTest(unittest.TestCase):
                 key_ratios = ("Market Cap", "Stock P/E", "Dividend Yield", "ROCE", "ROE")
                 for name in key_ratios:
                     self.assertIn(name, ratios)
-                print("Screener: " + " | ".join(f"{name} {ratios[name]}" for name in key_ratios))
+                print("NSE filings: " + " | ".join(f"{name} {ratios[name]}" for name in key_ratios))
                 print(f"FY26 revenue growth: USD {usd_growth:.2%}, INR {inr_growth:.2%}, rupee effect {fx_effect:.2%}")
                 print(f"Net cash Rs {net_cash:,.0f} cr | Assumptions: {company['forecast']}")
                 print(f"{'Year':>5} {'Revenue':>10} {'Growth':>7} {'EBIT':>8} {'Reinvest':>9} {'FCFF':>8} {'Op. EPS':>8}")
@@ -78,8 +78,10 @@ class ITServicesForecastTest(unittest.TestCase):
                 print("Descriptive research only, not investment advice.")
                 self.assertAlmostEqual(reverse_price, company["price"], places=6)
 
-    def test_print_screener_snapshot(self):
-        print(f"\nScreener snapshot captured {SNAPSHOT['captured_at_ist']} ({SNAPSHOT['source']})")
+    def test_print_official_snapshot(self):
+        self.assertIn("NSE", SNAPSHOT["source"])
+        self.assertEqual(set(SNAPSHOT["companies"]), {"BSOFT", "ZENSARTECH", "ECLERX"})
+        print(f"\nOfficial snapshot captured {SNAPSHOT['captured_at_ist']} ({SNAPSHOT['source']})")
         for symbol, company in SNAPSHOT["companies"].items():
             with self.subTest(symbol=symbol):
                 self.assertTrue(company["headline_ratios"])
