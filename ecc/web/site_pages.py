@@ -63,7 +63,11 @@ def enhance(html, title, description, path, noindex=False):
     html = re.sub(r'<title>.*?</title>', '', html, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
-    html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>')
+    html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/site.js"></script></head>')
+    if 'href="/search"' not in html:
+        html = html.replace('<div class="links">', '<div class="links"><a href="/search">Search</a><a href="/compare">Compare</a><a href="/watchlist">Watchlist</a>', 1)
+    if 'class="workspace-account"' in html:
+        html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css"></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a><a class="btn btn--primary" href="/account/new" data-account-new>Create account</a>'
     html = re.sub(r'(<div class="links">.*?)</div>', lambda m: m.group(1) + actions + '</div>', html, count=1, flags=re.S)
     footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
@@ -82,6 +86,17 @@ def breadcrumbs(items):
         f'<li><a href="{escape(path, quote=True)}">{escape(name)}</a></li>' for name, path in items) + '</ol></nav>'
     return nav + structured({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + path} for i, (name, path) in enumerate(items)]})
+
+
+def workspace_page(path, fallback='', title='Artha research workspace', description='Search, compare and explore Indian company research.'):
+    html = (ROOT / 'workspace.html').read_text(encoding='utf-8')
+    if '<main' in fallback:
+        data = re.search(r'<script type="application/json" id="page-data">.*?</script>', fallback, re.S)
+        if data:
+            html = html.replace('</body>', data[0] + '</body>')
+        fallback = re.search(r'<main\b[^>]*>(.*?)</main>', fallback, re.S)[1]
+    html = html.replace('<div class="loading" role="status">Loading your research workspace…</div>', fallback or '<h1>Research workspace</h1><p>Loading published company research…</p>')
+    return enhance(html, title, description, path, path in ('/compare', '/watchlist'))
 
 
 def research_html(section):
@@ -121,7 +136,7 @@ def render_company(symbol):
     links = '<aside class="related"><h2>Explore related companies</h2><ul>' + ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in peers) + '</ul></aside>' if peers else ''
     html = html.replace('<footer>', links + '<footer>', 1)
     html = html.replace('</body>', embed({"registry": registry(), "research": research, "bars": bars, "news": load(f"news/{symbol}.json")}) + '</body>')
-    return enhance(html, title, description, path)
+    return workspace_page(path, html, title, description)
 
 
 def render_home():
@@ -144,7 +159,7 @@ def directory():
         body += f'<section><h2>{escape(sector)}</h2><ul class="company-directory">'
         body += ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" — Full research" if r[4] else ""}</li>' for r in rows if r[2] == sector)
         body += '</ul></section>'
-    return simple("NSE Company Directory by Sector | Artha", "Browse Indian companies by sector and find financial research, price charts and exchange announcements on Artha.", "/companies", body)
+    return workspace_page('/companies', body, 'NSE Company Directory by Sector | Artha')
 
 
 def sitemap():

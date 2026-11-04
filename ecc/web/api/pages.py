@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from site_pages import SITE, company_url, directory, not_found, render_company, render_home, sitemap
+from site_pages import SITE, company_url, directory, not_found, render_company, render_home, sitemap, workspace_page
 from site_services import account_page, contact_page, privacy_page, read_cookie, session_user
 
 
@@ -26,7 +26,9 @@ class handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         routes = {'/': render_home, '/companies': directory, '/privacy': privacy_page,
-                  '/contact': contact_page, '/sitemap.xml': sitemap}
+                  '/contact': contact_page, '/support': contact_page, '/sitemap.xml': sitemap,
+                  '/search': directory, '/compare': lambda: workspace_page('/compare'),
+                  '/watchlist': lambda: workspace_page('/watchlist')}
         if path in ('/account', '/account/new', '/account/reset', '/account/verify'):
             token = read_cookie(self.headers.get('Cookie'), '__Host-artha-session')
             routes[path] = lambda: account_page(path[len('/account/'):], session_user(token),

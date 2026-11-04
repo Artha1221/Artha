@@ -161,8 +161,8 @@ PASSWORD_RULE = 'minlength="10" maxlength="128"'
 
 
 def auth_shell(title, lede, body, switch):
-    return f'''<div class="auth"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p></section>
-<p class="auth__switch">{switch}</p><p class="auth__legal">Your account details are private: Artha has no public profiles and never sells or shares your email. Read our <a href="/privacy">privacy policy</a>.</p></div>'''
+    return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><div class="account-eyebrow">Your research workspace</div><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p><p class="auth__switch">{switch}</p></section>
+<aside class="recovery-panel"><div class="account-eyebrow">Keep your research close</div><h2>A clear way back in.</h2><p>Forgot your password? Request a recovery link using the email address on your account.</p><a class="btn" href="/account/reset">Reset your password</a><p class="auth__legal">Your account details are private. Read our <a href="/privacy">privacy policy</a>.</p><p>Watchlists are saved on this device. You can read all published research without signing in.</p></aside></div>'''
 
 
 def unavailable():
@@ -218,7 +218,7 @@ def account_page(view='', user=None, token=''):
             done = False
         body = auth_shell('Email confirmed', 'Thank you. Your email address is confirmed.', '', '<a href="/account">Go to your account</a>') if done else auth_shell(
             'Link expired', 'This confirmation link has expired or was already used. Sign in to send a new one.', '', '<a href="/account">Go to your account</a>')
-        return simple('Confirm email | Artha', 'Confirm your Artha email address.', '/account/verify', body, True, 'auth-page')
+        return simple('Confirm email | Artha', 'Confirm your Artha email address.', '/account/verify', body, True, 'workspace-account')
     if view == 'reset':
         if not (accounts_ready() and contact_ready()):
             body = auth_shell('Reset your password', 'Password reset by email is not available yet.', '', back)
@@ -228,14 +228,14 @@ def account_page(view='', user=None, token=''):
         else:
             body = auth_shell('Reset your password', 'We will email you a link that works for 30 minutes.', '<form method="post" class="auth__form" data-route="forgot" data-done="If an account uses that email, a reset link is on its way. Check your inbox." novalidate>' + field(
                 'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit">Send reset link</button></form>', back)
-        return simple('Reset password | Artha', 'Reset your Artha account password.', '/account/reset', body, True, 'auth-page')
+        return simple('Reset password | Artha', 'Reset your Artha account password.', '/account/reset', body, True, 'workspace-account')
     if user:
         return simple('Your account | Artha', 'Manage your Artha account.', '/account', dashboard(*user), True)
     if view == 'new':
         body = auth_shell('Create your account', 'Free. Your details stay private to you.', register_form(), 'Already have an account? <a href="/account">Sign in</a>')
-        return simple('Create account | Artha', 'Create a free Artha account.', '/account/new', body, True, 'auth-page')
+        return simple('Create account | Artha', 'Create a free Artha account.', '/account/new', body, True, 'workspace-account')
     body = auth_shell('Sign in', 'Welcome back to Artha.', signin_form(), 'New to Artha? <a href="/account/new">Create an account</a>')
-    return simple('Sign in | Artha', 'Sign in to your Artha account.', '/account', body, True, 'auth-page')
+    return simple('Sign in | Artha', 'Sign in to your Artha account.', '/account', body, True, 'workspace-account')
 
 
 def contact_page():

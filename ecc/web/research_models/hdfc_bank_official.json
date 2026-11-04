@@ -1,0 +1,176 @@
+{
+ "captured_at_ist": "2026-10-30T21:18:08+05:30",
+ "source": "NSE: exchange-filed XBRL financial results (standalone), NSE bhavcopy close; FY22 and FY24 annual reports",
+ "price": {
+  "close": 692.8,
+  "date": "2026-10-30",
+  "source": "NSE bhavcopy, 30 Oct 2026"
+ },
+ "shares_crore": 1541.86,
+ "shares_source": "Paid-up capital ₹1,541.86 cr / face value ₹1, NSE XBRL results 30 Sep 2026",
+ "beta": {
+  "value": 1.0078,
+  "method": "regression vs NIFTY 50, 104 weekly returns",
+  "date": "2026-10-30",
+  "source": "NSE bhavcopy (bonus-adjusted) and NSE index closing values"
+ },
+ "tables": {
+  "profit-loss": {
+   "Interest earned": {
+    "2021-03-31": 120858.23,
+    "2022-03-31": 127753.11,
+    "2023-03-31": 161585.55,
+    "2024-03-31": 258340.56,
+    "2025-03-31": 300517.04,
+    "2026-03-31": 307522.08
+   },
+   "Interest expended": {
+    "2021-03-31": 55978.66,
+    "2022-03-31": 55743.54,
+    "2023-03-31": 74743.31,
+    "2024-03-31": 149808.1,
+    "2025-03-31": 177846.95,
+    "2026-03-31": 178836.04
+   },
+   "Net profit": {
+    "2021-03-31": 31116.53,
+    "2022-03-31": 36961.33,
+    "2023-03-31": 44108.71,
+    "2024-03-31": 60812.27,
+    "2025-03-31": 67347.36,
+    "2026-03-31": 74671.29
+   }
+  },
+  "quarters": {
+   "Interest earned": {
+    "2024-12-31": 76006.88,
+    "2025-03-31": 77460.11,
+    "2025-06-30": 77470.2,
+    "2025-09-30": 76690.7,
+    "2025-12-31": 76751.16,
+    "2026-03-31": 76610.02,
+    "2026-06-30": 79362.78,
+    "2026-09-30": 83426.6
+   },
+   "Interest expended": {
+    "2024-12-31": 45353.63,
+    "2025-03-31": 45394.31,
+    "2025-06-30": 46032.23,
+    "2025-09-30": 45139.2,
+    "2025-12-31": 44136.16,
+    "2026-03-31": 43528.45,
+    "2026-06-30": 45828.83,
+    "2026-09-30": 48807.42
+   },
+   "Net profit": {
+    "2024-12-31": 16735.5,
+    "2025-03-31": 17616.14,
+    "2025-06-30": 18155.21,
+    "2025-09-30": 18641.28,
+    "2025-12-31": 18653.75,
+    "2026-03-31": 19221.05,
+    "2026-06-30": 19059.72,
+    "2026-09-30": 19509.96
+   },
+   "Gross NPA %": {
+    "2024-12-31": 1.4200000000000002,
+    "2025-03-31": 1.3299999999999998,
+    "2025-06-30": 1.4000000000000001,
+    "2025-09-30": 1.24,
+    "2025-12-31": 1.24,
+    "2026-03-31": 1.15,
+    "2026-06-30": 1.17,
+    "2026-09-30": 1.11
+   },
+   "Net NPA %": {
+    "2024-12-31": 0.45999999999999996,
+    "2025-03-31": 0.43,
+    "2025-06-30": 0.47000000000000003,
+    "2025-09-30": 0.42,
+    "2025-12-31": 0.42,
+    "2026-03-31": 0.38,
+    "2026-06-30": 0.41000000000000003,
+    "2026-09-30": 0.37
+   }
+  },
+  "balance-sheet": {
+   "Deposits": {
+    "2024-03-31": 2379786.28,
+    "2024-09-30": 2500088.17,
+    "2025-03-31": 2714714.9,
+    "2025-09-30": 2801788.77,
+    "2026-03-31": 3105250.48,
+    "2026-09-30": 3327448.93,
+    "2022-03-31": 1559217.44,
+    "2023-03-31": 1883394.65
+   },
+   "Borrowings": {
+    "2024-03-31": 662153.07,
+    "2024-09-30": 585556.08,
+    "2025-03-31": 547930.9,
+    "2025-09-30": 509597.05,
+    "2026-03-31": 489394.63,
+    "2026-09-30": 489017.54,
+    "2022-03-31": 184817.21,
+    "2023-03-31": 206765.57
+   },
+   "Total assets": {
+    "2024-03-31": 3617623.06,
+    "2024-09-30": 3688065.37,
+    "2025-03-31": 3910198.94,
+    "2025-09-30": 4003008.37,
+    "2026-03-31": 4364886.32,
+    "2026-09-30": 4577759.77,
+    "2022-03-31": 2068535.05,
+    "2023-03-31": 2466081.47
+   },
+   "Capital": {
+    "2024-03-31": 759.69,
+    "2024-09-30": 763.08,
+    "2025-03-31": 765.22,
+    "2025-09-30": 1536.37,
+    "2026-03-31": 1539.34,
+    "2026-09-30": 1541.86,
+    "2022-03-31": 554.55,
+    "2023-03-31": 557.97
+   },
+   "Reserves": {
+    "2024-03-31": 436833.39,
+    "2024-09-30": 459479.64,
+    "2025-03-31": 496854.21,
+    "2025-09-30": 516688.69,
+    "2026-03-31": 556816.45,
+    "2026-09-30": 577604.6,
+    "2022-03-31": 239538.38,
+    "2023-03-31": 279641.03
+   }
+  }
+ },
+ "filings": {
+  "2021-03-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_69365_440095_19042021065032_WEB.xml",
+  "2021-06-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_73090_488992_19072021114537_WEB.xml",
+  "2021-09-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_76417_536395_18102021054807_WEB.xml",
+  "2021-12-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_80103_589317_17012022113957_WEB.xml",
+  "2022-03-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_83531_638244_18042022023039_WEB.xml",
+  "2022-06-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_587891_2510_16072022184059_WEB.xml",
+  "2022-09-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_770683_4851_18102022135343_WEB.xml",
+  "2022-12-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_87441_766934_14012023033930_WEB.xml",
+  "2023-03-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_90715_821266_17042023022426.xml",
+  "2023-06-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_94218_888372_17072023062652.xml",
+  "2023-09-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_97616_956099_17102023052102.xml",
+  "2023-12-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_101078_1023175_16012024051131.xml",
+  "2024-03-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_104623_1105106_21042024122701.xml",
+  "2024-06-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_109234_1198406_21072024124658.xml",
+  "2024-09-30": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_112945_1281169_20102024121301.xml",
+  "2024-12-31": "https://nsearchives.nseindia.com/corporate/xbrl/BANKING_117524_1359008_23012025122553.xml",
+  "2025-03-31": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1421434_21042025050837_WEB.xml",
+  "2025-06-30": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1487993_19072025064645_WEB.xml",
+  "2025-09-30": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1553885_18102025082238_WEB.xml",
+  "2025-12-31": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1603567_17012026092616_WEB.xml",
+  "2026-03-31": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1654389_18042026072836_WEB.xml",
+  "2026-06-30": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1696125_18072026040136_WEB.xml",
+  "2026-09-30": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_BANKING_1740912_17102026054806_WEB.xml",
+  "AR22": "https://nsearchives.nseindia.com/annual_reports/AR_20085_HDFCBANK_2021_2022_21062022163130_06212022170003.zip",
+  "AR24": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2023-24/integrated-annual-report-2023-24.pdf"
+ }
+}

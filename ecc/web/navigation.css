@@ -1,0 +1,6 @@
+/* Only the requested navigation additions affect the original homepage. */
+nav .links{gap:20px}nav .links a{white-space:nowrap}
+@media(max-width:1000px){.masthead nav .wrap,body>nav .wrap{height:auto;min-height:68px;gap:12px;padding-block:12px}.masthead nav .links,body>nav .links{flex-wrap:wrap;gap:10px;justify-content:flex-end}.masthead nav .links>span,body>nav .links>span{display:none}}
+@media(max-width:640px){.home .masthead nav{background:oklch(17% .03 260)}}
+@media(max-width:640px){.masthead nav .wrap{height:auto;min-height:68px;flex-wrap:wrap;gap:10px;padding-block:12px}.masthead nav .links{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:flex-end;flex:1}.masthead nav .links>a:not(.btn){display:inline-flex;font-size:12px;min-height:32px;align-items:center}.masthead nav .links>a[href="#coverage"],.masthead nav .links>a[href="#about"]{display:none}.home .masthead{margin-bottom:0}.home .hero{padding-top:var(--space-xl)}}
+@media(max-width:640px){body>nav .wrap{height:auto;min-height:68px;flex-wrap:wrap;padding-block:12px;gap:10px}body>nav .links{display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:flex-end}body>nav .links>a:not(.btn){display:inline-flex;min-height:32px;align-items:center;font-size:12px}}

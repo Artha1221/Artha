@@ -1,0 +1,165 @@
+"""Read the isolated, public Artha snapshot. No network or credentials."""
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import bleach
+import markdown
+
+ROOT = Path(__file__).parent
+DATA = ROOT / 'data'
+
+
+def read(path, default=None):
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
+
+
+def tables(text):
+    result, current = [], []
+    for line in text.splitlines() + ['']:
+        if line.strip().startswith('|'):
+            row = [c.strip() for c in line.strip().strip('|').split('|')]
+            if not all(re.fullmatch(r'[:\-\s]+', c or '-') for c in row):
+                current.append(row)
+        elif current:
+            result.append(current)
+            current = []
+    return result
+
+
+def plain(text):
+    text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
+    return re.sub(r'[*_`#]', '', text).strip()
+
+
+def number(text):
+    try:
+        return float(re.sub(r'[₹,%\s]', '', text.replace(',', '')))
+    except (ValueError, AttributeError):
+        return None
+
+
+def period(text):
+    m = re.fullmatch(r'FY(\d{2})', text)
+    if m:
+        return '20' + m[1] + '-03'
+    m = re.fullmatch(r'Mar (\d{4})', text)
+    return m[1] + '-03' if m else None
+
+
+def safe_html(text):
+    html = markdown.markdown(text, extensions=['tables', 'fenced_code'])
+    return bleach.clean(html, tags={'p','h1','h2','h3','h4','h5','ul','ol','li','strong','em','a','table','thead','tbody','tr','th','td','blockquote','code','pre','hr','br'},
+                        attributes={'a': ['href', 'title']}, protocols=['https','http'], strip=True)
+
+
+def family(row):
+    return 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3]
+
+
+@lru_cache(maxsize=600)
+def company(symbol):
+    row = next((r for r in REGISTRY if r[0] == symbol), None)
+    if not row:
+        raise KeyError(symbol)
+    research = read(DATA / 'research' / (symbol + '.json'), {})
+    sections = research.get('sections', [])
+    annual, ratios = {}, {}
+    for section in sections:
+        if section['name'] not in ('Annual','Ratios','Cash flow','Balance sheet','Birlasoft','Zensar','eClerx'):
+            continue
+        # IT exports keep the statements together under the company short name.
+        for table in tables(section['markdown']):
+            header = table[0]
+            cols = {i: period(h) for i,h in enumerate(header) if period(h)}
+            if len(cols) < 2:
+                continue
+            destination = ratios if section['name'] == 'Ratios' else annual
+            for values in table[1:]:
+                label = plain(values[0])
+                for i, p in cols.items():
+                    if i < len(values) and number(values[i]) is not None:
+                        destination.setdefault(p, {}).setdefault(label, values[i])
+    observations = next((s['markdown'] for s in sections if s['name'] == 'Observations'), '')
+    strengths, risks = [], []
+    for table in tables(observations):
+        pro_col = next((i for i,c in enumerate(table[0]) if 'Pro / Con' in c), None)
+        if pro_col is None:
+            continue
+        for r in table[1:]:
+            if len(r) > pro_col:
+                item = {'title': plain(r[0]), 'detail': plain(' · '.join(r[pro_col+1:pro_col+3]))}
+                if r[pro_col].lower().startswith('pro'): strengths.append(item)
+                elif r[pro_col].lower().startswith('con'): risks.append(item)
+    for s in sections:
+        if s['name'] in ('Prospects and risks',):
+            for table in tables(s['markdown']):
+                for r in table[1:]:
+                    if len(r)>1:
+                        (risks if any(w in r[0].lower() for w in ['risk','con','watch']) else strengths).append({'title':plain(r[0]),'detail':plain(' · '.join(r[1:]))})
+    sources = next((s['markdown'] for s in sections if s['name'] == 'Sources'), '')
+    if not sources:
+        sources = '\n'.join(s['markdown'] for s in sections if 'input reconciliation' in s['name'])
+    dates = sorted(set(re.findall(r'\b20\d{2}-\d{2}-\d{2}\b', sources)))
+    bars = read(DATA / 'prices' / (symbol + '.json'), [])
+    profile = next((s['markdown'] for s in sections if s['name'] == 'Profile and quote'), '')
+    basis = 'Standalone' if 'standalone' in profile.lower() or family(row)=='Banks' else 'Consolidated' if 'consolidated' in profile.lower() else 'See filing'
+    summary = next((s['markdown'] for s in sections if s['name'] == 'Summary'), observations)
+    intro = plain(summary.split('|')[0].split('###')[0])[:480]
+    return {'symbol': symbol, 'name': row[1], 'sector':row[2], 'subtype':row[3], 'family':family(row), 'coverage': bool(sections),
+            'sections': [{**s,'html':safe_html(s['markdown'])} for s in sections], 'annual':annual, 'ratios':ratios,
+            'strengths': strengths[:3], 'risks':risks[:3], 'intro':intro, 'sourceDates':dates,
+            'basis':basis, 'bars':bars, 'news':read(DATA/'news'/(symbol+'.json'), [])}
+
+
+REGISTRY = read(DATA / 'registry.json')
+SUBTYPES = read(DATA / 'subtypes.json', {})
+
+
+def directory():
+    return [{'symbol':r[0], 'name':r[1], 'sector':r[2], 'subtype':r[3], 'typeName':SUBTYPES.get(r[3],r[3].replace('_',' ').title()),
+             'coverage':bool(r[4]), 'family':family(r)} for r in REGISTRY]
+
+
+BANK_METRICS = [('Net interest income', ('Net interest income',), '₹ crore'), ('Profit after tax', ('Profit after tax','Net profit'), '₹ crore'),
+                ('ROA', ('ROA','ROA (PAT / avg assets)'), '%'), ('ROE', ('ROE','ROE (PAT / avg equity)'), '%'),
+                ('NIM · average total assets', ('NIM (net interest income ÷ average total assets)','NIM (NII / avg total assets)'), '%'),
+                ('Credit-deposit ratio', ('Credit-deposit ratio',), '%')]
+OPERATING_METRICS = [('Revenue', ('Sales','Revenue'), '₹ crore'), ('Operating margin', ('OPM %','Operating margin'), '%'),
+                     ('Net profit', ('Net Profit','Net profit','Profit after tax'), '₹ crore'),
+                     ('ROCE', ('ROCE %','ROCE'), '%'), ('ROE', ('ROE %','ROE'), '%'),
+                     ('Operating cash flow', ('Cash from Operating Activity','Cash from operations'), '₹ crore')]
+
+
+def metric(c, p, aliases):
+    values = {**c['annual'].get(p,{}), **c['ratios'].get(p,{})}
+    for alias in aliases:
+        if alias in values:
+            return values[alias]
+    # Full bank labels sometimes carry the calculation basis after the name.
+    for alias in aliases:
+        for k,v in values.items():
+            if k.startswith(alias+' ('):
+                return v
+    return None
+
+
+def compare(symbols, selected_period=None):
+    if not 2 <= len(symbols) <= 4 or len(set(symbols)) != len(symbols):
+        raise ValueError('Choose two to four different companies.')
+    cs = [company(s) for s in symbols]
+    if len({c['family'] for c in cs}) != 1:
+        raise ValueError('Choose the same business type for comparable metrics. Banks may be compared across ownership types.')
+    if len({c['basis'] for c in cs}) != 1:
+        raise ValueError('These filings have different consolidation bases. Choose companies with the same basis.')
+    periods = sorted(set.intersection(*[set(c['annual']) for c in cs]))
+    if not periods:
+        raise ValueError('No common complete annual period is available. Choose companies with research coverage.')
+    p = selected_period or periods[-1]
+    if p not in periods:
+        raise ValueError('Choose a common annual period from the list.')
+    definitions = BANK_METRICS if cs[0]['family']=='Banks' else OPERATING_METRICS
+    rows = [{'label':label, 'unit':unit, 'values':[metric(c,p,aliases) for c in cs]} for label,aliases,unit in definitions]
+    return {'period':p,'periods':periods,'basis':cs[0]['basis'],'family':cs[0]['family'],'rows':rows,
+            'companies':[{'symbol':c['symbol'],'name':c['name'],'sourceDates':c['sourceDates']} for c in cs]}
