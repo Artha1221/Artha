@@ -1,0 +1,76 @@
+"""Construction report coverage, source separation and financial edge cases."""
+import csv
+import json
+import sys
+import unittest
+from pathlib import Path
+
+from construction_view import FOLDER, SPECIAL, annual_metrics, collection_stress, mark_missing_cells, ratio, series
+from export_research import ROOT, views
+
+
+class ConstructionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.notes = json.loads((FOLDER/'notes.json').read_text(encoding='utf-8'))
+        cls.reports = views()
+
+    def test_complete_sector_and_common_schema(self):
+        with (ROOT/'companies/registry.csv').open(encoding='utf-8') as source:
+            expected = {r['ticker'][:-3] for r in csv.DictReader(source) if r['sector']=='Construction'}
+        self.assertEqual(len(expected),20)
+        self.assertEqual(set(self.notes),expected)
+        common={'Summary','Profile and quote','Observations','Order book and execution','Execution risks and commitments','Peer screen',
+                'Quarterly','Annual','Balance sheet','Cash flow','Ratios','Forecast','Valuation','Scenarios','Cash conversion',
+                'Debt and project funding','Reconciliation','Research','Prospects and risks','Regulation and policy','Sources'}
+        for symbol in expected:
+            sections=self.reports[symbol];names=[s['name'] for s in sections]
+            self.assertTrue(common<=set(names),(symbol,common-set(names)))
+            self.assertEqual(len(names),len(set(names)),symbol)
+            self.assertEqual(names[-2:],['Regulation and policy','Sources'])
+            self.assertNotIn('| OPEN |',next(s['markdown'] for s in sections if s['name']=='Reconciliation'),symbol)
+            source=self.notes[symbol]['source']
+            self.assertTrue(source['url'].startswith('https://'))
+            self.assertTrue(source['date'].startswith('2026-'))
+            self.assertTrue(all(isinstance(f[4],int) and f[4]>0 for f in self.notes[symbol]['facts']))
+
+    def test_no_blank_inputs_are_zero_and_cash_units(self):
+        self.assertIsNone(ratio(None,100))
+        self.assertIsNone(ratio(20,-10))
+        self.assertEqual(ratio(-20,10),-2)
+        self.assertAlmostEqual(collection_stress(3650,30),300)
+        with self.assertRaises(ValueError):collection_stress(-1,30)
+        d=json.loads((FOLDER/'inputs/KPIL.json').read_text(encoding='utf-8'))
+        metrics=annual_metrics(series(d),2026)
+        self.assertAlmostEqual(metrics['cfo_pat'],metrics['cfo']/metrics['pat'])
+        self.assertGreater(metrics['cfo_pat'],1)
+        self.assertIn('| Not captured | 0 |',mark_missing_cells('| Metric |  | 0 |'))
+
+    def test_later_awards_and_different_perimeters_stay_separate(self):
+        knr=self.notes['KNRCON']['facts']
+        self.assertIn('8,667.4',knr[0][1])
+        self.assertIn('6,566.6',knr[1][1])
+        self.assertIn('not yet included',knr[1][0])
+        self.assertIn('standalone',self.notes['ENGINERSIN']['facts'][0][2])
+        self.assertIn('gross project value',self.notes['NBCC']['facts'][0][3])
+        self.assertIn('₹4,725 crore roads; ₹4,795 crore irrigation',self.notes['DBL']['facts'][2][1])
+
+    def test_inappropriate_group_values_are_withheld(self):
+        for symbol in SPECIAL:
+            valuation=next(s['markdown'] for s in self.reports[symbol] if s['name']=='Valuation')
+            self.assertNotIn('Value per share (base case)',valuation,symbol)
+        for symbol in ('IRCON','GRINFRA','KNRCON'):
+            valuation=next(s['markdown'] for s in self.reports[symbol] if s['name']=='Valuation')
+            self.assertIn('operating-cash shortfall',valuation)
+
+    def test_comparisons_use_same_business_and_annual_cash_metrics(self):
+        sys.path.insert(0,str(ROOT/'ecc/web'))
+        from research_data import compare
+        result=compare(['KEC','KPIL'],'2026-03')
+        cash=next(r for r in result['rows'] if r['label']=='CFO / positive PAT')
+        self.assertTrue(all(v is not None for v in cash['values']))
+        with self.assertRaises(ValueError):compare(['LT','NCC'])
+        with self.assertRaises(ValueError):compare(['NBCC','IRB'])
+
+
+if __name__=='__main__':unittest.main()

@@ -55,7 +55,7 @@ def safe_html(text):
 
 
 def family(row):
-    return 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3]
+    return CONSTRUCTION_PROFILES.get(row[0], 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3])
 
 
 @lru_cache(maxsize=600)
@@ -67,7 +67,7 @@ def company(symbol):
     sections = research.get('sections', [])
     annual, ratios = {}, {}
     for section in sections:
-        if section['name'] not in ('Annual','Ratios','Cash flow','Balance sheet','Birlasoft','Zensar','eClerx'):
+        if section['name'] not in ('Annual','Ratios','Cash flow','Balance sheet','Birlasoft','Zensar','eClerx','Cash conversion'):
             continue
         # IT exports keep the statements together under the company short name.
         for table in tables(section['markdown']):
@@ -115,6 +115,7 @@ def company(symbol):
 
 REGISTRY = read(DATA / 'registry.json')
 SUBTYPES = read(DATA / 'subtypes.json', {})
+CONSTRUCTION_PROFILES = read(DATA / 'construction_profiles.json', {})
 
 
 def directory():
@@ -130,6 +131,10 @@ OPERATING_METRICS = [('Revenue', ('Sales','Revenue'), '₹ crore'), ('Operating 
                      ('Net profit', ('Net Profit','Net profit','Profit after tax'), '₹ crore'),
                      ('ROCE', ('ROCE %','ROCE'), '%'), ('ROE', ('ROE %','ROE'), '%'),
                      ('Operating cash flow', ('Cash from Operating Activity','Cash from operations'), '₹ crore')]
+CONSTRUCTION_METRICS = OPERATING_METRICS + [
+    ('CFO / positive PAT', ('CFO / positive PAT (x)',), 'x'),
+    ('Current receivable days · year-end', ('Current receivable days (year-end)',), 'days'),
+    ('Current trade receivables', ('Current trade receivables',), '₹ crore')]
 
 
 def metric(c, p, aliases):
@@ -159,7 +164,8 @@ def compare(symbols, selected_period=None):
     p = selected_period or periods[-1]
     if p not in periods:
         raise ValueError('Choose a common annual period from the list.')
-    definitions = BANK_METRICS if cs[0]['family']=='Banks' else OPERATING_METRICS
+    definitions = BANK_METRICS if cs[0]['family']=='Banks' else CONSTRUCTION_METRICS if cs[0]['sector']=='Construction' else OPERATING_METRICS
     rows = [{'label':label, 'unit':unit, 'values':[metric(c,p,aliases) for c in cs]} for label,aliases,unit in definitions]
     return {'period':p,'periods':periods,'basis':cs[0]['basis'],'family':cs[0]['family'],'rows':rows,
+            'metricNote': 'Current receivable days exclude contract assets and non-current balances. CFO / PAT is omitted when PAT is not positive. Order books are not compared because their dates and scopes differ.' if cs[0]['sector']=='Construction' else 'NIM uses average total assets, not reported interest-earning assets.' if cs[0]['family']=='Banks' else '',
             'companies':[{'symbol':c['symbol'],'name':c['name'],'sourceDates':c['sourceDates']} for c in cs]}

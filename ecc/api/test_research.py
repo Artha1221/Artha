@@ -21,7 +21,7 @@ class ResearchTests(unittest.TestCase):
         for body in ({'discount_rate': 8, 'terminal_growth': 8}, {'nim_shift': float('nan')}, {'unknown': 1}):
             with self.assertRaises(ValueError):
                 calculate('HDFCBANK', body)
-        configs = [public_config(row['symbol']) for row in directory() if row['coverage']]
+        configs = [public_config(row['symbol']) for row in directory() if row['coverage'] and row['sector']!='Construction']
         self.assertEqual(sum(bool(c['kind']) for c in configs), 81)
 
     def test_comparable_periods(self):

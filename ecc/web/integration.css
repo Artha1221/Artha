@@ -7,3 +7,4 @@ main{max-width:1320px;padding:40px var(--gutter) 64px}.directory-panel,.panel,.m
 @media(max-width:1000px){main{padding-inline:24px}.filter-bar{grid-template-columns:1fr 1fr}.filter-bar .search-field{grid-column:1/-1}.masthead nav .wrap{padding-inline:24px}.metric .value{font-size:20px}}
 @media(max-width:640px){main{padding:28px 16px 44px}.masthead nav .wrap{padding-inline:16px}.masthead nav a{padding:0}.filter-bar{grid-template-columns:1fr 1fr}.page-heading{gap:12px}.page-heading h1{font-size:34px}.heading-side{font-size:10px}.heading-side strong{font-size:24px}.company-head h1{font-size:32px}footer{padding-inline:0}.masthead .links{width:auto}}
 @media(max-width:640px){.filter-bar label:last-child{grid-column:auto}}
+@media(max-width:640px){#company-content[data-research-view="Order book and execution"] .research-copy table{min-width:850px}#company-content[data-research-view="Order book and execution"] .research-copy td:nth-child(4){min-width:240px}}

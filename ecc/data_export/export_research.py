@@ -137,6 +137,7 @@ def sector_view(path, folder=METALS, order=METALS_ORDER):
 HEALTHCARE = HERE.parent / "content" / "healthcare"
 # The metals order, with the healthcare policy tab in the place of metals' policy and trade.
 HEALTHCARE_ORDER = [x if x != "Policy and trade" else "Regulation and policy" for x in METALS_ORDER]
+CONSTRUCTION = HERE.parent / "content" / "construction"
 
 
 BANKS = HERE.parent / "content" / "banks"
@@ -165,7 +166,8 @@ def views():
     metals = {p.stem: sector_view(p) for p in sorted(METALS.glob("[A-Z]*.md"))}
     healthcare = {p.stem: sector_view(p, HEALTHCARE, HEALTHCARE_ORDER) for p in sorted(HEALTHCARE.glob("[A-Z]*.md"))}
     banks = {p.stem: bank_page(p) for p in sorted(BANKS.glob("[A-Z]*.md"))}
-    return {"HDFCBANK": hdfc(), **{symbol: it_view(symbol, it) for symbol in IT}, **metals, **banks, **healthcare}
+    construction = {p.stem: sector_view(p, CONSTRUCTION, HEALTHCARE_ORDER) for p in sorted(CONSTRUCTION.glob("[A-Z]*.md"))}
+    return {"HDFCBANK": hdfc(), **{symbol: it_view(symbol, it) for symbol in IT}, **metals, **banks, **healthcare, **construction}
 
 
 def main():
@@ -185,6 +187,9 @@ def main():
     sys.path.insert(0, str(ROOT / "companies"))
     from taxonomy import SUBTYPES
     (OUT / "subtypes.json").write_text(json.dumps({k: v["label"] for k, v in SUBTYPES.items()}, ensure_ascii=False), encoding="utf-8")
+    if (CONSTRUCTION / 'notes.json').exists():
+        notes = json.loads((CONSTRUCTION / 'notes.json').read_text(encoding='utf-8'))
+        (OUT / 'construction_profiles.json').write_text(json.dumps({s: n['model'] for s,n in notes.items()}, ensure_ascii=False), encoding='utf-8')
     print(f"Wrote {OUT}: registry of {len(registry)} companies; research views for {', '.join(research)}")
 
 

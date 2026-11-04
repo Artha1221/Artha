@@ -1,0 +1,1900 @@
+{
+  "registry": {
+    "ticker": "IRB.NS",
+    "name": "IRB Infrastructure Developers",
+    "sector": "Construction",
+    "subtype": "CONCESSION_ASSETS",
+    "valuation_type_override": "",
+    "notes": "Owns toll-road concessions"
+  },
+  "capture": {
+    "source_url": "https://www.nseindia.com/get-quotes/equity?symbol=IRB",
+    "company_name": "IRB Infrastructure Developers",
+    "quote_timestamp_text": "04 Nov 2026 close",
+    "quote_change_pct": "+3.01%",
+    "valuation_close": {
+      "date": "2026-11-04",
+      "close": 16.79,
+      "url": "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261104_F_0000.csv.zip"
+    },
+    "ttm_periods": 4,
+    "shares_crore": 603.9,
+    "shares_crore_by_period": {
+      "Mar 2023": 603.9,
+      "Sep 2023": 603.9,
+      "Mar 2024": 603.9,
+      "Sep 2024": 603.9,
+      "Mar 2025": 603.9,
+      "Sep 2025": 603.9,
+      "Mar 2026": 603.9
+    },
+    "headline_ratios": {
+      "Market Cap": "₹ 10,139 Cr.",
+      "Current Price": "₹ 16.79",
+      "High / Low": "₹ 24 / 16",
+      "Stock P/E": "10.6",
+      "Book Value": "₹ 35",
+      "Dividend Yield": "1.43%",
+      "ROCE": "7.4%",
+      "ROE": "4.2%",
+      "Face Value": "₹ 1.00"
+    },
+    "summary_cards": [
+      [
+        [
+          "Compounded Sales Growth"
+        ],
+        [
+          "5 Years:",
+          "8%"
+        ],
+        [
+          "3 Years:",
+          "6%"
+        ],
+        [
+          "Last year:",
+          "0%"
+        ]
+      ],
+      [
+        [
+          "Compounded Profit Growth"
+        ],
+        [
+          "5 Years:",
+          "49%"
+        ],
+        [
+          "3 Years:",
+          "6%"
+        ],
+        [
+          "Last year:",
+          "-87%"
+        ]
+      ],
+      [
+        [
+          "Return on Equity"
+        ],
+        [
+          "Last year:",
+          "4%"
+        ]
+      ]
+    ],
+    "quarter_sources": {
+      "Mar 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_34796_8073_03052018040537_WEB_2.xml",
+      "Sep 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_39752_56289_30102018070242_WEB_2.xml",
+      "Dec 2018": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_42186_79501_04022019044701_WEB_2.xml",
+      "Sep 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_48838_157340_24102019113835_WEB_2.xml",
+      "Dec 2019": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_54400_222302_14022020063618_WEB.xml",
+      "Mar 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_56084_266660_19062020125335_WEB.xml",
+      "Jun 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_60651_309958_24082020050111_WEB.xml",
+      "Sep 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_64782_360742_12112020051517_WEB.xml",
+      "Dec 2020": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_66034_393145_18012021072312_WEB.xml",
+      "Mar 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_70569_452461_28052021023043_WEB.xml",
+      "Jun 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_74646_502554_10082021062918_WEB.xml",
+      "Sep 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_76764_546328_26102021063410_WEB.xml",
+      "Dec 2021": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_82031_606900_10022022083411_WEB.xml",
+      "Mar 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_84652_655852_17052022075512_WEB.xml",
+      "Sep 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_786155_5571_21102022154035_WEB.xml",
+      "Dec 2022": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_89975_793482_13022023083736.xml",
+      "Mar 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_92101_846940_19052023045214.xml",
+      "Jun 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_94959_904544_31072023061944.xml",
+      "Sep 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_98070_969393_27102023065623.xml",
+      "Dec 2023": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_101921_1040759_31012024065011.xml",
+      "Mar 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_105391_1117171_07052024053933.xml",
+      "Jun 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_110979_1218405_09082024031156.xml",
+      "Sep 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_114038_1294731_30102024065920.xml",
+      "Dec 2024": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_118345_1367716_31012025063907.xml",
+      "Mar 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1442960_19052025041532_WEB.xml",
+      "Jun 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1512815_14082025035051_WEB.xml",
+      "Sep 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1572341_12112025053236_WEB.xml",
+      "Dec 2025": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1625223_13022026053205_WEB.xml",
+      "Mar 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1670073_20052026061816_WEB.xml",
+      "Jun 2026": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1705133_30072026041320_WEB.xml"
+    },
+    "tables": {
+      "quarters": [
+        [
+          [
+            "",
+            "Dec 2024",
+            "Mar 2025",
+            "Jun 2025",
+            "Sep 2025",
+            "Dec 2025",
+            "Mar 2026",
+            "Jun 2026"
+          ],
+          [
+            "Sales",
+            "2,025",
+            "2,149",
+            "2,099",
+            "1,751",
+            "1,871",
+            "1,927",
+            "2,137"
+          ],
+          [
+            "Expenses",
+            "1,041",
+            "1,151",
+            "1,147",
+            "826",
+            "849",
+            "844",
+            "985"
+          ],
+          [
+            "Operating Profit",
+            "984",
+            "998",
+            "952",
+            "925",
+            "1,022",
+            "1,083",
+            "1,153"
+          ],
+          [
+            "OPM %",
+            "49%",
+            "46%",
+            "45%",
+            "53%",
+            "55%",
+            "56%",
+            "54%"
+          ],
+          [
+            "Other Income incl. exceptional items",
+            "5,869",
+            "69",
+            "66",
+            "49",
+            "-2",
+            "50",
+            "35"
+          ],
+          [
+            "Interest",
+            "461",
+            "458",
+            "462",
+            "451",
+            "436",
+            "406",
+            "438"
+          ],
+          [
+            "Depreciation",
+            "265",
+            "286",
+            "269",
+            "262",
+            "289",
+            "321",
+            "333"
+          ],
+          [
+            "Profit before tax",
+            "6,127",
+            "323",
+            "286",
+            "261",
+            "295",
+            "406",
+            "417"
+          ],
+          [
+            "Tax %",
+            "2%",
+            "33%",
+            "29%",
+            "46%",
+            "29%",
+            "27%",
+            "26%"
+          ],
+          [
+            "Net Profit",
+            "6,026",
+            "215",
+            "202",
+            "141",
+            "211",
+            "296",
+            "306"
+          ],
+          [
+            "EPS in Rs",
+            "9.98",
+            "0.35",
+            "0.34",
+            "0.23",
+            "0.35",
+            "0.25",
+            "0.25"
+          ]
+        ]
+      ],
+      "profit-loss": [
+        [
+          [
+            "",
+            "Mar 2021",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026",
+            "TTM"
+          ],
+          [
+            "Sales",
+            "5,299",
+            "5,804",
+            "6,402",
+            "7,409",
+            "7,613",
+            "7,648",
+            "7,686"
+          ],
+          [
+            "Expenses",
+            "2,786",
+            "3,006",
+            "3,173",
+            "4,077",
+            "4,008",
+            "3,666",
+            "3,504"
+          ],
+          [
+            "Operating Profit",
+            "2,513",
+            "2,797",
+            "3,229",
+            "3,332",
+            "3,606",
+            "3,982",
+            "4,182"
+          ],
+          [
+            "OPM %",
+            "47%",
+            "48%",
+            "50%",
+            "45%",
+            "47%",
+            "52%",
+            "54%"
+          ],
+          [
+            "Other Income incl. exceptional items",
+            "23",
+            "552",
+            "302",
+            "793",
+            "6,222",
+            "163",
+            "133"
+          ],
+          [
+            "Interest",
+            "1,692",
+            "1,891",
+            "1,515",
+            "1,863",
+            "1,792",
+            "1,755",
+            "1,731"
+          ],
+          [
+            "Depreciation",
+            "582",
+            "683",
+            "832",
+            "995",
+            "1,038",
+            "1,142",
+            "1,206"
+          ],
+          [
+            "Profit before tax",
+            "262",
+            "776",
+            "1,184",
+            "1,266",
+            "6,998",
+            "1,248",
+            "1,378"
+          ],
+          [
+            "Tax %",
+            "55%",
+            "24%",
+            "30%",
+            "27%",
+            "5%",
+            "32%",
+            ""
+          ],
+          [
+            "Net Profit",
+            "117",
+            "361",
+            "720",
+            "606",
+            "6,481",
+            "850",
+            "954"
+          ],
+          [
+            "EPS in Rs",
+            "3.33",
+            "8.69",
+            "1.19",
+            "1.00",
+            "10.73",
+            "0.70",
+            "1.08"
+          ],
+          [
+            "Dividend Payout % (dividends paid ÷ profit)",
+            "",
+            "0%",
+            "10%",
+            "27%",
+            "4%",
+            "15%",
+            ""
+          ]
+        ]
+      ],
+      "balance-sheet": [
+        [
+          [
+            "",
+            "Mar 2023",
+            "Sep 2023",
+            "Mar 2024",
+            "Sep 2024",
+            "Mar 2025",
+            "Sep 2025",
+            "Mar 2026"
+          ],
+          [
+            "Equity Capital",
+            "604",
+            "604",
+            "604",
+            "604",
+            "604",
+            "604",
+            "604"
+          ],
+          [
+            "Reserves",
+            "12,775",
+            "12,989",
+            "13,141",
+            "13,332",
+            "19,223",
+            "19,777",
+            "20,345"
+          ],
+          [
+            "Borrowings (excl. lease liabilities)",
+            "16,740",
+            "18,091",
+            "18,649",
+            "18,836",
+            "20,577",
+            "20,831",
+            "20,008"
+          ],
+          [
+            "Other Liabilities",
+            "12,648",
+            "12,448",
+            "12,527",
+            "12,050",
+            "13,492",
+            "13,135",
+            "13,097"
+          ],
+          [
+            "Total Liabilities",
+            "42,766",
+            "44,132",
+            "44,920",
+            "44,822",
+            "53,896",
+            "54,346",
+            "54,054"
+          ],
+          [
+            "Fixed Assets incl. goodwill",
+            "26,480",
+            "26,028",
+            "25,514",
+            "25,106",
+            "24,616",
+            "24,079",
+            "23,896"
+          ],
+          [
+            "CWIP",
+            "8",
+            "8",
+            "8",
+            "14",
+            "1",
+            "30",
+            "4"
+          ],
+          [
+            "Investments",
+            "5,141",
+            "7,940",
+            "9,642",
+            "9,213",
+            "17,097",
+            "18,453",
+            "19,328"
+          ],
+          [
+            "Other Assets",
+            "11,138",
+            "10,156",
+            "9,757",
+            "10,489",
+            "12,182",
+            "11,785",
+            "10,826"
+          ],
+          [
+            "Total Assets",
+            "42,766",
+            "44,132",
+            "44,920",
+            "44,822",
+            "53,896",
+            "54,346",
+            "54,054"
+          ]
+        ]
+      ],
+      "cash-flow": [
+        [
+          [
+            "",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026"
+          ],
+          [
+            "Cash from Operating Activity",
+            "364",
+            "1,764",
+            "4,054",
+            "1,971",
+            "2,098"
+          ],
+          [
+            "Cash from Investing Activity",
+            "-1,553",
+            "-650",
+            "-3,644",
+            "375",
+            "-910"
+          ],
+          [
+            "Cash from Financing Activity",
+            "589",
+            "-861",
+            "-477",
+            "-720",
+            "-2,702"
+          ],
+          [
+            "Net Cash Flow",
+            "-601",
+            "253",
+            "-68",
+            "1,627",
+            "-1,513"
+          ],
+          [
+            "Free Cash Flow (CFO − capex)",
+            "-1,025",
+            "1,715",
+            "3,815",
+            "1,859",
+            "2,034"
+          ],
+          [
+            "CFO / Operating Profit",
+            "13%",
+            "55%",
+            "122%",
+            "55%",
+            "53%"
+          ]
+        ]
+      ],
+      "ratios": [
+        [
+          [
+            "",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026"
+          ],
+          [
+            "Debtor Days",
+            "",
+            "93",
+            "37",
+            "16",
+            "7"
+          ],
+          [
+            "Days Payable",
+            "",
+            "58",
+            "60",
+            "48",
+            "26"
+          ],
+          [
+            "Cash Conversion Cycle",
+            "",
+            "35",
+            "-23",
+            "-32",
+            "-18"
+          ],
+          [
+            "ROCE %",
+            "",
+            "9%",
+            "10%",
+            "24%",
+            "7%"
+          ]
+        ]
+      ],
+      "shareholding": [
+        [
+          [
+            "",
+            "Sep 2025",
+            "Dec 2025",
+            "Mar 2026",
+            "Jun 2026",
+            "Sep 2026"
+          ],
+          [
+            "Promoters",
+            "30.42%",
+            "30.42%",
+            "30.79%",
+            "30.81%",
+            "31.18%"
+          ],
+          [
+            "Public (incl. FIIs and DIIs)",
+            "69.58%",
+            "69.58%",
+            "69.21%",
+            "69.19%",
+            "68.82%"
+          ]
+        ],
+        [
+          [
+            "",
+            "Mar 2022",
+            "Mar 2023",
+            "Mar 2024",
+            "Mar 2025",
+            "Mar 2026"
+          ],
+          [
+            "Promoters",
+            "34.02%",
+            "34.20%",
+            "34.39%",
+            "30.42%",
+            "30.79%"
+          ],
+          [
+            "Public (incl. FIIs and DIIs)",
+            "65.98%",
+            "65.80%",
+            "65.61%",
+            "69.58%",
+            "69.21%"
+          ]
+        ]
+      ]
+    },
+    "documents": [
+      {
+        "label": "Annual Report 2026",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_30734_IRB_2025_2026_A_21769756_27082026184112.pdf"
+      },
+      {
+        "label": "Annual Report 2025",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_27608_IRB_2024_2025_A_16029016_23082025162146.pdf"
+      },
+      {
+        "label": "Annual Report 2024",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_26259_IRB_2023_2024_26092024164634.pdf"
+      },
+      {
+        "label": "Annual Report 2023",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_23385_IRB_2022_2023_04092023171551_09042023180044.zip"
+      },
+      {
+        "label": "Annual Report 2022",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_20843_IRB_2021_2022_25082022171734_08252022180001.zip"
+      },
+      {
+        "label": "Annual Report 2021",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_19365_IRB_2020_2021_04092021174039_09042021180019.zip"
+      },
+      {
+        "label": "Annual Report 2020",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_16383_IRB_2019_2020_06072020223730_06072020230002.zip"
+      },
+      {
+        "label": "Annual Report 2019",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_15716_IRB_2018_2019_04092019132058_04092019140003.zip"
+      },
+      {
+        "label": "Annual Report 2018",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_13408_IRB_2017_2018_12092018162158.zip"
+      },
+      {
+        "label": "Annual Report 2017",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_11274_IRB_2016_2017_04092017114708.zip"
+      },
+      {
+        "label": "Annual Report 2016",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_9907_IRB_2015_2016_20102016212322.zip"
+      },
+      {
+        "label": "Annual Report 2015",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_8112_IRB_2014_2015_10092015100004.zip"
+      },
+      {
+        "label": "Annual Report 2014",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_5732_IRB_2013_2014_13112014115512.zip"
+      },
+      {
+        "label": "Annual Report 2013",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_2885_IRB_2012_2013_20112013101913.zip"
+      },
+      {
+        "label": "Annual Report 2012",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_IRB_2011_2012_31122012044141.zip"
+      },
+      {
+        "label": "Annual Report 2011",
+        "url": "https://nsearchives.nseindia.com/annual_reports/AR_IRB_2010_2011_08082011101111.zip"
+      },
+      {
+        "label": "Rating update 06 Oct 2026",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_06102026125924_IRBIDL_CARE_Ratings_Intimationsd.pdf"
+      },
+      {
+        "label": "Transcript 06 Aug 2026",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_06082026161517_Intimation_of_Transcript_of_IRBIDLsd.pdf"
+      },
+      {
+        "label": "Transcript 29 May 2026",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_29052026130818_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Rating update 03 Apr 2026",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_03042026122954_Credit_Rating_India_Ratingssd.pdf"
+      },
+      {
+        "label": "Transcript 23 Feb 2026",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_23022026191255_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Rating update 11 Dec 2025",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_11122025122616_Intimation_Credit_Rating_11122025_sd.pdf"
+      },
+      {
+        "label": "Transcript 21 Nov 2025",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_21112025164919_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Transcript 22 Aug 2025",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_22082025171016_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Transcript 27 May 2025",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_27052025174737_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Transcript 07 Feb 2025",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_07022025160259_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Rating update 03 Jan 2025",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_03012025165843_Intimation_credit_rating_03012025_sd.pdf"
+      },
+      {
+        "label": "Transcript 07 Nov 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_07112024171350_Intimation_of_Transcript_of_IRBIDL.pdf"
+      },
+      {
+        "label": "Rating update 23 Oct 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_23102024145838_IRBIDL_credit_rating_Fitch_23102024_sd.pdf"
+      },
+      {
+        "label": "Rating update 11 Sep 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_11092024154116_Intimationcreditrating11092024.pdf"
+      },
+      {
+        "label": "Transcript 19 Aug 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_19082024155518_Intimation_of_Transcript_of_IRBIDL_sd.pdf"
+      },
+      {
+        "label": "Transcript 13 May 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_13052024184707_IntimationofTranscriptofIRBIDLsd.pdf"
+      },
+      {
+        "label": "Rating update 20 Mar 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_20032024165302_IRBIDL_credit_rating_Fitch_Final_200324_sd.pdf"
+      },
+      {
+        "label": "Rating update 26 Feb 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_26022024084346_IRBIDL_credit_rating_Fitch_Final.pdf"
+      },
+      {
+        "label": "Rating update 26 Feb 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_26022024084135_IRBIDL_creditrating_Moody_SD.pdf"
+      },
+      {
+        "label": "Presentation 23 Feb 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_23022024221858_IRBIDL_Investor_Presentation.pdf"
+      },
+      {
+        "label": "Transcript 07 Feb 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_07022024182411_FinalLettersd.pdf"
+      },
+      {
+        "label": "Rating update 06 Feb 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_06022024153416_IRBIDL_Credit_Rating_Fitch.pdf"
+      },
+      {
+        "label": "Rating update 05 Jan 2024",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_05012024182216_IRBIDLdisclosure.pdf"
+      },
+      {
+        "label": "Transcript 03 Nov 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_03112023171914_FinalLetter.pdf"
+      },
+      {
+        "label": "Rating update 29 Sep 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_29092023230055_Intimationcreditrating.pdf"
+      },
+      {
+        "label": "Rating update 13 Sep 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_13092023091744_Intimationcreditrating.pdf"
+      },
+      {
+        "label": "Rating update 16 Aug 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_16082023205942_Intimationsd.pdf"
+      },
+      {
+        "label": "Transcript 07 Aug 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_07082023173003_IntimationofTranscriptofIRBIDL.pdf"
+      },
+      {
+        "label": "Transcript 25 May 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_25052023183223_IntimationofTranscriptofIRBIDL.pdf"
+      },
+      {
+        "label": "Transcript 21 Feb 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_21022023174048_TRANSCRIPT.pdf"
+      },
+      {
+        "label": "Rating update 08 Feb 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_08022023194504_CreditratingFitch.pdf"
+      },
+      {
+        "label": "Rating update 28 Jan 2023",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_28012023124424_CreditatingCrisil.pdf"
+      },
+      {
+        "label": "Transcript 31 Oct 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_31102022170542_IntimationofTranscriptofIRBIDL.pdf"
+      },
+      {
+        "label": "Rating update 03 Oct 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_03102022194300_Creditrating_ACUITEsd03102022.pdf"
+      },
+      {
+        "label": "Rating update 17 Aug 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_17082022132545_creditratingIRB17082022.pdf"
+      },
+      {
+        "label": "Transcript 16 Aug 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_16082022174006_IntimationtoStockExchange.pdf"
+      },
+      {
+        "label": "Transcript 23 May 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_23052022171755_IntimationofTranscript_23052022.pdf"
+      },
+      {
+        "label": "Rating update 30 Apr 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_30042022093538_creditratingIRB.pdf"
+      },
+      {
+        "label": "Rating update 12 Feb 2022",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_12022022114942_CreditratingFitchRating.pdf"
+      },
+      {
+        "label": "Rating update 21 Jul 2021",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_21072021202512_Creditrating.pdf"
+      },
+      {
+        "label": "Rating update 27 Apr 2021",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_27042021122238_IRB_08042021230544_Intimationfinal.pdf"
+      },
+      {
+        "label": "Rating update 23 Apr 2021",
+        "url": "-"
+      },
+      {
+        "label": "Rating update 08 Apr 2021",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_08042021230544_Intimationfinal.pdf"
+      },
+      {
+        "label": "Rating update 08 Apr 2021",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_08042021163444_Creditratingintimation08042021.pdf"
+      },
+      {
+        "label": "Rating update 08 Dec 2020",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_08122020173354_Creditratingintimation.pdf"
+      },
+      {
+        "label": "Rating update 28 Aug 2020",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_28082020224959_Update30CreditRatingIRBINFRA280820.pdf"
+      },
+      {
+        "label": "Rating update 26 Nov 2018",
+        "url": "https://nsearchives.nseindia.com/corporate/IRB_26112018082237_IRB_003.pdf"
+      },
+      {
+        "label": "Rating update 09 Oct 2017",
+        "url": "https://nsearchives.nseindia.com/corporate/3615001_09102017120313_483.zip"
+      }
+    ]
+  },
+  "series": {
+    "RevenueFromOperations": [
+      [
+        "2021-01-01",
+        "2021-03-31",
+        1605.8472
+      ],
+      [
+        "2020-04-01",
+        "2021-03-31",
+        5298.6296
+      ],
+      [
+        "2021-04-01",
+        "2021-06-30",
+        1625.7219
+      ],
+      [
+        "2021-07-01",
+        "2021-09-30",
+        1465.2418
+      ],
+      [
+        "2021-04-01",
+        "2021-09-30",
+        3090.9637
+      ],
+      [
+        "2021-10-01",
+        "2021-12-31",
+        1279.1142
+      ],
+      [
+        "2021-04-01",
+        "2021-12-31",
+        4370.0779
+      ],
+      [
+        "2022-01-01",
+        "2022-03-31",
+        1433.6221
+      ],
+      [
+        "2021-04-01",
+        "2022-03-31",
+        5803.7
+      ],
+      [
+        "2022-07-01",
+        "2022-09-30",
+        1342.9531
+      ],
+      [
+        "2022-04-01",
+        "2022-09-30",
+        3267.5252
+      ],
+      [
+        "2022-10-01",
+        "2022-12-31",
+        1514.1383
+      ],
+      [
+        "2022-04-01",
+        "2022-12-31",
+        4781.6635
+      ],
+      [
+        "2023-01-01",
+        "2023-03-31",
+        1619.9771
+      ],
+      [
+        "2022-04-01",
+        "2023-03-31",
+        6401.6407
+      ],
+      [
+        "2023-04-01",
+        "2023-06-30",
+        1634.2228
+      ],
+      [
+        "2023-07-01",
+        "2023-09-30",
+        1744.9965
+      ],
+      [
+        "2023-04-01",
+        "2023-09-30",
+        3379.2193
+      ],
+      [
+        "2023-10-01",
+        "2023-12-31",
+        1968.5363
+      ],
+      [
+        "2023-04-01",
+        "2023-12-31",
+        5347.7556
+      ],
+      [
+        "2024-01-01",
+        "2024-03-31",
+        2061.2417
+      ],
+      [
+        "2023-04-01",
+        "2024-03-31",
+        7408.9973
+      ],
+      [
+        "2024-04-01",
+        "2024-06-30",
+        1852.936
+      ],
+      [
+        "2024-07-01",
+        "2024-09-30",
+        1585.844
+      ],
+      [
+        "2024-04-01",
+        "2024-09-30",
+        3438.78
+      ],
+      [
+        "2024-10-01",
+        "2024-12-31",
+        2025.443
+      ],
+      [
+        "2024-04-01",
+        "2024-12-31",
+        5464.223
+      ],
+      [
+        "2025-01-01",
+        "2025-03-31",
+        2149.244
+      ],
+      [
+        "2024-04-01",
+        "2025-03-31",
+        7613.467
+      ],
+      [
+        "2025-04-01",
+        "2025-06-30",
+        2098.966
+      ],
+      [
+        "2025-07-01",
+        "2025-09-30",
+        1751.016
+      ],
+      [
+        "2025-04-01",
+        "2025-09-30",
+        3849.982
+      ],
+      [
+        "2025-10-01",
+        "2025-12-31",
+        1871.168
+      ],
+      [
+        "2025-04-01",
+        "2025-12-31",
+        5721.15
+      ],
+      [
+        "2026-01-01",
+        "2026-03-31",
+        1927.0
+      ],
+      [
+        "2025-04-01",
+        "2026-03-31",
+        7648.15
+      ],
+      [
+        "2026-04-01",
+        "2026-06-30",
+        2137.272
+      ]
+    ],
+    "ProfitLossForPeriod": [
+      [
+        "2021-01-01",
+        "2021-03-31",
+        97.464
+      ],
+      [
+        "2020-04-01",
+        "2021-03-31",
+        117.149
+      ],
+      [
+        "2021-04-01",
+        "2021-06-30",
+        71.9067
+      ],
+      [
+        "2021-07-01",
+        "2021-09-30",
+        42.308
+      ],
+      [
+        "2021-04-01",
+        "2021-09-30",
+        114.2147
+      ],
+      [
+        "2021-10-01",
+        "2021-12-31",
+        72.6799
+      ],
+      [
+        "2021-04-01",
+        "2021-12-31",
+        186.8945
+      ],
+      [
+        "2022-01-01",
+        "2022-03-31",
+        174.5047
+      ],
+      [
+        "2021-04-01",
+        "2022-03-31",
+        361.3992
+      ],
+      [
+        "2022-07-01",
+        "2022-09-30",
+        85.3055
+      ],
+      [
+        "2022-04-01",
+        "2022-09-30",
+        448.5002
+      ],
+      [
+        "2022-10-01",
+        "2022-12-31",
+        141.3591
+      ],
+      [
+        "2022-04-01",
+        "2022-12-31",
+        589.8593
+      ],
+      [
+        "2023-01-01",
+        "2023-03-31",
+        130.1521
+      ],
+      [
+        "2022-04-01",
+        "2023-03-31",
+        720.0116
+      ],
+      [
+        "2023-04-01",
+        "2023-06-30",
+        133.7686
+      ],
+      [
+        "2023-07-01",
+        "2023-09-30",
+        95.7471
+      ],
+      [
+        "2023-04-01",
+        "2023-09-30",
+        229.5157
+      ],
+      [
+        "2023-10-01",
+        "2023-12-31",
+        187.4229
+      ],
+      [
+        "2023-04-01",
+        "2023-12-31",
+        416.9386
+      ],
+      [
+        "2024-01-01",
+        "2024-03-31",
+        188.8775
+      ],
+      [
+        "2023-04-01",
+        "2024-03-31",
+        605.8164
+      ],
+      [
+        "2024-04-01",
+        "2024-06-30",
+        139.984
+      ],
+      [
+        "2024-07-01",
+        "2024-09-30",
+        99.869
+      ],
+      [
+        "2024-04-01",
+        "2024-09-30",
+        239.853
+      ],
+      [
+        "2024-10-01",
+        "2024-12-31",
+        6026.109
+      ],
+      [
+        "2024-04-01",
+        "2024-12-31",
+        6265.962
+      ],
+      [
+        "2025-01-01",
+        "2025-03-31",
+        214.722
+      ],
+      [
+        "2024-04-01",
+        "2025-03-31",
+        6480.684
+      ],
+      [
+        "2025-04-01",
+        "2025-06-30",
+        202.482
+      ],
+      [
+        "2025-07-01",
+        "2025-09-30",
+        140.824
+      ],
+      [
+        "2025-04-01",
+        "2025-09-30",
+        343.306
+      ],
+      [
+        "2025-10-01",
+        "2025-12-31",
+        210.79
+      ],
+      [
+        "2025-04-01",
+        "2025-12-31",
+        554.101
+      ],
+      [
+        "2026-01-01",
+        "2026-03-31",
+        296.259
+      ],
+      [
+        "2025-04-01",
+        "2026-03-31",
+        850.36
+      ],
+      [
+        "2026-04-01",
+        "2026-06-30",
+        306.27
+      ]
+    ],
+    "CashFlowsFromUsedInOperatingActivities": [
+      [
+        "2021-01-01",
+        "2021-03-31",
+        866.8048
+      ],
+      [
+        "2021-04-01",
+        "2021-09-30",
+        405.0507
+      ],
+      [
+        "2021-04-01",
+        "2022-03-31",
+        364.1123
+      ],
+      [
+        "2022-04-01",
+        "2022-09-30",
+        1037.9172
+      ],
+      [
+        "2022-04-01",
+        "2023-03-31",
+        1764.128
+      ],
+      [
+        "2023-04-01",
+        "2023-09-30",
+        1907.3074
+      ],
+      [
+        "2023-04-01",
+        "2024-03-31",
+        4053.7854
+      ],
+      [
+        "2024-04-01",
+        "2024-09-30",
+        784.804
+      ],
+      [
+        "2024-04-01",
+        "2025-03-31",
+        1971.209
+      ],
+      [
+        "2025-04-01",
+        "2025-09-30",
+        1052.888
+      ],
+      [
+        "2025-04-01",
+        "2026-03-31",
+        2098.032
+      ]
+    ],
+    "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities": [
+      [
+        "2021-01-01",
+        "2021-03-31",
+        15.3042
+      ],
+      [
+        "2021-04-01",
+        "2021-09-30",
+        4.806
+      ],
+      [
+        "2021-04-01",
+        "2022-03-31",
+        247.3035
+      ],
+      [
+        "2022-04-01",
+        "2022-09-30",
+        20.4208
+      ],
+      [
+        "2022-04-01",
+        "2023-03-31",
+        49.49
+      ],
+      [
+        "2023-04-01",
+        "2023-09-30",
+        14.1608
+      ],
+      [
+        "2023-04-01",
+        "2024-03-31",
+        29.1144
+      ],
+      [
+        "2024-04-01",
+        "2024-09-30",
+        84.968
+      ],
+      [
+        "2024-04-01",
+        "2025-03-31",
+        112.632
+      ],
+      [
+        "2025-04-01",
+        "2025-09-30",
+        36.8
+      ],
+      [
+        "2025-04-01",
+        "2026-03-31",
+        64.198
+      ]
+    ],
+    "TradeReceivablesNoncurrent": [
+      [
+        null,
+        "2022-09-30",
+        135.8807
+      ],
+      [
+        null,
+        "2023-03-31",
+        134.1724
+      ],
+      [
+        null,
+        "2023-09-30",
+        0.0
+      ],
+      [
+        null,
+        "2024-09-30",
+        0.0
+      ],
+      [
+        null,
+        "2025-03-31",
+        418.008
+      ],
+      [
+        null,
+        "2025-09-30",
+        418.008
+      ],
+      [
+        null,
+        "2026-03-31",
+        418.008
+      ]
+    ],
+    "CurrentInvestments": [
+      [
+        null,
+        "2022-09-30",
+        276.2344
+      ],
+      [
+        null,
+        "2023-03-31",
+        195.699
+      ],
+      [
+        null,
+        "2023-09-30",
+        18.4946
+      ],
+      [
+        null,
+        "2024-03-31",
+        265.0298
+      ],
+      [
+        null,
+        "2024-09-30",
+        0.707
+      ],
+      [
+        null,
+        "2025-03-31",
+        16.724
+      ],
+      [
+        null,
+        "2025-09-30",
+        480.528
+      ],
+      [
+        null,
+        "2026-03-31",
+        181.201
+      ]
+    ],
+    "TradeReceivablesCurrent": [
+      [
+        null,
+        "2022-09-30",
+        1603.1788
+      ],
+      [
+        null,
+        "2023-03-31",
+        1635.2309
+      ],
+      [
+        null,
+        "2023-09-30",
+        865.6267
+      ],
+      [
+        null,
+        "2024-03-31",
+        758.6124
+      ],
+      [
+        null,
+        "2024-09-30",
+        631.704
+      ],
+      [
+        null,
+        "2025-03-31",
+        330.95
+      ],
+      [
+        null,
+        "2025-09-30",
+        416.899
+      ],
+      [
+        null,
+        "2026-03-31",
+        155.375
+      ]
+    ],
+    "CashAndCashEquivalents": [
+      [
+        null,
+        "2022-09-30",
+        151.0431
+      ],
+      [
+        null,
+        "2023-03-31",
+        300.56
+      ],
+      [
+        null,
+        "2023-09-30",
+        122.6454
+      ],
+      [
+        null,
+        "2024-03-31",
+        232.6731
+      ],
+      [
+        null,
+        "2024-09-30",
+        139.932
+      ],
+      [
+        null,
+        "2025-03-31",
+        1859.531
+      ],
+      [
+        null,
+        "2025-09-30",
+        389.475
+      ],
+      [
+        null,
+        "2026-03-31",
+        346.306
+      ]
+    ],
+    "BankBalanceOtherThanCashAndCashEquivalents": [
+      [
+        null,
+        "2022-09-30",
+        1978.033
+      ],
+      [
+        null,
+        "2023-03-31",
+        2116.5794
+      ],
+      [
+        null,
+        "2023-09-30",
+        1660.6529
+      ],
+      [
+        null,
+        "2024-03-31",
+        1529.9314
+      ],
+      [
+        null,
+        "2024-09-30",
+        1557.845
+      ],
+      [
+        null,
+        "2025-03-31",
+        1586.161
+      ],
+      [
+        null,
+        "2025-09-30",
+        1546.182
+      ],
+      [
+        null,
+        "2026-03-31",
+        1564.65
+      ]
+    ],
+    "Assets": [
+      [
+        null,
+        "2022-09-30",
+        43452.5369
+      ],
+      [
+        null,
+        "2023-03-31",
+        42766.1801
+      ],
+      [
+        null,
+        "2023-09-30",
+        44131.7991
+      ],
+      [
+        null,
+        "2024-03-31",
+        44920.3143
+      ],
+      [
+        null,
+        "2024-09-30",
+        44822.139
+      ],
+      [
+        null,
+        "2025-03-31",
+        53895.971
+      ],
+      [
+        null,
+        "2025-09-30",
+        54346.017
+      ],
+      [
+        null,
+        "2026-03-31",
+        54053.613
+      ]
+    ],
+    "EquityShareCapital": [
+      [
+        null,
+        "2022-09-30",
+        603.9
+      ],
+      [
+        null,
+        "2023-03-31",
+        603.9
+      ],
+      [
+        null,
+        "2023-09-30",
+        603.9
+      ],
+      [
+        null,
+        "2024-03-31",
+        603.9
+      ],
+      [
+        null,
+        "2024-09-30",
+        603.9
+      ],
+      [
+        null,
+        "2025-03-31",
+        603.9
+      ],
+      [
+        null,
+        "2025-09-30",
+        603.9
+      ],
+      [
+        null,
+        "2026-03-31",
+        603.9
+      ]
+    ],
+    "OtherEquity": [
+      [
+        null,
+        "2022-09-30",
+        12418.6155
+      ],
+      [
+        null,
+        "2023-03-31",
+        12774.9997
+      ],
+      [
+        null,
+        "2023-09-30",
+        12989.1468
+      ],
+      [
+        null,
+        "2024-03-31",
+        13140.6052
+      ],
+      [
+        null,
+        "2024-09-30",
+        13331.792
+      ],
+      [
+        null,
+        "2025-03-31",
+        19222.679
+      ],
+      [
+        null,
+        "2025-09-30",
+        19776.519
+      ],
+      [
+        null,
+        "2026-03-31",
+        20344.876
+      ]
+    ],
+    "NonControllingInterest": [
+      [
+        null,
+        "2022-09-30",
+        0.0
+      ],
+      [
+        null,
+        "2023-03-31",
+        0.0
+      ],
+      [
+        null,
+        "2023-09-30",
+        0.0
+      ],
+      [
+        null,
+        "2024-03-31",
+        0.0
+      ],
+      [
+        null,
+        "2024-09-30",
+        0.0
+      ],
+      [
+        null,
+        "2025-03-31",
+        0.0
+      ],
+      [
+        null,
+        "2025-09-30",
+        0.0
+      ],
+      [
+        null,
+        "2026-03-31",
+        0.0
+      ]
+    ],
+    "BorrowingsNoncurrent": [
+      [
+        null,
+        "2022-09-30",
+        14290.896
+      ],
+      [
+        null,
+        "2023-03-31",
+        14247.6993
+      ],
+      [
+        null,
+        "2023-09-30",
+        13245.187
+      ],
+      [
+        null,
+        "2024-03-31",
+        16854.2775
+      ],
+      [
+        null,
+        "2024-09-30",
+        17052.017
+      ],
+      [
+        null,
+        "2025-03-31",
+        18694.842
+      ],
+      [
+        null,
+        "2025-09-30",
+        18521.917
+      ],
+      [
+        null,
+        "2026-03-31",
+        17776.922
+      ]
+    ],
+    "BorrowingsCurrent": [
+      [
+        null,
+        "2022-09-30",
+        2323.2541
+      ],
+      [
+        null,
+        "2023-03-31",
+        2491.9878
+      ],
+      [
+        null,
+        "2023-09-30",
+        4845.4372
+      ],
+      [
+        null,
+        "2024-03-31",
+        1794.7194
+      ],
+      [
+        null,
+        "2024-09-30",
+        1784.22
+      ],
+      [
+        null,
+        "2025-03-31",
+        1882.479
+      ],
+      [
+        null,
+        "2025-09-30",
+        2308.808
+      ],
+      [
+        null,
+        "2026-03-31",
+        2231.18
+      ]
+    ],
+    "EquityAndLiabilities": [
+      [
+        null,
+        "2022-09-30",
+        43452.5369
+      ],
+      [
+        null,
+        "2023-03-31",
+        42766.1801
+      ],
+      [
+        null,
+        "2023-09-30",
+        44131.7991
+      ],
+      [
+        null,
+        "2024-03-31",
+        44920.3143
+      ],
+      [
+        null,
+        "2024-09-30",
+        44822.139
+      ],
+      [
+        null,
+        "2025-03-31",
+        53895.971
+      ],
+      [
+        null,
+        "2025-09-30",
+        54346.017
+      ],
+      [
+        null,
+        "2026-03-31",
+        54053.613
+      ]
+    ]
+  },
+  "captured": "2026-11-04"
+}
