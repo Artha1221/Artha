@@ -126,7 +126,7 @@ def run():
                         visit('/companies/BSOFT')
                         expect(page.locator('#company-content')).to_contain_text('Research overview')
                         assert 'not yet been published' not in page.locator('#company-content').inner_text()
-                        expect(page.locator('#company-content')).to_contain_text('enterprise IT')
+                        expect(page.locator('#company-content')).to_contain_text('ERP')
                         if width <= 640:
                             box = page.locator('#company-content p').first.bounding_box()
                             assert box and box['y'] < 844, box

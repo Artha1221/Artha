@@ -1,6 +1,7 @@
 """Website export checks. Run from repo root: $PY -m unittest discover -s ecc/data_export -v"""
 
 import unittest
+import re
 
 from export_research import IT, views
 
@@ -50,7 +51,7 @@ class ExportTest(unittest.TestCase):
         for symbol, name in {"HDFCBANK": "HDFC Bank", "BSOFT": "Birlasoft", "ZENSARTECH": "Zensar Technologies",
                              "ECLERX": "eClerx"}.items():
             text = next(s["markdown"] for s in V[symbol] if s["name"] == "Observations")
-            self.assertIn(f"{name} ", text.split("| Point |", 1)[0], symbol)
+            self.assertRegex(text.split("| Point |", 1)[0], re.escape(name) + r'\b', symbol)
             self.assertNotIn("Each point is explained in plain language", text, symbol)
 
     def test_no_internal_progress_notes_on_public_site(self):

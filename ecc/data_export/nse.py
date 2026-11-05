@@ -65,7 +65,7 @@ def filings(symbol, consolidated):
     return dict(sorted(out.items()))
 
 
-def facts(url, end):
+def facts(url, end, fiscal_start_month=4):
     """Facts for the period the filing reports (ending `end`), without segment breakdowns:
     {tag: {(start, end): value}}; start is None for instants. Comparative columns are skipped."""
     root = ET.fromstring(get(url))
@@ -78,7 +78,7 @@ def facts(url, end):
     # quarter or omit these contexts entirely, so derive them from the period end.
     periods.setdefault('OneD', (date(end.year, end.month - 2, 1), end))  # preserve filed half-year periods
     periods.setdefault('OneI', (None, end))
-    periods['FourD'] = (date(end.year - (end.month < 4), 4, 1), end)
+    periods['FourD'] = (date(end.year - (end.month < fiscal_start_month), fiscal_start_month, 1), end)
     out = {}
     for e in root:
         ctx, unit = e.get("contextRef"), e.get("unitRef") or ""

@@ -44,8 +44,8 @@ def period(text):
     m = re.fullmatch(r'FY(\d{2})', text)
     if m:
         return '20' + m[1] + '-03'
-    m = re.fullmatch(r'Mar (\d{4})', text)
-    return m[1] + '-03' if m else None
+    m = re.fullmatch(r'(Mar|Dec) (\d{4})', text)
+    return m[2] + ('-03' if m[1]=='Mar' else '-12') if m else None
 
 
 def safe_html(text):
@@ -56,7 +56,7 @@ def safe_html(text):
 
 
 def family(row):
-    return CONSTRUCTION_PROFILES.get(row[0], 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3])
+    return IT_PROFILES.get(row[0], {}).get('family') or CONSTRUCTION_PROFILES.get(row[0], 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3])
 
 
 @lru_cache(maxsize=600)
@@ -66,6 +66,7 @@ def company(symbol):
         raise KeyError(symbol)
     research = read(DATA / 'research' / (symbol + '.json'), {})
     sections = research.get('sections', [])
+    fiscal_end = IT_PROFILES.get(symbol, {}).get('fiscal_year_end_month', 3)
     annual, ratios = {}, {}
     for section in sections:
         if section['name'] not in ('Annual','Ratios','Cash flow','Balance sheet','Birlasoft','Zensar','eClerx','Cash conversion'):
@@ -73,8 +74,8 @@ def company(symbol):
         # IT exports keep the statements together under the company short name.
         for table in tables(section['markdown']):
             header = table[0]
-            cols = {i: period(h) for i,h in enumerate(header) if period(h)}
-            if len(cols) < 2:
+            cols = {i: p for i,h in enumerate(header) if (p := period(h)) and int(p[-2:]) == fiscal_end}
+            if len(cols) < (1 if row[3] == 'IT_SERVICES' else 2):
                 continue
             destination = ratios if section['name'] == 'Ratios' else annual
             for values in table[1:]:
@@ -82,6 +83,8 @@ def company(symbol):
                 for i, p in cols.items():
                     if i < len(values) and number(values[i]) is not None:
                         destination.setdefault(p, {}).setdefault(label, values[i])
+    if row[3] == 'IT_SERVICES':
+        annual = {p: values for p, values in annual.items() if 'Sales' in values or 'Revenue' in values}
     observations = next((s['markdown'] for s in sections if s['name'] == 'Observations'), '')
     strengths, risks = [], []
     for table in tables(observations):
@@ -124,6 +127,7 @@ def company(symbol):
 REGISTRY = read(DATA / 'registry.json')
 SUBTYPES = read(DATA / 'subtypes.json', {})
 CONSTRUCTION_PROFILES = read(DATA / 'construction_profiles.json', {})
+IT_PROFILES = read(DATA / 'it_services_profiles.json', {})
 
 
 def directory():
@@ -143,6 +147,10 @@ CONSTRUCTION_METRICS = OPERATING_METRICS + [
     ('CFO / positive PAT', ('CFO / positive PAT (x)',), 'x'),
     ('Current receivable days · year-end', ('Current receivable days (year-end)',), 'days'),
     ('Current trade receivables', ('Current trade receivables',), '₹ crore')]
+IT_METRICS = [OPERATING_METRICS[0], ('EBITDA proxy margin', ('OPM %',), '%'), OPERATING_METRICS[2],
+              ('Operating cash flow', ('Operating cash flow',), '₹ crore'),
+              ('CFO / positive PAT', ('CFO / positive PAT (x)',), 'x'),
+              ('Current trade-receivable days · year-end', ('Current trade-receivable days · year-end',), 'days')]
 
 
 def metric(c, p, aliases):
@@ -172,8 +180,8 @@ def compare(symbols, selected_period=None):
     p = selected_period or periods[-1]
     if p not in periods:
         raise ValueError('Choose a common annual period from the list.')
-    definitions = BANK_METRICS if cs[0]['family']=='Banks' else CONSTRUCTION_METRICS if cs[0]['sector']=='Construction' else OPERATING_METRICS
+    definitions = BANK_METRICS if cs[0]['family']=='Banks' else CONSTRUCTION_METRICS if cs[0]['sector']=='Construction' else IT_METRICS if cs[0]['subtype']=='IT_SERVICES' else OPERATING_METRICS
     rows = [{'label':label, 'unit':unit, 'values':[metric(c,p,aliases) for c in cs]} for label,aliases,unit in definitions]
     return {'period':p,'periods':periods,'basis':cs[0]['basis'],'family':cs[0]['family'],'rows':rows,
-            'metricNote': 'Current receivable days exclude contract assets and non-current balances. CFO / PAT is omitted when PAT is not positive. Order books are not compared because their dates and scopes differ.' if cs[0]['sector']=='Construction' else 'NIM uses average total assets, not reported interest-earning assets.' if cs[0]['family']=='Banks' else '',
+            'metricNote': 'Current receivable days exclude contract assets and non-current balances. CFO / PAT is omitted when PAT is not positive. Order books are not compared because their dates and scopes differ.' if cs[0]['sector']=='Construction' else 'NIM uses average total assets, not reported interest-earning assets.' if cs[0]['family']=='Banks' else 'EBITDA proxy is calculated from filed expenses; it is not adjusted EBIT. Trade-receivable days are a year-end ratio, not management DSO.' if cs[0]['subtype']=='IT_SERVICES' else '',
             'companies':[{'symbol':c['symbol'],'name':c['name'],'sourceDates':c['sourceDates']} for c in cs]}

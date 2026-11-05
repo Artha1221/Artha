@@ -138,6 +138,28 @@ HEALTHCARE = HERE.parent / "content" / "healthcare"
 # The metals order, with the healthcare policy tab in the place of metals' policy and trade.
 HEALTHCARE_ORDER = [x if x != "Policy and trade" else "Regulation and policy" for x in METALS_ORDER]
 CONSTRUCTION = HERE.parent / "content" / "construction"
+IT_SERVICES = HERE.parent / 'content' / 'it-services'
+IT_ORDER = ['Summary', 'Profile and quote', 'Observations', None, 'Peer screen', 'Quarterly', 'Annual',
+            'Balance sheet', 'Cash flow', 'Ratios', 'Forecast', 'Valuation', 'Scenarios', 'Reconciliation',
+            'Research', 'Prospects and risks', 'Regulation and policy', 'Sources']
+
+
+def it_services_page(path, previous):
+    by_name = {}
+    for item in previous:
+        if item['name'] == 'Forecast' or 'input reconciliation' in item['name'] or 'valuation sensitivity' in item['name']:
+            by_name[item['name']] = {**item, 'markdown': 'Saved model reference: original FY26 inputs and original model price date; not updated to the latest operating quarter.\n\n' + item['markdown']}
+    for source in (path, IT_SERVICES/'generated'/path.name, IT_SERVICES/'_sector.md'):
+        for item in (section(*s) for s in parse(source)[1:]):
+            if item['name'] in by_name and item['name'] in ('Sources', 'Forecast', 'Reconciliation'):
+                by_name[item['name']]['markdown'] += '\n\n' + item['markdown']
+            else:
+                by_name[item['name']] = item
+    if 'Summary' in by_name and 'Observations' in by_name:
+        intro = by_name['Summary']['markdown'].split('\n\n', 1)[0]
+        by_name['Observations']['markdown'] = intro + '\n\n' + by_name['Observations']['markdown']
+    own = [s for name,s in by_name.items() if name not in IT_ORDER]
+    return [item for name in IT_ORDER for item in (own if name is None else [by_name[name]] if name in by_name else [])]
 
 
 BANKS = HERE.parent / "content" / "banks"
@@ -163,11 +185,13 @@ def bank_page(path):
 
 def views():
     it = sections()
+    previous_it = {symbol: it_view(symbol, it) for symbol in IT}
+    services = {p.stem: it_services_page(p, previous_it.get(p.stem, [])) for p in sorted(IT_SERVICES.glob('[A-Z]*.md'))}
     metals = {p.stem: sector_view(p) for p in sorted(METALS.glob("[A-Z]*.md"))}
     healthcare = {p.stem: sector_view(p, HEALTHCARE, HEALTHCARE_ORDER) for p in sorted(HEALTHCARE.glob("[A-Z]*.md"))}
     banks = {p.stem: bank_page(p) for p in sorted(BANKS.glob("[A-Z]*.md"))}
     construction = {p.stem: sector_view(p, CONSTRUCTION, HEALTHCARE_ORDER) for p in sorted(CONSTRUCTION.glob("[A-Z]*.md"))}
-    return {"HDFCBANK": hdfc(), **{symbol: it_view(symbol, it) for symbol in IT}, **metals, **banks, **healthcare, **construction}
+    return {"HDFCBANK": hdfc(), **previous_it, **metals, **banks, **healthcare, **construction, **services}
 
 
 def main():

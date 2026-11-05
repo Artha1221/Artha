@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
-from research_data import compare, directory, company, safe_html
+from research_data import compare, directory, company, safe_html, period
 from research_scenarios import calculate, public_config
 from api.research import handler
 from ecc.api import test_site
@@ -25,7 +25,7 @@ class ResearchTests(unittest.TestCase):
         self.assertNotIn('| Q3FY25 |', quarterly['html'])
 
     def test_overview_reuses_business_context(self):
-        self.assertIn('enterprise IT', company('BSOFT')['intro'])
+        self.assertIn('ERP', company('BSOFT')['intro'])
         self.assertIn('funding costs', company('HDFCBANK')['intro'])
         self.assertIn('profit per tonne', company('TATASTEEL')['intro'])
         self.assertFalse(company('RELIANCE')['intro'])
@@ -34,6 +34,21 @@ class ResearchTests(unittest.TestCase):
         cfg = public_config('TATASTEEL')
         self.assertIn('model price 30 Oct 2026', cfg['period'])
         self.assertNotIn('fixture', public_config('RELIANCE')['reason'])
+
+    def test_it_peer_groups_and_reporting_calendars(self):
+        self.assertEqual(period('Dec 2025'),'2025-12')
+        self.assertIn('2025-12',company('HEXT')['annual'])
+        self.assertEqual(company('FRACTAL')['annual']['2026-03']['Sales'],'3,299.70')
+        self.assertEqual(company('TATAELXSI')['basis'],'Standalone')
+        peer = compare(['TCS','INFY'])
+        self.assertEqual(peer['family'],'IT consulting and services')
+        self.assertTrue(all(v is not None for v in next(r['values'] for r in peer['rows'] if r['label']=='CFO / positive PAT')))
+        with self.assertRaises(ValueError):
+            compare(['INFY','OFSS'])
+        with self.assertRaises(ValueError):
+            compare(['TCS','FSL'])
+        with self.assertRaisesRegex(ValueError,'No common complete annual period'):
+            compare(['TCS','HEXT'])
 
     def test_models_and_validation(self):
         self.assertAlmostEqual(calculate('HDFCBANK', {})['value'], 473.1591336, places=5)
