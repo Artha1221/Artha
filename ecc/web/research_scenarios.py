@@ -9,10 +9,12 @@ from research_models.it_services import forecast_it_services
 from research_models.bank_core import forecast, value, roll_forward
 from research_models.bank_fields import load
 from research_models.metals_value import value as fcff
+from research_models import construction_execution
 
 IT = read(ROOT/'research_models/it_services_fy26.json')
 BANK = load(ROOT/'research_models/hdfc_bank.json')
 OFFICIAL = read(ROOT/'research_models/hdfc_bank_official.json')
+EXECUTION = read(ROOT/'data/construction_execution.json', {})
 
 
 def field(key, label, base, low, high):
@@ -21,6 +23,8 @@ def field(key, label, base, low, high):
 
 def config(symbol):
     c = company(symbol)
+    if symbol in EXECUTION:
+        return construction_execution.config(EXECUTION[symbol])
     it = next((x for x in IT['companies'] if x['ticker']==symbol+'.NS'),None)
     if it:
         a = dict(it['forecast'], discount_rate=.115, terminal_growth=.04)
@@ -88,6 +92,8 @@ def config(symbol):
 
 def calculate(symbol, changes):
     cfg=config(symbol)
+    if cfg.get('output')=='execution':
+        return construction_execution.calculate(cfg,changes)
     if not cfg['kind']:
         raise ValueError(cfg['reason'])
     fields={f['key']:f for f in cfg['fields']}

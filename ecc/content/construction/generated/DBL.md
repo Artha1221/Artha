@@ -88,11 +88,29 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 | ROCE % | Not captured | 9% | 14% | 17% | 19% |
 
 ## Forecast
-Separate the contractor from its HAM/BOT or other project investments. Value the EPC operations and each owned project interest without double-counting intercompany construction revenue, SPV debt or disposal proceeds. Remaining equity commitments and concession-level cash flows are not fully modelled here, so a numeric consolidated DCF is withheld.
+Illustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹8,984 crore, EBITDA ₹1,766 crore (rounded table), CFO ₹1,204 crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.
+
+| Illustrative period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
+|---|---|---|---|
+| Year 1 | 8,984 | 1,766 | 1,204 |
+| Year 2 | 8,984 | 1,766 | 1,204 |
+| Year 3 | 8,984 | 1,766 | 1,204 |
+| Year 4 | 8,984 | 1,766 | 1,204 |
+| Year 5 | 8,984 | 1,766 | 1,204 |
+
+Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. Growth defaults to 0%. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. The working-capital stress is a cash amount tied up in Year 1 and held thereafter, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
+
 ## Valuation
 Separate the contractor from its HAM/BOT or other project investments. Value the EPC operations and each owned project interest without double-counting intercompany construction revenue, SPV debt or disposal proceeds. Remaining equity commitments and concession-level cash flows are not fully modelled here, so a numeric consolidated DCF is withheld.
 ## Scenarios
-Execution improves when awards become executable work and cash collections fund new commitments. The downside is delayed certification, cost overruns, trapped cash or project-equity calls. No numeric share-price scenarios are shown without the business-specific valuation inputs.
+| Case | Revenue growth | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Five-year operating cash (₹ crore) |
+|---|---|---|---|---|---|
+| Slower growth + funding stress | -5% | 17.66% | 48.19% | 898 | 2,387 |
+| Historical reference | 0% | 19.66% | 68.19% | 0 | 6,021 |
+| Higher growth + operating shifts | 5% | 21.66% | 88.19% | 0 | 9,955 |
+
+Analyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.
+
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |
 |---|---|---|---|---|
@@ -123,8 +141,9 @@ No rating action filed in the last 12 months.
 | CFO / positive PAT (x) | 4.0 | -0.7 | 0.9 |
 | Current trade receivables | 1,279.2 | 1,412.3 | 1,654.1 |
 | Current receivable days (year-end) | 38.9 | 45.6 | 67.2 |
+| ROE % | Not captured | Not captured | 23.5% |
 
-Consolidated full-year figures. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
+Consolidated full-year figures. FY26 ROE reuses the existing filing-derived headline calculation; historical ROE is not separately captured. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
 
 ## Debt and project funding
 | Measure | Mar 2026 · consolidated (₹ crore) | Read it as |

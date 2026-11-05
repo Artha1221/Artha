@@ -1,0 +1,106 @@
+{
+  "AFCONS": {
+    "revenue": 11948.38,
+    "ebitda": 1217.0,
+    "cfo": -143.03,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1669048_19052026080712_WEB.xml"
+  },
+  "ASHOKA": {
+    "revenue": 7519.8839,
+    "ebitda": 1882.0,
+    "cfo": 654.5828,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1671111_22052026044838_WEB.xml"
+  },
+  "DBL": {
+    "revenue": 8983.9312,
+    "ebitda": 1766.0,
+    "cfo": 1204.1978,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1667028_14052026040611_WEB.xml"
+  },
+  "GRINFRA": {
+    "revenue": 8398.6189,
+    "ebitda": 1788.0,
+    "cfo": -2811.4812,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1665744_11052026093324_WEB.xml"
+  },
+  "HGINFRA": {
+    "revenue": 5234.674,
+    "ebitda": 1012.0,
+    "cfo": 249.713,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1675455_28052026094237_WEB.xml"
+  },
+  "IRB": {
+    "revenue": 7648.15,
+    "ebitda": 3982.0,
+    "cfo": 2098.032,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1670073_20052026061816_WEB.xml"
+  },
+  "IRCON": {
+    "revenue": 9071.05,
+    "ebitda": 766.0,
+    "cfo": -617.58,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1671482_22052026061808_WEB.xml"
+  },
+  "KNRCON": {
+    "revenue": 2698.0131,
+    "ebitda": 711.0,
+    "cfo": -149.0462,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1677272_30052026012912_WEB.xml"
+  },
+  "LT": {
+    "revenue": 285874.36,
+    "ebitda": 29151.0,
+    "cfo": 16740.97,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1663820_05052026073236_WEB.xml"
+  },
+  "NBCC": {
+    "revenue": 12888.6142,
+    "ebitda": 617.0,
+    "cfo": 439.4642,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1672634_25052026073820_WEB.xml"
+  },
+  "PNCINFRA": {
+    "revenue": 5368.1016,
+    "ebitda": 1137.0,
+    "cfo": 4592.9651,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1669538_19052026074756_WEB.xml"
+  },
+  "SWSOLAR": {
+    "revenue": 7548.05,
+    "ebitda": 302.0,
+    "cfo": -257.35,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1657776_23042026041654_WEB.xml"
+  },
+  "TECHNOE": {
+    "revenue": 3251.633,
+    "ebitda": 462.0,
+    "cfo": -589.956,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1672719_25052026083322_WEB.xml"
+  }
+}

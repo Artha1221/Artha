@@ -30,6 +30,16 @@ class ResearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(['HDFCBANK', 'TATASTEEL'])
 
+    def test_construction_execution_http(self):
+        headers = {'Origin': 'https://artha-ruddy.vercel.app', 'Content-Type': 'application/json'}
+        status, _, body = self.call(handler, 'POST', '/api/research/scenario/IRCON', '{"funding":100}', headers)
+        self.assertEqual(status, 200)
+        result=json.loads(body)
+        self.assertEqual(result['output'], 'execution')
+        self.assertNotIn('value', result)
+        self.assertLess(result['cumulativeCash'], 0)
+        self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/IRCON', '{"funding":-1}', headers)[0], 400)
+
     def test_http_boundary(self):
         self.assertEqual(self.call(handler, 'GET', '/api/research/directory')[0], 200)
         self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', {'Origin': 'https://other.test'})[0], 403)

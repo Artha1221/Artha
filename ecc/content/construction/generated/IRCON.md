@@ -88,11 +88,29 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 | ROCE % | Not captured | 15% | 18% | 12% | 9% |
 
 ## Forecast
-Operating cash flow was negative in all three captured annual periods. A stable cash-generating base is not established.
+Illustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹9,071 crore, EBITDA ₹766 crore (rounded table), CFO ₹-618 crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.
+
+| Illustrative period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
+|---|---|---|---|
+| Year 1 | 9,071 | 766 | -618 |
+| Year 2 | 9,071 | 766 | -618 |
+| Year 3 | 9,071 | 766 | -618 |
+| Year 4 | 9,071 | 766 | -618 |
+| Year 5 | 9,071 | 766 | -618 |
+
+Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. Growth defaults to 0%. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. The working-capital stress is a cash amount tied up in Year 1 and held thereafter, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
+
 ## Valuation
 No numeric DCF is shown until the operating-cash shortfall and contract recoverability are reconciled.
 ## Scenarios
-Recovery requires cash collection and profitable execution; revenue growth alone is insufficient.
+| Case | Revenue growth | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Five-year operating cash (₹ crore) |
+|---|---|---|---|---|---|
+| Slower growth + funding stress | -5% | 6.44% | -100.62% | 907 | -3,435 |
+| Historical reference | 0% | 8.44% | -80.62% | 0 | -3,088 |
+| Higher growth + operating shifts | 5% | 10.44% | -60.62% | 0 | -3,332 |
+
+Analyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.
+
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |
 |---|---|---|---|---|
@@ -144,8 +162,9 @@ Each figure is recomputed from the NSE XBRL filings every time this view is buil
 | CFO / positive PAT (x) | -0.1 | -1.5 | -1.0 |
 | Current trade receivables | 803.3 | 1,328.2 | 1,398.3 |
 | Current receivable days (year-end) | 23.8 | 45.1 | 56.3 |
+| ROE % | Not captured | Not captured | 9.1% |
 
-Consolidated full-year figures. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
+Consolidated full-year figures. FY26 ROE reuses the existing filing-derived headline calculation; historical ROE is not separately captured. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
 
 ## Debt and project funding
 | Measure | Mar 2026 · consolidated (₹ crore) | Read it as |

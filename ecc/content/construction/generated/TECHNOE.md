@@ -88,11 +88,29 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 | ROCE % | Not captured | 8% | 16% | 17% | 15% |
 
 ## Forecast
-Separate EPC cash flows from transmission, smart-meter and data-centre investments. Project commissioning, utilisation, remaining capex and ownership are needed before combining the parts.
+Illustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹3,252 crore, EBITDA ₹462 crore (rounded table), CFO ₹-590 crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.
+
+| Illustrative period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
+|---|---|---|---|
+| Year 1 | 3,252 | 462 | -590 |
+| Year 2 | 3,252 | 462 | -590 |
+| Year 3 | 3,252 | 462 | -590 |
+| Year 4 | 3,252 | 462 | -590 |
+| Year 5 | 3,252 | 462 | -590 |
+
+Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. Growth defaults to 0%. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. The working-capital stress is a cash amount tied up in Year 1 and held thereafter, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
+
 ## Valuation
 Separate EPC cash flows from transmission, smart-meter and data-centre investments. Project commissioning, utilisation, remaining capex and ownership are needed before combining the parts.
 ## Scenarios
-Execution improves when awards become executable work and cash collections fund new commitments. The downside is delayed certification, cost overruns, trapped cash or project-equity calls. No numeric share-price scenarios are shown without the business-specific valuation inputs.
+| Case | Revenue growth | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Five-year operating cash (₹ crore) |
+|---|---|---|---|---|---|
+| Slower growth + funding stress | -5% | 12.21% | -147.70% | 325 | -2,845 |
+| Historical reference | 0% | 14.21% | -127.70% | 0 | -2,950 |
+| Higher growth + operating shifts | 5% | 16.21% | -107.70% | 0 | -3,293 |
+
+Analyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.
+
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |
 |---|---|---|---|---|
@@ -134,8 +152,9 @@ Each figure is recomputed from the NSE XBRL filings every time this view is buil
 | CFO / positive PAT (x) | -0.7 | 1.1 | -1.2 |
 | Current trade receivables | 741.1 | 672.9 | 1,217.1 |
 | Current receivable days (year-end) | 180.0 | 108.3 | 136.6 |
+| ROE % | Not captured | Not captured | 12.0% |
 
-Consolidated full-year figures. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
+Consolidated full-year figures. FY26 ROE reuses the existing filing-derived headline calculation; historical ROE is not separately captured. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
 
 ## Debt and project funding
 | Measure | Mar 2026 · consolidated (₹ crore) | Read it as |

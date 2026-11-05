@@ -69,8 +69,44 @@ class ConstructionTests(unittest.TestCase):
         result=compare(['KEC','KPIL'],'2026-03')
         cash=next(r for r in result['rows'] if r['label']=='CFO / positive PAT')
         self.assertTrue(all(v is not None for v in cash['values']))
+        roe=next(r for r in result['rows'] if r['label']=='ROE')
+        self.assertTrue(all(v is not None for v in roe['values']))
         with self.assertRaises(ValueError):compare(['LT','NCC'])
         with self.assertRaises(ValueError):compare(['NBCC','IRB'])
+
+    def test_all_labs_and_forecasts_have_numeric_outputs(self):
+        sys.path.insert(0,str(ROOT/'ecc/web'))
+        from research_scenarios import public_config,calculate
+        outputs=[]
+        for symbol in self.notes:
+            cfg=public_config(symbol)
+            self.assertTrue(cfg['kind'],symbol)
+            self.assertEqual(len(cfg['baseResult']['rows']),5)
+            forecast=next(s['markdown'] for s in self.reports[symbol] if s['name']=='Forecast')
+            self.assertIn('Year 5',forecast)
+            if cfg.get('output')=='execution':
+                outputs.append(symbol)
+                self.assertNotIn('value',cfg['baseResult'])
+                self.assertAlmostEqual(cfg['baseResult']['cumulativeCash'],5*cfg['reference']['cfo'])
+                gap=cfg['reference']['revenue']*.1
+                delayed=calculate(symbol,{'funding':gap})
+                self.assertAlmostEqual(delayed['rows'][0]['cash'],cfg['reference']['cfo']-gap)
+                self.assertAlmostEqual(delayed['rows'][1]['cash'],cfg['reference']['cfo'])
+                grown=calculate(symbol,{'growth':10})
+                self.assertAlmostEqual(grown['rows'][-1]['revenue'],cfg['reference']['revenue']*1.1**5)
+                self.assertEqual(delayed['peakFundingGap'],max(0,-min(r['cumulativeCash'] for r in delayed['rows'])))
+                for bad in ({'funding':-1},{'funding':cfg['reference']['revenue']+1},{'growth':float('nan')},{'margin':True},{'value':123}):
+                    with self.assertRaises(ValueError):calculate(symbol,bad)
+        self.assertEqual(len(outputs),13)
+
+    def test_navigation_has_only_search_directory_link(self):
+        sys.path.insert(0,str(ROOT/'ecc/web'))
+        import re
+        from site_pages import render_home,render_company
+        for html in (render_home(),render_company('NCC')):
+            nav=re.search(r'<div class="links">(.*?)</div>',html,re.S)[1]
+            self.assertNotIn('href="/companies"',nav)
+            self.assertIn('href="/search"',nav)
 
 
 if __name__=='__main__':unittest.main()

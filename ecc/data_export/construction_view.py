@@ -6,11 +6,14 @@ unrounded NSE facts. Missing disclosures are never replaced with zero.
 """
 import json
 import re
+import sys
 from datetime import date
 from pathlib import Path
 
 from metals_view import build, md, money
 import nse
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
+from research_models import construction_execution
 
 FOLDER = Path(__file__).resolve().parents[1] / 'content/construction'
 SPECIAL = {
@@ -68,9 +71,10 @@ def cash_sections(data, symbol):
             ['Operating cash flow', *[fmt(m['cfo']) for m in metrics]],
             ['CFO / positive PAT (x)', *[fmt(m['cfo_pat']) for m in metrics]],
             ['Current trade receivables', *[fmt(m['current_receivables']) for m in metrics]],
-            ['Current receivable days (year-end)', *[fmt(m['receivable_days']) for m in metrics]]]
+            ['Current receivable days (year-end)', *[fmt(m['receivable_days']) for m in metrics]],
+            ['ROE %', 'Not captured', 'Not captured', data['capture']['headline_ratios'].get('ROE') or 'Not captured']]
     out = ['## Cash conversion', md(rows), '',
-           'Consolidated full-year figures. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.',
+           'Consolidated full-year figures. FY26 ROE reuses the existing filing-derived headline calculation; historical ROE is not separately captured. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.',
            '', '## Debt and project funding',
            md([['Measure', 'Mar 2026 · consolidated (₹ crore)', 'Read it as'],
                *[[label, fmt(nse.instant(facts, tag, date(2026, 3, 31))), meaning] for tag, label, meaning in [
@@ -141,6 +145,30 @@ def main():
                                   '## Scenarios','Recovery requires cash collection and profitable execution; revenue growth alone is insufficient.']
     texts = {s: build(s,d['registry']['name'],notes[s]['model'],date.fromisoformat(d['capture']['valuation_close']['date']),peers,cfg)
              for s,d in inputs.items()}
+    execution_inputs = {}
+    for symbol,data in inputs.items():
+        if 'Value per share (base case)' in texts[symbol]:continue
+        metrics=annual_metrics(peers[symbol]['series'],2026)
+        table=data['capture']['tables']['profit-loss'][0];column=table[0].index('Mar 2026')
+        ebitda=float(next(r[column] for r in table if r[0]=='Operating Profit').replace(',',''))
+        assert metrics['revenue'] is not None and metrics['cfo'] is not None and ebitda>0,symbol
+        reference={'revenue':metrics['revenue'],'ebitda':ebitda,'cfo':metrics['cfo'],'period':'2026-03-31','basis':'Consolidated',
+                   'source':data['capture']['quarter_sources']['Mar 2026']}
+        execution_inputs[symbol]=reference
+        config=construction_execution.config(reference);base=construction_execution.calculate(config,{})
+        projection=md([['Illustrative period','Revenue (₹ crore)','EBITDA (₹ crore)','Operating cash (₹ crore)'],
+                       *[[r['year'],money(r['revenue']),money(r['ebitda']),money(r['cash'])] for r in base['rows']]])
+        forecast='## Forecast\nIllustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹'+money(reference['revenue'])+' crore, EBITDA ₹'+money(ebitda)+' crore (rounded table), CFO ₹'+money(reference['cfo'])+' crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.\n\n'+projection+'\n\n'+config['note']+'\n\n'
+        scenario_rows=[]
+        fields={f['key']:f['base'] for f in config['fields']}
+        for label,g,m,c,f in [('Slower growth + funding stress',-5,-2,-20,reference['revenue']*.1),('Historical reference',0,0,0,0),('Higher growth + operating shifts',5,2,20,0)]:
+            changes={'growth':g,'margin':max(-50,min(80,fields['margin']+m)),'conversion':max(-600,min(600,fields['conversion']+c)),'funding':f}
+            result=construction_execution.calculate(config,changes)
+            scenario_rows.append([label,f'{g}%',f"{changes['margin']:.2f}%",f"{changes['conversion']:.2f}%",money(f),money(result['cumulativeCash'])])
+        scenarios='## Scenarios\n'+md([['Case','Revenue growth','EBITDA margin','CFO / EBITDA','Extra working capital (₹ crore)','Five-year operating cash (₹ crore)'],*scenario_rows])+'\n\nAnalyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.\n\n'
+        texts[symbol]=re.sub(r'## Forecast\n.*?(?=## Valuation)',lambda _:forecast,texts[symbol],flags=re.S)
+        texts[symbol]=re.sub(r'## Scenarios\n.*?(?=## Reconciliation)',lambda _:scenarios,texts[symbol],flags=re.S)
+    (FOLDER/'execution_inputs.json').write_text(json.dumps(execution_inputs,ensure_ascii=False,indent=2),encoding='utf-8')
     for symbol, data in inputs.items():
         group = notes[symbol]['model']
         screen = md([['Company', 'Price (₹)', 'Market cap (₹ crore)', 'P/E', 'EV / EBITDA', 'TTM margin', 'Normal margin', 'ROCE', 'ROE', 'Net debt / EBITDA', 'FY26 sales growth'],

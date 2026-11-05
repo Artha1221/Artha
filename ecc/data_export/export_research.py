@@ -190,6 +190,7 @@ def main():
     if (CONSTRUCTION / 'notes.json').exists():
         notes = json.loads((CONSTRUCTION / 'notes.json').read_text(encoding='utf-8'))
         (OUT / 'construction_profiles.json').write_text(json.dumps({s: n['model'] for s,n in notes.items()}, ensure_ascii=False), encoding='utf-8')
+        (OUT / 'construction_execution.json').write_text((CONSTRUCTION/'execution_inputs.json').read_text(encoding='utf-8'),encoding='utf-8')
     print(f"Wrote {OUT}: registry of {len(registry)} companies; research views for {', '.join(research)}")
 
 

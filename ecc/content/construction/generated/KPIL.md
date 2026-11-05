@@ -190,8 +190,9 @@ Each figure is recomputed from the NSE XBRL filings every time this view is buil
 | CFO / positive PAT (x) | 1.6 | 1.6 | 1.5 |
 | Current trade receivables | 5,805.0 | 7,816.9 | 8,404.7 |
 | Current receivable days (year-end) | 108.0 | 127.9 | 113.0 |
+| ROE % | Not captured | Not captured | 14.4% |
 
-Consolidated full-year figures. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
+Consolidated full-year figures. FY26 ROE reuses the existing filing-derived headline calculation; historical ROE is not separately captured. CFO / PAT is not meaningful when PAT is zero or negative. Receivable days use year-end current trade receivables divided by annual revenue × 365; they exclude separately classified contract assets and non-current retention balances. This is not a complete cash-conversion cycle. Three annual periods avoid reading a seasonal quarter as a full year.
 
 ## Debt and project funding
 | Measure | Mar 2026 · consolidated (₹ crore) | Read it as |

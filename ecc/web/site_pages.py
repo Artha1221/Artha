@@ -60,6 +60,7 @@ def metadata(title, description, path, noindex=False):
 
 
 def enhance(html, title, description, path, noindex=False):
+    html = re.sub(r'<div class="links">(.*?)</div>', lambda m: '<div class="links">'+re.sub(r'<a\b[^>]*href="/companies"[^>]*>Companies</a>', '', m[1])+'</div>', html, count=1, flags=re.S)
     html = re.sub(r'<title>.*?</title>', '', html, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
