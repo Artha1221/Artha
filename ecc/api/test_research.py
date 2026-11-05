@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
-from research_data import compare, directory
+from research_data import compare, directory, company, safe_html
 from research_scenarios import calculate, public_config
 from api.research import handler
 from ecc.api import test_site
@@ -13,6 +13,27 @@ from ecc.api import test_site
 
 class ResearchTests(unittest.TestCase):
     call = test_site.SiteTests.call
+
+    def test_research_tables_and_sanitization(self):
+        rendered = safe_html('Deck figures\n| Period | Amount |\n| --- | --- |\n| FY26 | 12 |\n<script>alert(1)</script>\n[Bad](javascript:alert(1))')
+        self.assertIn('<table>', rendered)
+        self.assertIn('<td>12</td>', rendered)
+        self.assertNotIn('<script', rendered)
+        self.assertNotIn('href="javascript:', rendered)
+        quarterly = next(s for s in company('HDFCBANK')['sections'] if s['name'] == 'Quarterly')
+        self.assertIn('<table>', quarterly['html'])
+        self.assertNotIn('| Q3FY25 |', quarterly['html'])
+
+    def test_overview_reuses_business_context(self):
+        self.assertIn('enterprise IT', company('BSOFT')['intro'])
+        self.assertIn('funding costs', company('HDFCBANK')['intro'])
+        self.assertIn('profit per tonne', company('TATASTEEL')['intro'])
+        self.assertFalse(company('RELIANCE')['intro'])
+
+    def test_scenario_reference_context(self):
+        cfg = public_config('TATASTEEL')
+        self.assertIn('model price 30 Oct 2026', cfg['period'])
+        self.assertNotIn('fixture', public_config('RELIANCE')['reason'])
 
     def test_models_and_validation(self):
         self.assertAlmostEqual(calculate('HDFCBANK', {})['value'], 473.1591336, places=5)

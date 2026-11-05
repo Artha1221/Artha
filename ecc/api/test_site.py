@@ -64,6 +64,23 @@ class FakeRedis:
 
 
 class SiteTests(unittest.TestCase):
+    def test_recovery_availability_and_privacy_navigation(self):
+        with patch('site_services.accounts_ready', return_value=True), patch('site_services.contact_ready', return_value=False):
+            html = site_services.account_page('reset')
+            self.assertNotIn('Request a recovery link', html)
+            self.assertNotIn('href="/account/reset"', html)
+            self.assertIn('Browse company research', html)
+            self.assertIn('href="mailto:cloveapi12@gmail.com"', html)
+            self.assertIn('href="mailto:cloveapi12@gmail.com"', site_services.contact_page())
+        with patch('site_services.accounts_ready', return_value=True), patch('site_services.contact_ready', return_value=True):
+            html = site_services.account_page('reset')
+            self.assertIn('data-route="forgot"', html)
+            self.assertIn('Request a recovery link', html)
+        html = site_services.privacy_page()
+        self.assertIn('aria-label="Privacy policy sections"', html)
+        for anchor in re.findall(r'href="/privacy#([^"]+)"', html):
+            self.assertIn(f'id="{anchor}"', html)
+
     def test_html_is_useful_without_javascript(self):
         html = render_company('HDFCBANK')
         self.assertIn('Deposits', html)

@@ -8,3 +8,57 @@ main{max-width:1320px;padding:40px var(--gutter) 64px}.directory-panel,.panel,.m
 @media(max-width:640px){main{padding:28px 16px 44px}.masthead nav .wrap{padding-inline:16px}.masthead nav a{padding:0}.filter-bar{grid-template-columns:1fr 1fr}.page-heading{gap:12px}.page-heading h1{font-size:34px}.heading-side{font-size:10px}.heading-side strong{font-size:24px}.company-head h1{font-size:32px}footer{padding-inline:0}.masthead .links{width:auto}}
 @media(max-width:640px){.filter-bar label:last-child{grid-column:auto}}
 @media(max-width:640px){#company-content[data-research-view="Order book and execution"] .research-copy table{min-width:850px}#company-content[data-research-view="Order book and execution"] .research-copy td:nth-child(4){min-width:240px}}
+
+.mobile-section { display: none; }
+.company-jump-toggle { margin: 0 0 20px; }
+.company-jump-toggle > summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+.company-jump-toggle .company-jump { margin: 8px 0 20px; }
+.company-jump input { font-size: 16px; }
+.content-column { min-width: 0; }
+.small, .meta, .quote-date, .source-strip, .chart-caption, .local-storage-note,
+.company-link small, .tag, .research-nav button, .research-nav summary, footer { font-size: 14px; }
+.insight-list p { font-size: 16px; }
+.research-copy { font-size: 16px; }
+.research-copy p { max-width: 72ch; }
+.research-copy table { font-size: 14px; }
+.panel-header .inline-link { font-size: 14px; }
+.metric-grid { margin-block: 0 24px; }
+#company-content { scroll-margin-top: 90px; }
+.indicator-controls { flex: 1 1 100%; }
+.indicator-controls summary { cursor: pointer; min-height: 44px; padding-block: 10px; font-size: 16px; }
+.indicator-options { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 8px 20px; }
+.indicator-help { max-width: 72ch; font-size: 14px; }
+.indicator-help dt { font-weight: 600; margin-top: 12px; }
+.indicator-help dd { margin: 4px 0 0; }
+
+@media (max-width: 640px) {
+  .research-nav { display: none; }
+  .mobile-section { display: block; margin-bottom: 16px; font-size: 14px; }
+  .mobile-section select, .filter-bar input, .filter-bar select, .fields-grid input { font-size: 16px; }
+  .company-head h1 { font-size: 30px; }
+  .company-head .meta, .metric .meta, .company-link small, .directory-table .tag,
+  .filter-bar label, .results-bar, .pagination button, .source-strip, .chart-caption { font-size: 14px; }
+  .company-head .head-actions { margin-top: 12px; }
+  .quote { margin-top: 12px; }
+  .company-jump-toggle { margin-bottom: 8px; }
+  .company-jump { flex-wrap: wrap; }
+  .company-jump label { flex-basis: 100%; }
+  .directory-table { overflow: visible; }
+  .directory-table table, .directory-table tbody { display: block; width: 100%; }
+  .directory-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .directory-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 16px; gap: 12px; border-top: 1px solid var(--line); }
+  .directory-table td { padding: 0; border: 0; min-width: 0; }
+  .directory-table td:first-child { grid-column: 1 / -1; min-width: 0; }
+  .directory-table td:nth-child(4) { align-self: center; }
+  .directory-table .company-link b { font-size: 16px; }
+  .directory-table .tag { max-width: none; }
+  .directory-table .row-actions { gap: 8px; }
+  .directory-table .row-actions button { min-width: 44px; padding: 8px !important; }
+  .row-actions .compare-label { display: inline; }
+  .metric .value { font-size: 21px; }
+  .panel-header { flex-wrap: wrap; gap: 10px; }
+  .toolbar label, .toolbar input[type=number], .chart-access summary { font-size: 14px; }
+  .toolbar input[type=number] { min-height: 44px; width: 58px; }
+  footer { font-size: 14px; }
+  footer p { font-size: 14px; }
+}

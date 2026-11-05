@@ -81,13 +81,14 @@ def config(symbol):
         growth,now,mid,da,stc=[float(m[1]) for m in matches]
         wacc=number(vals['Discount rate']); roic=number(next(x for k,x in vals.items() if k.startswith('Return on new capital')))
         debt=number(next(x for k,x in vals.items() if k.startswith('Net debt'))); minority=number(next(x for k,x in vals.items() if k.startswith('Minority interest')))
+        price_date=re.search(r'Price is the official NSE close on ([^.]+)\.', secs['Profile and quote'])
         return {'kind':'Operating FCFF','exact':False,'price':price,'published':number(vals['Value per share (base case)']),
-                'period':'TTM revenue · FY26 capital inputs · rounded published assumptions',
+                'period':'TTM revenue · FY26 capital inputs · rounded published assumptions · model price '+(price_date[1] if price_date else 'date not captured'),
                 'args':[revenue,now/100,mid/100,growth/100,da/100,stc,roic/100,wacc/100,debt,minority,cap/price],
                 'fields':[field('growth','Initial revenue growth',growth/100,-20,40),field('margin','Normal-year EBITDA margin',mid/100,1,60),
                           field('discount_rate','Discount rate',wacc/100,8,30),field('terminal_growth','Terminal growth',.05,0,8),
                           field('roic','Return on new capital',roic/100,9,40)]}
-    return {'kind':None,'reason':'No editable input fixture is available for this company. Published scenarios remain in Research. Valuations intentionally withheld in the source remain withheld.'}
+    return {'kind':None,'reason':'An interactive scenario is not available for this company. You can read any published forecast and valuation in its research sections.'}
 
 
 def calculate(symbol, changes):

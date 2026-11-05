@@ -29,7 +29,7 @@
           <label class="visually-hidden" for="q">Search company, ticker or sector</label>
           <svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75"/><path d="m13 13 4.5 4.5"/></svg>
           <input id="q" type="search" placeholder="Search company, ticker or sector" autocomplete="off" autofocus>
-          <ul class="results" id="results"></ul>
+          <ul class="results" id="results" aria-live="polite"></ul>
         </div>
       </div>
 
@@ -158,6 +158,7 @@ q.addEventListener("input", () => {
   results.innerHTML = find(q.value.trim().toLowerCase()).slice(0, 12).map(([s, name, sector, st, has]) =>
     `<li><a href="/companies/${encodeURIComponent(s)}"><b>${esc(name)}</b> ${badge(has)}
      <span class="meta">${esc(s)}<br>${esc(sector)}, ${esc(subtype(st))}</span></a></li>`).join("");
+  if(q.value.trim()&&!results.children.length) results.innerHTML=`<li><p>No companies match “${esc(q.value.trim())}”. Try a company name or NSE symbol.</p><a href="/companies">Browse all companies</a></li>`;
 });
 const searchFor = (text) => {
   q.value = text; q.dispatchEvent(new Event("input"));

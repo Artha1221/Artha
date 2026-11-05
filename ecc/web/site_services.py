@@ -23,6 +23,7 @@ from urllib.request import Request, urlopen
 from site_pages import SITE, simple
 
 SESSION_AGE = 604800
+SUPPORT_EMAIL = 'cloveapi12@gmail.com'
 EMAIL = re.compile(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+')
 
 
@@ -161,8 +162,9 @@ PASSWORD_RULE = 'minlength="10" maxlength="128"'
 
 
 def auth_shell(title, lede, body, switch):
-    return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><div class="account-eyebrow">Your research workspace</div><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p><p class="auth__switch">{switch}</p></section>
-<aside class="recovery-panel"><div class="account-eyebrow">Keep your research close</div><h2>A clear way back in.</h2><p>Forgot your password? Request a recovery link using the email address on your account.</p><a class="btn" href="/account/reset">Reset your password</a><p class="auth__legal">Your account details are private. Read our <a href="/privacy">privacy policy</a>.</p><p>Watchlists are saved on this device. You can read all published research without signing in.</p></aside></div>'''
+    recovery = '<p>Forgot your password? Request a recovery link using the email address on your account.</p><a class="btn" href="/account/reset">Reset your password</a>' if accounts_ready() and contact_ready() else '<p>Password reset by email is currently unavailable. You can continue reading all published research without signing in.</p><a class="btn" href="/companies">Browse company research</a>'
+    return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p><p class="auth__switch">{switch}</p></section>
+<aside class="recovery-panel"><h2>Access and privacy</h2>{recovery}<p>Need help? <a href="mailto:{SUPPORT_EMAIL}">Email {SUPPORT_EMAIL}</a>. Never share your password.</p><p class="auth__legal">Your account details are private. Read our <a href="/privacy">privacy policy</a>.</p><p>Your account lets you manage your sign-in details and active sessions. Watchlists are saved on this device and do not sync through your account.</p></aside></div>'''
 
 
 def unavailable():
@@ -243,7 +245,8 @@ def contact_page():
     if contact_ready():
         body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
     else:
-        body += '<p>The contact form is being connected to our inbox. Please check back soon.</p>'
+        body += '<p>The contact form is currently unavailable. Please email us instead.</p>'
+    body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p>'
     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
 
 
@@ -258,4 +261,10 @@ def privacy_page():
 <h2>Optional analytics</h2><p>If Google Analytics is configured, it loads only after you choose to allow analytics. It measures page visits and website usage. Advertising signals and advertising personalization are disabled. Your choice is stored in your browser. You may change it using Cookie settings; declining analytics does not prevent browsing or signing in. Google may process analytics information outside your country.</p>
 <h2>Your choices</h2><p>You can browse without an account, decline analytics and sign out at any time. You can see everything we hold about your account on your account page, and delete your account there: deletion erases your name, email and password hash immediately and ends all your sessions. Contact us through the <a href="/contact">contact page</a> for any other request about your information. We may need to verify your identity before responding.</p>
 <h2>External links and changes</h2><p>Links to exchanges, company filings and Google lead to services with their own privacy policies. We may update this notice when our services change.</p>'''
+    links = []
+    for title in re.findall(r'<h2>([^<]+)</h2>', body):
+        anchor = title.lower().replace(' ', '-')
+        body = body.replace(f'<h2>{title}</h2>', f'<h2 id="{anchor}">{title}</h2>')
+        links.append(f'<li><a href="/privacy#{anchor}">{title}</a></li>')
+    body = body.replace('<h2 ', '<nav aria-label="Privacy policy sections"><ul>' + ''.join(links) + '</ul></nav><h2 ', 1)
     return simple('Privacy Policy | Artha', 'How Artha handles accounts, sign-in, cookies, optional analytics and contact messages.', '/privacy', body)

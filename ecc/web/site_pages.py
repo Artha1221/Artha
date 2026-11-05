@@ -7,8 +7,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-import bleach
-import markdown
+from research_data import safe_html
 
 ROOT = Path(__file__).resolve().parent
 SITE = "https://artha-ruddy.vercel.app"
@@ -69,7 +68,7 @@ def enhance(html, title, description, path, noindex=False):
         html = html.replace('<div class="links">', '<div class="links"><a href="/search">Search</a><a href="/compare">Compare</a><a href="/watchlist">Watchlist</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css"></head>')
-    actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a><a class="btn btn--primary" href="/account/new" data-account-new>Create account</a>'
+    actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a>'
     html = re.sub(r'(<div class="links">.*?)</div>', lambda m: m.group(1) + actions + '</div>', html, count=1, flags=re.S)
     footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
@@ -102,11 +101,7 @@ def workspace_page(path, fallback='', title='Artha research workspace', descript
 
 def research_html(section):
     md = re.sub(r'^#\s+', '## ', section.get("markdown", ""), flags=re.M)
-    md = re.sub(r'^([^|\n].*)\n(?=\|)', r'\1\n\n', md, flags=re.M)  # a table straight after a paragraph line stays a table
-    rendered = markdown.markdown(md, extensions=["tables", "fenced_code"])
-    return bleach.clean(rendered, tags=set(bleach.sanitizer.ALLOWED_TAGS) | {
-        "p", "h2", "h3", "h4", "h5", "h6", "table", "thead", "tbody", "tr", "th", "td", "hr", "br", "pre"},
-        attributes={"a": ["href", "title"], "th": ["align"], "td": ["align"]}, protocols=["http", "https", "mailto"], strip=True)
+    return safe_html(md)
 
 
 def render_company(symbol):

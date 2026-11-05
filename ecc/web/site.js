@@ -7,7 +7,6 @@ const post = async (route, data) => {
 };
 if (config?.signedIn) {
   document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
-  document.querySelectorAll('[data-account-new]').forEach(a => a.hidden = true);
 }
 const account = document.getElementById('account-status');
 const googleSlot = document.getElementById('google-signin');

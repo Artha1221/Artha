@@ -49,9 +49,10 @@ def period(text):
 
 
 def safe_html(text):
+    text = re.sub(r'^([^|\n].*)\n(?=\|)', r'\1\n\n', text, flags=re.M)
     html = markdown.markdown(text, extensions=['tables', 'fenced_code'])
-    return bleach.clean(html, tags={'p','h1','h2','h3','h4','h5','ul','ol','li','strong','em','a','table','thead','tbody','tr','th','td','blockquote','code','pre','hr','br'},
-                        attributes={'a': ['href', 'title']}, protocols=['https','http'], strip=True)
+    return bleach.clean(html, tags=set(bleach.sanitizer.ALLOWED_TAGS) | {'p','h1','h2','h3','h4','h5','ul','ol','li','strong','em','a','table','thead','tbody','tr','th','td','blockquote','code','pre','hr','br'},
+                        attributes={'a': ['href', 'title'], 'th': ['align'], 'td': ['align']}, protocols=['https','http','mailto'], strip=True)
 
 
 def family(row):
@@ -106,7 +107,14 @@ def company(symbol):
     profile = next((s['markdown'] for s in sections if s['name'] == 'Profile and quote'), '')
     basis = 'Standalone' if 'standalone' in profile.lower() or family(row)=='Banks' else 'Consolidated' if 'consolidated' in profile.lower() else 'See filing'
     summary = next((s['markdown'] for s in sections if s['name'] == 'Summary'), observations)
-    intro = plain(summary.split('|')[0].split('###')[0])[:480]
+    intro = ''
+    for text in (observations, summary):
+        for paragraph in re.split(r'\n\s*\n', text):
+            if paragraph.strip() and not paragraph.lstrip().startswith(('#', '|', '- ', '* ', '```', 'Data as of')):
+                intro = plain(paragraph.split('\n|', 1)[0])
+                break
+        if intro:
+            break
     return {'symbol': symbol, 'name': row[1], 'sector':row[2], 'subtype':row[3], 'family':family(row), 'coverage': bool(sections),
             'sections': [{**s,'html':safe_html(s['markdown'])} for s in sections], 'annual':annual, 'ratios':ratios,
             'strengths': strengths[:3], 'risks':risks[:3], 'intro':intro, 'sourceDates':dates,
