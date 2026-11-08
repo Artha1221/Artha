@@ -20,7 +20,12 @@ main{max-width:1320px;padding:40px var(--gutter) 64px}.directory-panel,.panel,.m
 .insight-list p { font-size: 16px; }
 .research-copy { font-size: 16px; }
 .research-copy p { max-width: 72ch; }
+.news-summary { max-width: 72ch; margin-top: 8px; }
 .research-copy table { font-size: 14px; }
+#company-content[data-research-view="Research"] .research-copy :is(th,td) { text-align: left; }
+.research-copy .source-cell { min-width: 260px; text-align: left; }
+.table-scroll-note { display: none; }
+@media(max-width:640px){.research-copy .table-scroll-note{display:block;font-size:14px;margin-top:-6px}.research-copy .source-table :is(td,th):first-child{position:static}}
 .panel-header .inline-link { font-size: 14px; }
 .metric-grid { margin-block: 0 24px; }
 #company-content { scroll-margin-top: 90px; }

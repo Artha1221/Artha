@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
-from research_data import compare, directory, company, safe_html, period
+from research_data import compare, directory, company, safe_html, period, news_items
 from research_scenarios import calculate, public_config
 from api.research import handler
 from ecc.api import test_site
@@ -13,6 +13,16 @@ from ecc.api import test_site
 
 class ResearchTests(unittest.TestCase):
     call = test_site.SiteTests.call
+
+    def test_news_keeps_short_sourced_summaries(self):
+        items = news_items([{'date':'2026-11-07','summary':'Example Ltd. reported revenue of ₹12.5 crore. Profit rose. Costs eased. More detail follows.',
+                             'pdf':'https://issuer.test/result.pdf'},
+                            {'text':'Unsafe link','pdf':'javascript:alert(1)'},
+                            {'text':'No source link'}])
+        self.assertEqual(len(items),1)
+        self.assertEqual(items[0]['summary'],'Example Ltd. reported revenue of ₹12.5 crore. Profit rose. Costs eased.')
+        self.assertEqual(items[0]['url'],'https://issuer.test/result.pdf')
+        self.assertTrue(all(n['url'] and n['summary'] for n in company('BSE')['news']))
 
     def test_research_tables_and_sanitization(self):
         rendered = safe_html('Deck figures\n| Period | Amount |\n| --- | --- |\n| FY26 | 12 |\n<script>alert(1)</script>\n[Bad](javascript:alert(1))')
@@ -59,6 +69,28 @@ class ResearchTests(unittest.TestCase):
                 calculate('HDFCBANK', body)
         configs = [public_config(row['symbol']) for row in directory() if row['coverage'] and row['sector']!='Construction']
         self.assertEqual(sum(bool(c['kind']) for c in configs), 81)
+
+    def test_financial_company_scope_and_business_metrics(self):
+        self.assertIn('Credit overlay',[r['title'] for r in company('BAJFINANCE')['risks']])
+        life = company('HDFCLIFE')
+        self.assertEqual(life['family'],'Life insurance')
+        self.assertEqual(life['basis'],'Standalone')
+        self.assertEqual(life['annual']['2026-03']['Gross premium income'],'79,387.07')
+        self.assertNotIn('Operating margin',[r[0] for r in life['financialMetrics']])
+        insurers = compare(['HDFCLIFE','ICICILIFE'])
+        self.assertEqual(insurers['period'],'2026-03')
+        self.assertEqual(insurers['rows'][0]['label'],'Gross premium income')
+        self.assertTrue(all(v is not None for v in insurers['rows'][0]['values']))
+        funds = compare(['HDFCAMC','NAM-INDIA'])
+        self.assertEqual(funds['family'],'Asset management')
+        self.assertNotIn('ROCE',[r['label'] for r in funds['rows']])
+        self.assertIn('2025-12',company('CRISIL')['annual'])
+        self.assertNotIn('2025-03',company('CRISIL')['annual'])
+        self.assertIn('2026-03',company('PINELABS')['annual'])
+        with self.assertRaises(ValueError):
+            compare(['HDFCLIFE','ICICIGI'])
+        with self.assertRaises(ValueError):
+            compare(['BAJFINANCE','PFC'])
 
     def test_comparable_periods(self):
         result = compare(['HDFCBANK', 'ICICIBANK'])

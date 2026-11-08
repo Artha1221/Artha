@@ -3,6 +3,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import bleach
 import markdown
@@ -56,7 +57,26 @@ def safe_html(text):
 
 
 def family(row):
-    return IT_PROFILES.get(row[0], {}).get('family') or CONSTRUCTION_PROFILES.get(row[0], 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3])
+    return FINANCIAL_PROFILES.get(row[0], {}).get('family') or IT_PROFILES.get(row[0], {}).get('family') or CONSTRUCTION_PROFILES.get(row[0], 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3])
+
+
+def news_items(items):
+    result = []
+    for item in items:
+        text = ' '.join((item.get('summary') or item.get('text') or '').split())
+        text = re.sub(r'\bhas informed the Exchange (?:regarding|about)\b', 'announced', text)
+        text = re.sub(r'\bhas informed the Exchange that\b', 'said that', text)
+        # Keep full sentences; periods inside figures and common names do not end a sentence.
+        sentences = re.split(r'(?<!\bLtd\.)(?<!\bMr\.)(?<!\bDr\.)(?<!\bRs\.)(?<=[.!?])\s+(?=[A-Z₹])',text)
+        url = item.get('url') or item.get('pdf') or ''
+        try:
+            source = urlsplit(url)
+            valid = source.scheme in ('https','http') and bool(source.netloc)
+        except ValueError:
+            valid = False
+        if text and valid:
+            result.append({**item, 'summary':' '.join(sentences[:3]), 'url':url})
+    return result
 
 
 @lru_cache(maxsize=600)
@@ -66,7 +86,7 @@ def company(symbol):
         raise KeyError(symbol)
     research = read(DATA / 'research' / (symbol + '.json'), {})
     sections = research.get('sections', [])
-    fiscal_end = IT_PROFILES.get(symbol, {}).get('fiscal_year_end_month', 3)
+    fiscal_end = (FINANCIAL_PROFILES.get(symbol) or IT_PROFILES.get(symbol, {})).get('fiscal_year_end_month', 3)
     annual, ratios = {}, {}
     for section in sections:
         if section['name'] not in ('Annual','Ratios','Cash flow','Balance sheet','Birlasoft','Zensar','eClerx','Cash conversion'):
@@ -75,7 +95,7 @@ def company(symbol):
         for table in tables(section['markdown']):
             header = table[0]
             cols = {i: p for i,h in enumerate(header) if (p := period(h)) and int(p[-2:]) == fiscal_end}
-            if len(cols) < (1 if row[3] == 'IT_SERVICES' else 2):
+            if len(cols) < (1 if row[3] == 'IT_SERVICES' or symbol in FINANCIAL_PROFILES else 2):
                 continue
             destination = ratios if section['name'] == 'Ratios' else annual
             for values in table[1:]:
@@ -85,6 +105,8 @@ def company(symbol):
                         destination.setdefault(p, {}).setdefault(label, values[i])
     if row[3] == 'IT_SERVICES':
         annual = {p: values for p, values in annual.items() if 'Sales' in values or 'Revenue' in values}
+    if symbol in FINANCIAL_PROFILES:
+        annual = {p:values for p,values in annual.items() if financial_metrics(row[3])[0][0] in values}
     observations = next((s['markdown'] for s in sections if s['name'] == 'Observations'), '')
     strengths, risks = [], []
     for table in tables(observations):
@@ -95,7 +117,7 @@ def company(symbol):
             if len(r) > pro_col:
                 item = {'title': plain(r[0]), 'detail': plain(' · '.join(r[pro_col+1:pro_col+3]))}
                 if r[pro_col].lower().startswith('pro'): strengths.append(item)
-                elif r[pro_col].lower().startswith('con'): risks.append(item)
+                elif r[pro_col].lower().startswith(('con','watch','risk')): risks.append(item)
     for s in sections:
         if s['name'] in ('Prospects and risks',):
             for table in tables(s['markdown']):
@@ -121,13 +143,27 @@ def company(symbol):
     return {'symbol': symbol, 'name': row[1], 'sector':row[2], 'subtype':row[3], 'family':family(row), 'coverage': bool(sections),
             'sections': [{**s,'html':safe_html(s['markdown'])} for s in sections], 'annual':annual, 'ratios':ratios,
             'strengths': strengths[:3], 'risks':risks[:3], 'intro':intro, 'sourceDates':dates,
-            'basis':basis, 'bars':bars, 'news':read(DATA/'news'/(symbol+'.json'), [])}
+            'basis':basis, 'bars':bars, 'news':news_items(read(DATA/'news'/(symbol+'.json'), [])),
+            'financialMetrics':financial_metrics(row[3]) if symbol in FINANCIAL_PROFILES else []}
 
 
 REGISTRY = read(DATA / 'registry.json')
 SUBTYPES = read(DATA / 'subtypes.json', {})
 CONSTRUCTION_PROFILES = read(DATA / 'construction_profiles.json', {})
 IT_PROFILES = read(DATA / 'it_services_profiles.json', {})
+FINANCIAL_PROFILES = read(DATA / 'financial_services_profiles.json', {})
+
+
+def financial_metrics(subtype):
+    if subtype == 'LIFE_INSURANCE':
+        labels = ['Gross premium income','Net profit','Renewal premium','Single premium','First-year premium','Net premium income']
+    elif subtype == 'GENERAL_INSURANCE':
+        labels = ['Gross premiums written','Net profit','Net premium earned','Net premiums written','Claims incurred']
+    elif subtype == 'NBFC_HFC':
+        labels = ['Revenue from operations','Net profit','Interest earned','Impairment of financial instruments','Loans on balance sheet','Total equity']
+    else:
+        labels = ['Revenue from operations','Net profit','Other income','Total equity']
+    return [(label,(label,),'₹ crore') for label in labels]
 
 
 def directory():
@@ -180,8 +216,8 @@ def compare(symbols, selected_period=None):
     p = selected_period or periods[-1]
     if p not in periods:
         raise ValueError('Choose a common annual period from the list.')
-    definitions = BANK_METRICS if cs[0]['family']=='Banks' else CONSTRUCTION_METRICS if cs[0]['sector']=='Construction' else IT_METRICS if cs[0]['subtype']=='IT_SERVICES' else OPERATING_METRICS
+    definitions = cs[0]['financialMetrics'] or (BANK_METRICS if cs[0]['family']=='Banks' else CONSTRUCTION_METRICS if cs[0]['sector']=='Construction' else IT_METRICS if cs[0]['subtype']=='IT_SERVICES' else OPERATING_METRICS)
     rows = [{'label':label, 'unit':unit, 'values':[metric(c,p,aliases) for c in cs]} for label,aliases,unit in definitions]
     return {'period':p,'periods':periods,'basis':cs[0]['basis'],'family':cs[0]['family'],'rows':rows,
-            'metricNote': 'Current receivable days exclude contract assets and non-current balances. CFO / PAT is omitted when PAT is not positive. Order books are not compared because their dates and scopes differ.' if cs[0]['sector']=='Construction' else 'NIM uses average total assets, not reported interest-earning assets.' if cs[0]['family']=='Banks' else 'EBITDA proxy is calculated from filed expenses; it is not adjusted EBIT. Trade-receivable days are a year-end ratio, not management DSO.' if cs[0]['subtype']=='IT_SERVICES' else '',
+            'metricNote': 'Financial statements retain their filed scope. Premiums, managed assets, payment volume and exchange turnover are not interchangeable with revenue. Issuer-defined operating KPIs remain in each company’s research.' if cs[0]['financialMetrics'] else 'Current receivable days exclude contract assets and non-current balances. CFO / PAT is omitted when PAT is not positive. Order books are not compared because their dates and scopes differ.' if cs[0]['sector']=='Construction' else 'NIM uses average total assets, not reported interest-earning assets.' if cs[0]['family']=='Banks' else 'EBITDA proxy is calculated from filed expenses; it is not adjusted EBIT. Trade-receivable days are a year-end ratio, not management DSO.' if cs[0]['subtype']=='IT_SERVICES' else '',
             'companies':[{'symbol':c['symbol'],'name':c['name'],'sourceDates':c['sourceDates']} for c in cs]}

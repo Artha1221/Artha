@@ -15,7 +15,7 @@ ROOT = HERE.parents[1]
 OUT = HERE.parent / "web" / "data"
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "test_bank")]
 from md_to_xlsx import parse, sections  # noqa: E402
-from build_hdfc_bank_view import run, run_tests, sheets  # noqa: E402
+from build_hdfc_bank_view import run, run_tests, sheets, research_lines  # noqa: E402
 
 LOCAL_LINK = re.compile(r"\[([^\]]+)\]\((?!https?:)[^)]*\)")  # links to repo files the site doesn't serve
 IT = {"BSOFT": "Birlasoft", "ZENSARTECH": "Zensar", "ECLERX": "eClerx"}
@@ -139,6 +139,7 @@ HEALTHCARE = HERE.parent / "content" / "healthcare"
 HEALTHCARE_ORDER = [x if x != "Policy and trade" else "Regulation and policy" for x in METALS_ORDER]
 CONSTRUCTION = HERE.parent / "content" / "construction"
 IT_SERVICES = HERE.parent / 'content' / 'it-services'
+FINANCIAL_SERVICES = HERE.parent / 'content' / 'financial-services'
 IT_ORDER = ['Summary', 'Profile and quote', 'Observations', None, 'Peer screen', 'Quarterly', 'Annual',
             'Balance sheet', 'Cash flow', 'Ratios', 'Forecast', 'Valuation', 'Scenarios', 'Reconciliation',
             'Research', 'Prospects and risks', 'Regulation and policy', 'Sources']
@@ -169,18 +170,20 @@ BANK_ORDER = ["Summary", "Profile and quote", "Observations", "Peer screen", "De
               "Regulation and policy", "Sources"]
 
 
-def bank_page(path):
+def bank_page(path, folder=BANKS, order=BANK_ORDER):
     """A bank page: hand-written research, the analysis built by bank_view.py and the shared banking sections. A section in both
     the hand-written and generated files (Summary, Sources) shows the hand-written text first."""
     by_name, own = {}, []
-    for p in (path, BANKS / "generated" / path.name, BANKS / "_sector.md"):
+    for p in (path, folder / "generated" / path.name, folder / "_sector.md"):
         for s in (section(*x) for x in parse(p)[1:]):
             if s["name"] in by_name:
                 by_name[s["name"]]["markdown"] += "\n\n" + s["markdown"]
             else:
                 by_name[s["name"]] = s
-                own += [s] if s["name"] not in BANK_ORDER else []
-    return [x for name in BANK_ORDER for x in (own if name is None else [by_name[name]] if name in by_name else [])]
+                own += [s] if s["name"] not in order else []
+    if folder == FINANCIAL_SERVICES and 'Summary' in by_name and 'Observations' in by_name:
+        by_name['Observations']['markdown'] = by_name['Summary']['markdown'].split('\n\n',1)[0] + '\n\n' + by_name['Observations']['markdown']
+    return [x for name in order for x in (own if name is None else [by_name[name]] if name in by_name else [])]
 
 
 def views():
@@ -191,7 +194,23 @@ def views():
     healthcare = {p.stem: sector_view(p, HEALTHCARE, HEALTHCARE_ORDER) for p in sorted(HEALTHCARE.glob("[A-Z]*.md"))}
     banks = {p.stem: bank_page(p) for p in sorted(BANKS.glob("[A-Z]*.md"))}
     construction = {p.stem: sector_view(p, CONSTRUCTION, HEALTHCARE_ORDER) for p in sorted(CONSTRUCTION.glob("[A-Z]*.md"))}
-    return {"HDFCBANK": hdfc(), **previous_it, **metals, **banks, **healthcare, **construction, **services}
+    financial = {p.stem: bank_page(p, FINANCIAL_SERVICES, IT_ORDER) for p in sorted(FINANCIAL_SERVICES.glob('[A-Z0-9]*.md'))}
+    result = {"HDFCBANK": hdfc(), **previous_it, **metals, **banks, **healthcare, **construction, **services, **financial}
+    library = json.loads((HERE.parent/'content/research_papers.json').read_text(encoding='utf-8'))
+    for symbol,secs in result.items():
+        if symbol not in library['companies']:
+            continue
+        position = next(i for i,s in enumerate(secs) if s['name']=='Research')
+        for item in secs:
+            if item['name'] == 'Research':
+                title = 'Reading guide' if symbol in services or symbol in financial else 'Company documents'
+                item['name'] = item['title'] = title
+        entries = [library['papers'][key] for key in library['companies'][symbol]]
+        research = section('Research','Research papers and summaries',[
+            'Published research with summaries and links to the original publisher. Scope distinguishes company reports, sector research and historical methodology papers. Dates and access terms apply to each source.',
+            '',*research_lines(entries)])
+        secs.insert(position+1,research)
+    return result
 
 
 def main():

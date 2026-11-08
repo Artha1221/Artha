@@ -27,7 +27,7 @@ class handler(BaseHTTPRequestHandler):
             return
         routes = {'/': render_home, '/companies': directory, '/privacy': privacy_page,
                   '/contact': contact_page, '/support': contact_page, '/sitemap.xml': sitemap,
-                  '/search': directory, '/compare': lambda: workspace_page('/compare'),
+                  '/search': lambda: workspace_page('/search', title='Search companies | Artha'), '/compare': lambda: workspace_page('/compare'),
                   '/watchlist': lambda: workspace_page('/watchlist')}
         if path in ('/account', '/account/new', '/account/reset', '/account/verify'):
             token = read_cookie(self.headers.get('Cookie'), '__Host-artha-session')

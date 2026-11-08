@@ -77,7 +77,7 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(names[-2:], ["Policy and trade", "Sources"], symbol)
             rec = next(s for s in V[symbol] if s["name"] == "Reconciliation")["markdown"]
             self.assertNotIn("| OPEN |", rec, symbol)
-            research = next(s for s in V[symbol] if s["name"] == "Research")["markdown"]
+            research = next(s for s in V[symbol] if s["name"] == "Company documents")["markdown"]
             self.assertIn("### Credit rating actions filed with NSE", research, symbol)
             self.assertIn("| Document | Original source |", research, symbol)
             if "#### NSE filing" in research:
@@ -176,6 +176,29 @@ class ExportTest(unittest.TestCase):
             for row in ("| Original source | [Open original](http", "| Summary | Detail |", "| Thesis |", "| Stale after |"):
                 self.assertEqual(md.count(row), md.count("### Third-Party View: "), f"{symbol} {row}")
             self.assertNotIn("Credit rating actions filed with NSE", md, symbol)
+
+    def test_all_research_tabs_link_publications_with_summaries(self):
+        import json
+        from urllib.parse import urlsplit
+        from export_research import HERE
+        library = json.loads((HERE.parent/'content/research_papers.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(library['companies']),181)
+        for symbol,keys in library['companies'].items():
+            research = [s for s in V[symbol] if s['name']=='Research']
+            self.assertEqual(len(research),1,symbol)
+            text = research[0]['markdown']
+            self.assertEqual(text.count('| Summary | Detail |'),len(keys),symbol)
+            self.assertEqual(text.count('| Original source | [Open original]('),len(keys),symbol)
+            self.assertNotIn('### Credit rating actions filed with NSE',text,symbol)
+            for key in keys:
+                paper = library['papers'][key]
+                self.assertTrue(paper['scope'] and paper['summary'] and paper['publisher'] and paper['date'],key)
+                self.assertEqual(urlsplit(paper['url']).scheme,'https',key)
+                self.assertLessEqual(paper['date'],'2026-11-07',key)
+                self.assertIn(paper['title'],text,key)
+        self.assertIn('Utilization',next(s['markdown'] for s in V['TCS'] if s['name']=='Reading guide'))
+        self.assertIn('What to look for',next(s['markdown'] for s in V['BSE'] if s['name']=='Reading guide'))
+        self.assertIn('HSIE Results Daily',next(s['markdown'] for s in V['BSE'] if s['name']=='Research'))
 
     def test_bank_deck_links_are_real_nse_filings(self):
         """Each bank's source deck is a filing in that bank's own NSE announcement feed, not a typed-in URL."""

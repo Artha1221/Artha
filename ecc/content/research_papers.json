@@ -1,0 +1,983 @@
+{
+  "reviewed": "2026-11-07",
+  "papers": {
+    "bse-hsie": {
+      "label": "Third-Party View",
+      "scope": "Company research: BSE review on PDF pages 1–2. The other companies in this daily report are separate reviews.",
+      "publisher": "HDFC Securities — HSIE Research",
+      "analyst": "HSIE Research Team",
+      "title": "HSIE Results Daily, 5 November 2026 — BSE",
+      "date": "2026-11-05",
+      "url": "https://www.hdfcsec.com/hsl.docs//HSIE%20Results%20Daily%20-%2005%20Nov%2026%20-%20HSIE-202611050716147170759.pdf?t=051120260831483148",
+      "access": "Public original PDF; BSE review on pages 1–2",
+      "summary": {
+        "Quarter and cost discipline": "HSIE reports an 8.5% sequential revenue decline as closing-auction changes weakened options activity. Lower volume-linked charges and tight overhead control nevertheless lifted EBITDA margin to 68.7%.",
+        "Publisher outlook": "The broker retained ADD, raised earnings estimates and expected settlement-rule changes and a recovery in volumes to support growth. These are the broker’s assumptions at publication, not Artha forecasts."
+      },
+      "risks": "Options activity, regulatory changes and normalization of premium-to-notional turnover can change the growth assumptions.",
+      "reviewed": "2026-11-07"
+    },
+    "bajajfinance-icici": {
+      "label": "Third-Party View",
+      "scope": "Company research: Bajaj Finance Q4 FY26. This is an April report, not a review of the latest quarter.",
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "analyst": "Vishal Narnolia; Nivedita Choudhary",
+      "title": "Bajaj Finance: Steady Q4; execution on track",
+      "date": "2026-04-30",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_bajajfinance_q4fy26.pdf",
+      "access": "Public original PDF",
+      "summary": {
+        "Franchise and growth": "The broker links its positive view to deeper customer monetization, new lending businesses and a prospective recovery in MSME lending. It records FY26 closing consolidated AUM of ₹5,09,975 crore.",
+        "Credit costs and capital": "The report expects credit-cost improvement and operating leverage to support returns. It distinguishes the new net credit-cost presentation from the older gross basis."
+      },
+      "thesis": "The publisher retained BUY in April, based on customer-franchise growth and improving credit quality.",
+      "risks": "The report flags the growth–margin trade-off and asset-quality volatility. Its valuation and estimates retain the original report date.",
+      "reviewed": "2026-11-07"
+    },
+    "financial-firms": {
+      "label": "Academic Paper",
+      "scope": "Historical valuation methodology for financial businesses; not company coverage or current regulatory guidance.",
+      "publisher": "NYU Stern School of Business",
+      "analyst": "Aswath Damodaran",
+      "title": "Valuing Financial Service Firms",
+      "date": "2009-04",
+      "url": "https://www.stern.nyu.edu/~adamodar/pdfiles/papers/finfirm09.pdf",
+      "access": "Public original PDF",
+      "summary": {
+        "Valuation method": "The paper explains why debt, working capital and reinvestment are difficult to define for banks, insurers and other financial firms. It compares dividend, equity cash-flow and excess-return approaches.",
+        "Capital and returns": "Sustainable return on equity, cost of equity and capital retained for growth drive value. Reported earnings and current dividends are imperfect substitutes for cash that can actually be distributed."
+      },
+      "risks": "The examples and regulatory context are historical. Current accounting, capital requirements and company assumptions need separate verification.",
+      "reviewed": "2026-11-07"
+    },
+    "cash-holdings": {
+      "label": "Academic Paper",
+      "scope": "Historical methodology for cash, investments and ownership stakes; not a current company NAV estimate.",
+      "publisher": "NYU Stern School of Business",
+      "analyst": "Aswath Damodaran",
+      "title": "Dealing with Cash, Cross Holdings and Other Non-Operating Assets: Approaches and Implications",
+      "date": "2005-09",
+      "url": "https://www.stern.nyu.edu/~adamodar/pdfiles/papers/cashvaluation.pdf",
+      "access": "Public original PDF",
+      "summary": {
+        "Cash and operating value": "The paper separates operating assets from cash and other investments, and examines why the value investors assign to cash can depend on its use and management behavior.",
+        "Cross holdings": "Minority and majority stakes require ownership-adjusted valuations. Accounting carrying amounts and incomplete subsidiary information can obscure value; adding stakes to consolidated operating value can double count the same business."
+      },
+      "risks": "This framework supplies no current stake prices, tax estimates, holding-company discount or catalyst for the company being viewed.",
+      "reviewed": "2026-11-07"
+    },
+    "rbi-fsr": {
+      "label": "Sector Research",
+      "scope": "System-wide financial research, including NBFCs, mutual funds, clearing and insurers. Aggregate resilience is not a company rating.",
+      "publisher": "Reserve Bank of India / FSDC Sub-Committee",
+      "title": "Financial Stability Report, June 2026",
+      "date": "2026-06-30",
+      "url": "https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1319",
+      "access": "Public report and chapter downloads on the RBI website",
+      "summary": {
+        "Financial resilience": "The report assesses bank and non-bank balance-sheet resilience using capital, asset quality, profitability and stress tests. It also examines liquidity, concentration and connections between financial institutions.",
+        "Risks and limits": "Its overview highlights global debt, bond-market fragilities, stretched asset valuations and leveraged non-bank institutions as channels that could amplify shocks. System-wide test results should not be substituted for a named lender’s funding or credit assessment."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "life-icra": {
+      "label": "Sector Research",
+      "scope": "Life-insurance industry research; the summary covers the publisher’s public overview, not the subscriber-only full report.",
+      "publisher": "ICRA Limited",
+      "title": "Tailwinds support growth in challenging environment",
+      "date": "2026-05-05",
+      "url": "https://www.icra.in/Research/ViewResearchReport/tailwinds-support-growth-in-challenging-environment/6912",
+      "access": "Public research overview; full report requires subscription",
+      "summary": {
+        "Premium outlook": "ICRA records a pickup in individual new-business premium growth after October 2025 and projects 9.4–9.9% growth for FY27. It links momentum to a lower comparison base and improved affordability following the GST exemption on individual life premiums.",
+        "Interpretation": "The forecast concerns industry individual new-business premiums. It does not establish a particular insurer’s APE, VNB margin, policy retention or investment return."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "insurance-swissre": {
+      "label": "Sector Research",
+      "scope": "Indian insurance-market study; summary of Swiss Re’s public research release, not company-specific coverage.",
+      "publisher": "Swiss Re Institute",
+      "title": "India’s economic and insurance market outlook 2026–2030: resilient and rising amid global shifts",
+      "date": "2026-01-19",
+      "url": "https://www.swissre.com/media/press-release/pr-20260119-india-insurance-market-growth-outlook.html",
+      "access": "Public research release; full study linked through Swiss Re’s sigma explorer",
+      "summary": {
+        "Market outlook": "Swiss Re forecasts average annual Indian insurance premium growth of 6.9% over 2026–2030, supported by demand, economic fundamentals and regulatory changes. Health and motor are highlighted as opportunities.",
+        "Risk backdrop": "The analysis also points to medical inflation, natural-catastrophe exposure and regulatory transitions. A larger premium pool does not by itself imply better underwriting or higher shareholder returns."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "markets-nse": {
+      "label": "Market Research",
+      "scope": "Financial-market and industry research published by an exchange; not a rating or earnings forecast for the company being viewed.",
+      "publisher": "National Stock Exchange of India — Economic Policy and Research",
+      "analyst": "Tirthankar Patnaik and the EPR research team",
+      "title": "Market Pulse, May 2026 — Volume 8, Issue 5",
+      "date": "2026-05",
+      "url": "https://nsearchives.nseindia.com/web/mediaattachment/2026-05/Market_Pulse_May_2026.pdf",
+      "access": "Public original PDF",
+      "summary": {
+        "Market context": "This monthly publication combines macroeconomic analysis, financial-market developments, ownership and flows data, and topical research. Its May assessment examines the interaction of prolonged geopolitical conflict, policy constraints and domestic financial-market development.",
+        "How to use the paper": "The market statistics provide context for brokers, fund managers and market infrastructure. Market-wide flows, turnover and investor participation are not the same as a company’s managed assets, fee income or profit."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "payments-rbi": {
+      "label": "Sector Research",
+      "scope": "India’s payment systems and infrastructure; not company-specific fintech investment research.",
+      "publisher": "Reserve Bank of India",
+      "title": "Payment System Report, December 2025",
+      "date": "2026-05-18",
+      "url": "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23813",
+      "access": "Public full report, HTML and PDF",
+      "summary": {
+        "Payment adoption": "The report studies retail and large-value payments, regulatory developments and cross-border systems. It shows why UPI’s large transaction-volume share and RTGS’s large value share describe different uses of payment infrastructure.",
+        "Market stability": "A dedicated chapter examines central counterparties, including netting and default management. Growth in payment volume should not be treated as a fintech company’s revenue or take rate."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "tech-niti": {
+      "label": "Sector Research",
+      "scope": "Technology-services industry roadmap; policy scenarios and ambitions, not company forecasts.",
+      "publisher": "NITI Aayog — Frontier Tech Hub",
+      "title": "India’s Technology Services — Reimagination Ahead",
+      "date": "2026-02",
+      "url": "https://www.niti.gov.in/sites/default/files/2026-02/Technology-Services-Reimagination-Ahead.pdf",
+      "access": "Public original report PDF",
+      "summary": {
+        "AI and delivery models": "The roadmap examines a shift from effort-based services toward outcomes, platforms and intellectual property. It argues that AI changes delivery economics and creates opportunities outside conventional outsourcing.",
+        "Workforce and execution": "Reskilling, redeployment, innovation and industry–policy coordination are central to the proposed transition. The document uses secondary sources and consultation; its scenarios are not contracted demand or guaranteed revenue."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "it-icici": {
+      "label": "Third-Party View",
+      "scope": "IT-services sector research, including named large- and mid-cap peers. Company recommendations and estimates retain the March report date.",
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "analyst": "Bhupendra Tiwary; Anjini Sharma",
+      "title": "IT Sector: Sound and Fury — The AI Question!",
+      "date": "2026-03-26",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_itsectorupdate_march26.pdf",
+      "access": "Public original report PDF",
+      "summary": {
+        "AI and demand": "The broker weighs near-term AI-related pricing pressure against longer-term opportunities from new technology spending. Its estimates allow for 2–3% AI-led revenue deflation in FY27 and FY28.",
+        "Valuation view": "It reduces estimates and valuation multiples while retaining a Neutral sector view. The report argues that selected firms may benefit from enterprise-scale AI adoption; these are dated broker opinions rather than Artha recommendations."
+      },
+      "risks": "Demand recovery, pricing pass-through and the pace of enterprise AI commercialization can differ from the report’s assumptions.",
+      "reviewed": "2026-11-07"
+    },
+    "construction-icra": {
+      "label": "Sector Research",
+      "scope": "Indian construction-sector research; public overview of ICRA’s sample, not a forecast for every contractor.",
+      "publisher": "ICRA Limited",
+      "title": "Recovery expected in FY2027 with 6–8% revenue growth amid execution challenges",
+      "date": "2026-06-30",
+      "url": "https://www.icra.in/Research/ViewResearchReport/recovery-expected-in-fy2027-with-6-8-revenue-growth-amid-execution-challenges/7006",
+      "access": "Public research overview; full report requires subscription",
+      "summary": {
+        "Orders and execution": "ICRA expects 6–8% FY27 revenue growth for its sample and an order-book-to-bill ratio of 4.2–4.4 times. Diversified EPC firms are viewed as better placed than contractors dependent on weaker road awards.",
+        "Risk factors": "The assessment highlights execution delays, monsoon effects, project awarding and geopolitical risks. An order book is revenue visibility, not revenue already recognized or cash already collected."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "pharma-icra": {
+      "label": "Sector Research",
+      "scope": "Pharmaceutical-industry sample; public research overview. Domestic-market projections are not group-wide forecasts for every company.",
+      "publisher": "ICRA Limited",
+      "title": "Margins to remain resilient at 22–23% in FY2027 despite adverse product mix and cost inflation",
+      "date": "2026-09-30",
+      "url": "https://www.icra.in/Research/ViewResearchReport/margins-to-remain-resilient-at-22-23-in-fy2027-despite-adverse-product-mix-and-cost-inflation/7151",
+      "access": "Public research overview; full report requires subscription",
+      "summary": {
+        "Demand and products": "ICRA projects 13–15% domestic-market revenue growth for its sample in FY27, supported by GLP-1 launches, price changes and other new products. It notes a recovery in industry volume growth after several weak years.",
+        "Scope and margins": "The headline margin outlook belongs to the research sample. Product mix, export exposure, costs and acquisitions can produce very different outcomes for an individual manufacturer."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "crdmo-icra": {
+      "label": "Sector Research",
+      "scope": "Innovator-drug contract research and manufacturing; excludes custom manufacturing of generic APIs and formulations in the cited market definition.",
+      "publisher": "ICRA Limited",
+      "title": "India’s CRDMO industry to expand by 15% per annum over the next decade",
+      "date": "2026-02-25",
+      "url": "https://www.icra.in/Research/ViewResearchReport/india-s-crdmo-industry-to-expand-by-15-per-annum-over-the-next-decade/6797",
+      "access": "Public research overview; full report requires subscription",
+      "summary": {
+        "Industry opportunity": "ICRA’s research headline projects long-term CRDMO expansion. Its overview describes Asia’s growing role and India’s comparatively small share, contrasting India’s generic-drug heritage with China’s larger innovator-drug ecosystem.",
+        "Interpretation": "The market definition and long-term industry projection should not be applied mechanically to a company’s clinical pipeline, commercial molecules, bookings or manufacturing capacity."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "hospitals-icra": {
+      "label": "Sector Research",
+      "scope": "Hospital-industry research, based on ICRA’s stated sample of listed chains; not a company price target.",
+      "publisher": "ICRA Limited",
+      "title": "Strong demand and 6–8% rise in ARPOB to support healthy revenue growth of 13–15% in FY2027",
+      "date": "2026-07-30",
+      "url": "https://www.icra.in/Research/ViewResearchReport/strong-demand-and-6-8-rise-in-arpob-to-support-healthy-revenue-growth-of-13-15-in-fy2027/7044",
+      "access": "Public research overview; full report requires subscription",
+      "summary": {
+        "Demand and capacity": "ICRA expects healthy hospital revenue growth supported by demand, new beds and rising revenue per occupied bed. Mature hospitals’ cash generation supports credit profiles during expansion.",
+        "Margins and ramp-up": "Its sample’s operating margin is projected at 22–24% in FY27 and FY28. New hospitals with initially lower margins may offset operating leverage at established facilities."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "diagnostics-icra": {
+      "label": "Sector Research",
+      "scope": "Organised diagnostic-services industry; public research overview, not company-specific coverage.",
+      "publisher": "ICRA Limited",
+      "title": "Indian Diagnostic Industry: Wellness, speciality and non-metro penetration to drive 12–14% revenue growth for organised players in FY2027",
+      "date": "2026-07-06",
+      "url": "https://www.icra.in/Research/ViewResearchReport/7015",
+      "access": "Public research overview; full report requires subscription",
+      "summary": {
+        "Growth drivers": "The report links diagnostic demand to lifestyle disease, health awareness, insurance penetration and organised providers’ expansion into smaller cities. It records a 9% rise in sample footfalls in FY26.",
+        "Seasonality": "Monsoon disease incidence, festival-related changes in visits and year-end preventive check-ups make quarterly volumes seasonal. Network additions and market share should be distinguished from organic same-centre growth."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "intangibles": {
+      "label": "Academic Paper",
+      "scope": "Historical methodology for technology, pharmaceutical and service businesses; not current company coverage.",
+      "publisher": "NYU Stern School of Business",
+      "analyst": "Aswath Damodaran",
+      "title": "Valuing Companies with Intangible Assets",
+      "date": "2009-09",
+      "url": "https://www.stern.nyu.edu/~adamodar/pdfiles/papers/intangibles.pdf",
+      "access": "Public original PDF",
+      "summary": {
+        "Research and reinvestment": "The paper examines how expensing intangible investment, including research and development, can distort reported profit and invested capital. It describes adjustments needed to connect accounting measures to valuation.",
+        "Equity compensation": "Employee options and restricted shares can affect earnings, cash-flow interpretation and per-share value. The methodological examples do not establish the value of any current pipeline, patent or platform."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "cyclical-valuation": {
+      "label": "Academic Paper",
+      "scope": "Historical valuation methodology for commodity and cyclical businesses; not a current commodity-price forecast.",
+      "publisher": "NYU Stern School of Business",
+      "analyst": "Aswath Damodaran",
+      "title": "Ups and Downs: Valuing Cyclical and Commodity Companies",
+      "date": "2009-09",
+      "url": "https://www.stern.nyu.edu/~adamodar/pdfiles/papers/commodity.pdf",
+      "access": "Public original PDF",
+      "summary": {
+        "Cycle normalization": "The paper explains why a commodity producer’s latest earnings can reflect its position in a price cycle more than sustainable operating performance. Extrapolating a peak or trough can produce misleading valuations.",
+        "Forecast discipline": "Analysts need a consistent view of normalized earnings, commodity exposure, reinvestment and risk. The paper discusses methods for handling cyclical uncertainty rather than supplying a stock recommendation."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "steel-worldsteel": {
+      "label": "Sector Research",
+      "scope": "Global finished-steel demand outlook; not an individual producer’s volume, margin or earnings forecast.",
+      "publisher": "World Steel Association",
+      "title": "Short Range Outlook, October 2026",
+      "date": "2026-10-12",
+      "url": "https://worldsteel.org/media/press-releases/2026/worldsteel-short-range-outlook-october-2026/",
+      "access": "Public original outlook release",
+      "summary": {
+        "Demand outlook": "The October update projects essentially flat global steel demand in 2026 at 1,722 million tonnes and 1.7% growth in 2027. It lowers the earlier global recovery path, with China driving much of the revision.",
+        "Regional differences": "Demand outside China is expected to grow faster. Regional construction and industrial cycles therefore matter when assessing producers with different domestic and export exposures."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "critical-minerals": {
+      "label": "Sector Research",
+      "scope": "Global mineral supply-chain research; commodity coverage and scenarios vary by mineral and are not company forecasts.",
+      "publisher": "International Energy Agency",
+      "title": "Global Critical Minerals Outlook 2026",
+      "date": "2026",
+      "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026",
+      "access": "Public report and online executive summary; publisher’s download terms apply",
+      "summary": {
+        "Supply security": "The report examines concentration in mining and refining, export controls, investment and demand. Copper supply adequacy remains a concern even as new projects narrow the projected gap.",
+        "Value-chain differences": "It distinguishes miners from smelters: rising metal prices can coexist with weak treatment charges and pressure on independent processing plants. Recycling, by-products and supply diversification affect the economics of different producers."
+      },
+      "reviewed": "2026-11-07"
+    },
+    "coal-iea": {
+      "label": "Sector Research",
+      "scope": "Global coal demand, supply and trade study; a December 2025 forecast, not a November 2026 market update.",
+      "publisher": "International Energy Agency",
+      "title": "Coal 2025: Analysis and forecast to 2030",
+      "date": "2025-12-17",
+      "url": "https://www.iea.org/reports/coal-2025",
+      "access": "Public report and online chapters; publisher’s download terms apply",
+      "summary": {
+        "Diverging regional demand": "The report projects broadly plateauing global coal demand followed by gradual decline, while India and Southeast Asia remain sources of growth. Electricity demand, fuel competition and industrial uses drive different regional paths.",
+        "Uncertainty": "Weather, policy, gas supply, renewable integration and China’s production or import decisions can change the outlook. Global demand trends should not be substituted for a miner’s coal grade, realization or cost position."
+      },
+      "reviewed": "2026-11-07"
+    }
+  },
+  "companies": {
+    "ABSLAMC": [
+      "markets-nse",
+      "financial-firms"
+    ],
+    "HDFCAMC": [
+      "markets-nse",
+      "financial-firms"
+    ],
+    "ICICIAMC": [
+      "markets-nse",
+      "financial-firms"
+    ],
+    "NAM-INDIA": [
+      "markets-nse",
+      "financial-firms"
+    ],
+    "UTIAMC": [
+      "markets-nse",
+      "financial-firms"
+    ],
+    "360ONE": [
+      "markets-nse"
+    ],
+    "ANANDRATHI": [
+      "markets-nse"
+    ],
+    "ANGELONE": [
+      "markets-nse"
+    ],
+    "BSE": [
+      "bse-hsie"
+    ],
+    "CAMS": [
+      "markets-nse"
+    ],
+    "CDSL": [
+      "markets-nse"
+    ],
+    "CHOICEIN": [
+      "markets-nse"
+    ],
+    "CRISIL": [
+      "markets-nse"
+    ],
+    "IEX": [
+      "markets-nse"
+    ],
+    "KFINTECH": [
+      "markets-nse"
+    ],
+    "MCX": [
+      "markets-nse"
+    ],
+    "MOTILALOFS": [
+      "markets-nse"
+    ],
+    "NUVAMA": [
+      "markets-nse"
+    ],
+    "GICRE": [
+      "insurance-swissre",
+      "financial-firms"
+    ],
+    "ICICIGI": [
+      "insurance-swissre",
+      "financial-firms"
+    ],
+    "NIACL": [
+      "insurance-swissre",
+      "financial-firms"
+    ],
+    "STARHEALTH": [
+      "insurance-swissre",
+      "financial-firms"
+    ],
+    "CANHLIFE": [
+      "life-icra",
+      "financial-firms"
+    ],
+    "HDFCLIFE": [
+      "life-icra",
+      "financial-firms"
+    ],
+    "ICICILIFE": [
+      "life-icra",
+      "financial-firms"
+    ],
+    "LICI": [
+      "life-icra",
+      "financial-firms"
+    ],
+    "SBILIFE": [
+      "life-icra",
+      "financial-firms"
+    ],
+    "AADHARHFC": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "AAVAS": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "APTUS": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "BAJAJHFL": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "BAJFINANCE": [
+      "bajajfinance-icici",
+      "rbi-fsr"
+    ],
+    "CANFINHOME": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "CGCL": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "CHOLAFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "CREDITACC": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "FIVESTAR": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "HDBFS": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "HOMEFIRST": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "HUDCO": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "IFCI": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "IIFL": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "IRFC": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "JIOFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "JMFINANCIL": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "LICHSGFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "LTF": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "M&MFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "MANAPPURAM": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "MUTHOOTFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "PFC": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "PIRAMALFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "PNBHOUSING": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "POONAWALLA": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "RECLTD": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "SAMMAANCAP": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "SBICARD": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "SHRIRAMFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "SUNDARMFIN": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "TATACAP": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "ABCAPITAL": [
+      "cash-holdings"
+    ],
+    "ADANIENT": [
+      "cash-holdings",
+      "coal-iea"
+    ],
+    "BAJAJFINSV": [
+      "cash-holdings"
+    ],
+    "CHOLAHLDNG": [
+      "cash-holdings"
+    ],
+    "MFSL": [
+      "cash-holdings"
+    ],
+    "AIIL": [
+      "cash-holdings"
+    ],
+    "BAJAJHLDNG": [
+      "cash-holdings"
+    ],
+    "TATAINVEST": [
+      "cash-holdings"
+    ],
+    "KEC": [
+      "construction-icra"
+    ],
+    "KPIL": [
+      "construction-icra"
+    ],
+    "IREDA": [
+      "rbi-fsr",
+      "financial-firms"
+    ],
+    "SWSOLAR": [
+      "construction-icra"
+    ],
+    "GROWW": [
+      "markets-nse"
+    ],
+    "PAYTM": [
+      "payments-rbi"
+    ],
+    "PINELABS": [
+      "payments-rbi"
+    ],
+    "POLICYBZR": [
+      "insurance-swissre",
+      "markets-nse"
+    ],
+    "BSOFT": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "COFORGE": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "CYIENT": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "ECLERX": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "FRACTAL": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "FSL": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "HCLTECH": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "HEXT": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "IKS": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "INFY": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "INTELLECT": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "KPITTECH": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "LTM": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "LTTS": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "MPHASIS": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "OFSS": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "PERSISTENT": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "SAGILITY": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "TATAELXSI": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "TATATECH": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "TCS": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "TECHM": [
+      "tech-niti",
+      "it-icici"
+    ],
+    "WIPRO": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "ZENSARTECH": [
+      "tech-niti",
+      "intangibles"
+    ],
+    "IRB": [
+      "construction-icra"
+    ],
+    "ENGINERSIN": [
+      "construction-icra"
+    ],
+    "RITES": [
+      "construction-icra"
+    ],
+    "TECHNOE": [
+      "construction-icra"
+    ],
+    "AFCONS": [
+      "construction-icra"
+    ],
+    "ASHOKA": [
+      "construction-icra"
+    ],
+    "CEMPRO": [
+      "construction-icra"
+    ],
+    "DBL": [
+      "construction-icra"
+    ],
+    "GRINFRA": [
+      "construction-icra"
+    ],
+    "HGINFRA": [
+      "construction-icra"
+    ],
+    "IRCON": [
+      "construction-icra"
+    ],
+    "KNRCON": [
+      "construction-icra"
+    ],
+    "LT": [
+      "construction-icra"
+    ],
+    "NBCC": [
+      "construction-icra"
+    ],
+    "NCC": [
+      "construction-icra"
+    ],
+    "PNCINFRA": [
+      "construction-icra"
+    ],
+    "RVNL": [
+      "construction-icra"
+    ],
+    "HINDALCO": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "NATIONALUM": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "VAML": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "GMDCLTD": [
+      "coal-iea",
+      "cyclical-valuation"
+    ],
+    "NMDC": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "SARDAEN": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "HINDCOPPER": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "VEDL": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "GRAVITA": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "JAINREC": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "JINDALSTEL": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "JSL": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "JSWSTEEL": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "LLOYDSME": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "NSLNISP": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "SAIL": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "TATASTEEL": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "VISL": [
+      "steel-worldsteel",
+      "cyclical-valuation"
+    ],
+    "HINDZINC": [
+      "critical-minerals",
+      "cyclical-valuation"
+    ],
+    "DIVISLAB": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "GRANULES": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "LAURUSLABS": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "PPLPHARMA": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "ACUTAAS": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "ANTHEM": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "COHANCE": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "CONCORDBIO": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "GLAND": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "NEULANDLAB": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "ONESOURCE": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "RUBICON": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "SAILIFE": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "SYNGENE": [
+      "crdmo-icra",
+      "intangibles"
+    ],
+    "BIOCON": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "LALPATHLAB": [
+      "diagnostics-icra"
+    ],
+    "METROPOLIS": [
+      "diagnostics-icra"
+    ],
+    "VIJAYA": [
+      "diagnostics-icra"
+    ],
+    "AJANTPHARM": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "ALKEM": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "AUROPHARMA": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "CAPLIPOINT": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "CIPLA": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "DRREDDY": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "EMCURE": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "GLAXO": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "GLENMARK": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "IPCALAB": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "LUPIN": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "MANKIND": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "NATCOPHARM": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "SUNPHARMA": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "TORNTPHARM": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "WOCKPHARMA": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "ZYDUSLIFE": [
+      "pharma-icra",
+      "intangibles"
+    ],
+    "APOLLOHOSP": [
+      "hospitals-icra"
+    ],
+    "ASTERDM": [
+      "hospitals-icra"
+    ],
+    "FORTIS": [
+      "hospitals-icra"
+    ],
+    "KIMS": [
+      "hospitals-icra"
+    ],
+    "MAXHEALTH": [
+      "hospitals-icra"
+    ],
+    "MEDANTA": [
+      "hospitals-icra"
+    ],
+    "NH": [
+      "hospitals-icra"
+    ],
+    "RAINBOW": [
+      "hospitals-icra"
+    ],
+    "POLYMED": [
+      "intangibles"
+    ],
+    "SPARC": [
+      "intangibles"
+    ]
+  }
+}

@@ -40,15 +40,16 @@ def research_lines(entries):
     """The Research tab: each third-party view's source card, its summary by topic and its thesis. Also used by every bank page."""
     research = []
     for e in entries:
+        fields = [("Label", "label"), ("Scope", "scope"), ("Publisher", "publisher"), ("SEBI registration", "registration"),
+                  ("Analyst", "analyst"), ("Title", "title"), ("Date", "date")]
+        details = [("Thesis", "thesis"), ("Assumptions", "assumptions"), ("Catalysts", "catalysts"), ("Risks", "risks"),
+                   ("What changed since prior report", "changed"), ("Last reviewed", "reviewed"), ("Stale after", "stale_after")]
         research += [f"### {e['label']}: {e['publisher']}", markdown_table(["Field", "Detail"], [
-            ["Label", e["label"]], ["Publisher", e["publisher"]], ["SEBI registration", e["registration"]],
-            ["Analyst", e["analyst"]], ["Title", e["title"]], ["Date", e["date"]],
+            *[[label,e[key]] for label,key in fields if e.get(key)],
             ["Original source", f"[Open original]({e['url']})"], ["Access", e["access"]]]),
-            markdown_table(["Summary", "Detail"], [[t, e["summary"][t]] for t in TOPICS if t in e["summary"]]),
+            markdown_table(["Summary", "Detail"], [[t, e["summary"][t]] for t in [*TOPICS,*[t for t in e['summary'] if t not in TOPICS]] if t in e["summary"]]),
             markdown_table(["Field", "Detail"], [
-                ["Thesis", e["thesis"]], ["Assumptions", e["assumptions"]], ["Catalysts", e["catalysts"]],
-                ["Risks", e["risks"]], ["What changed since prior report", e["changed"]],
-                ["Last reviewed", e["reviewed"]], ["Stale after", e["stale_after"]]])]
+                [label,e[key]] for label,key in details if e.get(key)])]
     research.append("Reports are linked, never hosted or reproduced. Summaries are paraphrased; ratings and target prices "
                     "are the publisher's. Descriptive research only, not investment advice.")
     return research

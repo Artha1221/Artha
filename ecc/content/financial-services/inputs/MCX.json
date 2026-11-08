@@ -1,0 +1,151 @@
+{
+ "symbol": "MCX",
+ "name": "Multi Commodity Exchange of India Ltd.",
+ "basis": "Consolidated",
+ "checked": "2026-11-07",
+ "capture_errors": {
+  "balance_sheet": "Balance-sheet facts were not captured from scanned statutory statements. No zero balances or inferred equity values are inserted."
+ },
+ "notes": "Manually captured from official issuer documents. Monetary amounts are whole crore rounded by the issuer: FY25/FY26 and Q4FY25/Q3FY26/Q4FY26 from 8 May 2026 release, PDF page 2; Q2FY26/Q1FY27/Q2FY27 and half-years from 4 November 2026 deck, PDF page 19 (includes cover). No unverified precision is added. Interim results are not annualized; balance-sheet facts remain unpopulated. This is a limited release/deck capture rather than a complete statutory statement extraction.",
+ "filings": {
+  "2025-09-30": "https://www.mcxindia.com/docs/default-source/investor-relations/announcements/2026-11-04_presentation_signed.pdf",
+  "2026-06-30": "https://www.mcxindia.com/docs/default-source/investor-relations/announcements/2026-11-04_presentation_signed.pdf",
+  "2026-09-30": "https://www.mcxindia.com/docs/default-source/investor-relations/announcements/2026-11-04_presentation_signed.pdf",
+  "2025-03-31": "https://www.mcxindia.com/docs/default-source/media/press-release/english/2026/may/press-release_mcx-q4-fy26_08may2026.pdf",
+  "2025-12-31": "https://www.mcxindia.com/docs/default-source/media/press-release/english/2026/may/press-release_mcx-q4-fy26_08may2026.pdf",
+  "2026-03-31": "https://www.mcxindia.com/docs/default-source/media/press-release/english/2026/may/press-release_mcx-q4-fy26_08may2026.pdf"
+ },
+ "series": {
+  "RevenueFromOperations": [
+   [
+    "2025-07-01",
+    "2025-09-30",
+    374
+   ],
+   [
+    "2026-04-01",
+    "2026-06-30",
+    702
+   ],
+   [
+    "2026-07-01",
+    "2026-09-30",
+    800
+   ],
+   [
+    "2025-04-01",
+    "2025-09-30",
+    748
+   ],
+   [
+    "2026-04-01",
+    "2026-09-30",
+    1502
+   ],
+   [
+    "2024-04-01",
+    "2025-03-31",
+    1113
+   ],
+   [
+    "2025-04-01",
+    "2026-03-31",
+    2302
+   ],
+   [
+    "2025-01-01",
+    "2025-03-31",
+    291
+   ],
+   [
+    "2025-10-01",
+    "2025-12-31",
+    666
+   ],
+   [
+    "2026-01-01",
+    "2026-03-31",
+    889
+   ]
+  ],
+  "OtherIncome": [
+   [
+    "2025-07-01",
+    "2025-09-30",
+    27
+   ],
+   [
+    "2026-04-01",
+    "2026-06-30",
+    50
+   ],
+   [
+    "2026-07-01",
+    "2026-09-30",
+    51
+   ],
+   [
+    "2025-04-01",
+    "2025-09-30",
+    59
+   ],
+   [
+    "2026-04-01",
+    "2026-09-30",
+    101
+   ]
+  ],
+  "ProfitLossForPeriod": [
+   [
+    "2025-07-01",
+    "2025-09-30",
+    197
+   ],
+   [
+    "2026-04-01",
+    "2026-06-30",
+    413
+   ],
+   [
+    "2026-07-01",
+    "2026-09-30",
+    455
+   ],
+   [
+    "2025-04-01",
+    "2025-09-30",
+    401
+   ],
+   [
+    "2026-04-01",
+    "2026-09-30",
+    868
+   ],
+   [
+    "2024-04-01",
+    "2025-03-31",
+    560
+   ],
+   [
+    "2025-04-01",
+    "2026-03-31",
+    1332
+   ],
+   [
+    "2025-01-01",
+    "2025-03-31",
+    135
+   ],
+   [
+    "2025-10-01",
+    "2025-12-31",
+    401
+   ],
+   [
+    "2026-01-01",
+    "2026-03-31",
+    530
+   ]
+  ]
+ }
+}
