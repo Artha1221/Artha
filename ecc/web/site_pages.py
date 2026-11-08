@@ -95,7 +95,11 @@ def workspace_page(path, fallback='', title='Artha research workspace', descript
         if data:
             html = html.replace('</body>', data[0] + '</body>')
         fallback = re.search(r'<main\b[^>]*>(.*?)</main>', fallback, re.S)[1]
-    html = html.replace('<div class="loading" role="status">Loading your research workspace…</div>', fallback or '<h1>Research workspace</h1><p>Loading published company research…</p>')
+    loading = '<div class="loading" role="status">Loading your research workspace…</div>'
+    if path == '/companies' and fallback:
+        fallback = loading + '<noscript>' + fallback + '</noscript>'
+    if fallback:
+        html = html.replace(loading, fallback)
     return enhance(html, title, description, path, path in ('/compare', '/watchlist'))
 
 

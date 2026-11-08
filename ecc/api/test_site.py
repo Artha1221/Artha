@@ -65,14 +65,22 @@ class FakeRedis:
 
 class SiteTests(unittest.TestCase):
     def test_search_starts_in_current_workspace(self):
-        from api.pages import handler as Pages
-        status,_,body = self.call(Pages,'GET','/search?q=HDFC')
-        html = body.decode('utf-8') if isinstance(body,bytes) else body
-        self.assertEqual(status,200)
-        self.assertIn('/workspace.js',html)
-        self.assertIn('Search companies | Artha',html)
-        self.assertNotIn('Indian companies by sector',html)
-        self.assertNotIn('class="company-directory"',html)
+        for path in ('/search?q=HDFC', '/search/?q=HDFC', '/companies?q=HDFC', '/companies/?q=HDFC'):
+            with self.subTest(path=path):
+                status,_,body = self.call(Pages,'GET',path)
+                html = body.decode('utf-8')
+                visible = re.sub(r'<noscript>.*?</noscript>', '', html, flags=re.S)
+                self.assertEqual(status,200)
+                self.assertIn('/workspace.js',html)
+                self.assertIn('<div class="loading" role="status">',visible)
+                self.assertNotIn('Indian companies by sector',visible)
+                self.assertNotIn('class="company-directory"',visible)
+                self.assertNotIn('<h1>Research workspace</h1>',visible)
+                if path.startswith('/search'):
+                    self.assertIn('Search companies | Artha',html)
+                else:
+                    self.assertIn('<noscript>',html)
+                    self.assertIn('HDFC Bank',html)
 
     def test_recovery_availability_and_privacy_navigation(self):
         with patch('site_services.accounts_ready', return_value=True), patch('site_services.contact_ready', return_value=False):
