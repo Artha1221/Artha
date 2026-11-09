@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Artha: Understand the business behind the stock</title>
+<title>Artha | A better way to analyze</title>
 <meta name="description" content="Explore NSE-listed companies through the numbers that matter to their sector, backed by company filings, annual reports and official NSE price data.">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add("js");</script>
@@ -20,17 +20,14 @@
 
 <main id="main">
   <section class="hero dark" id="search">
-    <div class="hero__sky" aria-hidden="true"><span></span><span></span><span></span></div>
+    <picture class="hero-market" aria-hidden="true">
+      <source media="(prefers-reduced-motion: reduce)" srcset="/market-motion.svg#still">
+      <img src="/market-motion.svg" width="640" height="290" alt="">
+    </picture>
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1>Understand the business behind the stock.</h1>
-        <p class="lead">Explore NSE-listed companies through the numbers that matter to their sector, backed by company filings, annual reports and official NSE price data.</p>
-        <div class="search">
-          <label class="visually-hidden" for="q">Search company, ticker or sector</label>
-          <svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75"/><path d="m13 13 4.5 4.5"/></svg>
-          <input id="q" type="search" placeholder="Search company, ticker or sector" autocomplete="off" autofocus>
-          <ul class="results" id="results" aria-live="polite"></ul>
-        </div>
+        <h1><span class="hero__brand">Artha.</span> A better way to analyze.</h1>
+        <p class="lead">Explore Indian companies through sector-specific research, company filings, and official NSE prices.</p>
       </div>
 
       <figure class="view" id="view" data-loop aria-label="Research views for three companies in different sectors">
@@ -157,14 +154,6 @@ const find = (t) => !t ? [] : registry
   .sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1]));
 const badge = (has) => `<span class="badge ${has ? "" : "core"}">${has ? "Full research" : "Core"}</span>`;
 
-// Search
-const q = document.getElementById("q"), results = document.getElementById("results");
-q.addEventListener("input", () => {
-  results.innerHTML = find(q.value.trim().toLowerCase()).slice(0, 12).map(([s, name, sector, st, has]) =>
-    `<li><a href="/companies/${encodeURIComponent(s)}"><b>${esc(name)}</b> ${badge(has)}
-     <span class="meta">${esc(s)}<br>${esc(sector)}, ${esc(subtype(st))}</span></a></li>`).join("");
-  if(q.value.trim()&&!results.children.length) results.innerHTML=`<li><p>No companies match “${esc(q.value.trim())}”. Try a company name or NSE symbol.</p><a href="/companies">Browse all companies</a></li>`;
-});
 const searchFor = (text) => {
   q.value = text; q.dispatchEvent(new Event("input"));
   document.getElementById("search").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });

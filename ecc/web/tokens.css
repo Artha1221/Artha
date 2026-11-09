@@ -7,6 +7,14 @@
   --brand-soft: #e7f3fe;
   --brand-line: #d6e5f2;
   --brand-spectrum: linear-gradient(135deg, #b9e1ff 0%, var(--brand-blue) 48%, var(--brand-navy) 100%);
+  --market-paper: #050e19;
+  --market-surface: #0d2030;
+  --market-raised: #142e3e;
+  --market-border: #2b4c58;
+  --market-ink: #edf8f5;
+  --market-muted: #b5c9cf;
+  --market-accent: #71f2af;
+  --market-tint: #143f36;
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;

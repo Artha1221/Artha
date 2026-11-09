@@ -149,7 +149,7 @@ def render_home():
     html = html.replace('</body>', embed({"registry": registry(), "subtypes": load("subtypes.json", {}), "research": views,
                                           "news": (load("news/HDFCBANK.json") or [])[:1]}) + '</body>')
     html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#organization", "name": "Artha", "url": SITE, "logo": SITE + "/social-card.png"}) + '</head>')
-    return enhance(html, "Artha | Understand the business behind the stock", "Explore NSE-listed companies through the numbers that matter to their sector, backed by company filings, annual reports and official NSE price data.", "/")
+    return enhance(html, "Artha | A better way to analyze", "Explore Indian companies through sector-specific research, company filings, and official NSE prices.", "/")
 
 
 def directory():

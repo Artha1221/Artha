@@ -80,6 +80,7 @@ async function companyView(symbol) {
     : null;
   document.title = company.name + ' · Artha';
   main.classList.add('cr-page');
+  main.classList.toggle('cr-market-theme', ['HDFCBANK', 'TATASTEEL', 'HINDZINC'].includes(company.symbol));
   const companyPath = '/companies/' + encodeURIComponent(company.symbol);
   const last = company.bars.at(-1);
   const previous = company.bars.at(-2);

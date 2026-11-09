@@ -56,28 +56,26 @@ nav .links a:not(.btn):hover { color: var(--color-ink); }
 nav .links .btn { min-height: 36px; }
 nav .links .btn + .btn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
 
-/* The homepage uses the same paper and blue palette as company research. */
+/* Dark market artwork sets the homepage hero palette. */
 .home .hero {
-  color-scheme: light;
-  --color-paper: var(--brand-wash);
-  --color-paper-2: #fff;
-  --color-paper-3: var(--brand-soft);
-  --color-ink: var(--brand-ink);
-  --color-ink-2: #43516b;
-  --color-muted: #626c84;
-  --color-rule: var(--brand-line);
-  --color-rule-2: #aacce6;
-  --color-accent: var(--brand-link);
-  --color-accent-text: var(--brand-link);
-  --color-focus: var(--brand-link);
-  --color-cool: var(--brand-link);
-  --color-cool-soft: var(--brand-soft);
-  --color-glow-a: #94cdfb;
-  --color-glow-b: #c9e7ff;
-  color: var(--color-ink);
-  background: var(--color-paper);
+  --color-paper: var(--market-paper);
+  --color-paper-2: var(--market-surface);
+  --color-paper-3: var(--market-raised);
+  --color-ink: var(--market-ink);
+  --color-ink-2: #d3e5e7;
+  --color-muted: var(--market-muted);
+  --color-rule: var(--market-border);
+  --color-rule-2: #477168;
+  --color-accent: var(--market-accent);
+  --color-accent-text: var(--market-accent);
+  --color-focus: var(--market-accent);
+  --color-cool-soft: var(--market-tint);
 }
-.home .hero .view { box-shadow: 0 16px 45px -30px #123b6650; }
+.home .hero .view {
+  background: color-mix(in srgb, var(--market-surface) 94%, transparent);
+  box-shadow: 0 22px 64px -28px #000b;
+}
+.home .hero .view__value { color: var(--market-accent); }
 
 /* Hero */
 .filing-flow { padding: var(--space-lg) var(--space-lg) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
@@ -102,7 +100,36 @@ nav .links .btn + .btn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
 @keyframes drift-c { to { transform: translate(-16%, -12%) scale(1.25); } }
 .hero:has(.view.is-held) .hero__sky span { animation-play-state: paused; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: var(--space-3xl); align-items: center; }
-.hero h1 { font-size: var(--text-display); line-height: 1.08; max-width: 15ch; }
+.hero h1 { font-size: clamp(2.5rem, 5vw, 4.75rem); line-height: 1.04; max-width: 13ch; }
+.hero__brand { display: block; color: var(--market-accent); }
+.hero-market, .hero-market img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-market {
+  top: var(--bar-h);
+  height: calc(100% - var(--bar-h));
+  z-index: -2;
+  pointer-events: none;
+}
+.hero-market img { object-fit: fill; }
+.home .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #040d17dc, #040d1780 48%, transparent 84%),
+    linear-gradient(0deg, var(--market-paper), transparent 24%);
+}
+@media (max-width: 64rem) {
+  .hero-market { height: min(540px, 64%); }
+  .home .hero::before {
+    background: linear-gradient(90deg, #040d17e6, #040d1766),
+      linear-gradient(0deg, var(--market-paper) 48%, transparent 72%);
+  }
+}
 .hero .lead { margin-top: var(--space-lg); color: var(--color-ink-2); max-width: 44ch; }
 .js .hero__text > * { animation: rise 0.8s var(--ease-out) both; }
 .js .hero__text > :nth-child(2) { animation-delay: 90ms; } .js .hero__text > :nth-child(3) { animation-delay: 180ms; } .js .hero__text > :nth-child(4) { animation-delay: 270ms; }

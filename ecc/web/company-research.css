@@ -15,6 +15,72 @@
   padding-inline: clamp(16px, 3vw, 36px);
   color: var(--brand-ink);
 }
+.research-workspace:has(.cr-market-theme) {
+  --paper: var(--market-paper);
+}
+.research-workspace:has(.cr-market-theme) > footer {
+  --muted: var(--market-muted);
+  --ink: var(--market-ink);
+}
+.cr-market-theme {
+  --cr-accent: var(--market-accent);
+  --cr-muted: var(--market-muted);
+  --cr-border: var(--market-border);
+  --cr-paper: var(--market-paper);
+  --cr-surface: var(--market-surface);
+  --cr-chart-area: #163a33;
+  --cr-chart-line: var(--market-accent);
+  --cr-chart-label: var(--market-accent);
+  --cr-chart-reference: var(--market-ink);
+  --cr-chart-caption: var(--market-muted);
+  --cr-chart-track: var(--market-raised);
+  color: var(--market-ink);
+}
+.cr-market-theme .cr-monogram {
+  background: linear-gradient(145deg, #225948, var(--market-surface));
+  color: var(--market-accent);
+}
+.cr-market-theme .cr-value-copy, .cr-market-theme .cr-forecast {
+  background: linear-gradient(140deg, var(--market-tint), var(--market-surface) 76%);
+}
+.cr-market-theme .cr-actions > button, .cr-market-theme .cr-cases {
+  background: var(--market-surface);
+  border-color: var(--market-border);
+  color: var(--market-ink);
+}
+.cr-market-theme .cr-cases button[aria-pressed=true],
+.cr-market-theme .cr-tabs button[aria-pressed=true],
+.cr-market-theme .cr-forecast .vr-pill[aria-pressed=true] {
+  background: var(--market-tint);
+  color: var(--market-accent);
+  border-color: var(--market-border);
+}
+.cr-market-theme .cr-quote .good-text { color: var(--market-accent); }
+.cr-market-theme .cr-quote .risk-text { color: #ffc487; }
+.cr-market-theme .cr-panel-head label { color: var(--market-muted); }
+.cr-market-theme .cr-flow text { fill: var(--market-ink); }
+.cr-market-theme .cr-flow .cr-ribbon { stroke: #25485e; }
+.cr-market-theme .cr-flow .cr-ribbon--profit { stroke: #43b789; }
+.cr-market-theme .cr-content .vr-overview {
+  --vr-ink: var(--market-ink);
+  --vr-muted: var(--market-muted);
+  --vr-line: var(--market-border);
+  --vr-revenue: var(--market-accent);
+  --vr-profit: #65d4ba;
+  --vr-cash: #80c9ec;
+  --vr-warning: #ffc487;
+}
+.cr-market-theme .cr-content :is(.vr-source, .vr-details > summary) { color: var(--market-accent); }
+.cr-market-theme .cr-content .vr-gridline { stroke: var(--market-border); }
+.cr-market-theme .cr-forecast :is(.vr-tabs, .vr-badge, th) { background: var(--market-raised); color: var(--market-ink); }
+.cr-market-theme .cr-forecast .vr-pill { color: var(--market-muted); }
+.cr-market-theme .cr-forecast td { background: var(--market-surface); color: var(--market-ink); }
+.cr-market-theme .cr-library {
+  --cr-accent: var(--brand-link);
+  --cr-muted: #626c84;
+  --cr-border: var(--brand-line);
+}
+.cr-market-theme .cr-price-tools .panel { color: var(--brand-ink); }
 .cr-page h1, .cr-page h2, .cr-page h3 { letter-spacing: -.035em; line-height: 1.12; }
 .cr-page h1 { margin: 5px 0 7px; font-size: clamp(26px, 3.2vw, 42px); overflow-wrap: anywhere; }
 .cr-page h2 { font-size: clamp(25px, 3.2vw, 37px); }

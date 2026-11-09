@@ -59,12 +59,12 @@ function flowGraphic({period, values: [revenue, expenses, profit], unit}) {
     <path class="cr-ribbon cr-ribbon--profit" pathLength="1" d="${profitPath}" stroke="#cce4db" stroke-width="${profitWidth}"/>
     <path class="cr-particle" pathLength="100" d="${costPath}" stroke="#68b8f1"/>
     <path class="cr-particle cr-ribbon--profit" pathLength="100" d="${profitPath}" stroke="#679989"/>
-    <rect x="194" y="105" width="11" height="94" rx="4" fill="var(--brand-link)"/>
+    <rect x="194" y="105" width="11" height="94" rx="4" fill="var(--cr-chart-label, var(--brand-link))"/>
     <rect x="595" y="${65 - expenseWidth / 2}" width="8" height="${expenseWidth}" rx="3" fill="#83c5f5"/>
     <rect x="595" y="${215 - profitWidth / 2}" width="8" height="${profitWidth}" rx="3" fill="#70a291"/>
-    <g fill="#68728a" font-size="11"><text x="14" y="138">REVENUE</text><text x="624" y="55">OPERATING EXPENSES</text><text x="624" y="204">OPERATING PROFIT</text></g>
+    <g fill="var(--cr-chart-caption, #68728a)" font-size="11"><text x="14" y="138">REVENUE</text><text x="624" y="55">OPERATING EXPENSES</text><text x="624" y="204">OPERATING PROFIT</text></g>
     <g fill="#22314c" font-size="27" font-weight="500"><text x="14" y="174">${format(revenue)}</text><text x="624" y="88">${format(expenses)}</text><text x="624" y="237" fill="#397362">${format(profit)}</text></g>
-    <text x="14" y="195" fill="#68728a" font-size="11">${escape(period)} · ${escape(unit)}</text>
+    <text x="14" y="195" fill="var(--cr-chart-caption, #68728a)" font-size="11">${escape(period)} · ${escape(unit)}</text>
   </svg>`;
 }
 
@@ -79,9 +79,9 @@ function sparkline(bars, name) {
   const line = points.map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
   const [x, y] = points.at(-1);
   return `<svg viewBox="0 0 500 135" role="img" aria-label="${escape(`${name} saved closing prices from ${date(bars[0][0])} to ${date(bars.at(-1)[0])}, ending at ${rupees(closes.at(-1))}`)}">
-    <path d="${line} L492 135 H8 Z" fill="#e7f3fe"/>
-    <path class="cr-draw" pathLength="1" d="${line}" fill="none" stroke="var(--brand-blue)" stroke-width="1.8"/>
-    <circle class="cr-price-pulse" cx="${x}" cy="${y}" r="5" fill="var(--brand-blue)"/><circle cx="${x}" cy="${y}" r="2.5" fill="var(--brand-link)"/>
+    <path d="${line} L492 135 H8 Z" fill="var(--cr-chart-area, #e7f3fe)"/>
+    <path class="cr-draw" pathLength="1" d="${line}" fill="none" stroke="var(--cr-chart-line, var(--brand-blue))" stroke-width="1.8"/>
+    <circle class="cr-price-pulse" cx="${x}" cy="${y}" r="5" fill="var(--cr-chart-line, var(--brand-blue))"/><circle cx="${x}" cy="${y}" r="2.5" fill="var(--cr-chart-label, var(--brand-link))"/>
   </svg><div class="cr-date-range"><span>${date(bars[0][0])}</span><span>${date(bars.at(-1)[0])}</span></div>`;
 }
 
@@ -101,13 +101,13 @@ function valuation(company, config) {
   const low = Math.min(...figures), high = Math.max(...figures);
   const position = value => 32 + (value - low) / (high - low || 1) * 376;
   const map = comparable ? `<svg viewBox="0 0 440 146" role="img" data-cr-axis aria-label="${escape(`Model value ${rupees(initial)}. Dated model reference price ${rupees(price)}.`)}">
-    <line x1="32" y1="75" x2="408" y2="75" stroke="#ddecfa" stroke-width="16" stroke-linecap="round"/>
+    <line x1="32" y1="75" x2="408" y2="75" stroke="var(--cr-chart-track, #ddecfa)" stroke-width="16" stroke-linecap="round"/>
     <line x1="${position(0)}" y1="88" x2="${position(0)}" y2="98" stroke="#728ea9"/>
-    <text x="${position(0)}" y="114" text-anchor="middle" fill="#68728a" font-size="10">₹0</text>
-    <g class="cr-marker" data-cr-marker style="transform:translateX(${position(initial)}px)"><line y1="51" y2="75" stroke="var(--brand-blue)"/><circle cy="75" r="8" fill="var(--brand-blue)" stroke="white" stroke-width="3"/>
-      <text y="34" text-anchor="middle" fill="var(--brand-link)" font-size="17" data-cr-map-value>${rupees(initial)}</text></g>
-    <g transform="translate(${position(price)} 75)"><path d="M0 -8 L7 0 L0 8 L-7 0 Z" fill="var(--brand-navy)"/>
-      <text y="48" text-anchor="middle" fill="var(--brand-navy)" font-size="16">${rupees(price)}</text></g>
+    <text x="${position(0)}" y="114" text-anchor="middle" fill="var(--cr-chart-caption, #68728a)" font-size="10">₹0</text>
+    <g class="cr-marker" data-cr-marker style="transform:translateX(${position(initial)}px)"><line y1="51" y2="75" stroke="var(--cr-chart-line, var(--brand-blue))"/><circle cy="75" r="8" fill="var(--cr-chart-line, var(--brand-blue))" stroke="white" stroke-width="3"/>
+      <text y="34" text-anchor="middle" fill="var(--cr-chart-label, var(--brand-link))" font-size="17" data-cr-map-value>${rupees(initial)}</text></g>
+    <g transform="translate(${position(price)} 75)"><path d="M0 -8 L7 0 L0 8 L-7 0 Z" fill="var(--cr-chart-reference, var(--brand-navy))"/>
+      <text y="48" text-anchor="middle" fill="var(--cr-chart-reference, var(--brand-navy))" font-size="16">${rupees(price)}</text></g>
   </svg><div class="cr-legend"><span>● Model value</span><span>◆ Model reference price</span></div>`
     : '<p>The model inputs do not include a dated reference price.</p>';
   return `<div class="cr-value-board"><div class="cr-value-copy"><span class="cr-eyebrow">ILLUSTRATIVE ARTHA MODEL</span>
