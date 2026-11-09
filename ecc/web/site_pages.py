@@ -90,6 +90,8 @@ def breadcrumbs(items):
 
 def workspace_page(path, fallback='', title='Artha research workspace', description='Search, compare and explore Indian company research.'):
     html = (ROOT / 'workspace.html').read_text(encoding='utf-8')
+    if path.startswith('/companies/'):
+        html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
     if '<main' in fallback:
         data = re.search(r'<script type="application/json" id="page-data">.*?</script>', fallback, re.S)
         if data:

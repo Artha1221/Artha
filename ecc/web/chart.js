@@ -37,6 +37,11 @@ export class PriceChart {
     this.draw();
   }
 
+  refreshTheme() {
+    theme();
+    this.draw();
+  }
+
   range(days) {
     const end = this.bars.at(-1)[0];
     this.from = days ? Math.max(0, this.bars.findIndex((b) => b[0] >= end - days * 86400)) : 0;

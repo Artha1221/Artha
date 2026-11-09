@@ -80,7 +80,6 @@ async function companyView(symbol) {
     : null;
   document.title = company.name + ' · Artha';
   main.classList.add('cr-page');
-  main.classList.toggle('cr-market-theme', ['HDFCBANK', 'TATASTEEL', 'HINDZINC'].includes(company.symbol));
   const companyPath = '/companies/' + encodeURIComponent(company.symbol);
   const last = company.bars.at(-1);
   const previous = company.bars.at(-2);
@@ -233,6 +232,7 @@ function pricePanel(c) {
 function drawChart(c){
  if(c.bars.length<2){$('#price-chart').innerHTML='<div class="empty">Price history unavailable for this company.</div>';$('#chart-controls').hidden=true;return;}
  const chart=new PriceChart($('#price-chart'),c.bars);let range=365;const closes=c.bars.map(b=>b[4]);
+ document.addEventListener('research-theme-change', () => chart.refreshTheme());
  function draw(){const enabled=k=>$(`[data-ind="${k}"]`).checked;const input=$('#sma-length');let len=Number(input.value);if(!Number.isInteger(len)||len<2||len>200){input.setCustomValidity('Use a whole number from 2 to 200.');input.reportValidity();return;}input.setCustomValidity('');
  const second=$('#sma2-length'),emalen=$('#ema-length');for(const input of [second,emalen]){if(!Number.isInteger(Number(input.value))||Number(input.value)<2||Number(input.value)>200){input.setCustomValidity('Use a whole number from 2 to 200.');input.reportValidity();return;}input.setCustomValidity('');}const series={sma:sma(closes,len),sma2:sma(closes,Number(second.value)),ema:ema(closes,Number(emalen.value)),bb:bollinger(closes),rsi:rsi(closes),macd:macd(closes)};const overlays=[],panes=[];
  if(enabled('sma'))overlays.push({label:'SMA '+len,color:'#305e89',values:series.sma});if(enabled('sma2'))overlays.push({label:'SMA '+second.value,color:'#a77925',values:series.sma2});if(enabled('ema'))overlays.push({label:'EMA '+emalen.value,color:'#7461a3',values:series.ema});
