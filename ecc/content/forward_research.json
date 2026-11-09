@@ -1,0 +1,3054 @@
+{
+  "checked": "2026-11-08",
+  "sources": {
+    "it-march26": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "IT Sector: Sound and Fury — The AI Question!",
+      "date": "2026-03-26",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_itsectorupdate_march26.pdf",
+      "note": "Historical March estimate set, not a current consensus. Later issuer guidance is separate. USD growth and constant-currency growth are different measures.",
+      "sha256": "5593e18b4d0a424ca6f633039e7ed3d6f805ac3739c09d942235be98125e086d"
+    },
+    "picks-oct26": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "Top Fundamental Picks of the Month, October 2026",
+      "date": "2026-10-01",
+      "url": "https://www.icicidirect.com/mailcontent/top_fundamental_picks.pdf",
+      "note": "October 1 edition checked directly. The publisher may replace the PDF at this URL. These are dated broker return estimates and targets, not Artha forecasts.",
+      "sha256": "65ce66ee7fc9789aec0b7e6f73b1ab8d98f212e3312eaef37001f1bf2b268a36"
+    },
+    "infosys-oct26": {
+      "publisher": "Infosys",
+      "title": "Q2 FY27 issuer earnings release",
+      "date": "2026-10-23",
+      "url": "https://www.prnewswire.com/news-releases/infosys-differentiated-ai-strategy-and-a-sharp-focus-on-value-unlock-propels-29-sequential-growth-in-ai-revenues-302918081.html",
+      "note": "Issuer release distributed by PR Newswire. This is full-year guidance, not guidance for the remaining quarters or FY28."
+    },
+    "hcl-guidance": {
+      "publisher": "HCLTech",
+      "title": "Q2 FY27 investor release",
+      "date": "2026-10-12",
+      "url": "https://nsearchives.nseindia.com/corporate/HCLTECH_12102026170757_InvestorRelease_5.pdf",
+      "note": "Issuer guidance, not guaranteed results. No additional period is projected.",
+      "sha256": "e9362a4692e5851a577c4f49b5f08707bed9ec9b33e44057862af204d96cc847"
+    },
+    "coforge-guidance": {
+      "publisher": "Coforge",
+      "title": "Q2 FY27 results and margin outlook",
+      "date": "2026-10-23",
+      "url": "https://news.coforge.com/newsroom/press-release/coforge-delivers-an-outstanding-performance-revenue-growth-536-yoy-raises-ebit-margin-guidance-for-the-year?hs_amp=true",
+      "note": "Issuer guidance, not guaranteed results. No additional period is projected.",
+      "sha256": "69f0fec44ee2be86fea4158cdd949352bfc08d50f089cc9a77ae1907344c591f"
+    },
+    "firstsource-guidance": {
+      "publisher": "Firstsource Solutions",
+      "title": "Q2 FY27 results and full-year outlook",
+      "date": "2026-10-29",
+      "url": "https://www.firstsource.com/newsroom/press-releases/q2fy27results",
+      "note": "Issuer guidance, not guaranteed results. No additional period is projected.",
+      "sha256": "69d8dd08b78d3b5b00929db4338310a95e6f5926013e931db554e40e1bb9fbb4"
+    },
+    "bajaj-oct26": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "Bajaj Finance Q2 FY27: Stronger growth visibility",
+      "date": "2026-10-20",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_bajajfinance_q2fy27.pdf",
+      "sha256": "f48a7ffc8fd95189f82de1a7de2c79c3b29332c19d4d791d017d1bc8e3a08fde",
+      "note": "Dated Q2 FY27 broker estimate set. These are publisher opinions, not actual future results or a live consensus."
+    },
+    "hdfclife-oct26": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "HDFC Life Q2 FY27: Revival in growth witnessed",
+      "date": "2026-10-19",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_hdfclife_q2fy27.pdf",
+      "sha256": "35a71c47d5e4521d7423f25281eabe50c4c53e137533a153e973ef5ace32ed9e",
+      "note": "Dated Q2 FY27 broker estimate set. These are publisher opinions, not actual future results or a live consensus."
+    },
+    "hdfcamc-oct26": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "HDFC AMC Q2 FY27 results update",
+      "date": "2026-10-16",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_hdfcamc_q2fy27.pdf",
+      "sha256": "9d3c9513ac3b1462b8d0f1f3de8d3a4a19b644c3c3c3a3573a1ff9f0135e1750",
+      "note": "Dated Q2 FY27 broker estimate set. These are publisher opinions, not actual future results or a live consensus."
+    },
+    "lt-oct26": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "Larsen and Toubro — Record low working capital",
+      "date": "2026-10-30",
+      "url": "https://www.icicidirect.com/research/equity/blog/larsen-and-toubro-record-low-working-capital-cmp-3860-target-4710-upside-23",
+      "sha256": "da7312ebf6b49762bd37bdfca384031c2ba00c102ea6bbf074cc8c4b63b33626",
+      "note": "Dated broker article. Multi-year CAGR is not converted into invented annual revenue or profit figures."
+    },
+    "hsie-nov26": {
+      "publisher": "HDFC Securities — HSIE Research",
+      "title": "HSIE Results Daily — BSE",
+      "date": "2026-11-05",
+      "url": "https://www.hdfcsec.com/hsl.docs//HSIE%20Results%20Daily%20-%2005%20Nov%2026%20-%20HSIE-202611050716147170759.pdf?t=051120260831483148",
+      "capture_sha256": "61f0fe509fa6e0bc7db30d19e247faf3cd5ebd9561a1fc1834a8ad7c2dbd8375",
+      "note": "Verified against the original report captured on 7 November, PDF pages 1–2. The publisher link returned access restrictions on 8 November."
+    },
+    "tcs-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "TCS Q2 FY27 results update",
+      "date": "2026-10-09",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_tcs_q2fy27.pdf",
+      "sha256": "45a1ff169d101e42160dc0417e4992bae85077b9943bb35a59ac1a58373b1b88",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "infy-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "INFY Q2 FY27 results update",
+      "date": "2026-10-26",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_infosys_q2fy27.pdf",
+      "sha256": "3422a0614db84374f65f8b1507f7ba24821ff33e311761311bfb1dc970d4221d",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "hcltech-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "HCLTECH Q2 FY27 results update",
+      "date": "2026-10-13",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_hcltech_q2fy27.pdf",
+      "sha256": "7fca27c57eab7600df2b666fc4de520661d9aa6bcf5f51f073549d18578d36b6",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "techm-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "TECHM Q2 FY27 results update",
+      "date": "2026-10-16",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_techm_q2fy27.pdf",
+      "sha256": "fd7a7bea6ff0403b996c210c1663640b91fcded0ff9cfd30112c22cd84295dd7",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "ltm-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "LTM Q2 FY27 results update",
+      "date": "2026-10-19",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_ltm_q2fy27.pdf",
+      "sha256": "a3a8cf722f068f5b2bceeaf51770e0259546c5bd1aa3582d098973bee844acac",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "coforge-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "COFORGE Q2 FY27 results update",
+      "date": "2026-10-26",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_coforge_q2fy27.pdf",
+      "sha256": "34859f39792ea490a59cbcfc763b0f5225bb17c3cea92fd4ef419f71d591eb26",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "mphasis-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "MPHASIS Q2 FY27 results update",
+      "date": "2026-11-06",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_mphasis_q2fy27.pdf",
+      "sha256": "880a281b8da0b5a10587d2f1c3b80447d3c707e361135c885512c33a19bbdec3",
+      "note": "Dated broker estimates on the original reporting and per-share basis; no current upside or corporate-action adjustment is inferred."
+    },
+    "hdfcbank-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "HDFCBANK Q2 FY27 results update",
+      "date": "2026-10-20",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_hdfcbank_q2fy27.pdf",
+      "sha256": "41364a3adfacb4da00c68eedda4cf51e1b52eb4fdfdc64691dd50705de7905c4",
+      "note": "Publisher’s dated bank estimates. Subsidiary value, bank equity and per-share basis must not be mixed with other models."
+    },
+    "kotakbank-q2fy27": {
+      "publisher": "ICICI Securities — ICICI Direct Research",
+      "title": "KOTAKBANK Q2 FY27 results update",
+      "date": "2026-10-25",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_kotakbank_q2fy27.pdf",
+      "sha256": "c87a34193c70ef55547ba8719d5f2cdfd46b2c3a4f5f6d29e0f3545b8e6d9c22",
+      "note": "Publisher’s dated bank estimates. Subsidiary value, bank equity and per-share basis must not be mixed with other models."
+    },
+    "acutaas-issuer-outlook": {
+      "publisher": "Acutaas Chemicals",
+      "title": "Q2 FY27 issuer press release",
+      "date": "2026-10-27",
+      "url": "https://nsearchives.nseindia.com/corporate/AMIORG_27102026125648_PressrealeaseSigned.pdf",
+      "sha256": "9bf08f073ac4ff803114145124209202ae83e4282fc29180f900b3df6a0d0a71",
+      "note": "Issuer guidance or targets, not guaranteed results. Only the disclosed period and scope are shown."
+    },
+    "cipla-issuer-outlook": {
+      "publisher": "Cipla",
+      "title": "Q2 FY27 earnings call, filed 30 October",
+      "date": "2026-10-30",
+      "url": "https://nsearchives.nseindia.com/corporate/CIPLA_30102026172814_SE_Intimation_Earnings_Call_Transcript_20261027_signed.pdf",
+      "sha256": "03d69e59f2c749f9caf68d36a156389f2633f54128ac5e98f64b5be7469ca2b4",
+      "note": "Issuer guidance or targets, not guaranteed results. Only the disclosed period and scope are shown."
+    },
+    "pplpharma-issuer-outlook": {
+      "publisher": "Piramal Pharma",
+      "title": "Q2 FY27 issuer results and investor presentation",
+      "date": "2026-10-27",
+      "url": "https://nsearchives.nseindia.com/corporate/Priyankamehta_27102026210533_PRandIRIntimation27Oct26sd.pdf",
+      "sha256": "9473b8bcc3aa8603318c81da72e18dcfdec9c7b4d69c1b978adf30b4ee43e1c7",
+      "note": "Issuer guidance or targets, not guaranteed results. Only the disclosed period and scope are shown."
+    },
+    "onesource-issuer-outlook": {
+      "publisher": "OneSource Specialty Pharma",
+      "title": "Q2 FY27 issuer results and business outlook",
+      "date": "2026-10-27",
+      "url": "https://nsearchives.nseindia.com/corporate/ONESOURCECDMO_27102026104146_OS_PR_IR.pdf",
+      "sha256": "c5f30fb945a718f68f6df0ad558e62274d1fcaba7db3634e3ac46d1c14f32697",
+      "note": "Issuer guidance or targets, not guaranteed results. Only the disclosed period and scope are shown."
+    },
+    "wipro-issuer-outlook": {
+      "publisher": "Wipro",
+      "title": "Q2 FY27 issuer release and next-quarter outlook",
+      "date": "2026-10-15",
+      "url": "https://www.wipro.com/newsroom/press-releases/2026/wipro-announces-results-for-the-quarter-ended-september-30-2026/",
+      "sha256": "fe16ec54dc3e386bc863304ee8dabd2b90b4856fe99352fea84641ca723210f7",
+      "note": "Issuer guidance or targets, not guaranteed results. Only the disclosed period and scope are shown."
+    },
+    "verified-sunpharma-2026-11-02": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "SUNPHARMA: dated company research report",
+      "date": "2026-11-02",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_sunpharma_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-bajajfinsv-2026-11-04": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "BAJAJFINSV: dated company research report",
+      "date": "2026-11-04",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_bajajfinserv_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-bsoft-2026-10-30": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "BSOFT: dated company research report",
+      "date": "2026-10-30",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_birlasoft_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-ajantpharm-2026-11-01": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "AJANTPHARM: dated company research report",
+      "date": "2026-11-01",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_ajantapharma_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-emcure-2026-11-05": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "EMCURE: dated company research report",
+      "date": "2026-11-05",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/IDirect_EmcurePharma_Q2FY27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-granules-2026-11-03": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "GRANULES: dated company research report",
+      "date": "2026-11-03",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_granules_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-rainbow-2026-11-02": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "RAINBOW: dated company research report",
+      "date": "2026-11-02",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_rainbowchildren_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-enginersin-2026-11-02": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "ENGINERSIN: dated company research report",
+      "date": "2026-11-02",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_engineersindia_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-kpittech-2026-10-29": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "KPITTECH: dated company research report",
+      "date": "2026-10-29",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_kpit_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-fsl-2026-10-30": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "FSL: dated company research report",
+      "date": "2026-10-30",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_firstsource_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-nam-india-2026-10-23": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "NAM-INDIA: dated company research report",
+      "date": "2026-10-23",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_nam_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-shriramfin-2026-10-25": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "SHRIRAMFIN: dated company research report",
+      "date": "2026-10-25",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_shriramfinance_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-ltf-2026-10-19": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "LTF: dated company research report",
+      "date": "2026-10-19",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_ltf_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-canfinhome-2026-10-13": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "CANFINHOME: dated company research report",
+      "date": "2026-10-13",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_canfin_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-creditacc-2026-10-25": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "CREDITACC: dated company research report",
+      "date": "2026-10-25",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_cag_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-cgcl-2026-10-30": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "CGCL: dated company research report",
+      "date": "2026-10-30",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_capriglobal_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-axisbank-2026-10-20": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "AXISBANK: dated company research report",
+      "date": "2026-10-20",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_axisbank_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-idfcfirstb-2026-10-26": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "IDFCFIRSTB: dated company research report",
+      "date": "2026-10-26",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_idfcfirst_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-sail-2026-11-04": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "SAIL: dated company research report",
+      "date": "2026-11-04",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_sail_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-drreddy-2026-10-25": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "DRREDDY: dated company research report",
+      "date": "2026-10-25",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_drl_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-torntpharm-2026-10-25": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "TORNTPHARM: dated company research report",
+      "date": "2026-10-25",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_torrentpharma_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-hginfra-2026-08-19": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "HGINFRA: dated company research report",
+      "date": "2026-08-19",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_hginfra_coupdate_aug26.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-kpil-2026-08-12": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "KPIL: dated company research report",
+      "date": "2026-08-12",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_kpil_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-ncc-2026-08-10": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "NCC: dated company research report",
+      "date": "2026-08-10",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/IDirect_NCC_Q1FY27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-asterdm-2026-08-21": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "ASTERDM: dated company research report",
+      "date": "2026-08-21",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_asterdm_coupdate_aug26.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-iks-2026-09-07": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "IKS: dated company research report",
+      "date": "2026-09-07",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_iks_convictionidea.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-pncinfra-2026-05-21": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "PNCINFRA: dated company research report",
+      "date": "2026-05-21",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/IDirect_PNCInfra_Q4FY26.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-hindalco-2026-08-11": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "HINDALCO: dated company research report",
+      "date": "2026-08-11",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/IDirect_Hindalco_Q1FY27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-tatasteel-2026-08-03": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "TATASTEEL: dated company research report",
+      "date": "2026-08-03",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_tatasteel_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-jswsteel-2026-05-15": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "JSWSTEEL: dated company research report",
+      "date": "2026-05-15",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_jswsteel_q4fy26.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-ipcalab-2026-08-17": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "IPCALAB: dated company research report",
+      "date": "2026-08-17",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_ipcalabs_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-apollohosp-2026-08-14": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "APOLLOHOSP: dated company research report",
+      "date": "2026-08-14",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_apollohospitals_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-lauruslabs-2026-07-26": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "LAURUSLABS: dated company research report",
+      "date": "2026-07-26",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_laurus_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-aadharhfc-2026-08-02": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "AADHARHFC: dated company research report",
+      "date": "2026-08-02",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_aadhar_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-ireda-2026-10-21": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "IREDA: dated company research report",
+      "date": "2026-10-21",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_ireda_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-pfc-2026-08-10": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "PFC: dated company research report",
+      "date": "2026-08-10",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_pfc_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-mcx-2026-08-07": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "MCX: dated company research report",
+      "date": "2026-08-07",
+      "url": "https://mailcontent.icicidirect.com/mailcontent/idirect_mcx_q1fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    },
+    "verified-kec-2026-11-04": {
+      "publisher": "ICICI Securities - ICICI Direct Research",
+      "title": "KEC: dated company research report",
+      "date": "2026-11-04",
+      "url": "https://www.icicidirect.com/mailcontent/idirect_kec_q2fy27.pdf",
+      "note": "PDF page 1 financial summary. Dated publisher estimates and opinion; not actual results, company guidance or a current consensus.",
+      "checked": "2026-11-08",
+      "pages": [
+        1
+      ]
+    }
+  },
+  "companies": {
+    "TCS": [
+      {
+        "source": "tcs-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "291613",
+              "FY28E": "299934"
+            }
+          },
+          {
+            "name": "Adjusted PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "55553",
+              "FY28E": "56354"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "153.6",
+              "FY28E": "155.8"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2050,
+          "basis": "12-month publisher target from 2026-10-09; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "INFY": [
+      {
+        "source": "infosys-oct26",
+        "kind": "Management guidance",
+        "basis": "Full-year FY27 consolidated IFRS guidance; constant-currency revenue growth.",
+        "metrics": [
+          {
+            "name": "Revenue growth, constant currency",
+            "unit": "%",
+            "values": {
+              "FY27": "1–2"
+            }
+          },
+          {
+            "name": "Operating margin",
+            "unit": "%",
+            "values": {
+              "FY27": "20–22"
+            }
+          }
+        ],
+        "note": ""
+      },
+      {
+        "source": "infy-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "195210",
+              "FY28E": "203952"
+            }
+          },
+          {
+            "name": "Adjusted net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "30562",
+              "FY28E": "31953"
+            }
+          },
+          {
+            "name": "Adjusted diluted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "75.5",
+              "FY28E": "79.0"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1110,
+          "basis": "12-month publisher target from 2026-10-26; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "HCLTECH": [
+      {
+        "source": "hcl-guidance",
+        "kind": "Management guidance",
+        "basis": "FY27 consolidated outlook, including inorganic contributions; Services is a separate scope.",
+        "metrics": [
+          {
+            "name": "Company revenue growth, CC",
+            "unit": "%",
+            "values": {
+              "FY27": "2.5–4.0"
+            }
+          },
+          {
+            "name": "Services revenue growth, CC",
+            "unit": "%",
+            "values": {
+              "FY27": "3.0–4.0"
+            }
+          },
+          {
+            "name": "EBIT margin",
+            "unit": "%",
+            "values": {
+              "FY27": "17.5–18.5"
+            }
+          }
+        ],
+        "note": ""
+      },
+      {
+        "source": "hcltech-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "143692",
+              "FY28E": "151077"
+            }
+          },
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "19915",
+              "FY28E": "21049"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "73.4",
+              "FY28E": "77.6"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1240,
+          "basis": "12-month publisher target from 2026-10-13; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "TECHM": [
+      {
+        "source": "techm-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "64786",
+              "FY28E": "69140"
+            }
+          },
+          {
+            "name": "Adjusted net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6877",
+              "FY28E": "8194"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "77.7",
+              "FY28E": "92.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2050,
+          "basis": "12-month publisher target from 2026-10-16; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "LTM": [
+      {
+        "source": "ltm-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "49135",
+              "FY28E": "56321"
+            }
+          },
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6031",
+              "FY28E": "6727"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "203.1",
+              "FY28E": "226.6"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 4550,
+          "basis": "12-month publisher target from 2026-10-19; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "COFORGE": [
+      {
+        "source": "coforge-guidance",
+        "kind": "Management guidance",
+        "basis": "Issuer EBIT margin outlook. The release identifies 17% as the next fiscal-year expectation.",
+        "metrics": [
+          {
+            "name": "EBIT margin",
+            "unit": "%",
+            "values": {
+              "FY27": "16",
+              "FY28": "17"
+            }
+          }
+        ],
+        "note": ""
+      },
+      {
+        "source": "coforge-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "24626",
+              "FY28E": "28520"
+            }
+          },
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2587",
+              "FY28E": "3403"
+            }
+          },
+          {
+            "name": "Diluted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "58.5",
+              "FY28E": "76.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2100,
+          "basis": "12-month publisher target from 2026-10-26; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "PERSISTENT": [
+      {
+        "source": "it-march26",
+        "kind": "Broker estimates",
+        "basis": "Publisher consolidated estimates; revised New columns in exhibits 4–7, PDF pages 5–6.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "USD million",
+            "values": {
+              "FY27E": "1910",
+              "FY28E": "2202"
+            }
+          },
+          {
+            "name": "USD revenue growth",
+            "unit": "%",
+            "values": {
+              "FY27E": "15.4",
+              "FY28E": "15.3"
+            }
+          },
+          {
+            "name": "EBIT margin",
+            "unit": "%",
+            "values": {
+              "FY27E": "16.2",
+              "FY28E": "16.2"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "141",
+              "FY28E": "164"
+            }
+          }
+        ],
+        "note": "Historical March estimates predate the later Nagarro transaction; no acquisition pro forma or current consensus is inferred.",
+        "valuation": {
+          "target": 5750,
+          "basis": "Publisher target and revised P/E framework in exhibit 3, page 5; no individual target date is inferred."
+        }
+      }
+    ],
+    "MPHASIS": [
+      {
+        "source": "mphasis-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher summary on PDF page 1. Adjusted profit and diluted EPS retain their original definitions; these estimates are not statutory reported results.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "18580",
+              "FY28E": "20738"
+            }
+          },
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2154",
+              "FY28E": "2582"
+            }
+          },
+          {
+            "name": "Diluted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "113.2",
+              "FY28E": "135.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 3000,
+          "basis": "12-month publisher target from 2026-11-06; the original valuation framework is on PDF page 1."
+        }
+      }
+    ],
+    "BAJFINANCE": [
+      {
+        "source": "bajaj-oct26",
+        "kind": "Broker estimates",
+        "basis": "Publisher financial summary on PDF page 1; retain the report’s definitions and dilution assumptions.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "64702",
+              "FY28E": "79648"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "25786",
+              "FY28E": "31715"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1200,
+          "basis": "12-month target from 20 October 2026; 4.1x FY28E standalone book, with the publisher’s capital-raise assumptions."
+        }
+      }
+    ],
+    "HDFCLIFE": [
+      {
+        "source": "hdfclife-oct26",
+        "kind": "Broker estimates",
+        "basis": "Publisher financial summary on PDF page 1. Total APE is not individual APE; embedded value is not statutory book equity.",
+        "metrics": [
+          {
+            "name": "Total APE",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "17932",
+              "FY28E": "20063"
+            }
+          },
+          {
+            "name": "Total premium",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "88750",
+              "FY28E": "99853"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2198",
+              "FY28E": "2375"
+            }
+          },
+          {
+            "name": "Embedded value",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "71302",
+              "FY28E": "81800"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 670,
+          "basis": "12-month target from 19 October 2026; approximately 1.8x FY28E embedded value."
+        }
+      }
+    ],
+    "LGEINDIA": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "26.0",
+              "FY28E": "30.3"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 2040,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "HYUNDAI": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "23.5",
+              "FY28E": "25.1"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 2520,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "ADANIPORTS": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "14.2",
+              "FY28E": "14.7"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 2050,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "HAL": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "21.4",
+              "FY28E": "21.3"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 5820,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "LENSKART": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "10.2",
+              "FY28E": "13.7"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 850,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "BHEL": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "14.1",
+              "FY28E": "16.1"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 575,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "KOTAKBANK": [
+      {
+        "source": "kotakbank-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher financial summary, PDF page 1; NII and PAT retain the report’s bank reporting basis.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "34055",
+              "FY28E": "40101"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "16864",
+              "FY28E": "19931"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 520,
+          "basis": "12-month target from 2026-10-25. Publisher uses approximately 2.3x FY28E bank book value plus subsidiary value."
+        }
+      }
+    ],
+    "FLUOROCHEM": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "10.8",
+              "FY28E": "11.8"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 5800,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "ASTRAL": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "16.3",
+              "FY28E": "16.9"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 1830,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "JSL": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "16.3",
+              "FY28E": "17.6"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 915,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "BHARATFORG": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "13.3",
+              "FY28E": "15.8"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 2475,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "RADICO": [
+      {
+        "source": "picks-oct26",
+        "kind": "Broker estimates",
+        "basis": "ROE column in the publisher’s Top Picks table, PDF page 2. No revenue or EPS is derived from the valuation multiples.",
+        "metrics": [
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "21.5",
+              "FY28E": "22.8"
+            }
+          }
+        ],
+        "note": "",
+        "valuation": {
+          "target": 5100,
+          "basis": "Publisher target on 1 October 2026; a target date and current upside are not inferred."
+        }
+      }
+    ],
+    "FSL": [
+      {
+        "source": "firstsource-guidance",
+        "kind": "Management guidance",
+        "basis": "Full-year FY27 outlook, consolidated scope.",
+        "metrics": [
+          {
+            "name": "Revenue growth, constant currency",
+            "unit": "%",
+            "values": {
+              "FY27": "10.5–13"
+            }
+          },
+          {
+            "name": "EBIT margin",
+            "unit": "%",
+            "values": {
+              "FY27": "12.25–12.75"
+            }
+          }
+        ],
+        "note": ""
+      },
+      {
+        "source": "verified-fsl-2026-10-30",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 21x FY28E EPS. Management guidance is retained as a separate source.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "11421",
+              "FY28E": "12691"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1908",
+              "FY28E": "2157"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "13.1",
+              "FY28E": "17.0"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 360,
+          "basis": "12 months from 2026-10-30. Publisher target uses 21x FY28E EPS. Management guidance is retained as a separate source."
+        }
+      }
+    ],
+    "HDFCAMC": [
+      {
+        "source": "hdfcamc-oct26",
+        "kind": "Broker estimates",
+        "basis": "Publisher financial summary on PDF page 1; retain the report’s per-share and reporting basis.",
+        "metrics": [
+          {
+            "name": "Revenue from operations",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "4885",
+              "FY28E": "5596"
+            }
+          },
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "3313",
+              "FY28E": "3798"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "77.4",
+              "FY28E": "88.7"
+            }
+          },
+          {
+            "name": "ROE",
+            "unit": "%",
+            "values": {
+              "FY27E": "33.6",
+              "FY28E": "35.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 3000,
+          "basis": "12-month target from 16 October 2026; approximately 34x FY28E EPS."
+        }
+      }
+    ],
+    "LT": [
+      {
+        "source": "lt-oct26",
+        "kind": "Broker estimates",
+        "basis": "Group revenue and PAT CAGR over FY26–FY28E; a two-year interval, not an annual figure.",
+        "metrics": [
+          {
+            "name": "Revenue CAGR from FY26 to FY28E",
+            "unit": "%",
+            "values": {
+              "FY28E": "13.8"
+            }
+          },
+          {
+            "name": "PAT CAGR from FY26 to FY28E",
+            "unit": "%",
+            "values": {
+              "FY28E": "15.5"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 4710,
+          "basis": "Publisher SOTP-based target on 30 October 2026; no target date is inferred."
+        }
+      },
+      {
+        "source": "lt-oct26",
+        "kind": "Management guidance reported by broker",
+        "basis": "FY27 group revenue and order inflow; PPM margin is a separate project and manufacturing scope.",
+        "metrics": [
+          {
+            "name": "Revenue growth",
+            "unit": "%",
+            "values": {
+              "FY27": "10–12"
+            }
+          },
+          {
+            "name": "Order inflow growth",
+            "unit": "%",
+            "values": {
+              "FY27": "10–12"
+            }
+          },
+          {
+            "name": "PPM EBITDA margin",
+            "unit": "%",
+            "values": {
+              "FY27": "7.8"
+            }
+          }
+        ]
+      }
+    ],
+    "BSE": [
+      {
+        "source": "hsie-nov26",
+        "kind": "Broker estimates",
+        "basis": "Options premium market share, not revenue growth or earnings. Repeated percentages are explicitly supplied for separate periods in the source.",
+        "metrics": [
+          {
+            "name": "Options premium market share",
+            "unit": "%",
+            "values": {
+              "FY27E": "32",
+              "FY28E": "32",
+              "FY29E": "33"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 4180,
+          "basis": "Publisher valuation on 5 November 2026: 40x core September 2028 PAT, plus CDSL stake value and net cash excluding SGF."
+        }
+      }
+    ],
+    "HDFCBANK": [
+      {
+        "source": "hdfcbank-q2fy27",
+        "kind": "Broker estimates",
+        "basis": "Publisher financial summary, PDF page 1; NII and PAT retain the report’s bank reporting basis.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "142442.8",
+              "FY28E": "164176.4"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "82105.7",
+              "FY28E": "91904.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 925,
+          "basis": "12-month target from 2026-10-20. Publisher values the standalone bank and subsidiaries separately."
+        }
+      }
+    ],
+    "ACUTAAS": [
+      {
+        "source": "acutaas-issuer-outlook",
+        "kind": "Management guidance",
+        "basis": "Consolidated full-year FY27 guidance. Revenue growth is approximate; no absolute revenue is derived.",
+        "metrics": [
+          {
+            "name": "Revenue growth",
+            "unit": "%",
+            "values": {
+              "FY27": "Around 30"
+            }
+          },
+          {
+            "name": "EBITDA margin",
+            "unit": "%",
+            "values": {
+              "FY27": "38–40"
+            }
+          }
+        ]
+      }
+    ],
+    "CIPLA": [
+      {
+        "source": "cipla-issuer-outlook",
+        "kind": "Management guidance",
+        "basis": "Guidance stated on the 27 October call. EBITDA margin is a group measure. US revenue is an annualised exit run-rate target, not full-year FY27 sales, and depends on product approvals and launch execution.",
+        "metrics": [
+          {
+            "name": "EBITDA margin",
+            "unit": "%",
+            "values": {
+              "FY27": "18.5–20"
+            }
+          },
+          {
+            "name": "US annualised exit revenue run-rate target",
+            "unit": "USD billion",
+            "values": {
+              "FY27": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "PPLPHARMA": [
+      {
+        "source": "pplpharma-issuer-outlook",
+        "kind": "Management guidance",
+        "basis": "Management full-year FY27 consolidated revenue-growth outlook; no profit figure or additional year is inferred.",
+        "metrics": [
+          {
+            "name": "Revenue growth",
+            "unit": "%",
+            "values": {
+              "FY27": "19–20"
+            }
+          }
+        ]
+      }
+    ],
+    "ONESOURCE": [
+      {
+        "source": "onesource-issuer-outlook",
+        "kind": "Management targets",
+        "basis": "Organic revenue and EBITDA targets for FY28. The source does not provide a FY27 figure or a year-by-year ramp.",
+        "metrics": [
+          {
+            "name": "Organic revenue target",
+            "unit": "USD million",
+            "values": {
+              "FY28": "400"
+            }
+          },
+          {
+            "name": "EBITDA target",
+            "unit": "USD million",
+            "values": {
+              "FY28": "160"
+            }
+          }
+        ]
+      }
+    ],
+    "WIPRO": [
+      {
+        "source": "wipro-issuer-outlook",
+        "kind": "Management guidance",
+        "basis": "IT Services segment only, quarter ending 31 December 2026. Revenue is USD; sequential growth is constant currency. This is not a full-year forecast.",
+        "metrics": [
+          {
+            "name": "IT Services revenue",
+            "unit": "USD million",
+            "values": {
+              "Q3 FY27": "2,571–2,625"
+            }
+          },
+          {
+            "name": "Sequential revenue growth, CC",
+            "unit": "%",
+            "values": {
+              "Q3 FY27": "−1.5 to +0.5"
+            }
+          }
+        ]
+      }
+    ],
+    "SUNPHARMA": [
+      {
+        "source": "verified-sunpharma-2026-11-02",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "SOTP target. FY28E includes the publisher's Organon acquisition assumptions; it is not an organic-growth comparison.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "66173.3",
+              "FY28E": "131723.0"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "18580.0",
+              "FY28E": "38869.4"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "43.7",
+              "FY28E": "88.1"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1980,
+          "basis": "12 months from 2026-11-02. SOTP target. FY28E includes the publisher's Organon acquisition assumptions; it is not an organic-growth comparison."
+        }
+      }
+    ],
+    "BAJAJFINSV": [
+      {
+        "source": "verified-bajajfinsv-2026-11-04",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "SOTP target; lending, insurance and other group businesses have separate valuation bases.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "180405",
+              "FY28E": "217117"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "12501",
+              "FY28E": "14788"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "78.2",
+              "FY28E": "92.5"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2150,
+          "basis": "12 months from 2026-11-04. SOTP target; lending, insurance and other group businesses have separate valuation bases."
+        }
+      }
+    ],
+    "BSOFT": [
+      {
+        "source": "verified-bsoft-2026-10-30",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Target uses 14x FY28E P/E. This dated broker estimate differs from Artha's saved FCFF model.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "5677",
+              "FY28E": "5997"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "879",
+              "FY28E": "959"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "23.1",
+              "FY28E": "25.2"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 350,
+          "basis": "12 months from 2026-10-30. Target uses 14x FY28E P/E. This dated broker estimate differs from Artha's saved FCFF model."
+        }
+      }
+    ],
+    "AJANTPHARM": [
+      {
+        "source": "verified-ajantpharm-2026-11-01",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher values FY28E EPS; only its two forecast years are shown.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6486.9",
+              "FY28E": "7289.4"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1787.3",
+              "FY28E": "2049.4"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "102.9",
+              "FY28E": "118.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 4040,
+          "basis": "12 months from 2026-11-01. Publisher values FY28E EPS; only its two forecast years are shown."
+        }
+      }
+    ],
+    "EMCURE": [
+      {
+        "source": "verified-emcure-2026-11-05",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 29x FY28E adjusted EPS.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "10935.2",
+              "FY28E": "12462.9"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2307.8",
+              "FY28E": "2753.5"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "70.3",
+              "FY28E": "88.3"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2560,
+          "basis": "12 months from 2026-11-05. Publisher target uses 29x FY28E adjusted EPS."
+        }
+      }
+    ],
+    "GRANULES": [
+      {
+        "source": "verified-granules-2026-11-03",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 26x FY28E adjusted EPS; EPS is a per-share figure.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6213.0",
+              "FY28E": "7030.2"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1431.5",
+              "FY28E": "1741.2"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "29.3",
+              "FY28E": "37.4"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 975,
+          "basis": "12 months from 2026-11-03. Publisher target uses 26x FY28E adjusted EPS; EPS is a per-share figure."
+        }
+      }
+    ],
+    "RAINBOW": [
+      {
+        "source": "verified-rainbow-2026-11-02",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 22x FY28E EBITDA, with its equity bridge. A P/E sensitivity does not reproduce that method.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2024.2",
+              "FY28E": "2453.4"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "604.5",
+              "FY28E": "715.2"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "27.5",
+              "FY28E": "31.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1620,
+          "basis": "12 months from 2026-11-02. Publisher target uses 22x FY28E EBITDA, with its equity bridge. A P/E sensitivity does not reproduce that method."
+        }
+      }
+    ],
+    "ENGINERSIN": [
+      {
+        "source": "verified-enginersin-2026-11-02",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 23x FY28E EPS.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "4273",
+              "FY28E": "4978"
+            }
+          },
+          {
+            "name": "Adjusted EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "769",
+              "FY28E": "927"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "13.0",
+              "FY28E": "15.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 360,
+          "basis": "12 months from 2026-11-02. Publisher target uses 23x FY28E EPS."
+        }
+      }
+    ],
+    "KPITTECH": [
+      {
+        "source": "verified-kpittech-2026-10-29",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 20x FY28E EPS.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6776",
+              "FY28E": "7363"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1166",
+              "FY28E": "1403"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "21.1",
+              "FY28E": "30.3"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 600,
+          "basis": "12 months from 2026-10-29. Publisher target uses 20x FY28E EPS."
+        }
+      }
+    ],
+    "NAM-INDIA": [
+      {
+        "source": "verified-nam-india-2026-10-23",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Fund-manager earnings, not investor AUM or fund assets.",
+        "metrics": [
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1648",
+              "FY28E": "1957"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "25.8",
+              "FY28E": "30.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1120,
+          "basis": "12 months from 2026-10-23. Fund-manager earnings, not investor AUM or fund assets."
+        }
+      }
+    ],
+    "SHRIRAMFIN": [
+      {
+        "source": "verified-shriramfin-2026-10-25",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Target uses FY28E book value. The summary ABV series is adjusted book value, not unadjusted BV.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "33160",
+              "FY28E": "37243"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "14329",
+              "FY28E": "16249"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "463.7",
+              "FY28E": "516.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1080,
+          "basis": "12 months from 2026-10-25. Target uses FY28E book value. The summary ABV series is adjusted book value, not unadjusted BV."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "LTF": [
+      {
+        "source": "verified-ltf-2026-10-19",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Lender estimates; NII is not industrial revenue or EBITDA.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "12297",
+              "FY28E": "15159"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "15.7",
+              "FY28E": "18.2"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 325,
+          "basis": "12 months from 2026-10-19. Lender estimates; NII is not industrial revenue or EBITDA."
+        }
+      }
+    ],
+    "CANFINHOME": [
+      {
+        "source": "verified-canfinhome-2026-10-13",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Adjusted book value is the publisher's ABV measure; it is not unrestricted cash.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1794",
+              "FY28E": "2048"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1105",
+              "FY28E": "1260"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "506",
+              "FY28E": "583"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 900,
+          "basis": "12 months from 2026-10-13. Adjusted book value is the publisher's ABV measure; it is not unrestricted cash."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "CREDITACC": [
+      {
+        "source": "verified-creditacc-2026-10-25",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Microfinance estimates retain the report's credit-loss and adjusted-book assumptions.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "4837",
+              "FY28E": "5799"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1944",
+              "FY28E": "2233"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "590.0",
+              "FY28E": "725.2"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1400,
+          "basis": "12 months from 2026-10-25. Microfinance estimates retain the report's credit-loss and adjusted-book assumptions."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "CGCL": [
+      {
+        "source": "verified-cgcl-2026-10-30",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Lender estimates. ABV per share is adjusted book, not managed AUM.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "3214.4",
+              "FY28E": "4261.7"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1588.5",
+              "FY28E": "2056.1"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "89.3",
+              "FY28E": "110.1"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 270,
+          "basis": "12 months from 2026-10-30. Lender estimates. ABV per share is adjusted book, not managed AUM."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "AXISBANK": [
+      {
+        "source": "verified-axisbank-2026-10-20",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Bank estimates retain the publisher's reporting basis and adjusted-book definition.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "63655",
+              "FY28E": "75843"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "29663",
+              "FY28E": "35864"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "696.6",
+              "FY28E": "802.2"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1575,
+          "basis": "12 months from 2026-10-20. Bank estimates retain the publisher's reporting basis and adjusted-book definition."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "IDFCFIRSTB": [
+      {
+        "source": "verified-idfcfirstb-2026-10-26",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Bank estimates retain the publisher's adjusted-book definition.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "25088",
+              "FY28E": "31035"
+            }
+          },
+          {
+            "name": "Net profit",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "4259",
+              "FY28E": "5927"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "57",
+              "FY28E": "63"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 85,
+          "basis": "12 months from 2026-10-26. Bank estimates retain the publisher's adjusted-book definition."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "SAIL": [
+      {
+        "source": "verified-sail-2026-11-04",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses FY28E EV/EBITDA; a P/E sensitivity is a separate arithmetic exercise.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "135674",
+              "FY28E": "143946"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "20156",
+              "FY28E": "21984"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "22.9",
+              "FY28E": "25.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 225,
+          "basis": "12 months from 2026-11-04. Publisher target uses FY28E EV/EBITDA; a P/E sensitivity is a separate arithmetic exercise."
+        }
+      }
+    ],
+    "DRREDDY": [
+      {
+        "source": "verified-drreddy-2026-10-25",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Adjusted EPS retains the report's per-share basis; no later corporate-action conversion is inferred.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "34320.7",
+              "FY28E": "39467.5"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6103.3",
+              "FY28E": "8485.5"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "38.9",
+              "FY28E": "60.3"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1450,
+          "basis": "12 months from 2026-10-25. Adjusted EPS retains the report's per-share basis; no later corporate-action conversion is inferred."
+        }
+      }
+    ],
+    "TORNTPHARM": [
+      {
+        "source": "verified-torntpharm-2026-10-25",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 27x FY28E EBITDA and its equity bridge, rather than a P/E multiple.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "19758.7",
+              "FY28E": "22157.0"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6632.7",
+              "FY28E": "7643.7"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "58.4",
+              "FY28E": "88.6"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 5220,
+          "basis": "12 months from 2026-10-25. Publisher target uses 27x FY28E EBITDA and its equity bridge, rather than a P/E multiple."
+        }
+      }
+    ],
+    "HGINFRA": [
+      {
+        "source": "verified-hginfra-2026-08-19",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical August report, not a November consensus. Artha's execution-cash sensitivity remains separate.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "5858.8",
+              "FY28E": "6472.4"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "726.1",
+              "FY28E": "828.7"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "46.8",
+              "FY28E": "58.3"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 505,
+          "basis": "12 months from 2026-08-19. Historical August report, not a November consensus. Artha's execution-cash sensitivity remains separate."
+        }
+      }
+    ],
+    "KPIL": [
+      {
+        "source": "verified-kpil-2026-08-12",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report; subsequent results are not inferred.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "31145",
+              "FY28E": "35793"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2647",
+              "FY28E": "3186"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "70.0",
+              "FY28E": "86.1"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1725,
+          "basis": "12 months from 2026-08-12. Historical Q1 report; subsequent results are not inferred."
+        }
+      }
+    ],
+    "NCC": [
+      {
+        "source": "verified-ncc-2026-08-10",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report. Target uses 12x FY28E EPS.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "18946",
+              "FY28E": "21768"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1619",
+              "FY28E": "1970"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "10.4",
+              "FY28E": "13.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 165,
+          "basis": "12 months from 2026-08-10. Historical Q1 report. Target uses 12x FY28E EPS."
+        }
+      }
+    ],
+    "ASTERDM": [
+      {
+        "source": "verified-asterdm-2026-08-21",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher's pro forma Aster DM Quality Care basis; merger effective July 1, 2026. Do not blend with earlier standalone Aster history.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "9530.9",
+              "FY28E": "12495.4"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2072.3",
+              "FY28E": "2872.5"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "5.3",
+              "FY28E": "9.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 895,
+          "basis": "12 months from 2026-08-21. Publisher's pro forma Aster DM Quality Care basis; merger effective July 1, 2026. Do not blend with earlier standalone Aster history."
+        }
+      }
+    ],
+    "IKS": [
+      {
+        "source": "verified-iks-2026-09-07",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Only this report explicitly supplies FY29E. The FY30 management EBITDA ambition is not an FY30 EPS forecast.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "6004",
+              "FY28E": "7746",
+              "FY29E": "8842"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1700",
+              "FY28E": "2246",
+              "FY29E": "2617"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "48.1",
+              "FY28E": "65.8",
+              "FY29E": "81.0"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2110,
+          "basis": "12 months from 2026-09-07. Only this report explicitly supplies FY29E. The FY30 management EBITDA ambition is not an FY30 EPS forecast."
+        }
+      }
+    ],
+    "PNCINFRA": [
+      {
+        "source": "verified-pncinfra-2026-05-21",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical May report; target horizon is 12-15 months. Construction business uses 10x FY28E P/E with separately valued assets.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "5847",
+              "FY28E": "6922"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "688",
+              "FY28E": "829"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "16.9",
+              "FY28E": "21.3"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 270,
+          "basis": "12-15 months from 2026-05-21. Historical May report; target horizon is 12-15 months. Construction business uses 10x FY28E P/E with separately valued assets."
+        }
+      }
+    ],
+    "HINDALCO": [
+      {
+        "source": "verified-hindalco-2026-08-11",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report. Publisher target uses 7x FY28E EV/EBITDA.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "333559",
+              "FY28E": "357612"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "47634",
+              "FY28E": "48202"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "130.6",
+              "FY28E": "115.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1240,
+          "basis": "12 months from 2026-08-11. Historical Q1 report. Publisher target uses 7x FY28E EV/EBITDA."
+        }
+      }
+    ],
+    "TATASTEEL": [
+      {
+        "source": "verified-tatasteel-2026-08-03",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report predates the November Q2 release. This estimate set is not a current consensus.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "270770",
+              "FY28E": "296634"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "43488",
+              "FY28E": "52504"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "12.3",
+              "FY28E": "17.7"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 240,
+          "basis": "12 months from 2026-08-03. Historical Q1 report predates the November Q2 release. This estimate set is not a current consensus."
+        }
+      }
+    ],
+    "JSWSTEEL": [
+      {
+        "source": "verified-jswsteel-2026-05-15",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical May report. FY27E/FY28E exclude Bhushan Power & Steel earnings following the assumed JSW/JFE joint venture. SOTP target uses FY28E EV/EBITDA.",
+        "metrics": [
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "37011",
+              "FY28E": "42898"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "57.9",
+              "FY28E": "71.9"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1400,
+          "basis": "12 months from 2026-05-15. Historical May report. FY27E/FY28E exclude Bhushan Power & Steel earnings following the assumed JSW/JFE joint venture. SOTP target uses FY28E EV/EBITDA."
+        }
+      }
+    ],
+    "IPCALAB": [
+      {
+        "source": "verified-ipcalab-2026-08-17",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report; only the published forecast periods are shown.",
+        "metrics": [
+          {
+            "name": "Revenue",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "10986.1",
+              "FY28E": "12241.6"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2520.3",
+              "FY28E": "2927.0"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "57.8",
+              "FY28E": "68.3"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2190,
+          "basis": "12 months from 2026-08-17. Historical Q1 report; only the published forecast periods are shown."
+        }
+      }
+    ],
+    "APOLLOHOSP": [
+      {
+        "source": "verified-apollohosp-2026-08-14",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report; retains its group/per-share basis and dated target.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "29756.4",
+              "FY28E": "34361.0"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "4635.2",
+              "FY28E": "5552.3"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "183.6",
+              "FY28E": "214.2"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 10170,
+          "basis": "12 months from 2026-08-14. Historical Q1 report; retains its group/per-share basis and dated target."
+        }
+      }
+    ],
+    "LAURUSLABS": [
+      {
+        "source": "verified-lauruslabs-2026-07-26",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical July report; not a November consensus.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "8214.4",
+              "FY28E": "9213.7"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2410.3",
+              "FY28E": "2764.1"
+            }
+          },
+          {
+            "name": "Adjusted EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "24.9",
+              "FY28E": "27.6"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 1890,
+          "basis": "12 months from 2026-07-26. Historical July report; not a November consensus."
+        }
+      }
+    ],
+    "AADHARHFC": [
+      {
+        "source": "verified-aadharhfc-2026-08-02",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 lender report. ABV retains the publisher's adjusted-book definition.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2250",
+              "FY28E": "2665"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1290",
+              "FY28E": "1534"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "197",
+              "FY28E": "231"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 600,
+          "basis": "12 months from 2026-08-02. Historical Q1 lender report. ABV retains the publisher's adjusted-book definition."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "IREDA": [
+      {
+        "source": "verified-ireda-2026-10-21",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses unadjusted FY28 book value; the summary ABV series is a different measure. P/ABV sensitivity is a separate arithmetic exercise.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "3671",
+              "FY28E": "4234"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2046",
+              "FY28E": "2418"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "52",
+              "FY28E": "60"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 120,
+          "basis": "12 months from 2026-10-21. Publisher target uses unadjusted FY28 book value; the summary ABV series is a different measure. P/ABV sensitivity is a separate arithmetic exercise."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "PFC": [
+      {
+        "source": "verified-pfc-2026-08-10",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report. Target values PFC equity and its subsidiary separately. ABV sensitivity does not reproduce the SOTP bridge.",
+        "metrics": [
+          {
+            "name": "Net interest income",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "22987",
+              "FY28E": "25351"
+            }
+          },
+          {
+            "name": "PAT",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "19396",
+              "FY28E": "21222"
+            }
+          },
+          {
+            "name": "Adjusted book value per share",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "346",
+              "FY28E": "388"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 500,
+          "basis": "12 months from 2026-08-10. Historical Q1 report. Target values PFC equity and its subsidiary separately. ABV sensitivity does not reproduce the SOTP bridge."
+        },
+        "sensitivityMetric": "Adjusted book value per share"
+      }
+    ],
+    "MCX": [
+      {
+        "source": "verified-mcx-2026-08-07",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Historical Q1 report. Target uses about 40x FY28E PAT. Retain the report's corporate-action basis.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2948",
+              "FY28E": "3324"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "2104",
+              "FY28E": "2353"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "68",
+              "FY28E": "76"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 2970,
+          "basis": "12 months from 2026-08-07. Historical Q1 report. Target uses about 40x FY28E PAT. Retain the report's corporate-action basis."
+        }
+      }
+    ],
+    "KEC": [
+      {
+        "source": "verified-kec-2026-11-04",
+        "kind": "Publisher estimates",
+        "basis": "Publisher financial summary; scope and per-share basis as defined in the original report.",
+        "note": "Publisher target uses 12x FY28E EPS.",
+        "metrics": [
+          {
+            "name": "Net sales",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "25331.5",
+              "FY28E": "26949.8"
+            }
+          },
+          {
+            "name": "EBITDA",
+            "unit": "₹ crore",
+            "values": {
+              "FY27E": "1364.0",
+              "FY28E": "1737.2"
+            }
+          },
+          {
+            "name": "EPS",
+            "unit": "₹ per share",
+            "values": {
+              "FY27E": "13.3",
+              "FY28E": "21.5"
+            }
+          }
+        ],
+        "valuation": {
+          "target": 260,
+          "basis": "12 months from 2026-11-04. Publisher target uses 12x FY28E EPS."
+        }
+      }
+    ]
+  }
+}

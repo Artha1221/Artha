@@ -59,7 +59,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Connect transaction or distribution volume to realized take rate, contribution profit, acquisition and servicing cost, cash earnings and dilution. Separate incentives, treasury income and non-recurring gains from recurring unit economics. GMV, premium distributed and customer balances are not corporate revenue or freely available cash. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Connect transaction or distribution volume to realized take rate, contribution profit, acquisition and servicing cost, cash earnings and dilution. Separate incentives, treasury income and non-recurring gains from recurring unit economics. GMV, premium distributed and customer balances are not corporate revenue or freely available cash. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 

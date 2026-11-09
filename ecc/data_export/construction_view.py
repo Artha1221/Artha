@@ -155,17 +155,17 @@ def main():
         reference={'revenue':metrics['revenue'],'ebitda':ebitda,'cfo':metrics['cfo'],'period':'2026-03-31','basis':'Consolidated',
                    'source':data['capture']['quarter_sources']['Mar 2026']}
         execution_inputs[symbol]=reference
-        config=construction_execution.config(reference);base=construction_execution.calculate(config,{})
-        projection=md([['Illustrative period','Revenue (₹ crore)','EBITDA (₹ crore)','Operating cash (₹ crore)'],
-                       *[[r['year'],money(r['revenue']),money(r['ebitda']),money(r['cash'])] for r in base['rows']]])
-        forecast='## Forecast\nIllustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹'+money(reference['revenue'])+' crore, EBITDA ₹'+money(ebitda)+' crore (rounded table), CFO ₹'+money(reference['cfo'])+' crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.\n\n'+projection+'\n\n'+config['note']+'\n\n'
+        config=construction_execution.config(reference)
+        projection=md([['Historical period','Revenue (₹ crore)','EBITDA (₹ crore)','Operating cash (₹ crore)'],
+                       ['FY26',money(reference['revenue']),money(ebitda),money(reference['cfo'])]])
+        forecast='## Forecast\nNo company forward forecast is inferred from this historical reference. The figures below are FY26 actual inputs, not estimates for later years.\n\n'+projection+'\n\n'+config['note']+'\n\n'
         scenario_rows=[]
         fields={f['key']:f['base'] for f in config['fields']}
         for label,g,m,c,f in [('Slower growth + funding stress',-5,-2,-20,reference['revenue']*.1),('Historical reference',0,0,0,0),('Higher growth + operating shifts',5,2,20,0)]:
             changes={'growth':g,'margin':max(-50,min(80,fields['margin']+m)),'conversion':max(-600,min(600,fields['conversion']+c)),'funding':f}
             result=construction_execution.calculate(config,changes)
             scenario_rows.append([label,f'{g}%',f"{changes['margin']:.2f}%",f"{changes['conversion']:.2f}%",money(f),money(result['cumulativeCash'])])
-        scenarios='## Scenarios\n'+md([['Case','Revenue growth','EBITDA margin','CFO / EBITDA','Extra working capital (₹ crore)','Five-year operating cash (₹ crore)'],*scenario_rows])+'\n\nAnalyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.\n\n'
+        scenarios='## Scenarios\n'+md([['Case','Revenue change vs reference','EBITDA margin','CFO / EBITDA','Extra working capital (₹ crore)','Reference-period operating cash (₹ crore)'],*scenario_rows])+'\n\nSingle-period hypothetical sensitivities, not future-year forecasts, probabilities or management targets. The slower-execution case ties up cash equal to 10% of reference revenue without estimating collection days. No additional years are inferred. Edit these assumptions in Scenario lab.\n\n'
         texts[symbol]=re.sub(r'## Forecast\n.*?(?=## Valuation)',lambda _:forecast,texts[symbol],flags=re.S)
         texts[symbol]=re.sub(r'## Scenarios\n.*?(?=## Reconciliation)',lambda _:scenarios,texts[symbol],flags=re.S)
     (FOLDER/'execution_inputs.json').write_text(json.dumps(execution_inputs,ensure_ascii=False,indent=2),encoding='utf-8')

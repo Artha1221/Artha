@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Artha: Indian company research, read the way each business works</title>
-<meta name="description" content="Sector-specific research for NSE-listed companies, built from exchange filings, annual reports and official NSE prices.">
+<title>Artha: Understand the business behind the stock</title>
+<meta name="description" content="Explore NSE-listed companies through the numbers that matter to their sector, backed by company filings, annual reports and official NSE price data.">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -23,8 +23,8 @@
     <div class="hero__sky" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1>Indian companies, read the way their business works</h1>
-        <p class="lead">Sector-specific research for NSE-listed companies, built from exchange filings, annual reports and official NSE prices.</p>
+        <h1>Understand the business behind the stock.</h1>
+        <p class="lead">Explore NSE-listed companies through the numbers that matter to their sector, backed by company filings, annual reports and official NSE price data.</p>
         <div class="search">
           <label class="visually-hidden" for="q">Search company, ticker or sector</label>
           <svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75"/><path d="m13 13 4.5 4.5"/></svg>
@@ -34,6 +34,11 @@
       </div>
 
       <figure class="view" id="view" data-loop aria-label="Research views for three companies in different sectors">
+        <div class="filing-flow" role="img" aria-label="Company filings become structured research">
+          <div class="filing-flow__sources"><span>Annual report</span><span>Exchange filing</span><span>Results</span></div>
+          <svg class="filing-flow__paths" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M66 0 V12 Q66 22 80 22 H186 Q200 22 200 36 V46 M200 0 V46 M334 0 V12 Q334 22 320 22 H214 Q200 22 200 36"/><path class="filing-flow__pulse" d="M66 0 V12 Q66 22 80 22 H186 Q200 22 200 36 V46 M200 0 V46 M334 0 V12 Q334 22 320 22 H214 Q200 22 200 36"/></svg>
+          <p class="filing-flow__label">Structured company research</p>
+        </div>
         <div class="view__tabs" role="tablist" aria-label="Example research views"></div>
         <div class="view__body" role="tabpanel" aria-live="polite"></div>
         <figcaption class="view__foot"><a href="/companies/HDFCBANK" id="view-link">Open the full research</a><button class="btn btn--quiet" type="button" data-loop-toggle>Pause</button></figcaption>
@@ -255,7 +260,7 @@ function select(i, focus = false) {
     <p class="view__type">${esc(v.type)}, research view</p>
     <ul class="view__sections" aria-label="Sections built for this business">${v.sections.map((n, k) => `<li style="--i:${k}">${esc(n)}</li>`).join("")}</ul>
     <dl class="view__rows">${v.rows.map(([h, , why], k) => `<div style="--i:${k}"><dt>${esc(h)}</dt><dd><span class="view__value measured"></span><small>${esc(why ?? "")}</small></dd></div>`).join("")}</dl></div>`;
-  body.querySelectorAll(".view__value").forEach((el, k) => countUp(el, v.rows[k][1], 1000));
+  body.querySelectorAll(".view__value").forEach((el, k) => { el.textContent = v.rows[k][1]; });
   link.href = `/companies/${encodeURIComponent(v.s)}`;
   link.textContent = `Open ${v.name}’s full research`;
 }

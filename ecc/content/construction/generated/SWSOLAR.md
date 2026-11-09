@@ -88,28 +88,24 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 | ROCE % | Not captured | -57% | 3% | 16% | -6% |
 
 ## Forecast
-Illustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹7,548 crore, EBITDA ₹302 crore (rounded table), CFO ₹-257 crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.
+No company forward forecast is inferred from this historical reference. The figures below are FY26 actual inputs, not estimates for later years.
 
-| Illustrative period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
+| Historical period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
 |---|---|---|---|
-| Year 1 | 7,548 | 302 | -257 |
-| Year 2 | 7,548 | 302 | -257 |
-| Year 3 | 7,548 | 302 | -257 |
-| Year 4 | 7,548 | 302 | -257 |
-| Year 5 | 7,548 | 302 | -257 |
+| FY26 | 7,548 | 302 | -257 |
 
-Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. Growth defaults to 0%. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. The working-capital stress is a cash amount tied up in Year 1 and held thereafter, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
+Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. This calculation changes one reference period; it does not copy FY26 into future years. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. Working-capital stress is a cash amount tied up in this one period, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
 
 ## Valuation
 Separate the recovering EPC business from recurring O&M and legacy-project obligations. Contract-asset recoverability, guarantees and a sustainable cash margin are needed before using a terminal cash-flow value.
 ## Scenarios
-| Case | Revenue growth | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Five-year operating cash (₹ crore) |
+| Case | Revenue change vs reference | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Reference-period operating cash (₹ crore) |
 |---|---|---|---|---|---|
-| Slower growth + funding stress | -5% | 2.00% | -105.22% | 755 | -1,438 |
-| Historical reference | 0% | 4.00% | -85.22% | 0 | -1,287 |
-| Higher growth + operating shifts | 5% | 6.00% | -65.22% | 0 | -1,714 |
+| Slower growth + funding stress | -5% | 2.00% | -105.22% | 755 | -906 |
+| Historical reference | 0% | 4.00% | -85.22% | 0 | -257 |
+| Higher growth + operating shifts | 5% | 6.00% | -65.22% | 0 | -310 |
 
-Analyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.
+Single-period hypothetical sensitivities, not future-year forecasts, probabilities or management targets. The slower-execution case ties up cash equal to 10% of reference revenue without estimating collection days. No additional years are inferred. Edit these assumptions in Scenario lab.
 
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |

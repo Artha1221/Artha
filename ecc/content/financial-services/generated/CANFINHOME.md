@@ -65,7 +65,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Use an equity model, such as residual income or a justified price-to-book analysis, tied to sustainable ROE, cost of equity, loan losses and capital needed for growth. Reconcile opening book equity, retained earnings, distributions and new share issuance. Managed AUM is not equity value. Borrowings are an operating funding input; subtracting all lender debt from an industrial FCFF valuation would distort the business. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Use an equity model, such as residual income or a justified price-to-book analysis, tied to sustainable ROE, cost of equity, loan losses and capital needed for growth. Reconcile opening book equity, retained earnings, distributions and new share issuance. Managed AUM is not equity value. Borrowings are an operating funding input; subtracting all lender debt from an industrial FCFF valuation would distort the business. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 

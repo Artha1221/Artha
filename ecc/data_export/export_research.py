@@ -16,6 +16,8 @@ OUT = HERE.parent / "web" / "data"
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "test_bank")]
 from md_to_xlsx import parse, sections  # noqa: E402
 from build_hdfc_bank_view import run, run_tests, sheets, research_lines  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'web'))
+from research_forward import sections as forward_sections  # noqa: E402
 
 LOCAL_LINK = re.compile(r"\[([^\]]+)\]\((?!https?:)[^)]*\)")  # links to repo files the site doesn't serve
 IT = {"BSOFT": "Birlasoft", "ZENSARTECH": "Zensar", "ECLERX": "eClerx"}
@@ -108,6 +110,8 @@ def it_view(symbol, all_sections):
         for line in lines:
             if line.startswith("### "):
                 keep = not any(o in line for o in others)
+            if name == 'Forecast' and any(re.match(r'\|\s*' + other + r'\s*\|', line) for other in IT if other != symbol):
+                continue
             # one-line banners about another company (e.g. "**Input reconciliation — Zensar:** ...") stay on that company's page
             if keep and not (line.startswith("**") and any(o in line.split(":**")[0] for o in others)):
                 kept.append(line)
@@ -210,13 +214,15 @@ def views():
             'Published research with summaries and links to the original publisher. Scope distinguishes company reports, sector research and historical methodology papers. Dates and access terms apply to each source.',
             '',*research_lines(entries)])
         secs.insert(position+1,research)
-    return result
+    forward = json.loads((HERE.parent/'content/forward_research.json').read_text(encoding='utf-8'))
+    return {symbol: forward_sections(symbol, secs, forward) for symbol, secs in result.items()}
 
 
 def main():
     rows = list(csv.DictReader((ROOT / "companies" / "registry.csv").open(encoding="utf-8")))
     by_symbol = {r["ticker"].removesuffix(".NS"): r for r in rows}
     research = views()
+    (OUT / 'forward_research.json').write_text((HERE.parent/'content/forward_research.json').read_text(encoding='utf-8'), encoding='utf-8')
     (OUT / "research").mkdir(parents=True, exist_ok=True)
     for symbol, secs in research.items():
         assert any(s["name"] == "Observations" for s in secs), f"{symbol} has no Observations section"

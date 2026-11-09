@@ -74,26 +74,26 @@ class ConstructionTests(unittest.TestCase):
         with self.assertRaises(ValueError):compare(['LT','NCC'])
         with self.assertRaises(ValueError):compare(['NBCC','IRB'])
 
-    def test_all_labs_and_forecasts_have_numeric_outputs(self):
+    def test_labs_do_not_repeat_historical_cash_as_future_forecasts(self):
         sys.path.insert(0,str(ROOT/'ecc/web'))
         from research_scenarios import public_config,calculate
         outputs=[]
         for symbol in self.notes:
             cfg=public_config(symbol)
             self.assertTrue(cfg['kind'],symbol)
-            self.assertEqual(len(cfg['baseResult']['rows']),5)
             forecast=next(s['markdown'] for s in self.reports[symbol] if s['name']=='Forecast')
-            self.assertIn('Year 5',forecast)
+            self.assertNotIn('Year 5',forecast)
             if cfg.get('output')=='execution':
                 outputs.append(symbol)
+                self.assertEqual(len(cfg['baseResult']['rows']),1)
                 self.assertNotIn('value',cfg['baseResult'])
-                self.assertAlmostEqual(cfg['baseResult']['cumulativeCash'],5*cfg['reference']['cfo'])
+                self.assertAlmostEqual(cfg['baseResult']['cumulativeCash'],cfg['reference']['cfo'])
                 gap=cfg['reference']['revenue']*.1
                 delayed=calculate(symbol,{'funding':gap})
                 self.assertAlmostEqual(delayed['rows'][0]['cash'],cfg['reference']['cfo']-gap)
-                self.assertAlmostEqual(delayed['rows'][1]['cash'],cfg['reference']['cfo'])
+                self.assertEqual(len(delayed['rows']),1)
                 grown=calculate(symbol,{'growth':10})
-                self.assertAlmostEqual(grown['rows'][-1]['revenue'],cfg['reference']['revenue']*1.1**5)
+                self.assertAlmostEqual(grown['rows'][-1]['revenue'],cfg['reference']['revenue']*1.1)
                 self.assertEqual(delayed['peakFundingGap'],max(0,-min(r['cumulativeCash'] for r in delayed['rows'])))
                 for bad in ({'funding':-1},{'funding':cfg['reference']['revenue']+1},{'growth':float('nan')},{'margin':True},{'value':123}):
                     with self.assertRaises(ValueError):calculate(symbol,bad)

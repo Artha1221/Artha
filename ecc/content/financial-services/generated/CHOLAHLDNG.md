@@ -59,7 +59,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Use a sum-of-the-parts or ownership-adjusted NAV bridge. Value each operating subsidiary using its own business model and retain the stake percentage, valuation date, minority interests, parent debt, tax and holding-company costs. Listed stakes and the same consolidated earnings cannot both be added as separate assets. Any holding-company discount is an assumption, not cash that a shareholder can necessarily realize. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Use a sum-of-the-parts or ownership-adjusted NAV bridge. Value each operating subsidiary using its own business model and retain the stake percentage, valuation date, minority interests, parent debt, tax and holding-company costs. Listed stakes and the same consolidated earnings cannot both be added as separate assets. Any holding-company discount is an assumption, not cash that a shareholder can necessarily realize. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 

@@ -4,3 +4,25 @@ nav .links{gap:20px}nav .links a{white-space:nowrap}
 @media(max-width:640px){.home .masthead nav{background:oklch(17% .03 260)}}
 @media(max-width:640px){.masthead nav .wrap{height:auto;min-height:68px;flex-wrap:wrap;gap:10px;padding-block:12px}.masthead nav .links{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:flex-end;flex:1}.masthead nav .links>a:not(.btn){display:inline-flex;font-size:12px;min-height:32px;align-items:center}.masthead nav .links>a[href="#coverage"],.masthead nav .links>a[href="#about"]{display:none}.home .masthead{margin-bottom:0}.home .hero{padding-top:var(--space-xl)}}
 @media(max-width:640px){body>nav .wrap{height:auto;min-height:68px;flex-wrap:wrap;padding-block:12px;gap:10px}body>nav .links{display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:flex-end}body>nav .links>a:not(.btn){display:inline-flex;min-height:32px;align-items:center;font-size:12px}}
+
+/* The same light navigation connects the homepage, directory and research pages. */
+.masthead, body > nav {
+  color-scheme: light;
+  --color-paper: #fff;
+  --color-ink: var(--brand-ink);
+  --color-ink-2: #43516b;
+  --color-muted: #626c84;
+  --color-rule: var(--brand-line);
+  --color-rule-2: #c1d9ed;
+  --color-focus: var(--brand-link);
+  background: #fff;
+}
+.masthead nav, body > nav, .home .masthead nav, .home .masthead.is-scrolled nav {
+  background: #fff;
+  border-bottom: 1px solid var(--brand-line);
+}
+.masthead .logo, body > nav .logo { color: var(--brand-ink); }
+.masthead .logo span, body > nav .logo span { color: var(--brand-link); }
+.masthead nav .links a:not(.btn), body > nav .links a:not(.btn) { color: #43516b; }
+.masthead nav .links a.active, .masthead nav .links a:hover, body > nav .links a:hover { color: var(--brand-link); }
+.masthead nav .links .btn--ghost, body > nav .links .btn--ghost { color: #43516b; border-color: var(--brand-line); }

@@ -3,7 +3,8 @@ import copy
 import math
 import re
 
-from research_data import ROOT, company, number, read, tables
+from research_data import ROOT, FORWARD, company, number, read, tables
+from research_forward import eps_reference
 
 from research_models.it_services import forecast_it_services
 from research_models.bank_core import forecast, value, roll_forward
@@ -42,7 +43,7 @@ def config(symbol):
                           field('credit_shift','Credit cost shift · all years',0,-.4,3),field('discount_rate','Cost of equity',ke,8,30),
                           field('terminal_growth','Terminal growth',vi['terminal_growth'],0,8),field('terminal_roe','Terminal ROE',vi['terminal_roe'],9,30)]}
     secs={s['name']:s['markdown'] for s in c['sections']}
-    f,v=secs.get('Forecast',''),secs.get('Valuation','')
+    f,v=secs.get('Model assumptions',secs.get('Forecast','')),secs.get('Valuation','')
     if c['family']=='Banks' and 'Residual-income value' in v:
         ft=tables(f)
         base={r[0].lower().replace(' ','_'):[number(x)/100 for x in r[2:5]] for r in ft[0][1:]}
@@ -88,13 +89,35 @@ def config(symbol):
                 'fields':[field('growth','Initial revenue growth',growth/100,-20,40),field('margin','Normal-year EBITDA margin',mid/100,1,60),
                           field('discount_rate','Discount rate',wacc/100,8,30),field('terminal_growth','Terminal growth',.05,0,8),
                           field('roic','Return on new capital',roic/100,9,40)]}
-    return {'kind':None,'reason':'An interactive scenario is not available for this company. You can read any published forecast and valuation in its research sections.'}
+    reference = eps_reference(symbol, FORWARD)
+    if reference:
+        period = list(reference['estimates'])[-1]
+        book = reference['inputKey'] == 'book'
+        return {'kind':'Published adjusted book × P/ABV sensitivity' if book else 'Published EPS × P/E sensitivity',
+                'output':'book_multiple' if book else 'earnings_multiple', **reference,
+                'basePeriod':period, 'multiple':reference['target']/reference['estimates'][period]}
+    reason = 'A reliable numerical scenario needs company-specific forward drivers, capital requirements, shares and a reconciled valuation basis. The captured data do not support that calculation; no result is fabricated.'
+    if not c['coverage']:
+        reason = 'The complete company financial research and model inputs are not available. Any dated source estimates in Forecast or Valuation remain separate opinions; they do not establish a calibrated scenario model.'
+    return {'kind':None,'reason':reason}
 
 
 def calculate(symbol, changes):
     cfg=config(symbol)
     if cfg.get('output')=='execution':
         return construction_execution.calculate(cfg,changes)
+    if cfg.get('output') in ('earnings_multiple','book_multiple'):
+        key = cfg['inputKey']
+        if not isinstance(changes,dict) or set(changes)-{'period',key,'multiple'}:
+            raise ValueError('Unknown assumptions.')
+        period = changes.get('period',cfg['basePeriod'])
+        if not isinstance(period,str) or period not in cfg['estimates']:
+            raise ValueError('Choose a period explicitly published by this source.')
+        per_share, multiple = changes.get(key,cfg['estimates'][period]), changes.get('multiple',cfg['multiple'])
+        for name, v, limit in [(cfg['epsLabel'],per_share,100000),(cfg['multipleLabel']+' multiple',multiple,1000)]:
+            if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not 0<v<=limit:
+                raise ValueError(f'{name} must be positive and no greater than {limit}.')
+        return {'output':cfg['output'],'period':period,key:per_share,'multiple':multiple,'value':per_share*multiple}
     if not cfg['kind']:
         raise ValueError(cfg['reason'])
     fields={f['key']:f for f in cfg['fields']}

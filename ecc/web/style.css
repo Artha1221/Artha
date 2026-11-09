@@ -56,7 +56,40 @@ nav .links a:not(.btn):hover { color: var(--color-ink); }
 nav .links .btn { min-height: 36px; }
 nav .links .btn + .btn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
 
+/* The homepage uses the same paper and blue palette as company research. */
+.home .hero {
+  color-scheme: light;
+  --color-paper: var(--brand-wash);
+  --color-paper-2: #fff;
+  --color-paper-3: var(--brand-soft);
+  --color-ink: var(--brand-ink);
+  --color-ink-2: #43516b;
+  --color-muted: #626c84;
+  --color-rule: var(--brand-line);
+  --color-rule-2: #aacce6;
+  --color-accent: var(--brand-link);
+  --color-accent-text: var(--brand-link);
+  --color-focus: var(--brand-link);
+  --color-cool: var(--brand-link);
+  --color-cool-soft: var(--brand-soft);
+  --color-glow-a: #94cdfb;
+  --color-glow-b: #c9e7ff;
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+.home .hero .view { box-shadow: 0 16px 45px -30px #123b6650; }
+
 /* Hero */
+.filing-flow { padding: var(--space-lg) var(--space-lg) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.home .view { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.filing-flow__sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.filing-flow__sources span { display: grid; place-items: center; min-height: 42px; padding: var(--space-xs); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-chip); font-size: var(--text-xs); text-align: center; background: var(--color-paper-2); }
+.filing-flow__paths { display: block; width: 100%; height: 46px; fill: none; stroke: var(--color-rule-2); stroke-width: 1.5; }
+.filing-flow__pulse { stroke: var(--color-accent); stroke-width: 2.5; stroke-dasharray: 12 210; animation: filing-trace 4s linear infinite; animation-play-state: paused; }
+.view.is-running .filing-flow__pulse { animation-play-state: running; }
+.filing-flow__label { text-align: center; color: var(--color-ink-2); font-size: var(--text-xs); margin: 0 0 var(--space-xs); }
+@keyframes filing-trace { to { stroke-dashoffset: -444; } }
+@media (prefers-reduced-motion: reduce) { .filing-flow__pulse { animation: none; stroke-dasharray: none; opacity: 0.6; } }
 .hero { position: relative; isolation: isolate; overflow: clip; display: grid; align-content: center; min-height: 100dvh; padding-block: calc(var(--bar-h) + var(--space-2xl)) var(--space-xl); }
 .hero__sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .hero__sky::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse 60% 70% at 72% 45%, var(--color-ink), transparent 72%); }

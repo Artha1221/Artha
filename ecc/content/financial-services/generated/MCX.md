@@ -52,7 +52,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Value normalized recurring fee earnings and corporate cash on a consistent ownership basis. Stress client activity, fee realization, operating leverage and regulatory changes rather than capitalizing a peak-volume quarter. Keep treasury gains and investments separate from operating earnings; client assets, clearing collateral and serviced AUM are not unrestricted corporate cash. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Value normalized recurring fee earnings and corporate cash on a consistent ownership basis. Stress client activity, fee realization, operating leverage and regulatory changes rather than capitalizing a peak-volume quarter. Keep treasury gains and investments separate from operating earnings; client assets, clearing collateral and serviced AUM are not unrestricted corporate cash. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 
