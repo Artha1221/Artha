@@ -102,7 +102,7 @@ def config(symbol):
     return {'kind':None,'reason':reason}
 
 
-def calculate(symbol, changes):
+def calculate(symbol, changes, method=None):
     cfg=config(symbol)
     if cfg.get('output')=='execution':
         return construction_execution.calculate(cfg,changes)
@@ -150,7 +150,7 @@ def calculate(symbol, changes):
             for key,shift in [('loan_growth','loan_shift'),('nim','nim_shift'),('credit_cost','credit_shift')]:ba[key]=[v+x[shift] for v in ba[key]]
             rows=forecast(start,ba,BANK['forecast']['years'])
             val=value(rows,book,shares,x['discount_rate'],x['terminal_growth'],x['terminal_roe'])
-            result=roll_forward(val['residual_income'],x['discount_rate'],end,price_date)
+            result=roll_forward(val['ddm' if method == 'ddm' else 'residual_income'],x['discount_rate'],end,price_date)
             return result,[{'year':r['year'],'revenue':r['nii'],'cash':r['pat']} for r in rows]
         args=list(cfg['args']); args[2]=x['margin'];args[3]=x['growth'];args[6]=x['roic'];args[7]=x['discount_rate']
         val,rows=fcff(*args,terminal_g=x['terminal_growth'])

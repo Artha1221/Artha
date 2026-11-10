@@ -10,7 +10,9 @@ class handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         path = unquote(url.path).rstrip('/') or '/'
         target = None
-        if path == '/index.html':
+        if path == '/compare':
+            target = '/search'
+        elif path == '/index.html':
             target = '/'
         elif path == '/company.html':
             symbol = parse_qs(url.query).get('s', [''])[0].upper()
@@ -27,7 +29,7 @@ class handler(BaseHTTPRequestHandler):
             return
         routes = {'/': render_home, '/companies': directory, '/privacy': privacy_page,
                   '/contact': contact_page, '/support': contact_page, '/sitemap.xml': sitemap,
-                  '/search': lambda: workspace_page('/search', title='Search companies | Artha'), '/compare': lambda: workspace_page('/compare'),
+                  '/search': lambda: workspace_page('/search', title='Search companies | Artha'),
                   '/watchlist': lambda: workspace_page('/watchlist')}
         if path in ('/account', '/account/new', '/account/reset', '/account/verify'):
             token = read_cookie(self.headers.get('Cookie'), '__Host-artha-session')

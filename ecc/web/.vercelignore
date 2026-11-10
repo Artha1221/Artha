@@ -1,4 +1,4 @@
 .env*
 .vercel
-indicators.test.mjs
+*.test.mjs
 .hallmark

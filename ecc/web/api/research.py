@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from research_data import company, compare, directory
 from research_scenarios import calculate, public_config
 from site_pages import SITE
+from research_views import explorer, custom_valuation
 
 
 class handler(BaseHTTPRequestHandler):
@@ -24,11 +25,15 @@ class handler(BaseHTTPRequestHandler):
         route = urlsplit(self.path)
         path = unquote(route.path).removeprefix('/api/research/')
         if body is not None:
+            if path.startswith('valuation/'):
+                return self.reply(200, custom_valuation(path.removeprefix('valuation/'), body))
             if not path.startswith('scenario/'):
                 return self.reply(405, {'error': 'Only scenario calculations accept POST.'})
             result = calculate(path.removeprefix('scenario/'), body)
         elif path == 'directory':
             result = directory()
+        elif path.startswith('explorer/'):
+            result = explorer(path.removeprefix('explorer/'))
         elif path.startswith('company/'):
             result = company(path.removeprefix('company/'))
         elif path.startswith('scenario/'):
