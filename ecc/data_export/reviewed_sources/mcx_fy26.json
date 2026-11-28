@@ -1,0 +1,1862 @@
+{
+  "schema_version": 1,
+  "symbol": "MCX",
+  "review_date": "2026-11-17",
+  "purpose": "Reviewed historical source facts and bounded accounting bridges; not a valuation or current data refresh",
+  "source": {
+    "id": "MCX_AR_FY26",
+    "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/14a275c3-afb7-4db3-b745-a22d023bfe29.pdf",
+    "title": "MCX Integrated Annual Report 2025-26",
+    "statement_signed_date": "2026-05-08",
+    "sha256": "f1b9808f9b0055a4a103824d2106bc8c1f5368413242406c5524083345499fa4",
+    "bytes": 11620520,
+    "pdf_pages": 182,
+    "page_convention": "1-based PDF spreads and printed page numbers; one PDF page can contain two printed pages",
+    "extraction": "Manual selection from local pypdf text, key consolidated balance/bank/member/revenue schedules visually checked on rendered PDF150/162/164/165"
+  },
+  "facts": [
+    {
+      "basis": "consolidated",
+      "metric": "assets",
+      "issuer_label": "Total assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 7500.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "assets",
+      "issuer_label": "Total assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 4325.17,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "equity",
+      "issuer_label": "Total equity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 2847.94,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "equity",
+      "issuer_label": "Total equity",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1884.4,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "liabilities_as_presented",
+      "issuer_label": "Total liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 4652.69,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "liabilities_as_presented",
+      "issuer_label": "Total liabilities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2440.77,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash_equivalents",
+      "issuer_label": "Cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 819.76,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash_equivalents",
+      "issuer_label": "Cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 338.61,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_current_bank_balances",
+      "issuer_label": "Bank balances other than cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1717.14,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_current_bank_balances",
+      "issuer_label": "Bank balances other than cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1563.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_investments_as_presented",
+      "issuer_label": "Non-current investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1508.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_investments_as_presented",
+      "issuer_label": "Non-current investments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 813.84,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_investments",
+      "issuer_label": "Current investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1380.37,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_investments",
+      "issuer_label": "Current investments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 527.18,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "assets",
+      "issuer_label": "Total assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3730.05,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "assets",
+      "issuer_label": "Total assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2295.57,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "equity",
+      "issuer_label": "Total equity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 2816.24,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "equity",
+      "issuer_label": "Total equity",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1927.5,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "liabilities_as_presented",
+      "issuer_label": "Total liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 913.81,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "liabilities_as_presented",
+      "issuer_label": "Total liabilities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 368.07,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_equivalents",
+      "issuer_label": "Cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.37,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_equivalents",
+      "issuer_label": "Cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.98,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_current_bank_balances",
+      "issuer_label": "Bank balances other than cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 22.76,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_current_bank_balances",
+      "issuer_label": "Bank balances other than cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 43.8,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "noncurrent_investments_as_presented",
+      "issuer_label": "Non-current investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1810.95,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "noncurrent_investments_as_presented",
+      "issuer_label": "Non-current investments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1115.82,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "current_investments",
+      "issuer_label": "Current investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1174.54,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "current_investments",
+      "issuer_label": "Current investments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 512.95,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        200
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "core_sgf",
+      "issuer_label": "Core settlement guarantee fund",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1367.29,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "core_sgf",
+      "issuer_label": "Core settlement guarantee fund",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 930.14,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "associate_investment",
+      "issuer_label": "Investment in associate",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 59.97,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "associate_investment",
+      "issuer_label": "Investment in associate",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 60.24,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        266
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_earmarked_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Earmarked",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 672.92,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 160,
+      "printed_pages": [
+        287
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_earmarked_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Earmarked",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 138.35,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 160,
+      "printed_pages": [
+        287
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_other_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Others",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 624.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 160,
+      "printed_pages": [
+        287
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_other_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Others",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 191.57,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 160,
+      "printed_pages": [
+        287
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_bank_deposits_sgf_subset",
+      "issuer_label": "Deposits earmarked for Settlement Guarantee Fund",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 648.32,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 160,
+      "printed_pages": [
+        287
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncurrent_bank_deposits_sgf_subset",
+      "issuer_label": "Deposits earmarked for Settlement Guarantee Fund",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 129.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 160,
+      "printed_pages": [
+        287
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "bank_deposits_gross",
+      "issuer_label": "Bank deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3009.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "bank_deposits_gross",
+      "issuer_label": "Bank deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1891.86,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "bank_deposits_current",
+      "issuer_label": "Bank deposits with less than 12 months maturity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1712.03,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "bank_deposits_current",
+      "issuer_label": "Bank deposits with less than 12 months maturity",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1561.94,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_bank_deposits_sgf_subset",
+      "issuer_label": "Deposits earmarked for Settlement Guarantee Fund",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 675.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_bank_deposits_sgf_subset",
+      "issuer_label": "Deposits earmarked for Settlement Guarantee Fund",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 748.69,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_bank_deposits_other_earmarks",
+      "issuer_label": "Other earmarked deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 15.89,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_bank_deposits_other_earmarks",
+      "issuer_label": "Other earmarked deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 15.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_bank_deposits_lien_excluding_earmarks",
+      "issuer_label": "Deposits other than note(a) under lien",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 149.34,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_bank_deposits_lien_excluding_earmarks",
+      "issuer_label": "Deposits other than note(a) under lien",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 196.3,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_earmarked_bank_accounts",
+      "issuer_label": "In current account - Earmarked fund",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 4.48,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_earmarked_bank_accounts",
+      "issuer_label": "In current account - Earmarked fund",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.62,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "unpaid_dividend_bank_accounts",
+      "issuer_label": "Unpaid dividend accounts",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "unpaid_dividend_bank_accounts",
+      "issuer_label": "Unpaid dividend accounts",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.5,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 162,
+      "printed_pages": [
+        290
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_investments_earmarked_subset",
+      "issuer_label": "Mutual funds earmarked towards Investor Service Fund and Core SGF",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1.09,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 161,
+      "printed_pages": [
+        288
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_investments_earmarked_subset",
+      "issuer_label": "Mutual funds earmarked towards Investor Service Fund and Core SGF",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2.36,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 161,
+      "printed_pages": [
+        288
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "member_trading_margin_liability",
+      "issuer_label": "Trading margin from members",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 2301.13,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 164,
+      "printed_pages": [
+        295
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "member_trading_margin_liability",
+      "issuer_label": "Trading margin from members",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1054.56,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 164,
+      "printed_pages": [
+        295
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "member_current_security_deposits",
+      "issuer_label": "Members security deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 47.82,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 164,
+      "printed_pages": [
+        295
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "member_current_security_deposits",
+      "issuer_label": "Members security deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 48.32,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 164,
+      "printed_pages": [
+        295
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "member_noncurrent_security_deposits",
+      "issuer_label": "Payable to members - Trade/security deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 56.42,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 164,
+      "printed_pages": [
+        294
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "member_noncurrent_security_deposits",
+      "issuer_label": "Payable to members - Trade/security deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 49.14,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 164,
+      "printed_pages": [
+        294
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "noncurrent_earmarked_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Earmarked",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 24.6,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "noncurrent_earmarked_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Earmarked",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 8.71,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "noncurrent_other_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Others",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 67.47,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "noncurrent_other_bank_deposits",
+      "issuer_label": "Bank deposits >12 months - Others",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 62.76,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "current_bank_deposits_earmarked_subset",
+      "issuer_label": "Earmarked Bank Deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 15.89,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 128,
+      "printed_pages": [
+        223
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "current_bank_deposits_earmarked_subset",
+      "issuer_label": "Earmarked Bank Deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 15.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 128,
+      "printed_pages": [
+        223
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "current_investments_earmarked_subset",
+      "issuer_label": "Mutual funds earmarked Investor Service Fund",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1.09,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        221
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "current_investments_earmarked_subset",
+      "issuer_label": "Mutual funds earmarked Investor Service Fund",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1.28,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        221
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "subsidiary_investment_cost",
+      "issuer_label": "MCX Clearing Corporation Limited - cost",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 239.99,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "subsidiary_investment_cost",
+      "issuer_label": "MCX Clearing Corporation Limited - cost",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 239.99,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 127,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "revenue",
+      "issuer_label": "Revenue from operations",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 2302,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "revenue",
+      "issuer_label": "Revenue from operations",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 1112.66,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_income",
+      "issuer_label": "Other income",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 127.05,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_income",
+      "issuer_label": "Other income",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 96.2,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "total_expenses",
+      "issuer_label": "Total expenses",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 733.82,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "total_expenses",
+      "issuer_label": "Total expenses",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 511.55,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pbt",
+      "issuer_label": "Profit before tax",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1690.33,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pbt",
+      "issuer_label": "Profit before tax",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 699.4,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pat",
+      "issuer_label": "Profit for the year",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1331.55,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pat",
+      "issuer_label": "Profit for the year",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 560.04,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "revenue",
+      "issuer_label": "Revenue from operations",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 2153.67,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "revenue",
+      "issuer_label": "Revenue from operations",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 1011.58,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_income",
+      "issuer_label": "Other income",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 128.09,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_income",
+      "issuer_label": "Other income",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 95.79,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "total_expenses",
+      "issuer_label": "Total expenses",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 907.31,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "total_expenses",
+      "issuer_label": "Total expenses",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 553.32,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "pbt",
+      "issuer_label": "Profit before tax",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1374.45,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "pbt",
+      "issuer_label": "Profit before tax",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 554.05,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "pat",
+      "issuer_label": "Profit for the year",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1029.04,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "pat",
+      "issuer_label": "Profit for the year",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 414.78,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 117,
+      "printed_pages": [
+        201
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "associate_profit_loss",
+      "issuer_label": "Share of loss/profit of associates",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -4.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "associate_profit_loss",
+      "issuer_label": "Share of loss/profit of associates",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 2.09,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 150,
+      "printed_pages": [
+        267
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "transaction_fees",
+      "issuer_label": "Transaction fees",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 2090.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 165,
+      "printed_pages": [
+        297
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "transaction_fees",
+      "issuer_label": "Transaction fees",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 961.8,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 165,
+      "printed_pages": [
+        297
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "margin_money_income",
+      "issuer_label": "Income from margin money",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 154.59,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 165,
+      "printed_pages": [
+        297
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "margin_money_income",
+      "issuer_label": "Income from margin money",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 96.38,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 165,
+      "printed_pages": [
+        297
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_income",
+      "issuer_label": "Investment income - Total(A)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 116.98,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 165,
+      "printed_pages": [
+        297
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_income",
+      "issuer_label": "Investment income - Total(A)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 82.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 165,
+      "printed_pages": [
+        297
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_income_residual",
+      "issuer_label": "Other income - Total(B)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 10.07,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 166,
+      "printed_pages": [
+        298
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_income_residual",
+      "issuer_label": "Other income - Total(B)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 13.3,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 166,
+      "printed_pages": [
+        298
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "statutory_fund_regulatory_expense",
+      "issuer_label": "Contribution to statutory funds and regulatory fees",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 163.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 166,
+      "printed_pages": [
+        299
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "statutory_fund_regulatory_expense",
+      "issuer_label": "Contribution to statutory funds and regulatory fees",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 79.45,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 166,
+      "printed_pages": [
+        299
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cfo",
+      "issuer_label": "Net cash generated from operating activities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 3034.72,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cfo",
+      "issuer_label": "Net cash generated from operating activities",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 950.13,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "capex_outflow",
+      "issuer_label": "Capital expenditure including capital advances (outflow magnitude)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 72.34,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "capex_outflow",
+      "issuer_label": "Capital expenditure including capital advances (outflow magnitude)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 95.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cashflow_other_current_financial_liability_increase",
+      "issuer_label": "Adjustment increase other current financial liabilities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1260.59,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cashflow_other_current_financial_liability_increase",
+      "issuer_label": "Adjustment increase other current financial liabilities",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 152.99,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cashflow_sgf_increase",
+      "issuer_label": "Adjustment for increase in Core SGF",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 204.79,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cashflow_sgf_increase",
+      "issuer_label": "Adjustment for increase in Core SGF",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 132.2,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 151,
+      "printed_pages": [
+        268
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "transaction_fees",
+      "issuer_label": "Transaction fees",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 2090.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 131,
+      "printed_pages": [
+        229
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "transaction_fees",
+      "issuer_label": "Transaction fees",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 961.8,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 131,
+      "printed_pages": [
+        229
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "investment_income",
+      "issuer_label": "Investment income - Total(A)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 116.99,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 132,
+      "printed_pages": [
+        230
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "investment_income",
+      "issuer_label": "Investment income - Total(A)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 82.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 132,
+      "printed_pages": [
+        230
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "cfo",
+      "issuer_label": "Net cash generated from operating activities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1463.86,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 118,
+      "printed_pages": [
+        202
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "cfo",
+      "issuer_label": "Net cash generated from operating activities",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 611.07,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 118,
+      "printed_pages": [
+        202
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "capex_outflow",
+      "issuer_label": "Capital expenditure including capital advances (outflow magnitude)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 67.11,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 118,
+      "printed_pages": [
+        202
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "capex_outflow",
+      "issuer_label": "Capital expenditure including capital advances (outflow magnitude)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 93.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "MCX_AR_FY26",
+      "pdf_page": 118,
+      "printed_pages": [
+        202
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "basis": "consolidated",
+      "period_end": "2025-03-31",
+      "metric": "historical_pretax_service_residual",
+      "value": 504.73,
+      "unit": "INR crore",
+      "status": "derived_not_normalized",
+      "formula": "revenue - total_expenses - margin_money_income (consolidated); revenue - total_expenses (standalone)",
+      "source_fact_keys": [
+        "revenue",
+        "total_expenses",
+        "margin_money_income"
+      ],
+      "warning": "Retains statutory/technology costs and finance costs; not NOPAT, normalized earnings, FCFE or intrinsic value. Standalone includes intercompany transactions."
+    },
+    {
+      "basis": "standalone",
+      "period_end": "2025-03-31",
+      "metric": "historical_pretax_service_residual",
+      "value": 458.26,
+      "unit": "INR crore",
+      "status": "derived_not_normalized",
+      "formula": "revenue - total_expenses - margin_money_income (consolidated); revenue - total_expenses (standalone)",
+      "source_fact_keys": [
+        "revenue",
+        "total_expenses"
+      ],
+      "warning": "Retains statutory/technology costs and finance costs; not NOPAT, normalized earnings, FCFE or intrinsic value. Standalone includes intercompany transactions."
+    },
+    {
+      "basis": "consolidated",
+      "period_end": "2026-03-31",
+      "metric": "historical_pretax_service_residual",
+      "value": 1413.59,
+      "unit": "INR crore",
+      "status": "derived_not_normalized",
+      "formula": "revenue - total_expenses - margin_money_income (consolidated); revenue - total_expenses (standalone)",
+      "source_fact_keys": [
+        "revenue",
+        "total_expenses",
+        "margin_money_income"
+      ],
+      "warning": "Retains statutory/technology costs and finance costs; not NOPAT, normalized earnings, FCFE or intrinsic value. Standalone includes intercompany transactions."
+    },
+    {
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "metric": "historical_pretax_service_residual",
+      "value": 1246.36,
+      "unit": "INR crore",
+      "status": "derived_not_normalized",
+      "formula": "revenue - total_expenses - margin_money_income (consolidated); revenue - total_expenses (standalone)",
+      "source_fact_keys": [
+        "revenue",
+        "total_expenses"
+      ],
+      "warning": "Retains statutory/technology costs and finance costs; not NOPAT, normalized earnings, FCFE or intrinsic value. Standalone includes intercompany transactions."
+    }
+  ],
+  "unresolved": {
+    "distributable_corporate_surplus": null,
+    "normalized_after_tax_owner_earnings": null,
+    "post_2026_03_31_capital_and_ownership_bridge": null
+  },
+  "limitations": [
+    "Two financial years only, as presented in FY26 report; not full long-term history.",
+    "Do not combine standalone investment in subsidiary with consolidated subsidiary assets.",
+    "Restricted assets and matching member/SGF liabilities can overlap: no gross additive subtraction across categories.",
+    "Other bank balances exclude long-maturity deposits separately classified non-current.",
+    "No treasury-free/normalized tax allocation, forward forecasts, full unrestricted surplus or intrinsic value asserted.",
+    "Source row labels/rounding retained; unavailable values are null, not zero."
+  ]
+}

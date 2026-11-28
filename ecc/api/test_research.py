@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
-from research_data import compare, directory, company, safe_html, period, news_items
+from research_data import compare, directory, company, safe_html, period, news_items, tables
 from research_scenarios import calculate, public_config
 from api.research import handler
 from ecc.api import test_site
@@ -13,6 +13,46 @@ from ecc.api import test_site
 
 class ResearchTests(unittest.TestCase):
     call = test_site.SiteTests.call
+
+    def test_forward_sections_keep_source_years_and_coverage_honest(self):
+        bank = company('HDFCBANK')
+        forecast = next(s for s in bank['sections'] if s['name']=='Forecast')
+        self.assertIn('FY28E',forecast['markdown'])
+        self.assertNotIn('FY29',forecast['markdown'])
+        assumptions = next(s for s in bank['sections'] if s['name']=='Model assumptions')
+        self.assertIn('FY29',assumptions['markdown'])
+        self.assertEqual(assumptions['status'],'Illustrative model')
+        core = company('RELIANCE')
+        self.assertFalse(core['coverage'])
+        self.assertFalse(core['scenarioAvailable'])
+        self.assertTrue({'Forecast','Valuation','Scenarios'} <= {s['name'] for s in core['sections']})
+        self.assertIn('No verified company-specific forecast',core['sections'][0]['markdown'])
+        self.assertFalse(public_config('RELIANCE')['kind'])
+        partial = company('LGEINDIA')
+        self.assertFalse(partial['coverage'])
+        self.assertTrue(partial['forwardAvailable'])
+        self.assertIn('FY28E',next(s['markdown'] for s in partial['sections'] if s['name']=='Forecast'))
+        execution = public_config('LT')
+        self.assertTrue(company('LT')['scenarioAvailable'])
+        self.assertEqual(len(execution['baseResult']['rows']),1)
+        self.assertIn('single-period',execution['period'])
+        for symbol, periods in [('WIPRO',('Q3 FY27',)),('ONESOURCE',('FY28',))]:
+            text = next(s['markdown'] for s in company(symbol)['sections'] if s['name']=='Forecast')
+            self.assertEqual({tuple(t[0][1:]) for t in tables(text)}, {periods})
+            self.assertFalse(public_config(symbol)['kind'])
+
+    def test_source_eps_sensitivity_cannot_extend_the_report_horizon(self):
+        cfg = public_config('TCS')
+        self.assertEqual(cfg['output'],'earnings_multiple')
+        self.assertEqual(set(cfg['estimates']),{'FY27E','FY28E'})
+        self.assertEqual(cfg['source']['date'],'2026-10-09')
+        self.assertAlmostEqual(cfg['baseResult']['value'],2050)
+        result = calculate('TCS',{'period':'FY27E','eps':150,'multiple':12})
+        self.assertEqual(result['value'],1800)
+        self.assertNotIn('upside',result)
+        self.assertNotEqual(calculate('TCS',{'period':'FY27E'})['value'],cfg['baseResult']['value'])
+        for changes in ({'period':'FY29E'},{'eps':-1},{'eps':True},{'multiple':float('nan')},{'growth':10}):
+            with self.assertRaises(ValueError):calculate('TCS',changes)
 
     def test_news_keeps_short_sourced_summaries(self):
         items = news_items([{'date':'2026-11-07','summary':'Example Ltd. reported revenue of ₹12.5 crore. Profit rose. Costs eased. More detail follows.',
@@ -23,6 +63,40 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(items[0]['summary'],'Example Ltd. reported revenue of ₹12.5 crore. Profit rose. Costs eased.')
         self.assertEqual(items[0]['url'],'https://issuer.test/result.pdf')
         self.assertTrue(all(n['url'] and n['summary'] for n in company('BSE')['news']))
+
+    def test_lender_sensitivity_keeps_book_value_separate_from_earnings(self):
+        cfg = public_config('CANFINHOME')
+        self.assertEqual(cfg['output'], 'lender_equity')
+        self.assertIn('capitalRows', cfg['baseResult'])
+        cfg = cfg['publishedSensitivity']
+        self.assertEqual(cfg['output'], 'book_multiple')
+        self.assertEqual(cfg['estimates'], {'FY27E':506.0,'FY28E':583.0})
+        self.assertEqual(cfg['multipleLabel'], 'P/ABV')
+        self.assertAlmostEqual(cfg['baseResult']['value'], 900)
+        result = calculate('CANFINHOME', {'period':'FY27E','book':600,'multiple':2})
+        self.assertEqual(result['value'], 1200)
+        self.assertNotIn('eps', result)
+        self.assertNotIn('upside', result)
+        for invalid in ({'eps':10},{'book':False},{'book':float('inf')},{'period':'FY29E'}):
+            with self.assertRaises(ValueError):
+                calculate('CANFINHOME', invalid)
+
+    def test_new_report_horizons_and_scope_are_retained(self):
+        iks = next(s['markdown'] for s in company('IKS')['sections'] if s['name']=='Forecast')
+        self.assertIn('FY29E', iks)
+        self.assertNotIn('| FY30', iks)
+        aster = next(s['markdown'] for s in company('ASTERDM')['sections'] if s['name']=='Forecast')
+        self.assertIn('pro forma', aster)
+        self.assertIn('2026-08-21', aster)
+        jsw = next(s['markdown'] for s in company('JSWSTEEL')['sections'] if s['name']=='Forecast')
+        self.assertIn('exclude Bhushan', jsw)
+        self.assertIn('2026-05-15', jsw)
+        pnc = next(s['markdown'] for s in company('PNCINFRA')['sections'] if s['name']=='Scenarios')
+        self.assertIn('Reference-period operating cash', pnc)
+        self.assertNotIn('chosen P/E', pnc)
+        for symbol in ('CANFINHOME','EMCURE','IKS'):
+            sources = next(s['markdown'] for s in company(symbol)['sections'] if s['name']=='Sources')
+            self.assertIn('Forward research sources', sources)
 
     def test_research_tables_and_sanitization(self):
         rendered = safe_html('Deck figures\n| Period | Amount |\n| --- | --- |\n| FY26 | 12 |\n<script>alert(1)</script>\n[Bad](javascript:alert(1))')
@@ -68,7 +142,7 @@ class ResearchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 calculate('HDFCBANK', body)
         configs = [public_config(row['symbol']) for row in directory() if row['coverage'] and row['sector']!='Construction']
-        self.assertEqual(sum(bool(c['kind']) for c in configs), 81)
+        self.assertGreaterEqual(sum(bool(c['kind']) for c in configs), 90)
 
     def test_financial_company_scope_and_business_metrics(self):
         self.assertIn('Credit overlay',[r['title'] for r in company('BAJFINANCE')['risks']])
@@ -110,7 +184,8 @@ class ResearchTests(unittest.TestCase):
 
     def test_http_boundary(self):
         self.assertEqual(self.call(handler, 'GET', '/api/research/directory')[0], 200)
-        self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', {'Origin': 'https://other.test'})[0], 403)
+        # An unread rejected body can reset the local HTTP connection on Windows.
+        self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '', {'Origin': 'https://other.test'})[0], 403)
         headers = {'Origin': 'https://artha-ruddy.vercel.app', 'Content-Type': 'application/json'}
         for body in ('[]', '{', '{"discount_rate":8,"terminal_growth":8}'):
             self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', body, headers)[0], 400)

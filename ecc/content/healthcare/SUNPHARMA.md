@@ -92,6 +92,11 @@ Sales in this operating review exclude other operating revenue. The statutory fi
 - US legal costs remain a threat: a ₹9,226.7 million antitrust settlement (Q2 FY27) followed a USD 200.0 million settlement (FY26).
 - Sun and an Indian subsidiary elected the concessional Indian corporate-tax regime from FY27; the results cite a statutory effective rate of 25.168%. The group's realised tax rate can still differ because of overseas profits and exceptional items.
 - Launch spending on new brands is ongoing rather than one-time, and research setbacks such as SCD-044 can lead to write-offs. Operating cash flow fell to ₹31,413.4 million (H1 FY27) from ₹47,810.2 million (H1 FY26).
+## Equity bridge review
+The March 2026 annual statements report borrowings of INR4,081.61 crore, cash of INR9,770.51 crore, other bank balances of INR1,832.57 crore and current investments of INR20,933.45 crore. Their aggregate book net-debt proxy is minus INR28,454.92 crore, which rounds to the saved model input of minus INR28,455 crore. Agreement after rounding does not verify component provenance or freely available net cash. Other bank balances include INR17.90 crore for unpaid dividends and INR4.05 crore margin/security. Separately reported leases total INR545.71 crore. Lease treatment, investment classification and operating cash still need reconciliation. March issued shares were 2,399,334,970, while the later model uses a count reconstructed from rounded market capitalisation.
+
+Original amounts are INR million, divided by ten above. The March 31 statements were signed May 22, 2026. References are PDF pages 11-12, 42-44 and 61. [Issuer consolidated statements](https://sunpharma.com/wp-content/uploads/2026/07/Consolidated-Financial-Results.pdf)
+
 ## Sources
 - [Sun Pharmaceutical Industries Ltd: investor presentation, 22 Sep 2026 (NSE filing)](https://nsearchives.nseindia.com/corporate/SUNPHARMA456_22092026192814_IntimationSE20260922_Investor_Presenatation_Sept2026_Signed.pdf)
 - [Sun Pharmaceutical Industries Ltd: results filing, 30 Oct 2026 (NSE filing)](https://nsearchives.nseindia.com/corporate/SUNSEC_30102026141321_BMOutcomeFinancialoct26signed.pdf)

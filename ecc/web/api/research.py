@@ -1,10 +1,12 @@
 """Public research tools over published snapshots; scenario requests are stateless."""
 import json
+import os
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from research_data import company, compare, directory
 from research_scenarios import calculate, public_config
+from public_snapshot import snapshot
 from site_pages import SITE
 
 
@@ -16,12 +18,17 @@ class handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        if self.command in ('GET', 'HEAD') and getattr(self, 'public_api', False):
+            self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
         if self.command != 'HEAD':
             self.wfile.write(body)
 
     def dispatch(self, body=None):
+        self.public_api = False
         route = urlsplit(self.path)
+        if not route.path.startswith('/api/research/'):
+            return self.reply(404, {'error': 'Research route not found.'})
         path = unquote(route.path).removeprefix('/api/research/')
         if body is not None:
             if not path.startswith('scenario/'):
@@ -33,6 +40,17 @@ class handler(BaseHTTPRequestHandler):
             result = company(path.removeprefix('company/'))
         elif path.startswith('scenario/'):
             result = public_config(path.removeprefix('scenario/'))
+        elif path.partition('/')[0] in ('fundamentals', 'analysis', 'news', 'prices'):
+            if os.environ.get('ARTHA_PUBLIC_API_ENABLED') != 'true':
+                return self.reply(404, {'error': 'Public API is not released.'})
+            self.public_api = True
+            dataset, _, symbol = path.partition('/')
+            if route.query:
+                # Vercel may supply only its route capture; other parameters are not supported.
+                qs = parse_qs(route.query, keep_blank_values=True, max_num_fields=5)
+                if qs not in ({}, {'path': [path]}):
+                    raise ValueError('This snapshot route does not accept query parameters.')
+            result = snapshot(symbol, dataset)
         elif path == 'compare':
             qs = parse_qs(route.query, max_num_fields=5)
             result = compare(qs.get('symbols', [''])[0].split(','), qs.get('period', [None])[0])

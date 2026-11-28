@@ -59,7 +59,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Value normalized recurring fee earnings with explicit market levels, net flows, product mix, fee yield, distribution cost and required capital. Separate treasury gains and surplus corporate investments from operating profit; add surplus assets only once. AUM belongs to investors and is not an asset that can be added to the fund manager’s equity value. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Value normalized recurring fee earnings with explicit market levels, net flows, product mix, fee yield, distribution cost and required capital. Separate treasury gains and surplus corporate investments from operating profit; add surplus assets only once. AUM belongs to investors and is not an asset that can be added to the fund manager’s equity value. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 

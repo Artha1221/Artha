@@ -1,0 +1,31 @@
+{
+ "symbol": "BAJAJHFL",
+ "reviewed": "2026-11-07",
+ "entries": [
+  {
+   "label": "Third-Party View",
+   "publisher": "CRISIL Ratings Limited",
+   "registration": "Not stated in the reviewed report extract",
+   "analyst": "Not stated",
+   "title": "Bajaj Housing Finance Limited: Crisil AAA/Stable assigned to non-convertible debentures",
+   "date": "2026-10-27",
+   "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajHousingFinanceLimited_October%2027_%202026_RR_406187.html",
+   "access": "Public publisher web report",
+   "summary": {
+    "Group support": "The rationale incorporates expected financial, operational and managerial support from Bajaj Finance.",
+    "Mortgage franchise": "Market position, capital and earnings support the rating; loan seasoning remains a monitorable."
+   },
+   "thesis": "Strategic importance to the parent and comfortable standalone metrics underpin the credit view.",
+   "assumptions": "Parent support remains available both ordinarily and in stress.",
+   "catalysts": "Not stated",
+   "risks": "Maintaining asset quality as the rapidly expanded mortgage portfolio seasons.",
+   "changed": "AAA/Stable assigned to new NCDs; other ratings reaffirmed; redeemed NCD ratings withdrawn.",
+   "reviewed": "2026-11-07",
+   "stale_after": "2027-10-27"
+  }
+ ],
+ "searched": [
+  "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajHousingFinanceLimited_October%2027_%202026_RR_406187.html"
+ ],
+ "missing_reason": ""
+}

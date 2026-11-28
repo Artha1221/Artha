@@ -54,7 +54,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Relate book value and normalized earnings to sustainable underwriting returns, investment income, reserve adequacy, reinsurance exposure and solvency capital. Stress adverse claims development and catastrophes before assuming a stable ROE. Premium volume is not profit, and a low price-to-book ratio does not compensate automatically for under-reserved liabilities. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Relate book value and normalized earnings to sustainable underwriting returns, investment income, reserve adequacy, reinsurance exposure and solvency capital. Stress adverse claims development and catastrophes before assuming a stable ROE. Premium volume is not profit, and a low price-to-book ratio does not compensate automatically for under-reserved liabilities. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 

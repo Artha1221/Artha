@@ -51,6 +51,29 @@ def day(text):
     return datetime.strptime(text.title(), "%d-%b-%Y").date()
 
 
+def _latest_integrated_url(rows, symbol, end):
+    urls = {row["xbrl"] for row in rows}
+    if len(urls) == 1:
+        return urls.pop()
+    times = {}
+    for row in rows:
+        for field in ("revised_Date", "broadcast_Date", "creation_Date"):
+            try:
+                stamp = datetime.strptime((row.get(field) or "").title(), "%d-%b-%Y %H:%M:%S")
+                break
+            except ValueError:
+                continue
+        else:
+            raise ValueError(f"{symbol} {end}: cannot date competing integrated filings")
+        url = row["xbrl"]
+        times[url] = max(times.get(url, stamp), stamp)
+    latest = max(times.values())
+    winners = [url for url, stamp in times.items() if stamp == latest]
+    if len(winners) != 1:
+        raise ValueError(f"{symbol} {end}: competing integrated filings have the same latest timestamp")
+    return winners[0]
+
+
 def filings(symbol, consolidated):
     """Exchange-filed results with XBRL, keyed by period end: {date: xbrl_url}. Newer filings win."""
     out = {}
@@ -59,9 +82,12 @@ def filings(symbol, consolidated):
         for x in legacy if isinstance(legacy, list) else []:  # companies listed after 2024 get {"data": [], "msg": "no data found"}
             if (x["consolidated"] == "Consolidated") == consolidated and x.get("xbrl", "").endswith(".xml"):
                 out.setdefault(day(x["toDate"]), x["xbrl"])
+    integrated = {}
     for x in api(f"integrated-filing-results?symbol={quote(symbol)}&type=Integrated%20Filing-%20Financials")["data"]:
-        if (x["consolidated"] == "Consolidated") == consolidated and (x.get("xbrl") or "").endswith(".xml"):
-            out[day(x["qe_Date"])] = x["xbrl"]  # Integrated Filing (from 2025) replaces the legacy format
+        if x["consolidated"] == ("Consolidated" if consolidated else "Standalone") and (x.get("xbrl") or "").endswith(".xml"):
+            integrated.setdefault(day(x["qe_Date"]), []).append(x)
+    for end, rows in integrated.items():
+        out[end] = _latest_integrated_url(rows, symbol, end)
     return dict(sorted(out.items()))
 
 

@@ -89,7 +89,7 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 
 Normal-year operating margin (average of FY21–FY26): **12.5%**, against 12.3% over the last four quarters. The gap between the two shows whether today's profit sits above or below the company's own recent normal. New launches, US price erosion, new hospitals ramping up and a changing business mix all move it.
 ## Forecast
-Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 8.0%) fading to 5%; the EBITDA margin moves from the last four quarters (12.3%) to its normal-year average (12.5%) over five years; depreciation keeps its FY26 share of sales (9.4%); each extra ₹1 of revenue needs ₹1.39 of new capital (FY26 sales ÷ capital employed = 0.72); tax 25%. After year 5, growth is 5% a year and new capital earns 11.5% (the company's average ROCE, kept between the discount rate and 25%).
+Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 8.0%) fading to 5%; the EBITDA margin moves from the last four quarters (12.3%) to its normal-year average (12.5%) over five years; depreciation keeps its FY26 share of sales (9.4%); each extra ₹1 of revenue is assumed to need ₹1.39 of new capital (assumed sales-to-capital = 0.72; a FY26 book proxy with a 0.5 floor or 2.0 default, not a verified incremental investment forecast); tax 25%. After year 5, growth is 5% a year and new capital earns 11.5% (an assumed after-tax incremental return seeded from clamped pre-tax accounting ROCE, not a verified operating/tax bridge).
 
 | ₹ crore | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
 |---|---|---|---|---|---|
@@ -104,7 +104,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | Discount rate | 11.5% | Return investors need for a cyclical commodity business |
 | Net debt (Mar 2026) | 4,140 | Borrowings minus cash and current investments (₹ crore) |
 | Minority interest (Mar 2026) | 0 | Share of subsidiaries owned by others (₹ crore, book value) |
-| Return on new capital after year 5 | 11.5% | Company's average ROCE, kept between the discount rate and 25% |
+| Return on new capital after year 5 | 11.5% | Assumed after-tax incremental return; seed is clamped pre-tax accounting ROCE, not a verified operating/tax bridge |
 | Value per share (base case) | ₹-39 | Present value of the forecast cash flows and the terminal value, less net debt and minority interest |
 | Price | ₹239.92 | NSE close, 02 Nov 2026 |
 | Value vs price | -116.3% | Positive means the model values the shares above the price |
@@ -164,7 +164,7 @@ Bulk drugs (API) companies covered by Artha, from NSE filings and the NSE close.
 
 | Company | Price (₹) | Market cap (₹ crore) | P/E | EV / EBITDA | Operating margin (last 4 quarters) | Normal-year margin | ROCE | ROE | Net debt / EBITDA | Sales growth last year |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Divi's Laboratories | 9,945.50 | 263,556 | 121.2 | 85.8 | 36.1% | 34.5% | 21.5% | 16.2% | -1.1x | 13% |
+| Divi's Laboratories | 9,945.50 | 263,556 | - | - | - | 34.5% | 21.5% | 16.2% | - | 13% |
 | Laurus Labs | 2,348.00 | 126,862 | 95.2 | 54.3 | 30.4% | 24.5% | 18.2% | 18.2% | 1.0x | 23% |
 | Granules India | 820.70 | 22,387 | 31.4 | 17.0 | 22.7% | 21.2% | 15.7% | 13.5% | 0.3x | 20% |
 | Piramal Pharma | 239.92 | 31,871 | – | 30.0 | 12.3% | 12.5% | 0.8% | -4.0% | 3.5x | -3% |

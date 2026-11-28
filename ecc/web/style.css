@@ -56,7 +56,38 @@ nav .links a:not(.btn):hover { color: var(--color-ink); }
 nav .links .btn { min-height: 36px; }
 nav .links .btn + .btn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
 
+/* Dark market artwork sets the homepage hero palette. */
+.home .hero {
+  --color-paper: var(--market-paper);
+  --color-paper-2: var(--market-surface);
+  --color-paper-3: var(--market-raised);
+  --color-ink: var(--market-ink);
+  --color-ink-2: #d3e5e7;
+  --color-muted: var(--market-muted);
+  --color-rule: var(--market-border);
+  --color-rule-2: #477168;
+  --color-accent: var(--market-accent);
+  --color-accent-text: var(--market-accent);
+  --color-focus: var(--market-accent);
+  --color-cool-soft: var(--market-tint);
+}
+.home .hero .view {
+  background: color-mix(in srgb, var(--market-surface) 94%, transparent);
+  box-shadow: 0 22px 64px -28px #000b;
+}
+.home .hero .view__value { color: var(--market-accent); }
+
 /* Hero */
+.filing-flow { padding: var(--space-lg) var(--space-lg) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.home .view { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.filing-flow__sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.filing-flow__sources span { display: grid; place-items: center; min-height: 42px; padding: var(--space-xs); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-chip); font-size: var(--text-xs); text-align: center; background: var(--color-paper-2); }
+.filing-flow__paths { display: block; width: 100%; height: 46px; fill: none; stroke: var(--color-rule-2); stroke-width: 1.5; }
+.filing-flow__pulse { stroke: var(--color-accent); stroke-width: 2.5; stroke-dasharray: 12 210; animation: filing-trace 4s linear infinite; animation-play-state: paused; }
+.view.is-running .filing-flow__pulse { animation-play-state: running; }
+.filing-flow__label { text-align: center; color: var(--color-ink-2); font-size: var(--text-xs); margin: 0 0 var(--space-xs); }
+@keyframes filing-trace { to { stroke-dashoffset: -444; } }
+@media (prefers-reduced-motion: reduce) { .filing-flow__pulse { animation: none; stroke-dasharray: none; opacity: 0.6; } }
 .hero { position: relative; isolation: isolate; overflow: clip; display: grid; align-content: center; min-height: 100dvh; padding-block: calc(var(--bar-h) + var(--space-2xl)) var(--space-xl); }
 .hero__sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .hero__sky::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse 60% 70% at 72% 45%, var(--color-ink), transparent 72%); }
@@ -69,7 +100,36 @@ nav .links .btn + .btn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
 @keyframes drift-c { to { transform: translate(-16%, -12%) scale(1.25); } }
 .hero:has(.view.is-held) .hero__sky span { animation-play-state: paused; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: var(--space-3xl); align-items: center; }
-.hero h1 { font-size: var(--text-display); line-height: 1.08; max-width: 15ch; }
+.hero h1 { font-size: clamp(2.5rem, 5vw, 4.75rem); line-height: 1.04; max-width: 13ch; }
+.hero__brand { display: block; color: var(--market-accent); }
+.hero-market, .hero-market img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-market {
+  top: var(--bar-h);
+  height: calc(100% - var(--bar-h));
+  z-index: -2;
+  pointer-events: none;
+}
+.hero-market img { object-fit: fill; }
+.home .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #040d17dc, #040d1780 48%, transparent 84%),
+    linear-gradient(0deg, var(--market-paper), transparent 24%);
+}
+@media (max-width: 64rem) {
+  .hero-market { height: min(540px, 64%); }
+  .home .hero::before {
+    background: linear-gradient(90deg, #040d17e6, #040d1766),
+      linear-gradient(0deg, var(--market-paper) 48%, transparent 72%);
+  }
+}
 .hero .lead { margin-top: var(--space-lg); color: var(--color-ink-2); max-width: 44ch; }
 .js .hero__text > * { animation: rise 0.8s var(--ease-out) both; }
 .js .hero__text > :nth-child(2) { animation-delay: 90ms; } .js .hero__text > :nth-child(3) { animation-delay: 180ms; } .js .hero__text > :nth-child(4) { animation-delay: 270ms; }

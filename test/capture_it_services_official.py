@@ -6,6 +6,7 @@ Run from the repo root: python3 test/capture_it_services_official.py
 """
 
 import json
+import math
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -94,22 +95,35 @@ def documents(symbol):
     return docs
 
 
+def trailing_year(q, quarter_ends):
+    last4 = sorted(quarter_ends)[-4:]
+    serials = [e.year * 4 + e.month // 3 for e in last4]
+    finite = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    complete = (len(last4) == 4 and all((e.month, e.day) in ((3, 31), (6, 30), (9, 30), (12, 31)) for e in last4)
+                and all(b == a + 1 for a, b in zip(serials, serials[1:]))
+                and all(finite(q[mon(e)].get(k)) for e in last4 for k in ('Sales', 'Operating Profit')))
+    result = {}
+    for key in ('Sales', 'Expenses', 'Operating Profit', 'Other Income incl. exceptional items',
+                'Interest', 'Depreciation', 'Profit before tax', 'Net Profit', 'EPS in Rs'):
+        values = [q[mon(e)].get(key) for e in last4]
+        result[key] = sum(values) if complete and all(map(finite, values)) else None
+    return result, 4 if complete else 0
+
+
 def capture(symbol, valuation_day, consolidated=True):
     s, files = nse.series(symbol, consolidated=consolidated, since=YEARS[0]), nse.filings(symbol, consolidated=consolidated)
     latest_q = max(files)
     quarters = [e for e in files if e >= date(2024, 12, 31)]
     q = {mon(e): pnl(s, nse.quarter, e) for e in quarters}
     years = {mon(e): pnl(s, nse.year, e) for e in YEARS}
-    last4 = quarters[-4:]
-    ttm = {k: total(*(q[mon(e)][k] for e in last4)) for k in ("Sales", "Expenses", "Operating Profit", "Other Income incl. exceptional items",
-                                                             "Interest", "Depreciation", "Profit before tax", "Net Profit", "EPS in Rs")}
+    ttm, ttm_periods = trailing_year(q, quarters)
     ttm["OPM %"] = safe(lambda: ttm["Operating Profit"] / ttm["Sales"])
     ttm["Tax %"] = None
     for e in YEARS:
         y = years[mon(e)]
         y["Dividend Payout % (dividends paid ÷ profit)"] = safe(lambda: nse.year(s, "DividendsPaidClassifiedAsFinancingActivities", e) / y["Net Profit"])
     ttm["Dividend Payout % (dividends paid ÷ profit)"] = None
-    years["TTM" if len(last4) == 4 else f"{len(last4)}Q available"] = {k: ttm.get(k) for k in years[mon(YEARS[-1])]}
+    years["TTM" if ttm_periods == 4 else "TTM unavailable"] = {k: ttm.get(k) for k in years[mon(YEARS[-1])]}
 
     bs = {}
     for e in [d for d in files if d.month in (3, 9) and d >= date(2023, 3, 31)]:
@@ -179,14 +193,14 @@ def capture(symbol, valuation_day, consolidated=True):
         "quote_timestamp_text": f"{on:%d %b %Y} close",
         "quote_change_pct": f"{(close / prev_close - 1) * 100:+.2f}%",
         "valuation_close": {"date": valuation_day.isoformat(), "close": val_close, "url": nse.BHAV.format(valuation_day)},
-        "ttm_periods": len(last4),
+        "ttm_periods": ttm_periods,
         "shares_crore": shares_cr,
         "shares_crore_by_period": {m: b["Equity Capital"] / face for m, b in bs.items() if b["Equity Capital"]},
         "headline_ratios": {
             "Market Cap": f"₹ {close * shares_cr:,.0f} Cr.", "Current Price": f"₹ {close:,.2f}",
             "High / Low": f"₹ {max(b[2] for b in year_bars):,.0f} / {min(b[3] for b in year_bars):,.0f}",
             # market cap ÷ TTM profit: summing quarterly EPS mixes share counts across a bonus issue (eClerx, 2026)
-            "Stock P/E": f"{close * shares_cr / ttm['Net Profit']:.1f}" if len(last4) == 4 and ttm["Net Profit"] and ttm["Net Profit"] > 0 else "–",
+            "Stock P/E": f"{close * shares_cr / ttm['Net Profit']:.1f}" if ttm_periods == 4 and ttm["Net Profit"] and ttm["Net Profit"] > 0 else "-",
             "Book Value": f"₹ {(eq(max(bs, key=lambda m: datetime.strptime(m, '%b %Y')))) / shares_cr:,.0f}",
             "Dividend Yield": f"{sum(divs) / close:.2%}", "ROCE": pct1(ratios["Mar 2026"]["ROCE %"]),
             "ROE": pct1(roe), "Face Value": f"₹ {face:.2f}"},

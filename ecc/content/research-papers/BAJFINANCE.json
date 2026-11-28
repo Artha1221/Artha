@@ -1,0 +1,31 @@
+{
+ "symbol": "BAJFINANCE",
+ "reviewed": "2026-11-07",
+ "entries": [
+  {
+   "label": "Third-Party View",
+   "publisher": "CRISIL Ratings Limited",
+   "registration": "Not stated in the reviewed report extract",
+   "analyst": "Not stated",
+   "title": "Bajaj Finance Limited: ratings reaffirmed at Crisil AAA/Stable/Crisil A1+; bank debt enhanced",
+   "date": "2026-10-30",
+   "url": "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html",
+   "access": "Public publisher web report",
+   "summary": {
+    "Franchise and capital": "CRISIL emphasizes diversified retail scale, strong capitalization and earnings.",
+    "Regulatory exposure": "The report monitors draft restrictions on revolving NBFC credit; it does not describe them as final rules."
+   },
+   "thesis": "Business scale, earnings and strategic group importance support the debt ratings.",
+   "assumptions": "Risk management and analytics mitigate, but do not eliminate, asset-quality challenges.",
+   "catalysts": "Not stated",
+   "risks": "Riskier asset classes and potential effects of draft lending restrictions on some product forms.",
+   "changed": "Ratings reaffirmed; rated bank facilities enhanced.",
+   "reviewed": "2026-11-07",
+   "stale_after": "2027-10-30"
+  }
+ ],
+ "searched": [
+  "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/BajajFinanceLimited_October%2030_%202026_RR_406197.html"
+ ],
+ "missing_reason": ""
+}

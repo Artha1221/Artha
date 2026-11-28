@@ -1,0 +1,43 @@
+name: Update EOD NSE Prices
+
+on:
+  schedule:
+    # 19:00 IST and 20:30 IST late-publish fallback (UTC+05:30), Monday-Friday
+    - cron: '30 13 * * 1-5'
+    - cron: '0 15 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Optional YYYY-MM-DD trading date (defaults to today IST)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  eod-bhavcopy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch NSE EOD Bhavcopy and update price snapshots
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python ecc/data_export/update_eod_prices.py --date "${{ github.event.inputs.date }}"
+          else
+            python ecc/data_export/update_eod_prices.py
+          fi
+      - name: Commit updated price snapshots if changed
+        run: |
+          if git status --porcelain ecc/web/data/prices | grep -q .; then
+            git config user.name "artha-eod-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add ecc/web/data/prices
+            git commit -m "Update EOD NSE equity prices ($(TZ=Asia/Kolkata date +%F))"
+            git push
+          else
+            echo "No EOD price changes to commit."
+          fi

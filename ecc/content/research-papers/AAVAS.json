@@ -1,0 +1,31 @@
+{
+ "symbol": "AAVAS",
+ "reviewed": "2026-11-07",
+ "entries": [
+  {
+   "label": "Third-Party View",
+   "publisher": "CARE Ratings Limited",
+   "registration": "Not stated in the reviewed report extract",
+   "analyst": "Not stated",
+   "title": "Aavas Financiers Limited (Revised): CARE AA; Positive reaffirmed",
+   "date": "2026-04-02",
+   "url": "https://www.careratings.com/upload/CompanyFiles/PR/202604120405_Aavas_Financiers_Limited.pdf",
+   "access": "Public publisher PDF",
+   "summary": {
+    "Lending economics": "Healthy margins, contained losses and competitive borrowing support profitability.",
+    "Funding and concentration": "Positive ALM gaps and diversified lenders are strengths; concentration in a few states remains a constraint."
+   },
+   "thesis": "The historical Positive outlook rests on growth with comfortable asset quality and capital.",
+   "assumptions": "Stable margins, improving operating costs and controlled credit losses.",
+   "catalysts": "Improved scale and geographic diversification while maintaining credit quality.",
+   "risks": "Vulnerable borrower incomes, geographic concentration, sustained earnings decline or excessive managed gearing.",
+   "changed": "Ratings reaffirmed in this dated report; later rating actions may supersede it.",
+   "reviewed": "2026-11-07",
+   "stale_after": "2026-06-30"
+  }
+ ],
+ "searched": [
+  "https://www.careratings.com/upload/CompanyFiles/PR/202604120405_Aavas_Financiers_Limited.pdf"
+ ],
+ "missing_reason": ""
+}

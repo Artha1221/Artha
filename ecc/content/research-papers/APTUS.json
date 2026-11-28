@@ -1,0 +1,31 @@
+{
+ "symbol": "APTUS",
+ "reviewed": "2026-11-07",
+ "entries": [
+  {
+   "label": "Third-Party View",
+   "publisher": "CARE Ratings Limited",
+   "registration": "Not stated in the reviewed report extract",
+   "analyst": "Not stated",
+   "title": "Aptus Value Housing Finance India Limited (Revised): upgraded to CARE AA; Stable",
+   "date": "2025-07-03",
+   "url": "https://www.careratings.com/upload/CompanyFiles/PR/202507140726_Aptus_Value_Housing_Finance_India_Limited.pdf",
+   "access": "Public publisher PDF",
+   "summary": {
+    "Group scope": "CARE consolidates the housing company and Aptus Finance India.",
+    "Credit strengths": "Scale, capitalization, profitability and in-house underwriting/collections support the upgrade."
+   },
+   "thesis": "A strong capital base and established affordable-lending model offset borrower and geographic risks.",
+   "assumptions": "Comfortable capitalization, profitability and credit quality persist.",
+   "catalysts": "Larger scale and a broader funding franchise; this is historical credit research, not an equity target.",
+   "risks": "Informal-income borrowers, moderate loan seasoning, concentrated geography and funding diversification needs.",
+   "changed": "Long-term ratings upgraded from CARE AA-; Positive.",
+   "reviewed": "2026-11-07",
+   "stale_after": "2026-07-03"
+  }
+ ],
+ "searched": [
+  "https://www.careratings.com/upload/CompanyFiles/PR/202507140726_Aptus_Value_Housing_Finance_India_Limited.pdf"
+ ],
+ "missing_reason": ""
+}

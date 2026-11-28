@@ -33,7 +33,7 @@ Use the latest dated management outlook in the company's operating sections as a
 
 Read the company-specific risks and valuation method before setting a scenario. For lenders, combine weaker collections with higher funding costs and capital needs; for insurers, stress persistence, claims and solvency; for fund managers and market businesses, combine weaker flows or activity with lower fee realization; for payments, test monetization and incentive costs; for holdings, stress the underlying stakes and cash available to the parent. A change in one headline KPI is not a complete profit or valuation scenario.
 
-No numerical price target or interactive model is added for the newly researched companies without calibrated assumptions and a reconciled capital/equity bridge. Existing bank scenario models remain available with their original dated inputs.
+Publisher targets are dated third-party opinions. Scenario lab identifies the supported calculation: a saved valuation model, a sourced EPS sensitivity, or an unavailable calculation when the required inputs are missing. Existing bank models retain their original dated inputs.
 
 ## Regulation and policy
 

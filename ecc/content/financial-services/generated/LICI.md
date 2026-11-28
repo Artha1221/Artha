@@ -56,7 +56,7 @@ Cash flow is shown as filed. Lending growth, customer balances, policyholder inv
 
 ## Valuation
 
-Read price-to-embedded-value and the value of new business alongside operating ROEV, persistency, product mix and the assumptions used to calculate future policy profits. Separate economic variances from operating value creation. Embedded value is not statutory book equity or cash available for dividends, and VNB should not be added twice to a valuation that already capitalizes future new business. No numerical fair value is published here: the company-specific research and official history supply evidence, but a calibrated forward model and equity bridge have not been completed.
+Read price-to-embedded-value and the value of new business alongside operating ROEV, persistency, product mix and the assumptions used to calculate future policy profits. Separate economic variances from operating value creation. Embedded value is not statutory book equity or cash available for dividends, and VNB should not be added twice to a valuation that already capitalizes future new business. No calibrated Artha intrinsic value is published here: the company-specific research and official history supply evidence, but a complete forward model and equity bridge are unavailable. Dated publisher targets and EPS sensitivities are separate opinions and calculations.
 
 ## Reconciliation
 

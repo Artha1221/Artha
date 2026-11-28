@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "symbol": "AUROPHARMA",
+  "review_date": "2026-11-19",
+  "source": {
+    "id": "AURO_FY26_INDAS",
+    "url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_159970_21052026221258_iXBRL_WEB.html",
+    "title": "Aurobindo March2026 consolidated results",
+    "results_approved_date": "2026-05-21",
+    "extraction": "Direct exchange HTML, INR-lakh balance header/cells and Note9 buyback/payment. Annual balances audited; March quarter reviewed. No local byte hash claimed."
+  },
+  "additional_sources": [
+    {
+      "id": "AURO_H1FY27_INDAS",
+      "url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_209993_04112026224818_iXBRL_WEB.html",
+      "title": "Aurobindo September2026 consolidated results",
+      "results_approved_date": "2026-11-04",
+      "extraction": "Direct exchange HTML Notes6/9/13; narrative amounts state INR million explicitly, separately from lakh financial tables. No local byte hash claimed."
+    },
+    {
+      "id": "AURO_BUYBACK_POST",
+      "url": "https://nsearchives.nseindia.com/corporate/AUROPHARMA_08052026165216_LtrToSEsPostBuyBackAd08052026.pdf",
+      "title": "Aurobindo post-buyback advertisement submitted8May2026",
+      "publication_date": "2026-05-08",
+      "extraction": "Opened original four-page PDF and visually inspected page2 items2.1/2.2/2.7; OCR is imperfect. Exact consideration, share count, price and May7settlement read from page image. No local PDF hash claimed."
+    },
+    {
+      "id": "AURO_SEP26_SHARES",
+      "url": "https://www.aurobindo.com/api/uploads/AUROBINDO_ShPattern30092026forWebsite.pdf",
+      "title": "Aurobindo shareholding pattern30September2026",
+      "extraction": "Opened original ten-page PDF, visually inspected page2 TableI and page1 date. Exact fully paid total and shareholder groups; no local hash claimed."
+    },
+    {
+      "id": "AURO_EXTINGUISHMENT",
+      "url": "https://nsearchives.nseindia.com/corporate/AUROPHARMA_15052026185830_LtrToSEsExtinguishmentBuyback15052026.pdf",
+      "title": "Aurobindo extinguishment confirmation submitted15May2026",
+      "publication_date": "2026-05-15",
+      "extraction": "Original NSE PDF directly opened. Page1 pre/post paid capital; page3 NSDL May14 letter with execution13May; page9 preholding as of record date and post-extinguishment holding. No local byte hash claimed."
+    }
+  ],
+  "facts": [
+    {
+      "basis": "consolidated",
+      "metric": "current_investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 74724,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 153,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash_and_cash_equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 719140,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 155,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_bank_balances",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 267889,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 156,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "borrowings_noncurrent",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 80275,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 180,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "borrowings_current",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 687345,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 199,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_liabilities_noncurrent",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 29294,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 186,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_liabilities_current",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 10370,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 205,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncontrolling_interests",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": -816,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 175,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "parent_equity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3789097,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 174,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "consolidated",
+      "metric": "total_equity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3788281,
+      "unit": "INR lakh",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 176,
+      "source_location": "Audited consolidated March financial position"
+    },
+    {
+      "basis": "parent",
+      "metric": "buyback_shares_accepted",
+      "period_start": null,
+      "period_end": "2026-05-07",
+      "value": 5423728,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 111,
+      "source_location": "Note9: accepted shares and consideration paid7May"
+    },
+    {
+      "basis": "parent",
+      "metric": "buyback_consideration_as_rounded_in_results",
+      "period_start": null,
+      "period_end": "2026-05-07",
+      "value": 8000,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "AURO_FY26_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 111,
+      "source_location": "Note9: paid consideration, excludes transaction costs"
+    },
+    {
+      "basis": "parent",
+      "metric": "buyback_price_per_share",
+      "period_start": null,
+      "period_end": "2026-05-07",
+      "value": 1475,
+      "unit": "INR per share",
+      "status": "reported",
+      "source_id": "AURO_BUYBACK_POST",
+      "accounting_standard": "Securities disclosure",
+      "source_line": null,
+      "source_location": "PDF2, item2.1/2.2",
+      "pdf_page": 2
+    },
+    {
+      "basis": "parent",
+      "metric": "buyback_consideration_exact",
+      "period_start": null,
+      "period_end": "2026-05-07",
+      "value": 7999998800,
+      "unit": "INR",
+      "status": "reported",
+      "source_id": "AURO_BUYBACK_POST",
+      "accounting_standard": "Securities disclosure",
+      "source_line": null,
+      "source_location": "PDF2 item2.2, cash outflow magnitude excluding transaction costs",
+      "pdf_page": 2
+    },
+    {
+      "basis": "parent",
+      "metric": "buyback_aggregate_paid_including_expenses",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": 8058,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "AURO_H1FY27_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 110,
+      "source_location": "Note9: completed/extinguished shares and aggregate cash paid; precise all-in expense-payment date not established"
+    },
+    {
+      "basis": "parent",
+      "metric": "fully_paid_equity_shares",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 575377895,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_SEP26_SHARES",
+      "accounting_standard": "Securities disclosure",
+      "source_line": 98,
+      "source_location": "PDF2 TableI total",
+      "pdf_page": 2
+    },
+    {
+      "basis": "parent",
+      "metric": "promoter_fully_paid_equity_shares",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 298497726,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_SEP26_SHARES",
+      "accounting_standard": "Securities disclosure",
+      "source_line": 93,
+      "source_location": "PDF2 TableI promoter group",
+      "pdf_page": 2
+    },
+    {
+      "basis": "parent",
+      "metric": "public_fully_paid_equity_shares",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 276880169,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_SEP26_SHARES",
+      "accounting_standard": "Securities disclosure",
+      "source_line": 94,
+      "source_location": "PDF2 TableI public group",
+      "pdf_page": 2
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lannett_acquisition_consideration",
+      "period_start": null,
+      "period_end": "2026-06-29",
+      "value": 23218.3,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "AURO_H1FY27_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 102,
+      "source_location": "Note6: completed membership-interest acquisition, consolidated from29June; provisional business combination accounting"
+    },
+    {
+      "basis": "parent",
+      "metric": "interim_dividend_declared_per_share",
+      "period_start": null,
+      "period_end": "2026-11-04",
+      "value": 7,
+      "unit": "INR per share",
+      "status": "reported",
+      "source_id": "AURO_H1FY27_INDAS",
+      "accounting_standard": "Ind AS",
+      "source_line": 116,
+      "source_location": "Note13: declaration; actual payment unverified"
+    },
+    {
+      "basis": "parent",
+      "metric": "pre_buyback_fully_paid_equity_shares",
+      "period_start": null,
+      "period_end": "2026-04-17",
+      "value": 580801623,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_EXTINGUISHMENT",
+      "accounting_standard": "Securities disclosure",
+      "pdf_page": 9,
+      "source_location": "Pre-buyback issued capital as of record date, AnnexureC footnote#; recorddate confirmed in May results Note9"
+    },
+    {
+      "basis": "parent",
+      "metric": "post_extinguishment_fully_paid_equity_shares",
+      "period_start": null,
+      "period_end": "2026-05-15",
+      "value": 575377895,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_EXTINGUISHMENT",
+      "accounting_standard": "Securities disclosure",
+      "pdf_page": 1,
+      "source_location": "Post-extinguishment paid capital confirmed in issuer letter dated15May; no later-date assumption"
+    },
+    {
+      "basis": "parent",
+      "metric": "nsdl_shares_extinguished",
+      "period_start": null,
+      "period_end": "2026-05-13",
+      "value": 5423728,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "AURO_EXTINGUISHMENT",
+      "accounting_standard": "Securities disclosure",
+      "pdf_page": 3,
+      "source_location": "NSDL confirmation dated14May explicitly states debitexecution13May"
+    }
+  ],
+  "derived_calculations": [
+    {
+      "metric": "reported_book_net_debt_proxy",
+      "period_end": "2026-03-31",
+      "value": -2941.33,
+      "unit": "INR crore",
+      "formula": "(80275 + 687345 - 719140 - 267889 - 74724) / 100",
+      "classification": "Book aggregate, not distributable cash"
+    },
+    {
+      "metric": "separately_reported_lease_liabilities",
+      "period_end": "2026-03-31",
+      "value": 396.64,
+      "unit": "INR crore",
+      "formula": "(29294 + 10370) / 100"
+    },
+    {
+      "metric": "prebuyback_shares_reconstructed_from_september_and_accepted_shares",
+      "period_end": "2026-05-07",
+      "value": 580801623,
+      "unit": "shares",
+      "formula": "575377895 + 5423728",
+      "classification": "Derived bridge independently corroborated by reported record-date pre-buyback shares in the extinguishment filing; not an exact March share fact."
+    },
+    {
+      "metric": "buyback_consideration_recomputed",
+      "period_end": "2026-05-07",
+      "value": 7999998800,
+      "unit": "INR",
+      "formula": "5423728 * 1475"
+    },
+    {
+      "metric": "september_share_groups_total",
+      "period_end": "2026-09-30",
+      "value": 575377895,
+      "unit": "shares",
+      "formula": "298497726 + 276880169"
+    }
+  ],
+  "source_variances": [],
+  "corporate_actions": [
+    {
+      "type": "completed_buyback",
+      "approved_date": "2026-04-06",
+      "record_date": "2026-04-17",
+      "settlement_date": "2026-05-07",
+      "shares": 5423728,
+      "exact_consideration_inr": 7999998800,
+      "extinguishment_confirmed_by_source": "AURO_H1FY27_INDAS",
+      "treatment": "Shares and cash cost both postdate March. The 8058 million all-in total includes consideration; it is not an additional cost. May7 settlement, May13 NSDL execution and May15 issuer confirmation are distinct dates.",
+      "extinguishment_confirmation_source": "AURO_EXTINGUISHMENT",
+      "nsdl_extinguishment_execution_date": "2026-05-13",
+      "extinguishment_confirmation_date": "2026-05-15"
+    },
+    {
+      "type": "interim_dividend",
+      "declared_date": "2026-11-04",
+      "value_per_share": 7,
+      "unit": "INR per share",
+      "paid_date": null,
+      "source_id": "AURO_H1FY27_INDAS",
+      "treatment": "After November2 model quote; do not backdate declaration or assume payment."
+    }
+  ],
+  "unresolved": {
+    "freely_distributable_net_cash": null,
+    "bank_investment_restriction_components": null,
+    "lease_consistent_fcff_equity_bridge": null,
+    "negative_book_nci_economic_treatment": null,
+    "march_to_model_quote_buyback_acquisition_cash_bridge": null,
+    "exact_shares_at_later_quote": null,
+    "november_dividend_payment": null
+  },
+  "model_consequence": "The saved March -2941 crore net-debt input is a rounded book proxy of -2941.33. Leases of 396.64 crore and negative book NCI of -8.16 crore need economic reconciliation. The May buyback removed 5,423,728 shares and paid consideration of 7,999,998,800 rupees; total paid including expenses is 8058 million. The extinguishment filing reconciles 580,801,623 pre-buyback shares to 575,377,895 after extinguishment, matching September. Both cash cost and shares must be bridged, including the June 29 Lannett acquisition. November 4 dividend declaration postdates the November 2 reference quote, with payment unverified. Restrictions, operating liquidity, lease/NCI policy and the full dated equity bridge remain open."
+}

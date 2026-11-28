@@ -91,7 +91,7 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 
 Normal-year operating margin (average of FY21–FY26): **9.0%**, against 10.4% over the last four quarters. For contractors, a historical margin alone does not establish contract recoverability or the cash needed to finish a project.
 ## Forecast
-Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 12.0%) fading to 5%; the EBITDA margin moves from the last four quarters (10.4%) to its normal-year average (9.0%) over five years; depreciation keeps its FY26 share of sales (1.6%); each extra ₹1 of revenue needs ₹0.23 of new capital (FY26 sales ÷ capital employed = 4.34); tax 25%. After year 5, growth is 5% a year and new capital earns 25.0% (the company's average ROCE, kept between the discount rate and 25%).
+Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 12.0%) fading to 5%; the EBITDA margin moves from the last four quarters (10.4%) to its normal-year average (9.0%) over five years; depreciation keeps its FY26 share of sales (1.6%); each extra ₹1 of revenue is assumed to need ₹0.23 of new capital (assumed sales-to-capital = 4.34; a FY26 book proxy with a 0.5 floor or 2.0 default, not a verified incremental investment forecast); tax 25%. After year 5, growth is 5% a year and new capital earns 25.0% (an assumed after-tax incremental return seeded from clamped pre-tax accounting ROCE, not a verified operating/tax bridge).
 
 | ₹ crore | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
 |---|---|---|---|---|---|
@@ -105,8 +105,8 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 |---|---|---|
 | Discount rate | 11.0% | Return investors need for a operating business |
 | Net debt (Mar 2026) | -82 | Borrowings minus cash and current investments (₹ crore) |
-| Minority interest (Mar 2026) | 0 | Share of subsidiaries owned by others (₹ crore, book value) |
-| Return on new capital after year 5 | 25.0% | Company's average ROCE, kept between the discount rate and 25% |
+| Minority interest (Mar 2026) | 0 | Derived as reported total equity less equity attributable to owners of the parent (INR crore, book value) |
+| Return on new capital after year 5 | 25.0% | Assumed after-tax incremental return; seed is clamped pre-tax accounting ROCE, not a verified operating/tax bridge |
 | Value per share (base case) | ₹531 | Present value of the forecast cash flows and the terminal value, less net debt and minority interest |
 | Price | ₹1,310.10 | NSE close, 04 Nov 2026 |
 | Value vs price | -59.5% | Positive means the model values the shares above the price |

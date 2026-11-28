@@ -89,7 +89,7 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 
 Mid-cycle operating margin (average of FY21–FY26): **30.7%**, against 36.8% over the last four quarters. For a metals company the gap between the two says how far today's profit sits above or below a normal year.
 ## Forecast
-Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 6.0%) fading to 5%; the EBITDA margin moves from the last four quarters (36.8%) to its mid-cycle average (30.7%) over five years; depreciation keeps its FY26 share of sales (3.5%); each extra ₹1 of revenue needs ₹1.86 of new capital (FY26 sales ÷ capital employed = 0.54); tax 25%. After year 5, growth is 5% a year and new capital earns 25.0% (the company's average ROCE, kept between the discount rate and 25%).
+Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 6.0%) fading to 5%; the EBITDA margin moves from the last four quarters (36.8%) to its mid-cycle average (30.7%) over five years; depreciation keeps its FY26 share of sales (3.5%); each extra ₹1 of revenue is assumed to need ₹1.86 of new capital (assumed sales-to-capital = 0.54; a FY26 book proxy with a 0.5 floor or 2.0 default, not a verified incremental investment forecast); tax 25%. After year 5, growth is 5% a year and new capital earns 25.0% (an assumed after-tax incremental return seeded from clamped pre-tax accounting ROCE, not a verified operating/tax bridge).
 
 | ₹ crore | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
 |---|---|---|---|---|---|
@@ -104,7 +104,7 @@ Illustrative analyst model, **not management guidance**. Revenue grows at the co
 | Discount rate | 11.5% | Return investors need for a cyclical commodity business |
 | Net debt (Mar 2026) | 17,572 | Borrowings minus cash and current investments (₹ crore) |
 | Minority interest (Mar 2026) | 395 | Share of subsidiaries owned by others (₹ crore, book value) |
-| Return on new capital after year 5 | 25.0% | Company's average ROCE, kept between the discount rate and 25% |
+| Return on new capital after year 5 | 25.0% | Assumed after-tax incremental return; seed is clamped pre-tax accounting ROCE, not a verified operating/tax bridge |
 | Value per share (base case) | ₹673 | Present value of the forecast cash flows and the terminal value, less net debt and minority interest |
 | Price | ₹1,825.30 | NSE close, 30 Oct 2026 |
 | Value vs price | -63.1% | Positive means the model values the shares above the price |

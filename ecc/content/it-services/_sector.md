@@ -35,7 +35,7 @@ For a forward operating view, connect revenue to actual deal conversion, client 
 
 ## Valuation
 
-The company-specific Prospects and risks section identifies the valuation considerations for its business model. No new target price or unreviewed numeric DCF is assigned by this sector expansion. Existing dated Birlasoft, Zensar and eClerx scenario inputs retain their original references.
+The company-specific Prospects and risks section identifies the valuation considerations for its business model. Dated publisher targets are separate from Artha's hypothetical calculations. A sourced EPS sensitivity is not a calibrated cash-flow valuation. Existing Birlasoft, Zensar and eClerx models retain their original dated references.
 
 | Business model | What a defensible valuation must establish |
 |---|---|

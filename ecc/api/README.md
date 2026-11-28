@@ -1,5 +1,59 @@
 # Artha API v1 — private deployment
 
+## Public API implementation preview (unreleased)
+
+The new public snapshot routes are implemented for local review only. They return
+404 unless `ARTHA_PUBLIC_API_ENABLED=true` is explicitly configured. Leave this
+unset in production: API release is blocked until company coverage is complete
+and the user chooses to release it. No deployment is part of this change.
+
+| Local route | Published data |
+| --- | --- |
+| `/api/research/fundamentals/{symbol}` | Reported annual cells, ratios, original statement sections, scope and sources |
+| `/api/research/analysis/{symbol}` | Model configuration, sensitivity, explicit model interpretation |
+| `/api/research/news/{symbol}` | Dated announcements and source-linked summaries |
+| `/api/research/prices/{symbol}` | Stored daily OHLCV bars |
+
+These GET/HEAD endpoints have browser-readable public CORS when enabled; no key
+is needed. They expose only companies with published research, so incomplete
+coverage returns 404. They accept no query parameters. Lowercase symbols are
+accepted. The response contains `data` and `meta`, including statement basis,
+financial periods, source dates, quote date, calendar-day quote age and an
+explicit `quote_age_timezone=Asia/Kolkata`. The quote's official session date
+remains unchanged at India midnight. The response retains an
+explicit `not_independently_verified` accuracy status. Quote age above four
+calendar days is flagged `stale_snapshot`; a newer quote is still a dated
+snapshot, without a daily-refresh or exchange-calendar guarantee.
+Future-dated quote timestamps are marked `invalid_future_quote` rather than
+being treated as recent observations.
+
+Financial cells preserve reported strings: consumers must retain source units
+and per-share/percentage exceptions. `reviewed_source_facts` contains separately
+reviewed issuer facts where available, or null. Each fact retains its own reporting
+basis, period, units and page reference; do not flatten standalone and consolidated
+facts into the envelope basis. Unresolved surplus/normalization and source variances
+remain explicit; derived accounting bridges are not forecasts or valuations.
+An earnings/book-multiple sensitivity or
+construction cash sensitivity is explicitly distinguished from illustrative
+intrinsic valuation. Scenario model prices retain their original reference
+date; they are not silently replaced by the most recent stored chart price.
+News consists of exported announcements and summaries, not a live news feed.
+Historical lender-equity scenarios have `interpretation=historical_equity_scenario`,
+`historical_equity_value_available=true`, and `intrinsic_value_available=false`.
+Their `valuation_as_of` and blocked current-comparison status are explicit;
+do not turn their historical reference-price comparison into current upside.
+Other models do not imply a verified current comparison when that flag is absent.
+Analysis includes `model_reference_dates`, with separate reference quote, financial
+statement and valuation dates. A null date is not independently established;
+the latest chart quote must not fill it. IT models disclose their simplified
+full-year timing and unreconciled cash/distribution/dilution bridge to the later quote.
+Existing website research routes and authenticated `/api/v1` remain unchanged.
+
+Run focused checks with the repository QA Python environment:
+`python -m unittest ecc.api.test_public_research -v`.
+
+## Existing private API
+
 This API reads the existing exports in `ecc/web/data`. It is read-only and has no external dependencies. Python 3.10 or later is required.
 
 Production base URL: `https://artha-ruddy.vercel.app/api/v1`. Every GET and HEAD request requires `Authorization: Bearer <key>`. The key is stored as the Vercel Production Secret `ARTHA_API_KEY` and in the ignored local file `ecc/api/.env.production.key`. Share the key privately with people you authorize. Never put it in browser code, a public repository, or a URL. The API sends no CORS permission headers, so it is intended for server-side clients and command-line use.

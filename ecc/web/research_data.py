@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
+from research_forward import eps_reference, sections as forward_sections
 
 import bleach
 import markdown
@@ -140,10 +141,14 @@ def company(symbol):
                 break
         if intro:
             break
+    displayed = sections if sections else forward_sections(symbol, [], FORWARD)
     return {'symbol': symbol, 'name': row[1], 'sector':row[2], 'subtype':row[3], 'family':family(row), 'coverage': bool(sections),
-            'sections': [{**s,'html':safe_html(s['markdown'])} for s in sections], 'annual':annual, 'ratios':ratios,
+            'sections': [{**s,'html':safe_html(s['markdown'])} for s in displayed], 'annual':annual, 'ratios':ratios,
             'strengths': strengths[:3], 'risks':risks[:3], 'intro':intro, 'sourceDates':dates,
             'basis':basis, 'bars':bars, 'news':news_items(read(DATA/'news'/(symbol+'.json'), [])),
+            'reviewedSourceFacts':REVIEWED_SOURCE_FACTS.get(symbol),
+            'scenarioAvailable': any(s['name']=='Model assumptions' for s in displayed) or symbol in EXECUTION_INPUTS or symbol in LENDER_INPUTS or bool(eps_reference(symbol, FORWARD)),
+            'forwardAvailable': bool(FORWARD.get('companies', {}).get(symbol)),
             'financialMetrics':financial_metrics(row[3]) if symbol in FINANCIAL_PROFILES else []}
 
 
@@ -152,6 +157,10 @@ SUBTYPES = read(DATA / 'subtypes.json', {})
 CONSTRUCTION_PROFILES = read(DATA / 'construction_profiles.json', {})
 IT_PROFILES = read(DATA / 'it_services_profiles.json', {})
 FINANCIAL_PROFILES = read(DATA / 'financial_services_profiles.json', {})
+FORWARD = read(DATA / 'forward_research.json', {})
+EXECUTION_INPUTS = read(DATA / 'construction_execution.json', {})
+LENDER_INPUTS = read(ROOT / 'research_models/lender_equity_inputs.json', {})
+REVIEWED_SOURCE_FACTS = read(DATA / 'reviewed_source_facts.json', {})
 
 
 def financial_metrics(subtype):
@@ -168,7 +177,7 @@ def financial_metrics(subtype):
 
 def directory():
     return [{'symbol':r[0], 'name':r[1], 'sector':r[2], 'subtype':r[3], 'typeName':SUBTYPES.get(r[3],r[3].replace('_',' ').title()),
-             'coverage':bool(r[4]), 'family':family(r)} for r in REGISTRY]
+             'coverage':bool(r[4]), 'family':family(r), 'forwardAvailable':bool(FORWARD.get('companies', {}).get(r[0]))} for r in REGISTRY]
 
 
 BANK_METRICS = [('Net interest income', ('Net interest income',), '₹ crore'), ('Profit after tax', ('Profit after tax','Net profit'), '₹ crore'),

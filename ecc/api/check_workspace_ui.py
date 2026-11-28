@@ -83,7 +83,9 @@ def run():
                                 assert not violations, (width, page.url, violations)
 
                         def section(name):
-                            if width <= 640:
+                            if not page.locator('.cr-library').is_visible():
+                                page.get_by_role('button', name='All research').click()
+                            if width <= 680:
                                 page.locator('#research-section').select_option(name)
                             else:
                                 button = page.locator('[data-section="' + name + '"]')
@@ -124,22 +126,20 @@ def run():
                         fit()
 
                         visit('/companies/BSOFT')
-                        expect(page.locator('#company-content')).to_contain_text('Research overview')
-                        assert 'not yet been published' not in page.locator('#company-content').inner_text()
-                        expect(page.locator('#company-content')).to_contain_text('ERP')
-                        if width <= 640:
-                            box = page.locator('#company-content p').first.bounding_box()
-                            assert box and box['y'] < 844, box
+                        expect(page.locator('.cr-identity h1')).to_contain_text('Birlasoft')
+                        expect(page.locator('#valuation-overview')).to_contain_text('Intrinsic value')
+                        expect(page.locator('.cr-coverage')).to_have_count(0)
                         fit()
                         accessible()
                         if width in (1440, 390):
                             page.screenshot(path=str(evidence / f'{width}-company.png'), full_page=True)
                         expect(page.locator('[data-ind="macd"]')).not_to_be_visible()
+                        page.locator('.cr-price-tools > summary').click()
                         page.locator('.indicator-controls summary').click()
                         expect(page.locator('.indicator-help')).to_contain_text('relative strength index')
                         page.locator('[data-ind="macd"]').check()
                         expect(page.locator('#price-data')).to_contain_text('SIGNAL')
-                        page.locator('#company-content .panel-header a').first.click()
+                        section('Observations')
                         expect(page).to_have_url(base + '/companies/BSOFT#Observations')
                         expect(page.locator('#company-content')).to_have_attribute('data-research-view', 'Observations')
                         section('Scenario lab')
@@ -157,16 +157,19 @@ def run():
                         section('Sources')
                         page.reload()
                         expect(page.locator('#company-content')).to_have_attribute('data-research-view', 'Sources')
-                        section('Overview')
+                        section('Quarterly')
                         page.go_back()
                         expect(page.locator('#company-content')).to_have_attribute('data-research-view', 'Sources')
                         fit()
 
                         visit('/companies/RELIANCE')
-                        expect(page.locator('#company-content')).to_contain_text('About this listing')
-                        assert not page.locator('#company-content a[href="#Observations"]').count()
-                        assert not page.locator('[data-section="Scenario lab"]').count()
-                        page.locator('.head-actions [data-compare]').click()
+                        expect(page.locator('.cr-coverage')).to_contain_text('Core listing')
+                        assert not page.locator('.cr-library-nav [data-section="Observations"]').count()
+                        section('Scenario lab')
+                        expect(page.locator('#company-content')).to_contain_text('Scenario lab unavailable')
+                        assert not page.locator('#scenario-form').count()
+                        page.get_by_role('button', name='Close research library').click()
+                        page.locator('.cr-actions [data-compare]').click()
                         expect(page.locator('#toast')).to_contain_text('Published financial statements are needed')
                         fit()
 
@@ -183,12 +186,15 @@ def run():
                         page.route('**/api/site/config', lambda r: r.fulfill(json={'csrf': 'local', 'signedIn': False, 'analyticsId': 'G-LOCALTEST', 'googleClientId': ''}))
                         visit('/')
                         expect(page.locator('#cookie-choice')).to_be_visible()
-                        search = page.locator('#q').bounding_box()
+                        headline = page.locator('.hero h1')
+                        expect(headline).to_have_text('Artha. A better way to analyze.')
+                        expect(page.locator('.hero-market')).to_be_visible()
+                        expect(page.locator('.hero input[type="search"]')).to_have_count(0)
+                        expect(page.locator('.masthead a[href="/search"]')).to_be_visible()
+                        hero_title = headline.bounding_box()
                         consent = page.locator('#cookie-choice').bounding_box()
-                        assert not (search['x'] < consent['x'] + consent['width'] and consent['x'] < search['x'] + search['width'] and search['y'] < consent['y'] + consent['height'] and consent['y'] < search['y'] + search['height']), (width, search, consent)
+                        assert not (hero_title['x'] < consent['x'] + consent['width'] and consent['x'] < hero_title['x'] + hero_title['width'] and hero_title['y'] < consent['y'] + consent['height'] and consent['y'] < hero_title['y'] + hero_title['height']), (width, hero_title, consent)
                         page.locator('#cookie-choice').get_by_role('button', name='Decline').click()
-                        page.locator('#q').fill('no-company-xyz-123')
-                        expect(page.locator('#results')).to_contain_text('No companies match')
                         fit()
                         assert not errors, (width, errors)
                         reports.append({'width': width, 'passed': True, 'javascript_errors': errors, 'axe': 'passed' if axe else 'not installed'})

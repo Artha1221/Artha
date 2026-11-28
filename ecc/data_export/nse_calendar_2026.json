@@ -1,0 +1,26 @@
+{
+  "exchange": "NSE capital-market equities",
+  "valid_from": "2026-01-01",
+  "valid_through": "2026-12-31",
+  "reviewed_on": "2026-11-17",
+  "review_max_age_days": 31,
+  "publication_cutoff_ist": "18:00",
+  "cutoff_note": "Conservative operating cutoff, not an exchange guarantee that a final file is available; missing expected files must fail and retry.",
+  "sources": [
+    "https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf",
+    "https://nsearchives.nseindia.com/content/circulars/CMTR76941.pdf",
+    "https://www.nseindia.com/resources/exchange-communication-holidays"
+  ],
+  "holidays": ["2026-01-15", "2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14", "2026-05-01", "2026-05-28", "2026-06-26", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-10", "2026-11-24", "2026-12-25"],
+  "special_sessions": ["2026-11-08"],
+  "special_session_evidence": {
+    "2026-11-08": {
+      "source": "https://nsearchives.nseindia.com/content/circulars/CMTR76941.pdf",
+      "normal_close_non_cas_ist": "15:30",
+      "post_close_end_ist": "16:00",
+      "trade_modification_cutoff_ist": "16:15",
+      "note": "Reviewed special Sunday schedule; 18:00 operating cutoff follows these session times. Final archive availability still requires successful retrieval."
+    }
+  }
+}

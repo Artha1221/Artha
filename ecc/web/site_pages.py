@@ -65,7 +65,7 @@ def enhance(html, title, description, path, noindex=False):
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
     html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/site.js"></script></head>')
     if 'href="/search"' not in html:
-        html = html.replace('<div class="links">', '<div class="links"><a href="/search">Search</a><a href="/compare">Compare</a><a href="/watchlist">Watchlist</a>', 1)
+        html = html.replace('<div class="links">', '<div class="links"><a href="/search">Search</a><a href="/watchlist">Watchlist</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css"></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a>'
@@ -90,6 +90,7 @@ def breadcrumbs(items):
 
 def workspace_page(path, fallback='', title='Artha research workspace', description='Search, compare and explore Indian company research.'):
     html = (ROOT / 'workspace.html').read_text(encoding='utf-8')
+    html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
     if '<main' in fallback:
         data = re.search(r'<script type="application/json" id="page-data">.*?</script>', fallback, re.S)
         if data:
@@ -144,12 +145,28 @@ def render_home():
     links = '<div class="directory-teaser"><h2>Explore company research</h2><ul>' + ''.join(
         f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in registry() if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
     html = html.replace('<div id="sectors"></div>', '<div id="sectors">' + links + '</div>')
-    views = {s: {"sections": [{"name": x["name"], "markdown": x["markdown"] if x["name"] in ("Summary", "Sources") else ""}
-                              for x in (load(f"research/{s}.json") or {}).get("sections", [])]} for s in ("HDFCBANK", "TATASTEEL", "HINDZINC")}
+    featured = ("HDFCBANK", "SUNPHARMA", "BSE")
+    views = {}
+    bars = {}
+    latest_news = {}
+    for s in featured:
+        res = load(f"research/{s}.json") or {}
+        keep = ("Summary", "Annual", "Balance sheet", "Cash flow", "Ratios", "Sources")
+        views[s] = {"sections": [{"name": x["name"], "markdown": x["markdown"] if x["name"] in keep else ""} for x in res.get("sections", [])]}
+        raw_bars = load(f"prices/{s}.json", []) or []
+        if raw_bars:
+            step = max(1, len(raw_bars) // 24)
+            sampled = [round(r[4], 2) for r in raw_bars[::step]]
+            if raw_bars[-1][4] != sampled[-1]:
+                sampled.append(round(raw_bars[-1][4], 2))
+            bars[s] = {"series": sampled, "last": raw_bars[-1], "first": raw_bars[0]}
+        n = load(f"news/{s}.json") or []
+        if n:
+            latest_news[s] = n[0]
     html = html.replace('</body>', embed({"registry": registry(), "subtypes": load("subtypes.json", {}), "research": views,
-                                          "news": (load("news/HDFCBANK.json") or [])[:1]}) + '</body>')
+                                          "bars": bars, "latestNews": latest_news, "news": (load("news/HDFCBANK.json") or [])[:1]}) + '</body>')
     html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#organization", "name": "Artha", "url": SITE, "logo": SITE + "/social-card.png"}) + '</head>')
-    return enhance(html, "Artha | Indian Stock Research, Financials & NSE Charts", "Research NSE-listed Indian companies with sector-specific financial analysis, valuations, exchange announcements and interactive price charts on Artha.", "/")
+    return enhance(html, "Artha | A better way to analyze", "Explore Indian companies through sector-specific research, company filings, and official NSE prices.", "/")
 
 
 def directory():

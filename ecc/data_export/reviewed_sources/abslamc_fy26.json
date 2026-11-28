@@ -1,0 +1,1329 @@
+{
+  "schema_version": 1,
+  "symbol": "ABSLAMC",
+  "review_date": "2026-11-17",
+  "source": {
+    "id": "ABSLAMC_AR_FY26",
+    "url": "https://nsearchives.nseindia.in/corporate/ABSLAMC_03072026133501_ABSLAMC.pdf",
+    "title": "ABSLAMC Annual Report FY2025-26 with AGM filing",
+    "statement_signed_date": "2026-04-23",
+    "sha256": "d3109f849645648c0ce78edd4409b5b23f7981af7f15a475d7dde12f239fd9af",
+    "bytes": 8407617,
+    "pdf_pages": 306,
+    "extraction": "Local PDF text; PDF256/258/271/240 rendered and visually inspected"
+  },
+  "facts": [
+    {
+      "basis": "consolidated",
+      "metric": "assets",
+      "issuer_label": "Total Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 4415.43,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "assets",
+      "issuer_label": "Total Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 4114.43,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "equity",
+      "issuer_label": "Total Equity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 4041.66,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "equity",
+      "issuer_label": "Total Equity",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 3726.87,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "financial_liabilities",
+      "issuer_label": "Total Financial Liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 226.6,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "financial_liabilities",
+      "issuer_label": "Total Financial Liabilities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 226.16,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "nonfinancial_liabilities",
+      "issuer_label": "Total Non-Financial Liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 147.17,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "nonfinancial_liabilities",
+      "issuer_label": "Total Non-Financial Liabilities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 161.4,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_liabilities",
+      "issuer_label": "Lease Liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 63.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_liabilities",
+      "issuer_label": "Lease Liabilities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 68.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 238,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash",
+      "issuer_label": "Total Cash and Cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 58.4,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash",
+      "issuer_label": "Total Cash and Cash equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 43.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_bank_balances",
+      "issuer_label": "Total Bank Balances other than cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 80.62,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_bank_balances",
+      "issuer_label": "Total Bank Balances other than cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 59.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "dividend_earmarked_bank",
+      "issuer_label": "Unclaimed Dividend",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.43,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "dividend_earmarked_bank",
+      "issuer_label": "Unclaimed Dividend",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.29,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "guarantee_secured_term_deposits",
+      "issuer_label": "Term Deposits secured against bank guarantee",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 22.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "guarantee_secured_term_deposits",
+      "issuer_label": "Term Deposits secured against bank guarantee",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 10.43,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_term_deposits",
+      "issuer_label": "Other Term Deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 57.55,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_term_deposits",
+      "issuer_label": "Other Term Deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 49.01,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 256,
+      "printed_pages": [
+        236
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "mutual_funds",
+      "issuer_label": "Mutual Funds",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3326.4,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "mutual_funds",
+      "issuer_label": "Mutual Funds",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2875.8,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "debt_securities",
+      "issuer_label": "Debt Securities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 292.92,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "debt_securities",
+      "issuer_label": "Debt Securities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 697.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "equity_instruments",
+      "issuer_label": "Equity Instruments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 17.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "equity_instruments",
+      "issuer_label": "Equity Instruments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 17.61,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "sif",
+      "issuer_label": "Specialized Investment Fund (SIFs)",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.1,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "sif",
+      "issuer_label": "Specialized Investment Fund (SIFs)",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "source_dash_no_numeric_inference",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "aif",
+      "issuer_label": "Alternative Investment funds",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 309.05,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "aif",
+      "issuer_label": "Alternative Investment funds",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 101.22,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investments",
+      "issuer_label": "Total Net Investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3946.15,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investments",
+      "issuer_label": "Total Net Investments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 3691.69,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 258,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_commitments",
+      "issuer_label": "Commitments for investment activities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 248.2,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 271,
+      "printed_pages": [
+        251
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_commitments",
+      "issuer_label": "Commitments for investment activities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 93,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 271,
+      "printed_pages": [
+        251
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "ppe_commitments",
+      "issuer_label": "Commitments for acquisition of property plant and equipment",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 11.81,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 271,
+      "printed_pages": [
+        251
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "ppe_commitments",
+      "issuer_label": "Commitments for acquisition of property plant and equipment",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 19.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 271,
+      "printed_pages": [
+        251
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "revenue",
+      "issuer_label": "Fees and Commission income",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1845.03,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "revenue",
+      "issuer_label": "Fees and Commission income",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 1684.78,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_income",
+      "issuer_label": "Other Income",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 214.48,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_income",
+      "issuer_label": "Other Income",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 301.04,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "expenses",
+      "issuer_label": "Total Expenses",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 791.13,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "expenses",
+      "issuer_label": "Total Expenses",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 741.28,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "exceptional_labour_charge",
+      "issuer_label": "Statutory impact of new Labour Codes",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 2.82,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "exceptional_labour_charge",
+      "issuer_label": "Statutory impact of new Labour Codes",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "source_dash_no_numeric_inference",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pbt",
+      "issuer_label": "Profit Before Tax",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1265.56,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pbt",
+      "issuer_label": "Profit Before Tax",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 1244.54,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "tax",
+      "issuer_label": "Total Tax Expenses",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 290.49,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "tax",
+      "issuer_label": "Total Tax Expenses",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 313.94,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pat",
+      "issuer_label": "Profit for the year",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 975.07,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "pat",
+      "issuer_label": "Profit for the year",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 930.6,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "finance_cost",
+      "issuer_label": "Finance cost",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 5.01,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "finance_cost",
+      "issuer_label": "Finance cost",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 5.66,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "depreciation",
+      "issuer_label": "Depreciation and Amortisation Expense",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 45.78,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "depreciation",
+      "issuer_label": "Depreciation and Amortisation Expense",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 39.81,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 239,
+      "printed_pages": [
+        219
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "asset_management_fees",
+      "issuer_label": "Asset Management and Advisory Fees",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1729.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "asset_management_fees",
+      "issuer_label": "Asset Management and Advisory Fees",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 1586.65,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "portfolio_other_fees",
+      "issuer_label": "Management Fees from Portfolio Management and Other services",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 115.39,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "portfolio_other_fees",
+      "issuer_label": "Management Fees from Portfolio Management and Other services",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 98.13,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "realized_gain",
+      "issuer_label": "Gain on Investments - Realised",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 50.77,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "realized_gain",
+      "issuer_label": "Gain on Investments - Realised",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 100.84,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "unrealized_gain",
+      "issuer_label": "Gain on Investments - Unrealised",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 97.31,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "unrealized_gain",
+      "issuer_label": "Gain on Investments - Unrealised",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 157.58,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "interest_income",
+      "issuer_label": "Interest Income",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 63.05,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "interest_income",
+      "issuer_label": "Interest Income",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 39.08,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 269,
+      "printed_pages": [
+        249
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cfo",
+      "issuer_label": "Net cash generated from Operating activities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 811.93,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cfo",
+      "issuer_label": "Net cash generated from Operating activities",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 708.48,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cfi",
+      "issuer_label": "Net cash generated/(used) in investing activities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -94.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cfi",
+      "issuer_label": "Net cash generated/(used) in investing activities",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -304.98,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cff",
+      "issuer_label": "Net cash used in financing activities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -702.58,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cff",
+      "issuer_label": "Net cash used in financing activities",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -398.92,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "capex",
+      "issuer_label": "Purchase of Property Plant and Equipment and Intangible Assets (outflow magnitude)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 47.49,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "capex",
+      "issuer_label": "Purchase of Property Plant and Equipment and Intangible Assets (outflow magnitude)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 31.28,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_purchases",
+      "issuer_label": "Purchase of Investments (outflow magnitude)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 3623.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_purchases",
+      "issuer_label": "Purchase of Investments (outflow magnitude)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 4267.0,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_sales",
+      "issuer_label": "Sale of Investments",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 3516.42,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "investment_sales",
+      "issuer_label": "Sale of Investments",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 3958.75,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "dividends_paid",
+      "issuer_label": "Final/Interim Dividend Paid (outflow magnitude)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 692.7,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "dividends_paid",
+      "issuer_label": "Final/Interim Dividend Paid (outflow magnitude)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 388.94,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_principal_paid",
+      "issuer_label": "Lease Liability - Principal portion (outflow magnitude)",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 17.08,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_principal_paid",
+      "issuer_label": "Lease Liability - Principal portion (outflow magnitude)",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 15.08,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash_change_as_printed",
+      "issuer_label": "Net Increase/(Decrease) in Cash and Cash Equivalents",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 14.78,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash_change_as_printed",
+      "issuer_label": "Net Increase/(Decrease) in Cash and Cash Equivalents",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 4.58,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "issued_shares",
+      "issuer_label": "Equity shares fully paid up",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 288806197,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 265,
+      "printed_pages": [
+        245
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "issued_shares",
+      "issuer_label": "Equity shares fully paid up",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 288489286,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "ABSLAMC_AR_FY26",
+      "pdf_page": 265,
+      "printed_pages": [
+        245
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "metric": "historical_pretax_residual_ex_other_income",
+      "basis": "consolidated",
+      "period_end": "2025-03-31",
+      "value": 943.5,
+      "unit": "INR crore",
+      "status": "derived_not_normalized",
+      "formula": "PBT - other_income",
+      "warning": "Retains reported exceptional employee charge, finance costs and depreciation; not normalized NOPAT or FCFE."
+    },
+    {
+      "metric": "historical_pretax_residual_ex_other_income",
+      "basis": "consolidated",
+      "period_end": "2026-03-31",
+      "value": 1051.08,
+      "unit": "INR crore",
+      "status": "derived_not_normalized",
+      "formula": "PBT - other_income",
+      "warning": "Retains reported exceptional employee charge, finance costs and depreciation; not normalized NOPAT or FCFE."
+    }
+  ],
+  "source_variances": [
+    {
+      "metric": "cash_change_as_printed",
+      "period_end": "2026-03-31",
+      "reported": 14.78,
+      "derived_closing_minus_opening": 14.72,
+      "derived_cfo_plus_cfi_plus_cff": 14.72,
+      "variance": 0.06,
+      "unit": "INR crore",
+      "pdf_page": 240,
+      "printed_pages": [
+        220
+      ],
+      "resolution": "Unresolved issuer-source discrepancy; preserve printed row separately, do not force reconciliation."
+    }
+  ],
+  "unresolved": {
+    "distributable_corporate_surplus": null,
+    "seed_and_required_investment_allocation": null,
+    "normalized_after_tax_owner_earnings": null,
+    "post_reference_share_and_distribution_bridge": null
+  },
+  "limitations": [
+    "Historical March2026/March2025 balances only, not current unrestricted surplus.",
+    "AIF/SIF balances do not by themselves identify seed capital or redemption constraints.",
+    "Investment commitments are not proved to be entirely incremental to recorded assets; no automatic double subtraction.",
+    "Other term deposits not asserted fully unrestricted or distributable.",
+    "Original annual cashflow purchase/sale investment rows differ semantically from raw XBRL InvestmentProperty tag labels.",
+    "Two source dashes kept null rather than silently converted to reported zero."
+  ]
+}

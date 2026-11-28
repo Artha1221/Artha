@@ -8,7 +8,7 @@ Business model: **Rail consultancy and exports**. Financials are consolidated un
 |---|---|---|
 | FY26 revenue | ₹2,415 crore | Revenue from operations; not total income. |
 | FY26 PAT | ₹454 crore | Includes the filed group scope and exceptional effects. |
-| FY26 operating cash flow | ₹166 crore | Cash after the working-capital movement; compare with profit. |
+| FY26 operating cash flow | ₹327 crore | Cash after the working-capital movement; compare with profit. |
 | Reported order book | ₹9,445 crore | The company measure includes several revenue models and an annualised REMCL component. |
 
 ## Observations
@@ -54,3 +54,4 @@ Source: [RITES: investor presentation](https://nsearchives.nseindia.com/corporat
 - [NSE results · Mar 2026](https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1669627_19052026091824_WEB.xml)
 - [NSE results · Jun 2026](https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1707484_04082026032036_WEB.xml)
 - [NSE results · Sep 2026](https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1753017_04112026071155_WEB.xml)
+- [Audited consolidated cash-flow classification, PDF page 13](https://nsearchives.nseindia.com/corporate/RITES_19052026140611_OutcomeSigned.pdf)

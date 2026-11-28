@@ -1,5 +1,10 @@
 import { PriceChart } from './chart.js';
 import { sma, ema, bollinger, rsi, macd } from './indicators.js';
+import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js';
+import { buildValuationModel, calcValuation } from './research-engine.js';
+import { metricValue } from './visual-research.js';
+import { SECTOR_NUANCES, GLOSSARY, infoTip, labelWithTip, mountInfoTips } from './glossary-nuances.js';
+import { renderStatementGraphic, mountStatementGraphic } from './visual-statements.js';
 
 const $ = (s,root=document) => root.querySelector(s);
 const $$ = (s,root=document) => [...root.querySelectorAll(s)];
@@ -11,7 +16,7 @@ const date = t => new Date(typeof t==='number'?t*1000:t).toLocaleDateString('en-
 const fy = p => (p.endsWith('-12')?'CY':'FY')+p.slice(2,4);
 const main=$('#main');
 const path=decodeURIComponent(location.pathname).replace(/\/+$/,'')||'/';
-let registry=[],currentCompany=null, toastTimer, searchTimer;
+let registry=[], toastTimer, searchTimer;
 const keys={watch:'artha-watch-v1',compare:'artha-compare-v1',};
 function stored(k, fallback){try{const x=JSON.parse(localStorage.getItem(keys[k]));return Array.isArray(fallback)?(Array.isArray(x)?x:fallback):(x&&typeof x==='object'&&!Array.isArray(x)?x:fallback);}catch{return fallback;}}
 function save(k,x){try{localStorage.setItem(keys[k],JSON.stringify(x));}catch{toast('Browser storage is unavailable. This change could not be saved.');return false;}return true;}
@@ -19,9 +24,26 @@ const selection=()=>stored('compare',[]).filter(s=>registry.some(c=>c.symbol===s
 const watched=()=>stored('watch',[]).filter(s=>registry.some(c=>c.symbol===s));
 function toast(text){const t=$('#toast');t.textContent=text;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,4500);}
 function updateComparisonButtons(){ $$('[data-compare]').forEach(b=>{const on=selection().includes(b.dataset.compare);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',`Compare ${b.dataset.compare}; ${on?'remove from':'add to'} comparison`);if(b.querySelector('.compare-label'))b.querySelector('span').textContent=on?'\u2713':'+';else b.textContent=on?'\u2713 In comparison':'+ Compare';}); }
-function count(){ $('#compare-count').textContent=selection().length?`(${selection().length})`:''; }
+function renderQuickCompareDock() {
+  const dock = $('#quick-compare-dock');
+  if (!dock) return;
+  const sel = selection();
+  if (!sel.length || path === '/compare') {
+    dock.hidden = true;
+    dock.innerHTML = '';
+    return;
+  }
+  const fam = registry.find(c => c.symbol === sel[0])?.family || '';
+  const items = sel.map(s => `<span class="qc-chip"><a href="/companies/${encodeURIComponent(s)}">${esc(s)}</a><button type="button" data-qc-remove="${esc(s)}" aria-label="Remove ${esc(s)} from comparison">×</button></span>`).join('');
+  const cta = sel.length >= 2
+    ? `<a class="btn primary qc-go" href="/compare">Open comparison (${sel.length}) ↗</a>`
+    : `<span class="qc-hint">Pick 1 more ${fam ? esc(fam.replaceAll('_', ' ').toLowerCase()) + ' ' : ''}peer to compare</span>`;
+  dock.innerHTML = `<div class="qc-inner"><span class="qc-label">Quick compare</span><div class="qc-chips">${items}</div><div class="qc-actions">${cta}<button type="button" class="qc-clear" data-qc-clear>Clear</button></div></div>`;
+  dock.hidden = false;
+}
+function count(){ const cc=$('#compare-count'); if(cc) cc.textContent=selection().length?`(${selection().length})`:''; renderQuickCompareDock(); }
 function updateSave(){ $$('[data-watch]').forEach(b=>{const on=watched().includes(b.dataset.watch);b.classList.toggle('saved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.classList.contains('icon-btn')?`${on?'Remove':'Save'} ${b.dataset.watch} ${on?'from':'to'} watchlist`:`${on?'Saved on this device':'Watch company'} ${b.dataset.watch}; ${on?'remove from':'save to'} watchlist`);b.innerHTML=b.classList.contains('icon-btn')?(on?'★':'☆'):(on?'★ Saved on this device':'☆ Watch company');}); }
-const badge=c=>`<span class="tag ${c.coverage?'':'partial'}">${c.coverage?'● Research available':'Core listing only'}</span>`;
+const badge=c=>`<span class="tag ${c.coverage?'':'partial'}">${c.coverage?'● Research available':c.forwardAvailable?'Forward estimates only':'Core listing only'}</span>`;
 const loadHTML=()=>'<div class="loading" role="status">Loading the saved research snapshot…</div>';
 const errorHTML=(text,retry='/companies')=>`<div class="error-state" role="alert"><h2>We couldn’t load this view</h2><p>${esc(text)}</p><a class="btn primary" href="${retry}">Try again</a> <a class="btn" href="/companies">Company directory</a></div>`;
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Research is unavailable.');return d;}
@@ -33,92 +55,407 @@ function tableWrap(root){$$('table',root).forEach(t=>{if(!t.parentElement.classL
 
 function companyRows(rows){return `<div class="table-wrap directory-table" tabindex="0" role="region" aria-label="Company results"><table><thead><tr><th scope="col">Company</th><th scope="col">Sector</th><th scope="col" class="type">Business type</th><th scope="col">Coverage</th><th scope="col"><span class="small">Actions</span></th></tr></thead><tbody>${rows.map(c=>`<tr><td><a class="company-link" href="/companies/${encodeURIComponent(c.symbol)}"><span class="monogram" aria-hidden="true">${esc(c.symbol.slice(0,2))}</span><span><b>${esc(c.name)}</b><small>NSE: ${esc(c.symbol)}</small></span></a></td><td class="sector-text">${esc(c.sector)}</td><td class="type">${esc(c.typeName)}</td><td>${badge(c)}</td><td><div class="row-actions"><button class="icon-btn" data-watch="${esc(c.symbol)}" aria-label="Save ${esc(c.symbol)} to watchlist">☆</button><button data-compare="${esc(c.symbol)}" aria-label="Compare ${esc(c.symbol)}; ${selection().includes(c.symbol)?'remove from':'add to'} comparison"><span aria-hidden="true">${selection().includes(c.symbol)?'✓':'+'}</span><span class="compare-label">Compare</span></button></div></td></tr>`).join('')}</tbody></table></div>`;}
 
+const FEATURED_ENTRY = [
+  ['HDFCBANK', 'Private Bank', 'Deposits, CASA %, NIM & Net NPA'],
+  ['SUNPHARMA', 'Formulations', 'US specialty & India generics mix'],
+  ['TCS', 'IT Services', 'Attrition, workforce & vertical mix'],
+  ['AFCONS', 'EPC Contractor', 'Order backlog & working capital'],
+];
+
 function directory(){
  const params=new URLSearchParams(location.search), watch=path==='/watchlist';
  if(params.get('state')==='error'){main.innerHTML=errorHTML('Demonstration: the research snapshot request failed. Retry restores the directory.');return;}
  if(params.get('state')==='loading'){main.innerHTML=loadHTML()+'<a class="btn" href="/companies">Finish loading demonstration</a>';return;}
- const intro=heading(watch?'Keep a closer watch.':'Find your next question.',watch?'Your reading list, saved on this device. No alerts or account sync.':'Company research, with the context that matters. Start with a business, then follow the evidence.',`<div class="heading-side"><strong>${watch?watched().length:registry.filter(c=>c.coverage).length}</strong>${watch?'saved on this device':'research views'}<br>Published research snapshot</div>`);
- main.innerHTML=intro+
- (watch?`<div class="banner">Your selections are saved on this device. <button class="text-btn" id="clear-watch">Clear watchlist</button></div>`:'')+
- `<section class="directory-panel" aria-labelledby="directory-title"><div class="panel-title"><div><h2 id="directory-title">${watch?'Your watchlist':'Company directory'}</h2><p>Search by company, NSE symbol, or business type.</p></div><a class="btn" href="/compare">Compare ${selection().length?`(${selection().length})`:'companies'} ↗</a></div>
- <form class="filter-bar" id="filters"><label class="search-field">Search companies<span aria-hidden="true">⌕</span><input id="company-search" name="q" type="search" placeholder="Try HDFC Bank or pharma" autocomplete="off" value="${esc(params.get('q')||'')}"></label>
- <label>Sector<select id="sector"><option value="">All sectors</option>${[...new Set(registry.map(c=>c.sector))].sort().map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
- <label>Business type<select id="business"><option value="">All types</option></select></label>
- </form>
- <div class="results-bar"><span id="result-count" role="status" aria-live="polite"></span><button id="clear-filters">Reset filters</button></div><div id="company-list"></div><div class="pagination"><span id="page-count"></span><div><button id="prev">← Previous</button><button id="next">Next →</button></div></div></section>`;
- let page=0; const size=12;
+ const coveredCount = registry.filter(c=>c.coverage).length;
+ const coreCount = registry.length - coveredCount;
+ const intro = heading(
+   watch ? 'Watchlist' : 'Search NSE research',
+   watch ? 'Companies saved on this device.' : 'Filter 527 NSE stocks by sector nuances, business type, or ticker. Press / to search.',
+   `<div class="heading-side"><strong>${watch ? watched().length : coveredCount}</strong>${watch ? 'saved on this device' : `full research · ${registry.length} listed`}</div>`
+ );
+ const sectorCounts = [...registry.filter(c => c.coverage).reduce((m, c) => m.set(c.sector, (m.get(c.sector) || 0) + 1), new Map()).entries()]
+   .sort((a, b) => b[1] - a[1]);
+ main.innerHTML = intro +
+   (watch ? `<div class="banner">Saved on this device. <button class="text-btn" id="clear-watch">Clear watchlist</button></div>` : '') +
+   (!watch ? `<section class="sr-spotlights" aria-label="Featured sector research">${FEATURED_ENTRY.map(([sym, kind, angle]) => {
+     const row = registry.find(r => r[0] === sym);
+     return `<a class="sr-spot" href="/companies/${encodeURIComponent(sym)}"><span class="cr-eyebrow">${esc(kind)}</span><strong>${esc(row?.name || sym)}</strong><small>${esc(angle)}</small></a>`;
+   }).join('')}</section>` : '') +
+   `<section class="directory-panel" aria-labelledby="directory-title">
+     <div class="panel-title">
+       <div><h2 id="directory-title">${watch ? 'Saved companies' : 'Company directory'}</h2></div>
+       ${!watch ? `<div class="sr-cov-seg" role="group" aria-label="Coverage filter">
+         <button type="button" data-cov="all" aria-pressed="true">All (${registry.length})</button>
+         <button type="button" data-cov="full" aria-pressed="false">Full research (${coveredCount})</button>
+         <button type="button" data-cov="core" aria-pressed="false">Core (${coreCount})</button>
+       </div>` : ''}
+     </div>
+     <form class="filter-bar" id="filters">
+       <label class="search-field">Search companies<span aria-hidden="true">⌕</span><input id="company-search" name="q" type="search" placeholder="Try HDFC Bank, pharma, TCS, AFCONS..." autocomplete="off" value="${esc(params.get('q')||'')}"></label>
+       <label>Sector<select id="sector"><option value="">All sectors</option>${[...new Set(registry.map(c=>c.sector))].sort().map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
+       <label>Business type<select id="business"><option value="">All types</option></select></label>
+     </form>
+     ${!watch ? `<div class="sr-chips" role="group" aria-label="Filter by researched sector"><button type="button" class="sr-chip" data-sector-chip="" aria-pressed="true">All sectors</button>${sectorCounts.map(([sec, cnt]) => `<button type="button" class="sr-chip" data-sector-chip="${esc(sec)}" aria-pressed="false">${esc(sec)} (${cnt})</button>`).join('')}</div>` : ''}
+     <div id="search-nuance-strip"></div>
+     <div class="results-bar"><span id="result-count" role="status" aria-live="polite"></span><button id="clear-filters" type="button">Reset filters</button></div>
+     <div id="company-list"></div>
+     <div class="pagination"><span id="page-count"></span><div><button id="prev" type="button">← Previous</button><button id="next" type="button">Next →</button></div></div>
+   </section>`;
+ let page=0, covFilter='all'; const size=12;
  function types(){const sector=$('#sector').value;const types=[...new Map(registry.filter(c=>!sector||c.sector===sector).map(c=>[c.subtype,c.typeName])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));$('#business').innerHTML='<option value="">All types</option>'+types.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');}
+ function updateNuanceStrip(rows){
+   const strip = $('#search-nuance-strip');
+   if(!strip) return;
+   const biz = $('#business').value, sec = $('#sector').value;
+   const targetSubtype = biz || (sec ? rows.find(r=>r.coverage && SECTOR_NUANCES[r.subtype])?.subtype : '');
+   const nuance = targetSubtype && SECTOR_NUANCES[targetSubtype];
+   if(!nuance){ strip.innerHTML=''; return; }
+   const watches = (nuance.watchTerms||[]).map(t=>GLOSSARY[t]?`<span>${esc(GLOSSARY[t].title.split(' · ')[0])} ${infoTip(t)}</span>`:'').filter(Boolean).join('');
+   strip.innerHTML = `<div class="sr-nuance-strip"><div class="ar-nuance-box" style="margin:0"><div class="ar-nuance-head"><h3>${esc(nuance.title)}</h3><span class="cr-eyebrow">${esc(sec || targetSubtype.replaceAll('_',' '))}</span></div><p class="ar-nuance-why" style="margin-bottom:6px">${esc(nuance.whyDifferent)}</p>${watches ? `<div class="sr-watch-terms">${watches}</div>` : ''}</div></div>`;
+ }
+ function syncChipStates(){
+   const sec=$('#sector').value;
+   $$('[data-sector-chip]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.sectorChip===sec)));
+   $$('[data-cov]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.cov===covFilter)));
+ }
  function render(){const q=$('#company-search').value.trim().toLowerCase(),sector=$('#sector').value,business=$('#business').value;
- const rows=registry.filter(c=>(!watch||watched().includes(c.symbol))&&(!sector||c.sector===sector)&&(!business||c.subtype===business)&&`${c.name} ${c.symbol} ${c.sector} ${c.typeName}`.toLowerCase().includes(q)).sort((a,b)=>Number(b.coverage)-Number(a.coverage)||a.name.localeCompare(b.name));
+ const spot=$('.sr-spotlights'); if(spot) spot.hidden=Boolean(q||sector||business||covFilter!=='all');
+ syncChipStates();
+ const rows=registry.filter(c=>(!watch||watched().includes(c.symbol))&&(covFilter==='all'||(covFilter==='full'?c.coverage:!c.coverage))&&(!sector||c.sector===sector)&&(!business||c.subtype===business)&&`${c.name} ${c.symbol} ${c.sector} ${c.typeName}`.toLowerCase().includes(q)).sort((a,b)=>Number(b.coverage)-Number(a.coverage)||a.name.localeCompare(b.name));
+ updateNuanceStrip(rows);
  page=Math.max(0,Math.min(page,Math.ceil(rows.length/size)-1));
  $('#result-count').textContent=`${rows.length} ${rows.length===1?'company':'companies'}${q?' matching “'+$('#company-search').value+'”':''}`;
- $('#company-list').innerHTML=rows.length?companyRows(rows.slice(page*size,page*size+size)):`<div class="empty"><h2>${watch&&!watched().length?'Your watchlist is empty.':'No companies match these filters.'}</h2><p>${watch&&!watched().length?'Save a company with the star, or browse the directory.':'Try a broader search or reset your filters.'}</p><a class="btn" href="/companies">Browse all companies</a></div>`;
+ $('#company-list').innerHTML=rows.length?companyRows(rows.slice(page*size,page*size+size)):`<div class="empty"><h2>${watch&&!watched().length?'Your watchlist is empty.':'No companies match these filters.'}</h2><p>${watch&&!watched().length?'Save a company with the star, or browse the directory.':'Try a broader search or reset your filters.'}</p><a class="btn" href="/search">Browse all companies</a></div>`;
  $('#page-count').textContent=rows.length?`${page*size+1}–${Math.min((page+1)*size,rows.length)} of ${rows.length}`:'0 results';$('#prev').disabled=page===0;$('#next').disabled=(page+1)*size>=rows.length;
  updateSave();updateComparisonButtons(); }
- $('#sector').value=params.get('sector')||'';types();render();if($('.lead-grid'))main.append($('.lead-grid'));$('#filters').onsubmit=e=>{e.preventDefault();render();};
+ $('#sector').value=params.get('sector')||'';types();
+ if(params.get('coverage')==='full') covFilter='full';
+ render();
+ $$('[data-cov]').forEach(b=>b.onclick=()=>{covFilter=b.dataset.cov;page=0;render();});
+ $$('[data-sector-chip]').forEach(b=>b.onclick=()=>{$('#sector').value=b.dataset.sectorChip;types();page=0;render();});
+ $('#filters').onsubmit=e=>{e.preventDefault();render();};
  $('#company-search').oninput=()=>{clearTimeout(searchTimer);page=0;searchTimer=setTimeout(render,100);};
  $('#sector').onchange=()=>{types();page=0;render();};$('#business').onchange=()=>{page=0;render();};
- $('#clear-filters').onclick=()=>{clearTimeout(searchTimer);$('#filters').reset();$('#company-search').value='';types();page=0;render();$('#company-search').focus();};
+ $('#clear-filters').onclick=()=>{clearTimeout(searchTimer);$('#filters').reset();$('#company-search').value='';covFilter='all';types();page=0;render();$('#company-search').focus();};
  $('#prev').onclick=()=>{page--;render();};$('#next').onclick=()=>{page++;render();};
  if(watch)$('#clear-watch').onclick=()=>{if(save('watch',[])){render();toast('Watchlist cleared.');}};
+ if(!main.dataset.arTipsBound){ main.dataset.arTipsBound='1'; mountInfoTips(main); }
 }
 
-function valueFor(c,p,aliases){const values={...c.annual[p],...c.ratios[p]};for(const a of aliases){const k=Object.keys(values).find(k=>k===a||k.startsWith(a+' ('));if(k)return values[k];}return '—';}
-function metricCards(c){const p=Object.keys(c.annual).filter(p=>p<='2026-03').sort().at(-1); const bank=c.family==='Banks';const fields=c.financialMetrics?.length?c.financialMetrics.slice(0,4):bank?[['Net interest income',['Net interest income'],'₹ crore'],['Net profit',['Profit after tax','Net profit'],'₹ crore'],['ROA',['ROA'],'%'],['ROE',['ROE'],'%']]:c.subtype==='IT_SERVICES'?[['Revenue',['Sales','Revenue'],'₹ crore'],['EBITDA proxy margin',['OPM %'],'%'],['Net profit',['Net Profit','Net profit'],'₹ crore'],['Cash conversion',['CFO / positive PAT (x)'],'x']]:[['Revenue',['Sales','Revenue'],'₹ crore'],['Operating margin',['OPM %'],'%'],['Net profit',['Net Profit','Net profit'],'₹ crore'],['ROCE',['ROCE %'],'%']];
- return `<div class="metric-grid">${fields.map(([label,keys,unit])=>`<div class="metric"><label>${label}</label><div class="value">${esc(valueFor(c,p,keys))}</div><div class="meta">${p?fy(p):'Not captured'} · ${unit} · ${esc(c.basis)}</div></div>`).join('')}</div>`;
-}
-const GROUPS=[['Read the business',['Overview','Summary','Observations','Prospects and risks','Reading guide']],['Financial statements',['Annual','Quarterly','Balance sheet','Cash flow','Ratios','Peer screen','Birlasoft','Zensar','eClerx']],['Valuation & scenarios',['Scenario lab','Forecast','Valuation','Scenarios']],['Evidence & sources',['Research','News','Reconciliation','Sources','Fields','Regulation and policy','Policy and trade','Company documents']]];
-async function companyView(symbol){
- main.innerHTML=loadHTML(); const c=await api('/api/research/company/'+encodeURIComponent(symbol));currentCompany=c;
- document.title=c.name+' · Artha';
- const last=c.bars.at(-1),prev=c.bars.at(-2),chg=last&&prev?last[4]/prev[4]-1:0;
- const price=last?`<div class="quote">${money(last[4])} <span class="small ${chg<0?'risk-text':'good-text'}">${chg>=0?'+':''}${pct(chg)}</span></div><div class="quote-date">NSE close · ${date(last[0])} · historical snapshot</div>`:'<p>Price history unavailable</p>';
- const known=new Set(GROUPS.flatMap(g=>g[1]));const sectorSections=c.sections.map(s=>s.name).filter(n=>!known.has(n));
- const groups=[GROUPS[0],['Sector research',sectorSections],...GROUPS.slice(1)];
- const title=name=>c.sections.find(s=>s.name===name)?.title||name;
- const available=groups.map(([group,names])=>[group,names.filter(n=>n==='Overview'||n==='News'||(n==='Scenario lab'&&c.coverage)||c.sections.some(s=>s.name===n))]).filter(([,names])=>names.length);
- main.innerHTML=`<div class="crumb"><a href="/companies">Company directory</a> / ${esc(c.sector)} / ${esc(c.symbol)}</div><div class="company-head"><div><div class="badge-row">${badge(c)}<span class="eyebrow">NSE: ${esc(c.symbol)}</span></div><h1>${esc(c.name)}</h1><p class="meta">${esc(c.sector)} <span aria-hidden="true">/</span> ${esc(registry.find(r=>r.symbol===symbol).typeName)}</p></div><div><div class="head-actions"><button data-watch="${esc(c.symbol)}">☆ Watch company</button><button data-compare="${esc(c.symbol)}">+ Compare</button></div>${price}</div></div>
- <details class="company-jump-toggle"><summary>Find another company</summary><form class="company-jump" action="/companies"><label>Company or symbol<input type="search" name="q" placeholder="Search company or symbol"></label><button type="submit">Search directory</button></form></details>
- ${c.coverage?'':'<div class="banner">Core listing only. Financial research and valuation have not been published.</div>'}
- <label class="mobile-section">Research section<select id="research-section">${available.map(([group,names])=>`<optgroup label="${esc(group)}">${names.map(n=>`<option value="${esc(n)}">${esc(title(n))}</option>`).join('')}</optgroup>`).join('')}</select></label>
- <div class="research-layout"><aside class="research-nav" aria-label="Grouped research navigation">${available.map(([group,names],i)=>`<details ${i===0?'open':''}><summary>${group} <span class="section-count">${names.length}</span></summary>${names.map(n=>`<button data-section="${esc(n)}" ${n==='Overview'?'aria-current="true"':''}>${esc(title(n))}</button>`).join('')}</details>`).join('')}</aside><div class="content-column" id="company-content" tabindex="-1"></div></div>`;
- updateSave();
- const restoreSection=async event=>{let name='Overview';try{name=decodeURIComponent(location.hash.slice(1))||name;}catch{}await showSection(available.some(([,names])=>names.includes(name))?name:'Overview');if(event)$('#company-content').focus({preventScroll:true});};
- window.onhashchange=restoreSection;
- $$('.research-nav button').forEach(b=>b.onclick=()=>{location.hash=encodeURIComponent(b.dataset.section);});
- $('#research-section').onchange=e=>{location.hash=encodeURIComponent(e.target.value);};
- await restoreSection();
- async function showSection(name){
- $$('.research-nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.section===name)));
- $('#research-section').value=name;
- const active=$$('.research-nav button').find(b=>b.dataset.section===name);if(active)active.parentElement.open=true;
- const host=$('#company-content');host.dataset.researchView=name;host.innerHTML=loadHTML();
- if(name==='Overview'){overview(c);return;}
- if(name==='Scenario lab'){await scenarioLab(c,host);return;}
- if(name==='News'){host.innerHTML=`<section class="panel"><div class="panel-header"><div><h2>News</h2><p>Company announcements · original sources and dates</p></div></div>${c.news.length?c.news.slice(0,30).map(n=>`<article class="ticket"><p class="small muted">${esc(n.date)} · ${esc(n.category)}</p><p class="news-summary">${esc(n.summary)} — <a class="inline-link" href="${esc(n.url)}">Read source ↗</a></p></article>`).join(''):'<div class="empty">No news sources captured in this snapshot.</div>'}</section>`;return;}
- const sourceNote=name==='Research'?'Publication dates and access terms are shown with each report. Summaries reflect those dated sources.':`Source dates: ${c.sourceDates.length?esc(c.sourceDates[0]+' to '+c.sourceDates.at(-1)):'See dates in original filings'}. Amounts and definitions follow the source.`;
- const sec=c.sections.find(s=>s.name===name);host.innerHTML=`<section class="panel"><div class="panel-header"><h2>${esc(title(name))}</h2><span class="tag">Published research</span></div><div class="research-copy">${sec.html}</div><div class="source-strip">${sourceNote}</div></section>`;tableWrap(host);
- }
+const GROUPS = [
+  ['Read the business', ['Summary', 'Observations', 'Prospects and risks', 'Reading guide']],
+  ['Financial statements', ['Annual', 'Quarterly', 'Balance sheet', 'Cash flow', 'Ratios', 'Peer screen', 'Birlasoft', 'Zensar', 'eClerx']],
+  ['Valuation & scenarios', ['Forecast', 'Valuation', 'Scenarios', 'Scenario lab', 'Model assumptions']],
+  ['Evidence & sources', ['Research', 'News', 'Reconciliation', 'Sources', 'Fields', 'Regulation and policy', 'Policy and trade', 'Company documents']],
+];
+
+async function openQuickCompare(company, config) {
+  const backdrop = $('#cmp-backdrop'), drawer = $('#cmp-drawer');
+  if (!backdrop || !drawer) return;
+  const peers = registry.filter(c => c.coverage && c.symbol !== company.symbol && (c.subtype === company.subtype || c.family === company.family || c.sector === company.sector))
+    .sort((a, b) => Number(b.subtype === company.subtype) - Number(a.subtype === company.subtype) || a.name.localeCompare(b.name));
+  let peerSym = peers[0]?.symbol || registry.find(c => c.coverage && c.symbol !== company.symbol)?.symbol;
+  if (!peerSym) { toast('No covered peer available in directory.'); return; }
+
+  const pickVal = (co, aliases) => {
+    const latestP = Object.keys(co?.annual || {}).sort().at(-1);
+    if (!latestP) return '—';
+    const m = metricValue(co, latestP, aliases);
+    return Number.isFinite(m.value) ? m.raw : '—';
+  };
+  const lastPrice = (co) => co?.bars?.at(-1)?.[4];
+  const drawPeer = async (sym) => {
+    peerSym = sym;
+    drawer.innerHTML = `<div class="card-head" style="margin-bottom:14px"><h2 style="margin:0;font-size:18px">Quick compare: ${esc(company.symbol)} vs ${esc(peerSym)}</h2><button type="button" class="btn" id="close-cmp" aria-label="Close compare drawer">Close ✕</button></div><div class="loading">Loading ${esc(peerSym)}…</div>`;
+    $('#close-cmp')?.addEventListener('click', closeCmp);
+    try {
+      const peer = await api('/api/research/company/' + encodeURIComponent(peerSym));
+      const pA = lastPrice(company), pB = lastPrice(peer);
+      const qA = computeCompanyQuality(company), qB = computeCompanyQuality(peer);
+      const mA = buildValuationModel(company, config), mB = buildValuationModel(peer, null);
+      const fvA = mA.available ? calcValuation(mA, 'Base') : null;
+      const fvB = mB.available ? calcValuation(mB, 'Base') : null;
+      const fvTxt = (fv, p) => fv && Number.isFinite(fv.blended) ? `${money(fv.blended)} (${fv.upsidePct >= 0 ? '+' : ''}${Math.round(fv.upsidePct)}%)` : '—';
+      const opts = peers.slice(0, 30).map(p => `<option value="${esc(p.symbol)}" ${p.symbol === peerSym ? 'selected' : ''}>${esc(p.symbol)} · ${esc(p.name)}</option>`).join('');
+      drawer.innerHTML = `
+        <div class="card-head" style="margin-bottom:14px">
+          <h2 style="margin:0;font-size:18px">Quick compare: ${esc(company.symbol)} vs ${esc(peerSym)}</h2>
+          <button type="button" class="btn" id="close-cmp" aria-label="Close compare drawer">Close ✕</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <select class="sym-select" id="cmp-select" aria-label="Select peer to compare" style="flex:1;min-height:38px">${opts}</select>
+          <a class="btn primary" href="/companies/${encodeURIComponent(peerSym)}" style="text-decoration:none">Open ${esc(peerSym)} →</a>
+        </div>
+        <table class="cmp-tbl">
+          <thead><tr><th>Metric</th><th>${esc(company.symbol)}</th><th>${esc(peerSym)}</th></tr></thead>
+          <tbody>
+            <tr><td>NSE Close</td><td class="mono">${pA ? money(pA) : '—'}</td><td class="mono">${pB ? money(pB) : '—'}</td></tr>
+            <tr><td>Artha Fair Value</td><td class="mono">${esc(fvTxt(fvA, pA))}</td><td class="mono">${esc(fvTxt(fvB, pB))}</td></tr>
+            <tr><td>Quality (Prof / Solv)</td><td class="mono">${qA.qualityPct}/100 (${qA.profPct}/${qA.solvPct})</td><td class="mono">${qB.qualityPct}/100 (${qB.profPct}/${qB.solvPct})</td></tr>
+            <tr><td>Revenue / NII</td><td class="mono">${esc(pickVal(company, ['Sales', 'Revenue', 'Revenue from operations', 'Net interest income']))}</td><td class="mono">${esc(pickVal(peer, ['Sales', 'Revenue', 'Revenue from operations', 'Net interest income']))}</td></tr>
+            <tr><td>OPM / Spread %</td><td class="mono">${esc(pickVal(company, ['OPM %', 'Financing Margin %', 'NIM']))}</td><td class="mono">${esc(pickVal(peer, ['OPM %', 'Financing Margin %', 'NIM']))}</td></tr>
+            <tr><td>Net Profit</td><td class="mono">${esc(pickVal(company, ['Net Profit', 'Net profit', 'PAT']))}</td><td class="mono">${esc(pickVal(peer, ['Net Profit', 'Net profit', 'PAT']))}</td></tr>
+            <tr><td>ROCE / ROE / ROA</td><td class="mono">${esc(pickVal(company, ['ROCE %', 'ROE %', 'ROE', 'ROA']))}</td><td class="mono">${esc(pickVal(peer, ['ROCE %', 'ROE %', 'ROE', 'ROA']))}</td></tr>
+            <tr><td>CFO / PAT</td><td class="mono">${esc(pickVal(company, ['CFO / positive PAT']))}</td><td class="mono">${esc(pickVal(peer, ['CFO / positive PAT']))}</td></tr>
+          </tbody>
+        </table>`;
+      $('#close-cmp')?.addEventListener('click', closeCmp);
+      $('#cmp-select')?.addEventListener('change', e => drawPeer(e.target.value));
+    } catch (err) {
+      drawer.innerHTML = `<div class="card-head"><h2>Quick compare unavailable</h2><button type="button" class="btn" id="close-cmp">Close ✕</button></div><p>${esc(err.message)}</p>`;
+      $('#close-cmp')?.addEventListener('click', closeCmp);
+    }
+  };
+  const closeCmp = () => {
+    document.body.classList.remove('cmp-open');
+    drawer.setAttribute('aria-hidden', 'true');
+  };
+  backdrop.onclick = closeCmp;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('cmp-open')) closeCmp(); });
+  document.body.classList.add('cmp-open');
+  drawer.setAttribute('aria-hidden', 'false');
+  drawPeer(peerSym);
 }
 
-function overview(c){
- const readSection=c.sections.find(s=>s.name==='Observations')||c.sections.find(s=>s.name==='Summary')||c.sections.find(s=>s.name==='Prospects and risks')||c.sections[0];
- const sourceSection=c.sections.find(s=>s.name==='Sources')||c.sections.find(s=>s.name==='Profile and quote')||c.sections.find(s=>s.name.toLowerCase().includes('reconciliation'));
- const host=$('#company-content');const periods=Object.keys(c.annual).filter(p=>p<='2026-03').sort().slice(-5);const trend=c.financialMetrics?.[0]||(c.family==='Banks'?['Net interest income',['Net interest income']]:['Revenue',['Sales','Revenue']]);const key=trend[1];
- const values=periods.map(p=>Number(valueFor(c,p,key).replaceAll(',',''))); const max=Math.max(...values.filter(Number.isFinite),1);
- const list=(items,kind)=>items.length?`<ul class="insight-list">${items.map(x=>`<li><b><span class="indicator-dot ${kind}"></span>${esc(x.title)}</b><p>${esc(x.detail)}</p></li>`).join('')}</ul>`:`<p>No structured ${kind==='risk'?'risk':'strength'} summary is captured.</p>`;
- host.innerHTML=`<section class="panel"><div class="panel-header"><h2>${c.coverage?'Research overview':'About this listing'}</h2>${readSection?`<a class="inline-link" href="/companies/${encodeURIComponent(c.symbol)}#${encodeURIComponent(readSection.name)}">Read ${esc(readSection.title||readSection.name)}</a>`:''}</div><p>${esc(c.intro||(c.coverage?'Published company research is available in the sections below. Read the analysis with its original sources and assumptions.':'This company has a core registry listing. Its sector research has not yet been published.'))}</p>${c.coverage?`<div class="source-strip"><span>${esc(c.basis)} figures</span><span>${c.sourceDates.length?'Source dates: '+esc(c.sourceDates[0]+' — '+c.sourceDates.at(-1)):sourceSection?`<a class="inline-link" href="/companies/${encodeURIComponent(c.symbol)}#${encodeURIComponent(sourceSection.name)}">Review sources and filing dates</a>`:'Filing dates are not separately captured.'}</span></div>`:''}</section>
- ${c.strengths.length||c.risks.length?`<div class="split"><section class="panel"><div class="panel-header"><h2>Strengths to understand</h2></div>${list(c.strengths,'')}</section><section class="panel"><div class="panel-header"><h2>Risks to follow</h2></div>${list(c.risks,'risk')}</section></div>`:''}
- ${c.coverage?metricCards(c):''}
- ${periods.length?`<section class="panel"><div class="panel-header"><div><h2>${esc(trend[0])} through the years</h2><p>Complete annual periods · ₹ crore · ${esc(c.basis)}</p></div><span class="tag partial">Historical</span></div><div class="trend" role="img" aria-label="Annual ${esc(trend[0])}: ${periods.map((p,i)=>fy(p)+' '+(Number.isFinite(values[i])?num(values[i]):'not captured')).join('; ')}">${periods.map((p,i)=>`<div class="trend-col" style="height:${Number.isFinite(values[i])?Math.max(2,values[i]/max*90):2}px"><span>${Number.isFinite(values[i])?num(values[i]):'—'}</span><small>${fy(p)}</small></div>`).join('')}</div></section>`:''}
- <section class="panel"><div class="panel-header"><div><h2>Price & momentum</h2><p>Daily OHLCV · NSE bhavcopy · split/bonus-adjusted history</p></div><span class="eyebrow">INR / share</span></div><div id="chart-controls" class="toolbar"><span class="seg">${[[30,'1M'],[91,'3M'],[182,'6M'],[365,'1Y'],[0,'2Y']].map(([r,t])=>`<button data-range="${r}" aria-pressed="${r===365}" class="${r===365?'on':''}">${t}</button>`).join('')}</span><details class="indicator-controls"><summary>Indicators and their meanings</summary><div class="indicator-options"><label><input type="checkbox" data-ind="sma" checked>SMA <input type="number" aria-label="SMA period" id="sma-length" value="20" min="2" max="200"></label><label><input type="checkbox" data-ind="sma2">SMA <input type="number" aria-label="Second SMA period" id="sma2-length" value="50" min="2" max="200"></label><label><input type="checkbox" data-ind="ema">EMA <input type="number" aria-label="EMA period" id="ema-length" value="20" min="2" max="200"></label><label><input type="checkbox" data-ind="bb">Bollinger</label><label><input type="checkbox" data-ind="rsi">RSI</label><label><input type="checkbox" data-ind="macd">MACD</label></div><dl class="indicator-help"><dt>SMA · simple moving average</dt><dd>The average closing price over the selected number of sessions.</dd><dt>EMA · exponential moving average</dt><dd>An average that gives more weight to recent closing prices.</dd><dt>Bollinger bands</dt><dd>A 20-session average with bands two standard deviations above and below it.</dd><dt>RSI · relative strength index</dt><dd>A 14-session measure of recent gains versus losses, on a scale from 0 to 100.</dd><dt>MACD · moving average convergence divergence</dt><dd>The difference between 12- and 26-session exponential averages, with a 9-session signal average.</dd></dl></details></div><div class="chart" id="price-chart" role="img" aria-label="${esc(c.name)} price chart; equivalent dated data and indicators are in the table below."></div><p class="chart-caption">${c.bars.length?`${c.bars.length} saved trading sessions · ${date(c.bars[0][0])}–${date(c.bars.at(-1)[0])}`:'Price history not captured.'} · Price history and financial statements may have different as-of dates.</p><details class="chart-access"><summary>Accessible chart data & indicators</summary><p class="small">Latest 30 sessions, independent of visual zoom. Indicator values update with the controls above.</p><div class="table-wrap" tabindex="0" aria-label="Historical price data"><table id="price-data"></table></div></details></section>
- ${sourceSection?`<div class="banner">Read these excerpts with their original context and dates. <a class="inline-link" href="/companies/${encodeURIComponent(c.symbol)}#${encodeURIComponent(sourceSection.name)}">Review source context</a></div>`:''}`;
- drawChart(c);
+async function companyView(symbol) {
+  main.innerHTML = loadHTML();
+  const company = await api('/api/research/company/' + encodeURIComponent(symbol));
+  const config = company.scenarioAvailable
+    ? await api('/api/research/scenario/' + encodeURIComponent(symbol)).catch(() => null)
+    : null;
+  document.title = company.name + ' · Artha';
+  main.classList.add('cr-page');
+  const companyPath = '/companies/' + encodeURIComponent(company.symbol);
+  const last = company.bars.at(-1);
+  const previous = company.bars.at(-2);
+  const change = last && previous?.[4] > 0 ? last[4] / previous[4] - 1 : null;
+  const fixedModel = buildValuationModel(company, config);
+  const fixedVal = fixedModel.available ? calcValuation(fixedModel, 'Base') : null;
+  const fv = fixedVal?.blended ?? config?.baseResult?.value;
+  const diff = Number.isFinite(fv) && config?.currentComparisonAvailable !== false && last?.[4] > 0 ? (fv - last[4]) / last[4] : null;
+  const verdictPill = diff !== null
+    ? `<span class="pill ${diff >= 0.08 ? 'good' : diff <= -0.08 ? 'bad' : 'warn'}" id="ar-head-verdict">${diff >= 0.08 ? `Undervalued ${Math.round(diff * 100)}%` : diff <= -0.08 ? `Overvalued ${Math.round(Math.abs(diff) * 100)}%` : 'Near Fair Value'}</span>`
+    : `<span id="ar-head-verdict">${badge(company)}</span>`;
+  const quote = last ? `<b class="mono">${money(last[4])}</b>
+    <small>${change === null ? '' : `<span class="mono" style="color:var(--ar-${change < 0 ? 'bad' : 'good'});font-weight:700">${change >= 0 ? '+' : ''}${pct(change)}</span> · `}NSE close · ${date(last[0])}</small>` : '<small>Saved price unavailable</small>';
+  const known = new Set(GROUPS.flatMap(([, names]) => names));
+  const sectorSections = company.sections.map(item => item.name).filter(name => !known.has(name));
+  const groups = [GROUPS[0], ['Sector research', sectorSections], ...GROUPS.slice(1)];
+  const title = name => company.sections.find(item => item.name === name)?.title || name;
+  const available = groups.map(([group, names]) => [group, names.filter(name =>
+    name === 'News' || name === 'Scenario lab' || company.sections.some(item => item.name === name)
+  )]).filter(([, names]) => names.length);
+  const sections = new Set(available.flatMap(([, names]) => names));
+  const defaultSection = sections.has('Summary') ? 'Summary' : available[0][1][0];
+  const navigation = company.coverage ? [
+    ['market-overview', 'Summary'],
+    ['valuation-overview', 'Valuation'],
+    ['profitability-overview', 'Profitability'],
+    ['solvency-overview', 'Solvency'],
+    ['financial-overview', 'Financials'],
+    ['forward-overview', 'Forecasts'],
+    ['sector-overview', 'Sector Factors'],
+    ['news-overview', 'News & Filings'],
+    ['business-overview', 'Business'],
+  ] : [
+    ['valuation-overview', 'Valuation'], ['market-overview', 'Price history'],
+    ['financial-overview', 'Financials'], ['forward-overview', 'Forward view'], ['business-overview', 'The business'],
+  ];
+  const quality = computeCompanyQuality(company);
+  const badgeText = name => {
+    if (name === 'Profitability' && Number.isFinite(quality.profPct)) return ` <span class="tab-score" style="display:inline-block">${quality.profPct}</span>`;
+    if (name === 'Solvency' && Number.isFinite(quality.solvPct)) return ` <span class="tab-score" style="display:inline-block">${quality.solvPct}</span>`;
+    return '';
+  };
+  main.innerHTML = `
+    <div class="ar-head-shell">
+      <div class="ar-co-row">
+        <div class="ar-co-left">
+          <div class="ar-co-badge" aria-hidden="true">${esc(company.symbol.slice(0, 2))}</div>
+          <div>
+            <h1>${esc(company.name)}</h1>
+            <div class="ar-co-meta">NSE:${esc(company.symbol)} · ${esc(company.sector)} · ${esc(registry.find(row => row.symbol === company.symbol)?.typeName || company.subtype)} · ${esc(company.basis)}</div>
+          </div>
+        </div>
+        <div class="ar-co-right">
+          <button type="button" data-watch="${esc(company.symbol)}">Watch company</button>
+          <button type="button" id="open-cmp">Quick Compare</button>
+          ${verdictPill}
+          <div class="ar-price-stack">${quote}</div>
+        </div>
+      </div>
+      <div class="ar-nav-wrap">
+        <div class="ar-tabs-scroll">
+          <nav class="top-tabs cr-nav-links" aria-label="Company research navigation">
+            <div class="tab-indicator" id="ar-tab-ind"></div>
+            ${navigation.map(([id, label], index) =>
+              `<a class="tab-btn" href="${companyPath}#${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}${badgeText(label)}</a>`).join('')}
+          </nav>
+        </div>
+        <button type="button" class="ar-all-btn" data-open-research="${esc(defaultSection)}">All research ↗</button>
+      </div>
+    </div>
+    ${company.coverage ? '' : '<p class="cr-coverage">Core listing. Available estimates and sources are shown where captured.</p>'}
+    ${company.coverage ? `<details class="ar-snap-details"><summary>Snapshot dates, model basis &amp; saved comparison queue</summary>
+      <div class="cr-actions" style="margin-top:10px"><button type="button" data-compare="${esc(company.symbol)}">+ Compare</button><a class="cr-link" href="/search">Find another company ↗</a>
+        <div class="cr-motion"><button type="button" data-cr-pause aria-pressed="false">Pause motion</button><button type="button" data-cr-replay>↻ Replay</button></div></div>
+      ${renderSnapshotEvidence(company, config)}</details>` : ''}
+    ${renderCompanyResearch(company, config, pricePanel(company))}
+    <dialog class="cr-library" aria-labelledby="research-library-title">
+      <header class="cr-library-head"><div><span class="cr-eyebrow">ARTHA RESEARCH LIBRARY</span>
+        <h2 id="research-library-title">${esc(company.name)}</h2></div>
+        <form method="dialog"><button aria-label="Close research library">✕</button></form></header>
+      <div class="cr-library-grid">
+        <label class="cr-library-select">Research section<select id="research-section">${available.map(([group, names]) =>
+          `<optgroup label="${esc(group)}">${names.map(name => `<option value="${esc(name)}">${esc(title(name))}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <nav class="cr-library-nav" aria-label="Research sections">${available.map(([group, names]) =>
+          `<details><summary>${esc(group)}</summary>${names.map(name => `<button data-section="${esc(name)}">${esc(title(name))}</button>`).join('')}</details>`).join('')}</nav>
+        <div id="company-content" tabindex="-1"></div>
+      </div>
+    </dialog>`;
+  navigation.forEach(([id]) => {
+    if (!main.querySelector('#' + id)) main.querySelector(`.top-tabs a[href$="#${id}"]`)?.remove();
+  });
+  const moveTabIndicator = () => {
+    const active = main.querySelector('.top-tabs a[aria-current="location"]');
+    const ind = main.querySelector('#ar-tab-ind');
+    if (active && ind) {
+      ind.style.width = active.offsetWidth + 'px';
+      ind.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
+  };
+  requestAnimationFrame(moveTabIndicator);
+  addEventListener('resize', moveTabIndicator);
+  main.querySelector('.top-tabs')?.addEventListener('click', () => requestAnimationFrame(moveTabIndicator));
+  $('#open-cmp')?.addEventListener('click', () => openQuickCompare(company, config));
+  updateSave();
+  updateComparisonButtons();
+  mountCompanyResearch(main, company, config);
+  const peerHost = main.querySelector('#ar-peer-table-host');
+  if (company.coverage && peerHost) {
+    const peerSyms = registry.filter(c => c.coverage && c.symbol !== company.symbol && (c.subtype === company.subtype || c.sector === company.sector))
+      .sort((a, b) => Number(b.subtype === company.subtype) - Number(a.subtype === company.subtype) || a.name.localeCompare(b.name))
+      .slice(0, 3).map(c => c.symbol);
+    if (peerSyms.length) {
+      Promise.all(peerSyms.map(sym => api('/api/research/company/' + encodeURIComponent(sym)).catch(() => null))).then(loaded => {
+        const list = [company, ...loaded.filter(Boolean)].map(co => {
+          const m = buildValuationModel(co, null);
+          const v = m.available ? calcValuation(m, 'Base') : null;
+          const q = computeCompanyQuality(co);
+          const pr = co.bars?.at(-1)?.[4] ?? m.price;
+          return { co, pr, v, q, m };
+        });
+        peerHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:8px">Peer Valuation Comparison (${esc(company.subtype.replaceAll('_', ' '))})</strong><div class="tbl-wrap"><table class="peer-tbl"><thead><tr><th>Company</th><th>NSE Close</th><th>Fair Value</th><th>Upside</th><th>Prof / Solv</th><th>Quality</th></tr></thead><tbody>${list.map(({ co, pr, v, q }) => `<tr class="${co.symbol === company.symbol ? 'self-row' : ''}"><td>${co.symbol === company.symbol ? esc(co.symbol) : `<a href="/companies/${encodeURIComponent(co.symbol)}">${esc(co.symbol)}</a>`} · <small style="color:var(--ar-muted)">${esc(co.name.slice(0, 24))}</small></td><td class="mono">${Number.isFinite(pr) ? money(pr) : '—'}</td><td class="mono">${v && Number.isFinite(v.blended) ? money(v.blended) : '—'}</td><td class="mono" style="color:var(--ar-${(v?.upsidePct ?? 0) >= 0 ? 'good' : 'bad'})">${v && Number.isFinite(v.upsidePct) ? `${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}%` : '—'}</td><td class="mono">${q.profPct}/${q.solvPct}</td><td class="mono"><b>${q.qualityPct}/100</b></td></tr>`).join('')}</tbody></table></div></div>`;
+      }).catch(() => {});
+    }
+  }
+  const headShell = main.querySelector('.ar-head-shell');
+  if (headShell) new ResizeObserver(() => {
+    main.style.setProperty('--masthead-height', headShell.offsetHeight + 'px');
+    moveTabIndicator();
+  }).observe(headShell);
+  const priceTools = $('.cr-price-tools');
+  if (priceTools) priceTools.addEventListener('toggle', function loadChart() {
+    if (!priceTools.open) return;
+    drawChart(company);
+    priceTools.removeEventListener('toggle', loadChart);
+  });
+
+  const dialog = $('.cr-library');
+  const content = $('#company-content');
+  const hashName = () => {
+    try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
+  };
+  function navigate(name) {
+    const next = sections.has(name) ? name : defaultSection;
+    if (hashName() === next) restore();
+    else location.hash = encodeURIComponent(next);
+  }
+  main.addEventListener('click', event => {
+    const control = event.target.closest('[data-open-research], .cr-library-nav button');
+    if (control) navigate(control.dataset.openResearch || control.dataset.section);
+    const link = event.target.closest('a[href^="#"]');
+    if (link) {
+      let target = link.getAttribute('href').slice(1);
+      try { target = decodeURIComponent(target); } catch { return; }
+      if (sections.has(target)) {
+        event.preventDefault();
+        navigate(target);
+      }
+    }
+  });
+  $('#research-section').onchange = event => navigate(event.target.value);
+  dialog.addEventListener('close', () => {
+    if (sections.has(hashName())) history.replaceState(null, '', location.pathname + location.search);
+  });
+  const sectionObserver = new IntersectionObserver(entries => {
+    const visible = entries.filter(entry => entry.isIntersecting).at(-1);
+    if (!visible) return;
+    $$('.top-tabs a, .cr-nav a').forEach(link => {
+      if (link.hash === '#' + visible.target.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    moveTabIndicator();
+  }, {rootMargin: '-14% 0px -62% 0px'});
+  navigation.forEach(([id]) => { const el = document.getElementById(id); if (el) sectionObserver.observe(el); });
+  window.addEventListener('hashchange', restore);
+  restore();
+
+  function restore() {
+    const name = hashName();
+    if (!sections.has(name)) {
+      if (dialog.open) dialog.close();
+      document.getElementById(name)?.scrollIntoView();
+      return;
+    }
+    const opened = !dialog.open;
+    if (opened) dialog.showModal();
+    $('#research-section').value = name;
+    $$('.cr-library-nav button').forEach(item => {
+      const selected = item.dataset.section === name;
+      item.setAttribute('aria-current', String(selected));
+      if (selected) item.parentElement.open = true;
+    });
+    content.dataset.researchView = name;
+    content.scrollTop = 0;
+    const host = document.createElement('div');
+    host.dataset.researchView = name;
+    content.replaceChildren(host);
+    if (opened) content.focus({preventScroll: true});
+    if (name === 'Scenario lab') {
+      host.innerHTML = loadHTML();
+      scenarioLab(company, host, config);
+      return;
+    }
+    if (name === 'News') {
+      host.innerHTML = `<section class="panel"><h2>Company announcements</h2>${company.news.length
+        ? company.news.slice(0, 30).map(item => `<article class="ticket"><p class="small muted">${esc(item.date)} · ${esc(item.category)}</p>
+          <p>${esc(item.summary)} <a class="inline-link" href="${esc(item.url)}">Read source ↗</a></p></article>`).join('')
+        : '<p>No announcements are available in this snapshot.</p>'}</section>`;
+      return;
+    }
+    const item = company.sections.find(section => section.name === name);
+    const statement = ['Annual', 'Quarterly', 'Cash flow', 'Ratios', 'Forecast', 'Balance sheet'].includes(name);
+    const visual = statement ? renderStatementGraphic(company, item) : '';
+    const original = `<section class="panel"><div class="panel-header"><h2>${esc(title(name))}</h2>
+      <span class="tag">${esc(item.status || 'Published research')}</span></div><div class="research-copy">${item.html}</div>
+      <div class="source-strip">Dates, units and scope follow the cited source.</div></section>`;
+    host.innerHTML = visual
+      ? `<div class="vr-overview">${visual}</div><details class="vr-full-research"><summary>Full statements, definitions &amp; source context</summary>${original}</details>`
+      : original;
+    tableWrap(host);
+    if (visual) mountStatementGraphic(item, host);
+  }
+}
+
+function pricePanel(c) {
+  return ` <section class="panel"><div class="panel-header"><div><h2>Price & momentum</h2><p>Daily OHLCV · NSE bhavcopy · split/bonus-adjusted history</p></div><span class="eyebrow">INR / share</span></div><div id="chart-controls" class="toolbar"><span class="seg">${[[30,'1M'],[91,'3M'],[182,'6M'],[365,'1Y'],[0,'2Y']].map(([r,t])=>`<button data-range="${r}" aria-pressed="${r===365}" class="${r===365?'on':''}">${t}</button>`).join('')}</span><details class="indicator-controls"><summary>Indicators and their meanings</summary><div class="indicator-options"><label><input type="checkbox" data-ind="sma" checked>SMA <input type="number" aria-label="SMA period" id="sma-length" value="20" min="2" max="200"></label><label><input type="checkbox" data-ind="sma2">SMA <input type="number" aria-label="Second SMA period" id="sma2-length" value="50" min="2" max="200"></label><label><input type="checkbox" data-ind="ema">EMA <input type="number" aria-label="EMA period" id="ema-length" value="20" min="2" max="200"></label><label><input type="checkbox" data-ind="bb">Bollinger</label><label><input type="checkbox" data-ind="rsi">RSI</label><label><input type="checkbox" data-ind="macd">MACD</label></div><dl class="indicator-help"><dt>SMA · simple moving average</dt><dd>The average closing price over the selected number of sessions.</dd><dt>EMA · exponential moving average</dt><dd>An average that gives more weight to recent closing prices.</dd><dt>Bollinger bands</dt><dd>A 20-session average with bands two standard deviations above and below it.</dd><dt>RSI · relative strength index</dt><dd>A 14-session measure of recent gains versus losses, on a scale from 0 to 100.</dd><dt>MACD · moving average convergence divergence</dt><dd>The difference between 12- and 26-session exponential averages, with a 9-session signal average.</dd></dl></details></div><div class="chart" id="price-chart" role="img" aria-label="${esc(c.name)} price chart; equivalent dated data and indicators are in the table below."></div><p class="chart-caption">${c.bars.length?`${c.bars.length} saved trading sessions · ${date(c.bars[0][0])}–${date(c.bars.at(-1)[0])}`:'Price history not captured.'} · Price history and financial statements may have different as-of dates.</p><details class="chart-access"><summary>Accessible chart data & indicators</summary><p class="small">Latest 30 sessions, independent of visual zoom. Indicator values update with the controls above.</p><div class="table-wrap" tabindex="0" aria-label="Historical price data"><table id="price-data"></table></div></details></section>`;
 }
 
 function drawChart(c){
  if(c.bars.length<2){$('#price-chart').innerHTML='<div class="empty">Price history unavailable for this company.</div>';$('#chart-controls').hidden=true;return;}
  const chart=new PriceChart($('#price-chart'),c.bars);let range=365;const closes=c.bars.map(b=>b[4]);
+ document.addEventListener('research-theme-change', () => chart.refreshTheme());
  function draw(){const enabled=k=>$(`[data-ind="${k}"]`).checked;const input=$('#sma-length');let len=Number(input.value);if(!Number.isInteger(len)||len<2||len>200){input.setCustomValidity('Use a whole number from 2 to 200.');input.reportValidity();return;}input.setCustomValidity('');
  const second=$('#sma2-length'),emalen=$('#ema-length');for(const input of [second,emalen]){if(!Number.isInteger(Number(input.value))||Number(input.value)<2||Number(input.value)>200){input.setCustomValidity('Use a whole number from 2 to 200.');input.reportValidity();return;}input.setCustomValidity('');}const series={sma:sma(closes,len),sma2:sma(closes,Number(second.value)),ema:ema(closes,Number(emalen.value)),bb:bollinger(closes),rsi:rsi(closes),macd:macd(closes)};const overlays=[],panes=[];
  if(enabled('sma'))overlays.push({label:'SMA '+len,color:'#305e89',values:series.sma});if(enabled('sma2'))overlays.push({label:'SMA '+second.value,color:'#a77925',values:series.sma2});if(enabled('ema'))overlays.push({label:'EMA '+emalen.value,color:'#7461a3',values:series.ema});
@@ -143,33 +480,61 @@ async function comparison(){
 }
 function addComparison(symbol){const selected=selection();const company=registry.find(c=>c.symbol===symbol);if(!company?.coverage){toast('Published financial statements are needed for comparison. Choose a company with research available.');return;}if(selected.length&&registry.find(c=>c.symbol===selected[0]).family!==company.family){toast('Choose companies of the same business type for a useful comparison.');return;}if(selected.includes(symbol)){toast(symbol+' is already in comparison.');return;}if(selected.length>=4){toast('Comparison holds four companies. Remove one before adding another.');return;}if(save('compare',[...selected,symbol])){count();toast(symbol+' added to comparison.');}}
 
-async function scenarioLab(c,host){
- try{const cfg=await api('/api/research/scenario/'+encodeURIComponent(c.symbol));if(host.dataset.researchView!=='Scenario lab')return;if(!cfg.kind){host.innerHTML=`<section class="panel"><h2>Scenario lab unavailable</h2><p class="banner">${esc(cfg.reason)}</p><p>Try the exact published inputs for <a class="inline-link" href="/companies/BSOFT">Birlasoft</a> or <a class="inline-link" href="/companies/HDFCBANK">HDFC Bank</a>.</p></section>`;return;}
+async function scenarioLab(c,host,config){
+ const q = s => host.querySelector(s);
+ try{const cfg=config??await api('/api/research/scenario/'+encodeURIComponent(c.symbol));if(!host.isConnected)return;if(!cfg.kind){host.innerHTML=`<section class="panel"><h2>Scenario lab unavailable</h2><p class="banner">${esc(cfg.reason)}</p><p>Try the exact published inputs for <a class="inline-link" href="/companies/BSOFT">Birlasoft</a> or <a class="inline-link" href="/companies/HDFCBANK">HDFC Bank</a>.</p></section>`;return;}
  if(cfg.output==='execution'){executionLab(c,host,cfg);return;}
- host.innerHTML=`<section class="panel"><div class="panel-header"><div><div class="eyebrow">${esc(cfg.kind)} / Scenario calculation</div><h2>Test your assumptions.</h2><p>${esc(cfg.period)}</p></div><span class="tag ${cfg.exact?'':'demo'}">${cfg.exact?'Exact saved inputs':'Reconstructed inputs'}</span></div><div class="banner">${cfg.exact?'The original Artha model uses its saved base inputs.':'This uses the original Artha model function with rounded inputs reconstructed from published tables. Results can differ from the published value of '+money(cfg.published)+'.'} Changes are illustrative, not management guidance or price targets.</div><div class="scenario-grid"><form id="scenario-form"><div class="fields-grid">${cfg.fields.map(f=>`<label>${esc(f.label)} (${f.key.endsWith("_shift")?"percentage points":"%"})<input name="${f.key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.base}" required></label>`).join('')}</div><p class="local-storage-note">${cfg.kind.startsWith('Bank')?'Bank shifts apply equally to each published year. Fixed balance-sheet inputs, taxes, and the forecast horizon remain as published.':'Model reference inputs, fixed assumptions and the forecast horizon remain as published.'}</p><div class="scenario-actions"><button class="primary" id="calculate">Calculate scenario</button><button type="button" id="reset-scenario">Reset to published base</button></div><p id="scenario-error" class="field-error" role="alert"></p></form><div id="scenario-result" aria-live="polite"></div></div><h3 style="margin:25px 0 13px">Sensitivity · value per share</h3><p class="small muted">Discount rate × terminal growth. A dash marks an invalid economic assumption.</p><div id="sensitivity" class="table-wrap" tabindex="0" aria-label="Valuation sensitivity"></div></section>`;
- const render=(d,base)=>{$('#scenario-result').innerHTML=`<div class="scenario-result"><div class="eyebrow">${base?'Published-input base case':'Your scenario'}${!cfg.exact?' · reconstructed':''}</div><div class="scenario-number">${money(d.value)}</div><p class="delta ${d.upside<0?'negative':''}">${d.upside>=0?'+':''}${pct(d.upside)} vs model reference price ${money(d.price)}</p><p class="small muted">Price date follows the model input above, not the chart’s latest date.</p><div class="table-wrap"><table><thead><tr><th>Year</th><th>${esc(d.revenueLabel)} · ₹ cr</th><th>${esc(d.cashLabel)} · ₹ cr</th></tr></thead><tbody>${d.rows.map(r=>`<tr><th scope="row">${r.year}</th><td>${num(r.revenue)}</td><td>${num(r.cash)}</td></tr>`).join('')}</tbody></table></div></div>`;
- $('#sensitivity').innerHTML=`<table class="sensitivity"><thead><tr><th scope="col">Discount rate / growth</th>${d.growths.map(g=>`<th scope="col">${pct(g)}</th>`).join('')}</tr></thead><tbody>${d.matrix.map(r=>`<tr><th scope="row">${pct(r.discount)}</th>${r.values.map(v=>`<td>${v===null?'—':money(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;};render(cfg.baseResult,true);
- const form=$('#scenario-form');let request=0;
- form.onsubmit=async e=>{e.preventDefault();const id=++request;$('#scenario-error').textContent='';const values=Object.fromEntries(new FormData(form));for(const k of Object.keys(values))values[k]=Number(values[k]);$('#calculate').disabled=true;$('#calculate').textContent='Calculating…';try{const d=await api('/api/research/scenario/'+encodeURIComponent(c.symbol),values);if(id===request&&form.isConnected)render(d,false);}catch(e){if(id===request&&form.isConnected){$('#scenario-error').textContent=e.message;$('#scenario-result').innerHTML='<div class="error-state"><h3>Scenario not calculated</h3><p>Correct the assumptions or reset to the base case.</p></div>';$('#sensitivity').replaceChildren();}}finally{if(id===request&&form.isConnected){$('#calculate').disabled=false;$('#calculate').textContent='Calculate scenario';}}};
- $('#reset-scenario').onclick=()=>{request++;form.reset();$('#scenario-error').textContent='';$('#calculate').disabled=false;$('#calculate').textContent='Calculate scenario';render(cfg.baseResult,true);toast('Published base assumptions restored.');};
+ if(['earnings_multiple','book_multiple'].includes(cfg.output)){earningsLab(c,host,cfg);return;}
+ host.innerHTML=`<section class="panel"><div class="panel-header"><div><div class="eyebrow">${esc(cfg.kind)} / Scenario calculation</div><h2>Test your assumptions.</h2><p>${esc(cfg.period)}</p></div><span class="tag ${cfg.exact?'':'demo'}">${cfg.exact?'Exact saved inputs':'Reconstructed inputs'}</span></div><div class="banner">${cfg.exact?'The original Artha model uses its saved base inputs.':'This uses the original Artha model function with rounded inputs reconstructed from published tables. Results can differ from the published value of '+money(cfg.published)+'.'} Changes are illustrative, not management guidance or price targets.</div>${renderScenarioPolicy(cfg)}${cfg.publishedSensitivity?'<button type="button" id="explore-published-sensitivity">Explore published estimate sensitivity</button>':''}<div class="scenario-grid"><form id="scenario-form"><div class="fields-grid">${cfg.fields.map(f=>`<label><span>${labelWithTip(f.label)} (${f.key.endsWith("_shift")?"percentage points":"%"})</span><input name="${f.key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.base}" required></label>`).join('')}</div><p class="local-storage-note">${cfg.kind.startsWith('Bank')?'Bank shifts apply equally to each published year. Fixed balance-sheet inputs, taxes, and the forecast horizon remain as published.':'Model reference inputs, fixed assumptions and the forecast horizon remain as published.'}</p><div class="scenario-actions"><button class="primary" id="calculate">Calculate scenario</button><button type="button" id="reset-scenario">Reset to model base</button></div><p id="scenario-error" class="field-error" role="alert"></p></form><div id="scenario-result" aria-live="polite"></div></div><h3 style="margin:25px 0 13px">Sensitivity · value per share</h3><p class="small muted">Discount rate × terminal growth. A dash marks an invalid economic assumption.</p><div id="sensitivity" class="table-wrap" tabindex="0" role="region" aria-label="Valuation sensitivity; scroll horizontally"></div></section>`;
+ const render=(d,base)=>{q('#scenario-result').innerHTML=`<div class="scenario-result"><div class="eyebrow">${base?'Illustrative model base case':'Your scenario'}${!cfg.exact?' · reconstructed':''}</div><div class="scenario-number">${money(d.value)}</div>${renderScenarioComparison(d)}<p class="small muted">Price date follows the model input above, not the chart’s latest date.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Scenario forecast values; scroll horizontally"><table><thead><tr><th scope="col">Year</th><th scope="col">${esc(d.revenueLabel)} · ₹ cr</th><th scope="col">${esc(d.cashLabel)} · ₹ cr</th></tr></thead><tbody>${d.rows.map(r=>`<tr><th scope="row">${r.year}</th><td>${num(r.revenue)}</td><td>${num(r.cash)}</td></tr>`).join('')}</tbody></table></div>${renderModelReconciliation(d)}</div>`;
+ q('#sensitivity').innerHTML=`<table class="sensitivity"><thead><tr><th scope="col">Discount rate / growth</th>${d.growths.map(g=>`<th scope="col">${pct(g)}</th>`).join('')}</tr></thead><tbody>${d.matrix.map(r=>`<tr><th scope="row">${pct(r.discount)}</th>${r.values.map(v=>`<td>${v===null?'—':money(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;};render(cfg.baseResult,true);
+ const alternative=q('#explore-published-sensitivity');if(alternative)alternative.onclick=()=>earningsLab(c,host,cfg.publishedSensitivity,cfg);
+ const form=q('#scenario-form');let request=0;
+ form.oninput=()=>{request++;clearEditedScenario(host);};
+ form.onsubmit=async e=>{e.preventDefault();const id=++request;q('#scenario-error').textContent='';const values=Object.fromEntries(new FormData(form));for(const k of Object.keys(values))values[k]=Number(values[k]);q('#calculate').disabled=true;q('#calculate').textContent='Calculating…';try{const d=await api('/api/research/scenario/'+encodeURIComponent(c.symbol),values);if(id===request&&form.isConnected)render(d,false);}catch(e){if(id===request&&form.isConnected){q('#scenario-error').textContent=e.message;q('#scenario-result').innerHTML='<div class="error-state"><h3>Scenario not calculated</h3><p>Correct the assumptions or reset to the base case.</p></div>';q('#sensitivity').replaceChildren();}}finally{if(id===request&&form.isConnected){q('#calculate').disabled=false;q('#calculate').textContent='Calculate scenario';}}};
+ q('#reset-scenario').onclick=()=>{request++;form.reset();q('#scenario-error').textContent='';q('#calculate').disabled=false;q('#calculate').textContent='Calculate scenario';render(cfg.baseResult,true);toast('Model base assumptions restored.');};
  }catch(e){if(host.dataset.researchView==='Scenario lab')host.innerHTML=errorHTML(e.message,location.pathname);}
 }
 
+function earningsLab(c,host,cfg,originalConfig=null){
+ const q = s => host.querySelector(s);
+ const key=cfg.inputKey||'eps', multipleLabel=cfg.multipleLabel||'P/E';
+ host.innerHTML=`<section class="panel">${originalConfig?'<button type="button" id="back-to-equity-model">Return to Artha equity scenario</button>':''}<div class="panel-header"><h2>Test sourced per-share assumptions.</h2><span class="tag">${esc(cfg.epsLabel)} × ${esc(multipleLabel)}</span></div><p>${esc(cfg.source.publisher)} · ${esc(cfg.source.date)} · <a class="inline-link" href="${esc(cfg.source.url)}">Original report ↗</a></p><div class="banner">A hypothetical price sensitivity. The starting multiple is the dated publisher target divided by its last published per-share estimate. This is an arithmetic reference only: it does not reproduce a publisher's SOTP, EV/EBITDA or other valuation method. Only the source's periods are available.</div><p class="small">${esc(cfg.source.basis)} ${esc(cfg.source.note||'')} ${esc(cfg.source.caution||'')}</p><form id="scenario-form" class="form-stack"><div class="fields-grid"><label>Published estimate period<select id="eps-period">${Object.keys(cfg.estimates).map(p=>`<option value="${esc(p)}" ${p===cfg.basePeriod?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>${esc(cfg.epsLabel)} (₹ per share)<input name="${key}" type="number" min="0.01" max="100000" step="any" value="${cfg.estimates[cfg.basePeriod]}" required></label><label>Chosen ${esc(multipleLabel)} multiple (x)<input name="multiple" type="number" min="0.01" max="1000" step="any" value="${cfg.multiple}" required></label></div><div class="scenario-actions"><button class="primary" id="calculate">Calculate sensitivity</button><button type="button" id="reset-scenario">Reset to source reference</button></div><p id="scenario-error" role="alert"></p></form><div id="scenario-result" aria-live="polite"></div></section>`;
+ const render=d=>{q('#scenario-result').innerHTML=`<div class="scenario-result"><h3>Illustrative value · ${esc(d.period)}</h3><div class="scenario-number">${money(d.value)}</div><p>${esc(d[key])} ${esc(cfg.epsLabel)} × ${Number(d.multiple.toFixed(4))} chosen ${esc(multipleLabel)}. Dated publisher target: ${money(cfg.target)} on ${esc(cfg.source.date)}. The result is not a current target or an estimate of upside.</p></div>`;};
+ render(cfg.baseResult);
+ const back=q('#back-to-equity-model');if(back)back.onclick=()=>scenarioLab(c,host,originalConfig);
+ const form=q('#scenario-form');let request=0;
+ form.oninput=()=>{request++;clearEditedScenario(host,'Calculate sensitivity');};
+
+ q('#eps-period').onchange=()=>{form.elements[key].value=cfg.estimates[q('#eps-period').value];};
+ form.onsubmit=async e=>{e.preventDefault();const id=++request;q('#scenario-error').textContent='';q('#calculate').disabled=true;try{const d=await api('/api/research/scenario/'+encodeURIComponent(c.symbol),{period:q('#eps-period').value,[key]:Number(form.elements[key].value),multiple:Number(form.elements.multiple.value)});if(id===request&&form.isConnected)render(d);}catch(error){if(id===request&&form.isConnected){q('#scenario-error').textContent=error.message;q('#scenario-result').replaceChildren();}}finally{if(id===request&&form.isConnected)q('#calculate').disabled=false;}};
+ q('#reset-scenario').onclick=()=>{request++;form.reset();q('#scenario-error').textContent='';q('#calculate').disabled=false;render(cfg.baseResult);};
+}
+
 function executionLab(c,host,cfg){
- host.innerHTML=`<section class="panel"><div class="eyebrow">Execution and cash funding · illustrative</div><h2>Test execution and cash funding.</h2><p>${esc(cfg.period)}</p><div class="banner">${esc(cfg.note)}</div><p class="small">Reference: revenue ${money(cfg.reference.revenue)} crore; EBITDA ${money(cfg.reference.ebitda)} crore; operating cash ${money(cfg.reference.cfo)} crore.</p><form id="scenario-form" class="form-stack"><div class="fields-grid">${cfg.fields.map(f=>`<label>${esc(f.label)} (${esc(f.unit)})<input name="${f.key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${Number(f.base.toFixed(6))}" required></label>`).join('')}</div><div class="scenario-actions"><button class="primary" id="calculate">Calculate scenario</button><button type="button" id="reset-scenario">Reset to reference</button></div><p id="scenario-error" role="alert"></p></form><div id="scenario-result" aria-live="polite"></div><h3>Five-year operating cash sensitivity · ₹ crore</h3><p class="small">Revenue growth vs extra operating working capital. The cash amount is funded in Year 1 and held thereafter.</p><div id="sensitivity" class="table-wrap" tabindex="0" role="region" aria-label="Cash funding sensitivity"></div></section>`;
+ const q = s => host.querySelector(s);
+ host.innerHTML=`<section class="panel"><div class="eyebrow">Execution and cash funding · illustrative</div><h2>Test execution and cash funding.</h2><p>${esc(cfg.period)}</p><div class="banner">${esc(cfg.note)}</div><p class="small">Reference: revenue ${money(cfg.reference.revenue)} crore; EBITDA ${money(cfg.reference.ebitda)} crore; operating cash ${money(cfg.reference.cfo)} crore.</p><form id="scenario-form" class="form-stack"><div class="fields-grid">${cfg.fields.map(f=>`<label><span>${labelWithTip(f.label)} (${esc(f.unit)})</span><input name="${f.key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${Number(f.base.toFixed(6))}" required></label>`).join('')}</div><div class="scenario-actions"><button class="primary" id="calculate">Calculate scenario</button><button type="button" id="reset-scenario">Reset to reference</button></div><p id="scenario-error" role="alert"></p></form><div id="scenario-result" aria-live="polite"></div><h3>Reference-period operating cash sensitivity · ₹ crore</h3><p class="small">Revenue growth vs extra operating working capital. The cash amount is tied up in this single reference-period sensitivity.</p><div id="sensitivity" class="table-wrap" tabindex="0" role="region" aria-label="Cash funding sensitivity"></div></section>`;
  const render=d=>{
- $('#scenario-result').innerHTML=`<div class="scenario-result"><h3>Five-year operating cash</h3><div class="scenario-number">${money(d.cumulativeCash)} crore</div><p>Peak year-end operating cash shortfall: ${money(d.peakFundingGap)} crore, before investing and financing flows.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Execution forecast"><table><thead><tr>${['Period','Revenue','EBITDA','Operating cash','Extra working capital'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr><th scope="row">${r.year}</th><td>${num(r.revenue)}</td><td>${num(r.ebitda)}</td><td>${num(r.cash)}</td><td>${num(r.workingCapital)}</td></tr>`).join('')}</tbody></table></div><p class="small">All amounts in ₹ crore. Operating cash is a scenario proxy; it excludes capex, project-equity commitments, debt service and distributions.</p></div>`;
- $('#sensitivity').innerHTML=`<table><thead><tr><th scope="col">Growth / extra working capital (INR crore)</th>${d.funding.map(x=>`<th scope="col">${num(x)}</th>`).join('')}</tr></thead><tbody>${d.cashMatrix.map(r=>`<tr><th scope="row">${r.growth}%</th>${r.values.map(v=>`<td>${num(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ q('#scenario-result').innerHTML=`<div class="scenario-result"><h3>Reference-period operating cash</h3><div class="scenario-number">${money(d.cumulativeCash)} crore</div><p>Reference-period operating cash shortfall: ${money(d.peakFundingGap)} crore, before investing and financing flows.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operating cash sensitivity"><table><thead><tr>${['Period','Revenue','EBITDA','Operating cash','Extra working capital'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr><th scope="row">${r.year}</th><td>${num(r.revenue)}</td><td>${num(r.ebitda)}</td><td>${num(r.cash)}</td><td>${num(r.workingCapital)}</td></tr>`).join('')}</tbody></table></div><p class="small">All amounts in ₹ crore. Operating cash is a scenario proxy; it excludes capex, project-equity commitments, debt service and distributions.</p></div>`;
+ q('#sensitivity').innerHTML=`<table><thead><tr><th scope="col">Growth / extra working capital (INR crore)</th>${d.funding.map(x=>`<th scope="col">${num(x)}</th>`).join('')}</tr></thead><tbody>${d.cashMatrix.map(r=>`<tr><th scope="row">${r.growth}%</th>${r.values.map(v=>`<td>${num(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  };render(cfg.baseResult);
- const form=$('#scenario-form');let request=0;
- form.onsubmit=async e=>{e.preventDefault();const id=++request;$('#scenario-error').textContent='';$('#calculate').disabled=true;try{const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]));const result=await api('/api/research/scenario/'+encodeURIComponent(c.symbol),values);if(id===request&&form.isConnected)render(result);}catch(error){if(id===request&&form.isConnected){$('#scenario-error').textContent=error.message;$('#scenario-result').replaceChildren();$('#sensitivity').replaceChildren();}}finally{if(id===request&&form.isConnected)$('#calculate').disabled=false;}};
- $('#reset-scenario').onclick=()=>{request++;form.reset();$('#calculate').disabled=false;$('#scenario-error').textContent='';render(cfg.baseResult);};
+ const form=q('#scenario-form');let request=0;
+ form.oninput=()=>{request++;clearEditedScenario(host);};
+ form.onsubmit=async e=>{e.preventDefault();const id=++request;q('#scenario-error').textContent='';q('#calculate').disabled=true;try{const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]));const result=await api('/api/research/scenario/'+encodeURIComponent(c.symbol),values);if(id===request&&form.isConnected)render(result);}catch(error){if(id===request&&form.isConnected){q('#scenario-error').textContent=error.message;q('#scenario-result').replaceChildren();q('#sensitivity').replaceChildren();}}finally{if(id===request&&form.isConnected)q('#calculate').disabled=false;}};
+ q('#reset-scenario').onclick=()=>{request++;form.reset();q('#calculate').disabled=false;q('#scenario-error').textContent='';render(cfg.baseResult);};
 }
 
 document.addEventListener('click',e=>{
+ const qr=e.target.closest('[data-qc-remove]');if(qr){if(save('compare',selection().filter(s=>s!==qr.dataset.qcRemove))){count();updateComparisonButtons();toast('Removed from comparison.');if(path==='/compare')comparison();}return;}
+ if(e.target.closest('[data-qc-clear]')){if(save('compare',[])){count();updateComparisonButtons();toast('Comparison cleared.');}return;}
  const w=e.target.closest('[data-watch]');if(w){const symbol=w.dataset.watch,on=watched().includes(symbol);if(save('watch',on?watched().filter(s=>s!==symbol):[...watched(),symbol])){updateSave();toast(symbol+(on?' removed from':' saved to')+' the watchlist.');if(path==='/watchlist')directory();}return;}
  const c=e.target.closest('[data-compare]');if(c){if(selection().includes(c.dataset.compare)){if(save('compare',selection().filter(s=>s!==c.dataset.compare))){count();toast('Removed from comparison.');}}else addComparison(c.dataset.compare);updateComparisonButtons();return;}
  const a=e.target.closest('a[href]');if(a&&/^https?:/.test(a.getAttribute('href'))){a.target='_blank';a.rel='noopener noreferrer';}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){
+  const box=$('#company-search'); if(box){ e.preventDefault(); box.focus(); box.select?.(); }
+ }
 });
 
 

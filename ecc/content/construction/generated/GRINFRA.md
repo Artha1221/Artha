@@ -88,28 +88,24 @@ Free cash flow is cash from operations minus spending on property, plant and equ
 | ROCE % | Not captured | 20% | 20% | 14% | 13% |
 
 ## Forecast
-Illustrative operating and funding sensitivity, not management guidance or a share valuation. Reference: FY26 consolidated revenue ₹8,399 crore, EBITDA ₹1,788 crore (rounded table), CFO ₹-2,811 crore. Base assumptions hold revenue flat, the historical EBITDA margin and CFO / EBITDA ratio constant, with no additional working-capital stress.
+No company forward forecast is inferred from this historical reference. The figures below are FY26 actual inputs, not estimates for later years.
 
-| Illustrative period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
+| Historical period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
 |---|---|---|---|
-| Year 1 | 8,399 | 1,788 | -2,811 |
-| Year 2 | 8,399 | 1,788 | -2,811 |
-| Year 3 | 8,399 | 1,788 | -2,811 |
-| Year 4 | 8,399 | 1,788 | -2,811 |
-| Year 5 | 8,399 | 1,788 | -2,811 |
+| FY26 | 8,399 | 1,788 | -2,811 |
 
-Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. Growth defaults to 0%. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. The working-capital stress is a cash amount tied up in Year 1 and held thereafter, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
+Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. This calculation changes one reference period; it does not copy FY26 into future years. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. Working-capital stress is a cash amount tied up in this one period, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.
 
 ## Valuation
 No numeric DCF is shown until the operating-cash shortfall and contract recoverability are reconciled. Separate the contractor from its HAM/BOT or other project investments. Value the EPC operations and each owned project interest without double-counting intercompany construction revenue, SPV debt or disposal proceeds. Remaining equity commitments and concession-level cash flows are not fully modelled here, so a numeric consolidated DCF is withheld.
 ## Scenarios
-| Case | Revenue growth | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Five-year operating cash (₹ crore) |
+| Case | Revenue change vs reference | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Reference-period operating cash (₹ crore) |
 |---|---|---|---|---|---|
-| Slower growth + funding stress | -5% | 19.29% | -177.24% | 840 | -13,181 |
-| Historical reference | 0% | 21.29% | -157.24% | 0 | -14,057 |
-| Higher growth + operating shifts | 5% | 23.29% | -137.24% | 0 | -15,575 |
+| Slower growth + funding stress | -5% | 19.29% | -177.24% | 840 | -3,568 |
+| Historical reference | 0% | 21.29% | -157.24% | 0 | -2,811 |
+| Higher growth + operating shifts | 5% | 23.29% | -137.24% | 0 | -2,819 |
 
-Analyst-defined sensitivities, not probabilities or management targets. The slower-execution case adds a working-capital cash stress equal to 10% of reference revenue, without estimating collection days. Extra working capital is funded in Year 1 and held thereafter; it is not charged again every year. Edit these assumptions in Scenario lab.
+Single-period hypothetical sensitivities, not future-year forecasts, probabilities or management targets. The slower-execution case ties up cash equal to 10% of reference revenue without estimating collection days. No additional years are inferred. Edit these assumptions in Scenario lab.
 
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |

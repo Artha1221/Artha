@@ -74,30 +74,55 @@ class ConstructionTests(unittest.TestCase):
         with self.assertRaises(ValueError):compare(['LT','NCC'])
         with self.assertRaises(ValueError):compare(['NBCC','IRB'])
 
-    def test_all_labs_and_forecasts_have_numeric_outputs(self):
+    def test_labs_do_not_repeat_historical_cash_as_future_forecasts(self):
         sys.path.insert(0,str(ROOT/'ecc/web'))
         from research_scenarios import public_config,calculate
         outputs=[]
         for symbol in self.notes:
             cfg=public_config(symbol)
             self.assertTrue(cfg['kind'],symbol)
-            self.assertEqual(len(cfg['baseResult']['rows']),5)
             forecast=next(s['markdown'] for s in self.reports[symbol] if s['name']=='Forecast')
-            self.assertIn('Year 5',forecast)
+            self.assertNotIn('Year 5',forecast)
             if cfg.get('output')=='execution':
                 outputs.append(symbol)
+                self.assertEqual(len(cfg['baseResult']['rows']),1)
                 self.assertNotIn('value',cfg['baseResult'])
-                self.assertAlmostEqual(cfg['baseResult']['cumulativeCash'],5*cfg['reference']['cfo'])
+                self.assertAlmostEqual(cfg['baseResult']['cumulativeCash'],cfg['reference']['cfo'])
                 gap=cfg['reference']['revenue']*.1
                 delayed=calculate(symbol,{'funding':gap})
                 self.assertAlmostEqual(delayed['rows'][0]['cash'],cfg['reference']['cfo']-gap)
-                self.assertAlmostEqual(delayed['rows'][1]['cash'],cfg['reference']['cfo'])
+                self.assertEqual(len(delayed['rows']),1)
                 grown=calculate(symbol,{'growth':10})
-                self.assertAlmostEqual(grown['rows'][-1]['revenue'],cfg['reference']['revenue']*1.1**5)
+                self.assertAlmostEqual(grown['rows'][-1]['revenue'],cfg['reference']['revenue']*1.1)
                 self.assertEqual(delayed['peakFundingGap'],max(0,-min(r['cumulativeCash'] for r in delayed['rows'])))
                 for bad in ({'funding':-1},{'funding':cfg['reference']['revenue']+1},{'growth':float('nan')},{'margin':True},{'value':123}):
                     with self.assertRaises(ValueError):calculate(symbol,bad)
-        self.assertEqual(len(outputs),13)
+        self.assertEqual(len(outputs),14)
+
+    def test_rites_client_funds_and_operating_cash_classification(self):
+        sys.path.insert(0,str(ROOT/'ecc/web'))
+        from research_scenarios import public_config,calculate
+        from public_snapshot import snapshot
+        raw=json.loads((FOLDER/'inputs/RITES.json').read_text(encoding='utf-8'))
+        original=next(v for a,b,v in raw['series']['CashFlowsFromUsedInOperatingActivities'] if b=='2026-03-31' and a=='2025-04-01')
+        self.assertEqual(original,165.97)
+        self.assertEqual(annual_metrics(series(raw),2026)['cfo'],327.48)
+        cfg=public_config('RITES')
+        self.assertEqual(cfg['output'],'execution')
+        self.assertEqual(cfg['reference']['cfo'],327.48)
+        self.assertIn('0.02',cfg['note'])
+        self.assertAlmostEqual(calculate('RITES',{})['cumulativeCash'],327.48)
+        self.assertAlmostEqual(calculate('RITES',{'funding':100})['cumulativeCash'],227.48)
+        self.assertNotIn('value',calculate('RITES',{}))
+        sections={s['name']:s['markdown'] for s in self.reports['RITES']}
+        self.assertIn('2,049.19',sections['Valuation'])
+        self.assertNotIn('Value per share (base case)',sections['Valuation'])
+        self.assertIn('327.48',sections['Cash flow'])
+        self.assertIn('-161.53',sections['Cash flow'])
+        self.assertIn('265.47',sections['Cash flow'])
+        analysis=snapshot('RITES','analysis')['data']
+        self.assertFalse(analysis['intrinsic_value_available'])
+        self.assertEqual(analysis['interpretation'],'operating_cash_sensitivity')
 
     def test_navigation_has_only_search_directory_link(self):
         sys.path.insert(0,str(ROOT/'ecc/web'))
