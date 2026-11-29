@@ -1,4 +1,4 @@
-name: Update EOD NSE Prices
+name: Update EOD NSE Prices & Market Data
 
 on:
   schedule:
@@ -30,14 +30,17 @@ jobs:
           else
             python ecc/data_export/update_eod_prices.py
           fi
-      - name: Commit updated price snapshots if changed
+      - name: Refresh analyst consensus, TTM fundamentals, broker reports, and NSE filings
         run: |
-          if git status --porcelain ecc/web/data/prices | grep -q .; then
+          python ecc/data_export/refresh_all_data.py --with-news --workers 6
+      - name: Commit updated snapshots if changed
+        run: |
+          if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json | grep -q .; then
             git config user.name "artha-eod-bot"
             git config user.email "actions@users.noreply.github.com"
-            git add ecc/web/data/prices
-            git commit -m "Update EOD NSE equity prices ($(TZ=Asia/Kolkata date +%F))"
+            git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json
+            git commit -m "Update EOD prices, fundamentals, consensus, reports, and filings ($(TZ=Asia/Kolkata date +%F))"
             git push
           else
-            echo "No EOD price changes to commit."
+            echo "No data snapshot changes to commit."
           fi

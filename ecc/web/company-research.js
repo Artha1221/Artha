@@ -8,7 +8,7 @@ import {
   renderCandlestickCard, mountCandlestickChart, renderPriceEpsCard, mountPriceEpsChart,
 } from './research-charts.js';
 import {
-  extractStatements, buildValuationModel, shiftParams, calcValuation, impliedGrowth, computeRealScores, periodLabel as enginePeriodLabel,
+  extractStatements, buildValuationModel, shiftParams, calcValuation, impliedGrowth, computeRealScores, computeAlphaSpreadMetrics, buildHistoricalFvSeries, parseMarkdownTables, periodLabel as enginePeriodLabel,
 } from './research-engine.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -291,7 +291,7 @@ function renderExecutiveSnapshot(company, model, fin, scores) {
   }
   if (!tiles.length) return '';
   return `<section class="cr-panel ar-card" aria-label="Executive snapshot">
-    <div class="card-head"><h2>Executive snapshot</h2><span class="pill good">${escape(company.sector)}</span></div>
+    <div class="card-head"><h2>Executive snapshot</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${company.liveFundamentals?.updatedAt ? `<span class="pill good mono" title="Live TTM fundamentals refreshed">Live TTM · ${escape(company.liveFundamentals.updatedAt)}</span>` : ''}<span class="pill good">${escape(company.sector)}</span></div></div>
     <div class="ar-grid-4">${tiles.join('')}</div>
     <div class="comp-strip">
       <div class="score-hero">
@@ -310,7 +310,46 @@ function renderExecutiveSnapshot(company, model, fin, scores) {
   </section>`;
 }
 
-function renderWorkbenchMarkup(company, model) {
+function renderCompBarHTML(baseVal, model) {
+  const maxV = Math.max(baseVal.blended || 0, model.price || 0, 1);
+  const fvW = ((baseVal.blended / maxV) * 100).toFixed(1);
+  const pW = ((model.price / maxV) * 100).toFixed(1);
+  const up = baseVal.upsidePct ?? 0;
+  const cls = up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn';
+  return `<div class="as-comp-wrap">
+    <div class="as-bar-row"><span style="color:var(--ar-muted)">Intrinsic Value</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${fvW}%;background:var(--ar-${cls})"></div></div><b class="mono" style="text-align:right">${rupees(baseVal.blended)}</b></div>
+    <div class="as-bar-row"><span style="color:var(--ar-muted)">Market Price</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${pW}%;background:var(--ar-muted);opacity:.6"></div></div><b class="mono" style="text-align:right">${rupees(model.price)}</b></div>
+  </div>`;
+}
+
+function renderHistFvSvg(pts) {
+  if (!pts || pts.length < 2) return '<p class="cr-note" style="margin:0">Insufficient price history for overlay.</p>';
+  const w = 620, h = 160, pL = 52, pR = 14, pT = 16, pB = 26, pw = w - pL - pR, ph = h - pT - pB;
+  const vals = pts.flatMap(x => [x.price, x.fv]);
+  const lo = Math.min(...vals) * 0.92, hi = Math.max(...vals) * 1.06 || 1;
+  const xOf = i => (pL + (i / (pts.length - 1)) * pw).toFixed(1);
+  const yOf = v => (pT + ph - ((v - lo) / (hi - lo)) * ph).toFixed(1);
+  const pPath = pts.map((x, i) => `${i ? 'L' : 'M'}${xOf(i)} ${yOf(x.price)}`).join(' ');
+  const fvPath = pts.map((x, i) => `${i ? 'L' : 'M'}${xOf(i)} ${yOf(x.fv)}`).join(' ');
+  const last = pts.at(-1);
+  const col = last.fv >= last.price ? 'var(--ar-good)' : 'var(--ar-bad)';
+  const d0 = date(pts[0].ts), d1 = date(last.ts);
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Historical price versus intrinsic value estimate">
+    <line x1="${pL}" y1="${pT + ph}" x2="${w - pR}" y2="${pT + ph}" stroke="var(--ar-border)"/>
+    <text x="${pL - 6}" y="${pT + 8}" text-anchor="end" font-size="10" fill="var(--ar-muted)" class="mono">₹${Math.round(hi)}</text>
+    <text x="${pL - 6}" y="${pT + ph}" text-anchor="end" font-size="10" fill="var(--ar-muted)" class="mono">₹${Math.round(lo)}</text>
+    <path d="${fvPath}" fill="none" stroke="var(--ar-accent)" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <path d="${pPath}" fill="none" stroke="${col}" stroke-width="2.2"/>
+    <text x="${pL}" y="${h - 6}" font-size="10" fill="var(--ar-muted)">${escape(d0)}</text>
+    <text x="${w - pR}" y="${h - 6}" text-anchor="end" font-size="10" fill="var(--ar-muted)">${escape(d1)}</text>
+  </svg>
+  <div style="display:flex;gap:14px;font-size:11.5px;color:var(--ar-muted);margin-top:4px">
+    <span><b style="color:${col}">—</b> NSE Close (${rupees(last.price)})</span>
+    <span><b style="color:var(--ar-accent)">--</b> Fundamental Fair Value (${rupees(last.fv)})</span>
+  </div>`;
+}
+
+function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
   if (!model.available) {
     return `<div class="cr-panel ar-card">
       <div class="card-head"><h2>Valuation model</h2><span class="pill warn">Limited Inputs</span></div>
@@ -331,10 +370,11 @@ function renderWorkbenchMarkup(company, model) {
   const vLbl = up >= 8 ? `Undervalued ${Math.round(up)}%` : up <= -8 ? `Overvalued ${Math.abs(Math.round(up))}%` : 'Near Fair Value';
   const buyAt20 = baseVal.blended * 0.8;
   const gap20 = ((model.price - buyAt20) / buyAt20) * 100;
+  const histPts = buildHistoricalFvSeries(company, fin, model, baseVal.blended, histTf);
 
   return `<div class="cr-panel ar-card" data-wb-root>
     <div class="card-head">
-      <div><h2>Intrinsic value workbench</h2><p>${escape(model.methodLabel)} · Live sliders recalculate Fair Value, Reverse-DCF, Sensitivity &amp; Forecasts</p></div>
+      <div><h2>Intrinsic value workbench</h2><p>${escape(model.methodLabel)} · Live sliders recalculate Fair Value, Reverse-DCF, History &amp; Forecasts</p></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <div style="display:inline-flex;gap:4px" role="group" aria-label="Valuation scenario presets">
           <button type="button" class="chip" data-wb-case="Bear" aria-pressed="false">Bear</button>
@@ -392,8 +432,8 @@ function renderWorkbenchMarkup(company, model) {
 
     <div class="ar-grid-2" style="margin-top:18px">
       <div class="wb-side">
-        <strong style="font-size:13px;display:block;margin-bottom:8px">${model.mode === 'bank' ? 'Sensitivity Matrix (Cost of Equity × ROE)' : 'Sensitivity Matrix (WACC × Revenue Growth)'}</strong>
-        <div class="tbl-wrap" data-wb-matrix></div>
+        <strong style="font-size:13px;display:block;margin-bottom:10px">Intrinsic Value vs. Market Price</strong>
+        <div data-wb-compbar>${renderCompBarHTML(baseVal, model)}</div>
       </div>
       <div class="wb-side">
         <strong style="font-size:13px;display:block;margin-bottom:8px">Model Inputs &amp; Equity Bridge</strong>
@@ -401,29 +441,25 @@ function renderWorkbenchMarkup(company, model) {
       </div>
     </div>
 
-    <div id="ar-peer-table-host" style="margin-top:18px"></div>
+    ${histPts.length >= 2 ? `<div class="wb-side" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+        <strong style="font-size:13px">Historical Price vs. Fundamental Intrinsic Value</strong>
+        <div style="display:inline-flex;gap:4px" role="group" aria-label="Historical horizon">
+          ${['1y', '3y', '5y'].map(t => `<button type="button" class="chip" data-wb-histtf="${t}" aria-pressed="${histTf === t}">${t.toUpperCase()}</button>`).join('')}
+        </div>
+      </div>
+      <div data-wb-histfv>${renderHistFvSvg(histPts)}</div>
+    </div>` : ''}
+
+    <div class="ar-grid-2" style="margin-top:16px">
+      <div id="ar-peer-table-host"></div>
+      <div id="ar-peer-scatter-host"></div>
+    </div>
   </div>`;
 }
 
-function renderMatrixAndAuditHTML(model, p) {
-  if (!model.available) return { mat: '', audit: '' };
-  let mat = '';
-  if (model.mode === 'bank') {
-    const rSteps = [-1.5, 0, 1.5], cSteps = [-1, 0, 1];
-    mat = `<table class="mat"><thead><tr><th>Ke \\ ROE</th>${rSteps.map(dr => `<th>${(p.roe + dr).toFixed(1)}%</th>`).join('')}</tr></thead><tbody>` +
-      cSteps.map(dc => `<tr><th>${(p.coe + dc).toFixed(2)}%</th>${rSteps.map(dr => {
-        const v = calcValuation(model, 'Custom', { ...p, roe: p.roe + dr, coe: p.coe + dc }).blended;
-        return `<td class="mono${dc === 0 && dr === 0 ? ' base-cell' : ''}">${rupees(Math.round(v))}</td>`;
-      }).join('')}</tr>`).join('') + '</tbody></table>';
-  } else {
-    const gSteps = [-2.5, 0, 2.5], wSteps = [-1, 0, 1];
-    mat = `<table class="mat"><thead><tr><th>WACC \\ Growth</th>${gSteps.map(dg => `<th>${(p.growth + dg).toFixed(1)}%</th>`).join('')}</tr></thead><tbody>` +
-      wSteps.map(dw => `<tr><th>${(p.wacc + dw).toFixed(2)}%</th>${gSteps.map(dg => {
-        const v = calcValuation(model, 'Custom', { ...p, growth: p.growth + dg, wacc: p.wacc + dw }).blended;
-        return `<td class="mono${dw === 0 && dg === 0 ? ' base-cell' : ''}">${rupees(Math.round(v))}</td>`;
-      }).join('')}</tr>`).join('') + '</tbody></table>';
-  }
-
+function renderAuditHTML(model, p) {
+  if (!model.available) return '';
   const auditItems = model.mode === 'bank' ? [
     ['Book Value / Share', rupees(model.bvps)],
     ['Shares Outstanding', `${model.sharesCr.toFixed(2)} Cr`],
@@ -435,8 +471,7 @@ function renderMatrixAndAuditHTML(model, p) {
     ['Shares Outstanding', `${model.sharesCr.toFixed(2)} Cr`],
     ['DCF vs Multiple Wt', `${p.weight}% DCF / ${100 - p.weight}% ${model.isEvEbitda ? 'EV/EBITDA' : 'P/E'}`],
   ];
-  const audit = auditItems.map(([k, v]) => `<div class="stat-tile" style="padding:10px"><small>${escape(k)}</small><strong class="mono" style="font-size:15px">${escape(v)}</strong></div>`).join('');
-  return { mat, audit };
+  return auditItems.map(([k, v]) => `<div class="stat-tile" style="padding:10px"><small>${escape(k)}</small><strong class="mono" style="font-size:15px">${escape(v)}</strong></div>`).join('');
 }
 
 function renderBmBars(bars) {
@@ -483,12 +518,24 @@ function renderSankeyHTML(company, fin, yearIdx = -1) {
   </div>`;
 }
 
-function renderProfitabilityReport(company, fin, scores) {
+function renderMarginReturnGrid(alpha) {
+  const renderRow = (title, items) => items?.length ? `<div style="margin-top:14px">
+    <div style="font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--ar-muted);text-transform:uppercase;margin-bottom:8px">${escape(title)}</div>
+    <div class="ar-grid-4">${items.map(k => {
+      const mx = Math.max(...k.bars.map(Math.abs), 1);
+      return `<div class="stat-tile"><small>${labelWithTip(k.label)}</small><strong class="mono" style="color:var(--ar-${k.good ? 'good' : 'warn'})">${escape(k.val)}</strong><span>${escape(k.avgTxt || 'Current period')}</span>
+      ${k.bars.length > 1 ? `<div class="as-spark-bars" style="height:24px">${k.bars.map(v => `<div class="as-spark-col" style="height:${Math.max(12, Math.round((Math.max(0, v) / mx) * 100))}%;background:var(--ar-${k.good ? 'good' : 'warn'})"></div>`).join('')}</div>` : ''}</div>`;
+    }).join('')}</div></div>` : '';
+  return renderRow('Margins vs Multi-Year Avg', alpha.marginKpis) + renderRow('Capital & Equity Returns', alpha.returnKpis);
+}
+
+function renderProfitabilityReport(company, fin, scores, alpha) {
   if (!scores.profBars.length) return '';
   const hist = fin.series.slice(-5);
+  const liveTag = alpha.liveUpdatedAt ? ` · Live TTM ${escape(alpha.liveUpdatedAt)}` : '';
   return `<div class="cr-panel ar-card">
     <div class="card-head">
-      <div><h2>Profitability report</h2><p>Continuous 0–25 pts per pillar vs NSE sector norms · ${escape(fin.latest?.label || '')}</p></div>
+      <div><h2>Profitability report</h2><p>Continuous 0–25 pts per pillar vs NSE sector norms · ${escape(fin.latest?.label || '')}${liveTag}</p></div>
       <div class="score-hero">
         <span class="score-big mono">${scores.prof}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
         ${renderSegPips(scores.prof, 'Profitability Score')}
@@ -496,11 +543,12 @@ function renderProfitabilityReport(company, fin, scores) {
       </div>
     </div>
     ${hist.length ? `<div class="ar-mgn-strip">${hist.map(r => `<div class="ar-mgn-pill"><small>${escape(r.label)}</small><b class="mono">${Number.isFinite(r.opm) ? r.opm.toFixed(1) + '%' : '—'}</b><span>${Number.isFinite(r.pat) ? crFmt(r.pat) : ''}</span></div>`).join('')}</div>` : ''}
+    ${renderMarginReturnGrid(alpha)}
     <div class="ar-bm-list">${renderBmBars(scores.profBars)}</div>
   </div>${renderSankeyHTML(company, fin)}`;
 }
 
-function renderSolvencyReport(company, fin, scores) {
+function renderSolvencyReport(company, fin, scores, alpha) {
   const cfPeriods = fin.series.filter(x => Number.isFinite(x.cfo) && Number.isFinite(x.pat)).slice(-5);
   const cfChart = cfPeriods.length ? `<div class="cr-panel ar-card" style="margin-top:16px">
     <div class="card-head"><div><h3>Cash flow vs Net profit</h3><p>Earnings quality across ${escape(cfPeriods[0].label)}–${escape(cfPeriods.at(-1).label)}</p></div></div>
@@ -510,15 +558,27 @@ function renderSolvencyReport(company, fin, scores) {
     ], 'Cash generation vs net profit', '₹ crore')}
   </div>` : '';
 
+  const sh = alpha.shareholderReturns;
+  const shCard = `<div class="cr-panel ar-card" style="margin-top:16px">
+    <div class="card-head"><div><h3>Shareholder Returns &amp; Capital Allocation</h3><p>Dividends, Free Cash Flow Consistency &amp; Debt Discipline</p></div></div>
+    <div class="as-sh-grid">
+      <div class="stat-tile"><small>Dividend Yield</small><strong class="mono">${Number.isFinite(sh.divYield) ? sh.divYield.toFixed(2) + '%' : '0.00%'}</strong><span>Quoted snapshot</span></div>
+      <div class="stat-tile"><small>Dividend Payout</small><strong class="mono">${Number.isFinite(sh.payout) ? Math.round(sh.payout) + '%' : '—'}</strong><span>Of Net Profit</span></div>
+      <div class="stat-tile"><small>FCF Track Record</small><strong class="mono">${sh.fcfYears ? `${sh.fcfPosCount} / ${sh.fcfYears} yrs` : '—'}</strong><span>Positive free cash flow</span></div>
+      <div class="stat-tile"><small>Annual Debt Change</small><strong class="mono" style="color:var(--ar-${(sh.debtDiff ?? 0) <= 0 ? 'good' : 'warn'})">${Number.isFinite(sh.debtDiff) ? `${sh.debtDiff <= 0 ? '-' : '+'}${crFmt(Math.abs(sh.debtDiff))}` : '—'}</strong><span>${Number.isFinite(sh.debtDiff) ? (sh.debtDiff <= 0 ? 'Debt paid down' : 'Net borrowing change') : 'Not disclosed'}</span></div>
+    </div>
+  </div>`;
+
   return `<div class="cr-panel ar-card">
     <div class="card-head">
-      <div><h2>Solvency, Cash Quality &amp; ${labelWithTip('Forensic F-Score')}</h2><p>Continuous balance sheet resilience &amp; accounting cash verification</p></div>
+      <div><h2>Solvency, Due-Diligence &amp; ${labelWithTip('Forensic F-Score')}</h2><p>Balance sheet resilience, Altman Z-Score &amp; accounting cash verification</p></div>
       <div class="score-hero">
         <span class="score-big mono">${scores.solv}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
         ${renderSegPips(scores.solv, 'Solvency Score')}
         <span class="pill ${scores.solvColor}">${scores.solv >= 72 ? 'Fortress' : scores.solv >= 52 ? 'Adequate' : 'Leveraged'}</span>
       </div>
     </div>
+    ${alpha.ddBadges?.length ? `<div class="as-dd-grid">${alpha.ddBadges.map(b => `<span class="pill ${b.tone}">${escape(b.label)}</span>`).join('')}</div>` : ''}
     ${scores.solvBars.length ? `<div class="ar-bm-list">${renderBmBars(scores.solvBars)}</div>` : ''}
     ${scores.forensic.length ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ar-border)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -527,10 +587,39 @@ function renderSolvencyReport(company, fin, scores) {
       </div>
       <div class="ar-forensic-grid">${scores.forensic.map(f => `<div class="forensic-row"><div><strong style="font-size:13px">${escape(f.t)}</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">${escape(f.d)}</div></div><span class="pill ${f.ok ? 'good' : 'warn'} mono">${f.ok ? 'PASS' : 'WATCH'}</span></div>`).join('')}</div>
     </div>` : ''}
-  </div>${cfChart}`;
+  </div>${shCard}${cfChart}`;
 }
 
-function renderFinancialsCard(company, fin, tabKey = 'income', mode = 'val') {
+function renderFinancialsVisualHeader(alpha) {
+  const sp = alpha.sparkCards || [];
+  const bs = alpha.bsPosition || { assets: [], funding: [], total: 1 };
+  const sparkHtml = sp.length ? `<div class="as-spark-grid">${sp.map(c => {
+    const mx = Math.max(...c.pts.map(x => Math.abs(x.v)), 1);
+    const valTxt = c.unit === '₹' ? `₹${c.latest.toFixed(2)}` : crFmt(c.latest);
+    const yCls = c.yoy === null ? '' : c.yoy >= 0 ? 'good' : 'bad';
+    return `<div class="as-spark-card">
+      <div class="as-spark-head"><small style="color:var(--ar-muted);font-weight:600">${labelWithTip(c.label)}</small>${c.yoy !== null ? `<span class="pill ${yCls}" style="font-size:10.5px">${c.yoy >= 0 ? '+' : ''}${c.yoy.toFixed(1)}% YoY</span>` : ''}</div>
+      <strong class="mono" style="font-size:17px">${escape(valTxt)}</strong>
+      <div class="as-spark-bars">${c.pts.map(x => `<div class="as-spark-col" title="${escape(x.yr)}: ${x.v.toLocaleString('en-IN')}" style="height:${Math.max(10, Math.round((Math.abs(x.v) / mx) * 100))}%;background:var(--ar-${x.v >= 0 ? 'good' : 'bad'})"></div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ar-muted)"><span>${escape(c.pts[0].yr)}</span><span>${escape(c.pts.at(-1).yr)}</span></div>
+    </div>`;
+  }).join('')}</div>` : '';
+
+  const renderStack = (title, parts) => parts.length ? `<div>
+    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">${title}</div>
+    <div class="as-stack-bar">${parts.map(x => `<div class="as-stack-seg" style="width:${((x.val / bs.total) * 100).toFixed(1)}%;background:${x.color}" title="${escape(x.label)}: ${crFmt(x.val)}"></div>`).join('')}</div>
+    <div class="as-stack-legend" style="margin-top:6px">${parts.map(x => `<span><i style="background:${x.color}"></i>${escape(x.label)} <b class="mono">${((x.val / bs.total) * 100).toFixed(0)}%</b></span>`).join('')}</div>
+  </div>` : '';
+
+  const bsHtml = (bs.assets.length || bs.funding.length) ? `<div class="wb-side" style="margin-bottom:16px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Balance Sheet Structure · Total ${escape(crFmt(bs.total))}</div>
+    <div class="ar-grid-2">${renderStack('What it owns (Assets)', bs.assets)}${renderStack('Where the funding came from', bs.funding)}</div>
+  </div>` : '';
+
+  return sparkHtml + bsHtml;
+}
+
+function renderFinancialsCard(company, fin, alpha, tabKey = 'income', mode = 'val') {
   const data = fin.tabs?.[tabKey] || { periods: [], rows: [] };
   const periods = data.periods || [];
   const rows = data.rows || [];
@@ -561,7 +650,7 @@ function renderFinancialsCard(company, fin, tabKey = 'income', mode = 'val') {
 
   return `<div class="cr-panel ar-card" data-ar-fin-box>
     <div class="card-head">
-      <div><h2>Financial statements</h2><p>${escape(company.basis || 'Reported')} · Switch Income, Balance Sheet &amp; Cash Flow</p></div>
+      <div><h2>Financials &amp; Balance Sheet Structure</h2><p>${escape(company.basis || 'Reported')} · Key trends, asset composition &amp; annual statements</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <div style="display:inline-flex;gap:4px" role="group" aria-label="Statement tab">
           ${[['income', 'Income'], ['bs', 'Balance Sheet'], ['cf', 'Cash Flow']].map(([k, l]) =>
@@ -573,6 +662,7 @@ function renderFinancialsCard(company, fin, tabKey = 'income', mode = 'val') {
         </div>
       </div>
     </div>
+    ${renderFinancialsVisualHeader(alpha)}
     ${body}
     <div style="margin-top:12px">${section(company, 'Annual') ? button('Full annual statements', 'Annual') : ''}</div>
   </div>`;
@@ -613,6 +703,244 @@ function renderNuanceCard(company, subItems) {
     ${nuance?.whyDifferent ? `<p class="ar-nuance-why">${escape(nuance.whyDifferent)}</p>` : ''}
     ${watches ? `<div class="sr-watch-terms" style="margin-bottom:${highlights.length ? '12px' : '0'}">${watches}</div>` : ''}
     ${highlights.length ? `<div class="ar-grid-4">${highlights.map(item => `<div class="stat-tile ar-nuance-item"><small>${labelWithTip(item.label)}</small><strong class="mono" style="font-size:16px">${escape(item.value)}</strong><span>${escape([item.period, item.sourceSection].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function getFallbackPapers(company) {
+  if (Array.isArray(company.researchPapers) && company.researchPapers.length) return company.researchPapers;
+  const sec = section(company, 'Research');
+  if (!sec?.markdown) return [];
+  const out = [];
+  for (const block of sec.markdown.split(/(?=^###\s+)/m)) {
+    const hdr = block.match(/^###\s+(.+)$/m);
+    if (!hdr) continue;
+    const tbl = parseMarkdownTables(block)[0] || [];
+    const kv = Object.fromEntries(tbl.slice(1).map(r => [(r[0] || '').toLowerCase(), r[1] || '']));
+    const urlM = (kv['original source'] || block).match(/https?:\/\/[^)\s]+/);
+    out.push({
+      kind: kv.label || 'Research Report',
+      publisher: kv.publisher || hdr[1].replace(/^.*?:\s*/, ''),
+      title: (kv.title || hdr[1]).replace(/\[|\]/g, ''),
+      date: kv.date || '',
+      url: urlM ? urlM[0] : '',
+      target: null,
+      stance: 'Report',
+      thesis: (kv.thesis || '').slice(0, 260),
+    });
+  }
+  return out;
+}
+
+function renderForecastFanSvg(company, price, low, mean, high) {
+  const histRaw = (company.bars || []).slice(-252);
+  const step = Math.max(1, Math.floor(histRaw.length / 80));
+  const pts = histRaw.filter((_, i) => i % step === 0 || i === histRaw.length - 1);
+  if (!pts.length && Number.isFinite(price)) pts.push([Math.floor(Date.now() / 1000) - 86400 * 180, price, price, price, price], [Math.floor(Date.now() / 1000), price, price, price, price]);
+  const w = 680, h = 252, pL = 58, xMid = 300, xEnd = 515, pT = 24, pB = 220, ph = pB - pT;
+  const allVals = [...pts.map(b => b[4]).filter(Number.isFinite), price, low, mean, high].filter(Number.isFinite);
+  const vMin = Math.min(...allVals) * 0.94, vMax = Math.max(...allVals) * 1.06 || 1;
+  const yOf = v => +(pT + ph - ((v - vMin) / Math.max(vMax - vMin, 1)) * ph).toFixed(1);
+  const xHist = i => +(pL + (i / Math.max(pts.length - 1, 1)) * (xMid - pL)).toFixed(1);
+  const histPath = pts.map((b, i) => `${i ? 'L' : 'M'}${xHist(i)} ${yOf(b[4])}`).join(' ');
+
+  const ticks = [0, 0.33, 0.67, 1].map(t => Math.round(vMin + (vMax - vMin) * t));
+  const yNow = yOf(price), yHigh = yOf(high), yMean = yOf(mean), yLow = yOf(low);
+  const single = high <= low + 1;
+
+  // Resolve right-side callout label y-positions without overlapping (>= 32px apart)
+  const rawTargets = single
+    ? [{ lbl: 'Target', val: mean, yRaw: yMean, col: '#2563eb', bold: true }]
+    : [
+        { lbl: 'Highest', val: high, yRaw: yHigh, col: 'var(--ar-muted)', bold: false },
+        { lbl: 'Average', val: mean, yRaw: yMean, col: '#2563eb', bold: true },
+        { lbl: 'Lowest', val: low, yRaw: yLow, col: 'var(--ar-muted)', bold: false },
+      ].sort((a, b) => a.yRaw - b.yRaw);
+  const placed = rawTargets.map(t => ({ ...t, yText: Math.max(pT + 8, Math.min(pB - 10, t.yRaw)) }));
+  for (let i = 1; i < placed.length; i++) {
+    if (placed[i].yText - placed[i - 1].yText < 32) placed[i].yText = Math.min(pB - 4, placed[i - 1].yText + 32);
+  }
+  for (let i = placed.length - 2; i >= 0; i--) {
+    if (placed[i + 1].yText - placed[i].yText < 32) placed[i].yText = Math.max(pT + 4, placed[i + 1].yText - 32);
+  }
+
+  const d0 = pts.length ? date(pts[0][0]) : '1Y Ago';
+  const dEnd = (() => {
+    const dt = pts.length ? new Date(pts.at(-1)[0] * 1000) : new Date();
+    dt.setFullYear(dt.getFullYear() + 1);
+    return dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  })();
+
+  const pillW = 74, pillX = Math.max(pL + 4, Math.min(xMid - pillW / 2, xMid - 37));
+  const pillY = Math.max(4, yNow - 30);
+
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="12-month analyst price forecast fan chart">
+    <rect x="${xMid}" y="${pT}" width="${xEnd - xMid}" height="${ph}" rx="4" fill="rgba(59,130,246,0.06)"/>
+    <text x="${xMid + 10}" y="${pT + 15}" font-size="11" font-weight="600" fill="var(--ar-muted)">12 Month Forecast</text>
+    ${ticks.map(v => `<line x1="${pL}" y1="${yOf(v)}" x2="${xEnd}" y2="${yOf(v)}" stroke="var(--ar-border)" stroke-dasharray="3 3"/><text x="${pL - 8}" y="${yOf(v) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--ar-muted)" class="mono">₹${v.toLocaleString('en-IN')}</text>`).join('')}
+    ${!single ? `<polygon points="${xMid},${yNow} ${xEnd},${yHigh} ${xEnd},${yLow}" fill="rgba(59,130,246,0.14)"/>` : ''}
+    <line x1="${xMid}" y1="${pT}" x2="${xMid}" y2="${pB}" stroke="var(--ar-border-strong)" stroke-dasharray="4 4"/>
+    <path d="${histPath}" fill="none" stroke="var(--ar-muted)" stroke-width="1.8" opacity="0.8"/>
+    ${!single ? `<line x1="${xMid}" y1="${yNow}" x2="${xEnd}" y2="${yHigh}" stroke="var(--ar-muted)" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="${xMid}" y1="${yNow}" x2="${xEnd}" y2="${yLow}" stroke="var(--ar-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
+    <line x1="${xMid}" y1="${yNow}" x2="${xEnd}" y2="${yMean}" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="5 4"/>
+    <circle cx="${xMid}" cy="${yNow}" r="4.5" fill="#2563eb" stroke="var(--ar-surface)" stroke-width="1.5"/>
+    <rect x="${pillX}" y="${pillY}" width="${pillW}" height="20" rx="5" fill="var(--ar-ink)"/>
+    <text x="${pillX + pillW / 2}" y="${pillY + 13.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ar-bg)" class="mono">${rupees(price)}</text>
+    ${placed.map(t => {
+      const pct = ((t.val - price) / price) * 100;
+      const tone = pct >= 0 ? 'var(--ar-good)' : 'var(--ar-bad)';
+      const bg = t.bold ? 'rgba(37,99,235,0.15)' : (pct >= 0 ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)');
+      const badgeTxt = `${pct >= 0 ? '+' : ''}${Math.round(pct)}%`;
+      const lx = xEnd + 8;
+      return `<line x1="${xEnd}" y1="${t.yRaw}" x2="${lx - 2}" y2="${t.yText}" stroke="var(--ar-border)" stroke-width="1"/>
+        <circle cx="${xEnd}" cy="${t.yRaw}" r="${t.bold ? 4.5 : 3.5}" fill="${t.col}"/>
+        <rect x="${lx}" y="${t.yText - 10}" width="44" height="17" rx="4" fill="${bg}"/>
+        <text x="${lx + 22}" y="${t.yText + 2}" text-anchor="middle" font-size="10" font-weight="700" fill="${t.bold ? '#3b82f6' : tone}" class="mono">${badgeTxt}</text>
+        <text x="${lx + 50}" y="${t.yText - 2}" font-size="10" fill="var(--ar-muted)">${escape(t.lbl)}</text>
+        <text x="${lx + 50}" y="${t.yText + 11}" font-size="11.5" font-weight="${t.bold ? 700 : 600}" fill="${t.bold ? 'var(--ar-ink)' : 'var(--ar-ink)'}" class="mono">${rupees(t.val)}</text>`;
+    }).join('')}
+    <text x="${pL}" y="${h - 8}" font-size="10.5" fill="var(--ar-muted)">${escape(d0)}</text>
+    <polygon points="${xMid},${pB + 4} ${xMid - 4},${pB + 11} ${xMid + 4},${pB + 11}" fill="var(--ar-ink)"/>
+    <text x="${xMid}" y="${h - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ar-ink)">Today</text>
+    <text x="${xEnd}" y="${h - 8}" text-anchor="end" font-size="10.5" fill="var(--ar-muted)">${escape(dEnd)}</text>
+  </svg>`;
+}
+
+function renderAnalystRatingCard(symbol, ac, mean, price) {
+  const key = (ac?.recommendationKey || '').toLowerCase();
+  const r = ac?.ratings || null;
+  const totalRatings = r ? Object.values(r).reduce((a, b) => a + b, 0) : 0;
+  let scoreIdx = 0; // 0 = no rating, 1..5 = Strong sell .. Strong buy
+  let label = 'No rating';
+  if (key === 'strong_buy') { scoreIdx = 5; label = 'Strong Buy'; }
+  else if (key === 'buy') { scoreIdx = 4; label = 'Buy'; }
+  else if (key === 'hold') { scoreIdx = 3; label = 'Hold'; }
+  else if (key === 'underperform' || key === 'sell') { scoreIdx = 2; label = 'Sell'; }
+  else if (key === 'strong_sell') { scoreIdx = 1; label = 'Strong Sell'; }
+  else if (Number.isFinite(mean) && Number.isFinite(price)) {
+    const u = ((mean - price) / price) * 100;
+    if (u >= 20) { scoreIdx = 5; label = 'Strong Buy'; }
+    else if (u >= 8) { scoreIdx = 4; label = 'Buy'; }
+    else if (u >= -8) { scoreIdx = 3; label = 'Hold'; }
+    else { scoreIdx = 2; label = 'Sell'; }
+  }
+  const segCols = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#10b981'];
+  const cx = 110, cy = 104, rad = 76;
+  const arc = (a1Deg, a2Deg) => {
+    const a1 = (a1Deg * Math.PI) / 180, a2 = (a2Deg * Math.PI) / 180;
+    return `M ${(cx + rad * Math.cos(a1)).toFixed(1)} ${(cy + rad * Math.sin(a1)).toFixed(1)} A ${rad} ${rad} 0 0 1 ${(cx + rad * Math.cos(a2)).toFixed(1)} ${(cy + rad * Math.sin(a2)).toFixed(1)}`;
+  };
+  const segs = [0, 1, 2, 3, 4].map(i => {
+    const start = 180 + i * 36 + 2.5, end = 180 + (i + 1) * 36 - 2.5;
+    const active = scoreIdx > 0 && i < scoreIdx;
+    return `<path d="${arc(start, end)}" fill="none" stroke="${active ? segCols[i] : 'var(--ar-border)'}" stroke-width="11" stroke-linecap="round"/>`;
+  }).join('');
+
+  const barsHtml = totalRatings > 0 ? `<div class="as-rating-bars">${[
+    ['Strong Buy', r.strongBuy || 0, '#10b981'],
+    ['Buy', r.buy || 0, '#22c55e'],
+    ['Hold', r.hold || 0, '#f59e0b'],
+    ['Sell', (r.sell || 0) + (r.strongSell || 0), '#ef4444'],
+  ].map(([nm, cnt, col]) => `<div class="as-rbar-row"><span>${nm}</span><div class="as-rbar-track"><div style="width:${((cnt / totalRatings) * 100).toFixed(0)}%;background:${col}"></div></div><b class="mono">${cnt}</b></div>`).join('')}</div>`
+    : `<p class="cr-note" style="text-align:center;margin:8px 0 0">${ac?.analysts ? `Consensus based on ${ac.analysts} latest-quarter estimates.` : `Detailed rating split unavailable for ${escape(symbol)}.`}</p>`;
+
+  return `<div class="as-fc-card">
+    <div><strong style="font-size:15px">${escape(symbol)} Analyst Rating</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">${ac?.analysts ? `Based on ${ac.analysts} analysts` : 'Consensus snapshot'}</div></div>
+    <svg viewBox="0 0 220 124" style="width:100%;max-width:230px;margin:6px auto 0;display:block" role="img" aria-label="Analyst rating consensus gauge">
+      ${segs}
+      <text x="${cx}" y="94" text-anchor="middle" font-size="16" font-weight="800" fill="${scoreIdx >= 4 ? 'var(--ar-good)' : scoreIdx === 3 ? 'var(--ar-warn)' : scoreIdx > 0 ? 'var(--ar-bad)' : 'var(--ar-muted)'}">${escape(label)}</text>
+      <text x="20" y="119" font-size="10" fill="var(--ar-muted)">Strong sell</text>
+      <text x="200" y="119" text-anchor="end" font-size="10" fill="var(--ar-muted)">Strong buy</text>
+    </svg>
+    ${barsHtml}
+  </div>`;
+}
+
+function renderPapersSection(company, model, blendedFv, freshOnly = true, stanceFilter = 'All', showAll = false) {
+  const allPapers = getFallbackPapers(company);
+  const ac = company.analystConsensus || null;
+  const price = model?.price ?? company.bars?.at(-1)?.[4];
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 105);
+  const isFresh = d => { const t = Date.parse(d); return Number.isFinite(t) ? t >= cutoff.getTime() : false; };
+  const byFresh = freshOnly ? allPapers.filter(p => isFresh(p.date)) : allPapers;
+  const pool = byFresh.length ? byFresh : allPapers;
+  const stances = ['All', ...new Set(pool.map(p => p.stance || 'Report'))];
+  const filtered = stanceFilter === 'All' ? pool : pool.filter(p => (p.stance || 'Report') === stanceFilter);
+  const shown = filtered.slice(0, showAll ? filtered.length : 5);
+
+  const targeted = pool.filter(p => Number.isFinite(p.target) && p.target > 0);
+  const mean = Number.isFinite(ac?.mean) ? ac.mean : (targeted.length ? targeted.reduce((a, b) => a + b.target, 0) / targeted.length : null);
+  const low = Number.isFinite(ac?.low) ? ac.low : (targeted.length ? Math.min(...targeted.map(p => p.target)) : mean);
+  const high = Number.isFinite(ac?.high) ? ac.high : (targeted.length ? Math.max(...targeted.map(p => p.target)) : mean);
+  const analystCount = ac?.analysts || targeted.length;
+
+  let targetBlock = '';
+  if (Number.isFinite(mean) && mean > 0 && Number.isFinite(price)) {
+    const upPct = ((mean - price) / price) * 100;
+    const upCls = upPct >= 0 ? 'good' : 'bad';
+    const arthaFv = Number.isFinite(blendedFv) ? blendedFv : mean;
+    const spreadPct = ((arthaFv - mean) / mean) * 100;
+    targetBlock = `<div class="as-forecast-grid">
+      <div class="as-fc-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+          <div><strong style="font-size:15px">${escape(company.symbol)} Price Forecast</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">Based on ${analystCount} analyst${analystCount === 1 ? '' : 's'} · Latest quarter consensus</div></div>
+          <span class="pill ${Math.abs(spreadPct) > 20 ? 'warn' : 'good'} mono">Artha FV ${rupees(arthaFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}%)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px">
+          <strong class="mono" style="font-size:28px;line-height:1">${rupees(mean)}</strong>
+          <span class="pill ${upCls} mono">${upPct >= 0 ? '↗ +' : '↘ '}${Math.abs(upPct).toFixed(1)}% ${upPct >= 0 ? 'Upside' : 'Downside'}</span>
+          <span style="font-size:13px;color:var(--ar-muted)">from <b class="mono" style="color:var(--ar-ink)">${rupees(price)}</b> today</span>
+        </div>
+        ${renderForecastFanSvg(company, price, low, mean, high)}
+        <p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);line-height:1.45">${escape(company.name)} (${escape(company.symbol)}) has a 12-month consensus target of <b class="mono">${rupees(mean)}</b> (Low ${rupees(low)} · High ${rupees(high)}) across ${analystCount} analysts in the latest quarter.</p>
+      </div>
+      ${renderAnalystRatingCard(company.symbol, ac, mean, price)}
+    </div>`;
+  } else if (allPapers.length) {
+    targetBlock = `<div class="alert-bar">
+      <span><b>Analyst Targets:</b> No published multi-analyst consensus target is available yet for ${escape(company.symbol)} — showing latest research &amp; credit rating reports below.</span>
+      <span class="mono" style="font-size:12px">${pool.length} report${pool.length === 1 ? '' : 's'}</span>
+    </div>`;
+  }
+
+  if (!targetBlock && !allPapers.length) return '';
+
+  return `<div class="cr-panel ar-card" data-wb-papers-root>
+    <div class="card-head">
+      <div><h2>Analyst Price Targets &amp; Research Papers</h2><p>Consensus Mean / High / Low across all covered analysts + top 5 broker &amp; SEBI-registered reports</p></div>
+      ${allPapers.length ? `<div class="ar-filter-row" style="gap:6px">
+        <button type="button" class="chip" data-ar-pfresh="12m" aria-pressed="${freshOnly}">Latest Quarter</button>
+        <button type="button" class="chip" data-ar-pfresh="all" aria-pressed="${!freshOnly}">All Reports</button>
+        ${stances.map(st => `<button type="button" class="chip" data-ar-pstance="${escape(st)}" aria-pressed="${stanceFilter === st}">${escape(st)}</button>`).join('')}
+      </div>` : ''}
+    </div>
+    ${targetBlock}
+    ${shown.length ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px">
+      <strong style="font-size:13px">Top ${Math.min(shown.length, 5)} Research Reports${filtered.length > 5 && !showAll ? ` (of ${filtered.length})` : ''}</strong>
+      <span style="font-size:11.5px;color:var(--ar-muted)">Brokerages &amp; SEBI-registered analysts</span>
+    </div>
+    <div class="paper-grid">
+      ${shown.map(p => {
+        const hasTp = Number.isFinite(p.target) && p.target > 0 && Number.isFinite(price);
+        const up = hasTp ? (((p.target - price) / price) * 100).toFixed(1) : null;
+        const stTone = p.stance === 'Buy' ? 'good' : p.stance === 'Sell' ? 'bad' : 'warn';
+        return `<article class="paper-card">
+          <div>
+            <div class="paper-top">
+              <div><strong style="font-size:14px">${escape(p.publisher)}</strong><div class="mono" style="font-size:11px;color:var(--ar-muted);margin-top:2px">${escape(p.date || p.horizon || p.kind)} · ${escape(p.kind)}</div></div>
+              <span class="pill ${hasTp ? stTone : 'good'} mono">${hasTp ? `${escape(p.stance || 'Target')} · ${rupees(p.target)}` : escape(p.stance || p.kind)}</span>
+            </div>
+            <div style="font-size:12.5px;font-weight:600;margin-top:8px">${escape(p.title)}</div>
+            ${p.thesis ? `<p style="margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--ar-muted)">${escape(p.thesis)}</p>` : ''}
+          </div>
+          <div class="paper-foot">
+            <span class="mono">${up !== null ? `Target vs NSE: <b>${+up >= 0 ? '+' : ''}${up}%</b>` : escape(p.horizon || 'Published research')}</span>
+            ${p.url ? `<a class="chip" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Read paper ↗</a>` : ''}
+          </div>
+        </article>`;
+      }).join('')}
+    </div>
+    ${filtered.length > 5 ? `<div style="margin-top:12px;text-align:center"><button type="button" class="chip" data-ar-pshowall="${showAll ? '0' : '1'}">${showAll ? 'Show top 5 reports ↑' : `Show all ${filtered.length} reports ↓`}</button></div>` : ''}` : ''}
   </div>`;
 }
 
@@ -672,6 +1000,7 @@ export function renderCompanyResearch(company, config, priceTools) {
   const fin = extractStatements(company);
   const model = buildValuationModel(company, config);
   const scores = computeRealScores(company, fin, model);
+  const alpha = computeAlphaSpreadMetrics(company, fin, model);
   const baseVal = model.available ? calcValuation(model, 'Base') : null;
   const chartConfig = baseVal && config?.currentComparisonAvailable !== false
     ? { ...config, baseResult: { ...(config?.baseResult || {}), value: baseVal.blended }, currentComparisonAvailable: true }
@@ -681,6 +1010,7 @@ export function renderCompanyResearch(company, config, priceTools) {
   const nuanceCard = renderNuanceCard(company, subItems);
   const contractAlert = (!model.available || config?.currentComparisonAvailable === false || isSensitivity(config))
     ? `<div class="cr-panel ar-card" style="margin-top:12px">${heading(config?.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model diagnostics')}${valuationFallback(company, config)}</div>` : '';
+  const papersHtml = renderPapersSection(company, model, baseVal?.blended, true, 'All');
 
   return `<div class="cr-content">
     <section id="market-overview" class="cr-section cr-reveal">
@@ -690,27 +1020,29 @@ export function renderCompanyResearch(company, config, priceTools) {
     </section>
 
     <section id="valuation-overview" class="cr-section cr-reveal">
-      ${renderWorkbenchMarkup(company, model)}
+      ${renderWorkbenchMarkup(company, model, fin, '3y')}
       ${contractAlert}
     </section>
 
     <section id="profitability-overview" class="cr-section cr-reveal">
-      ${renderProfitabilityReport(company, fin, scores)}
+      ${renderProfitabilityReport(company, fin, scores, alpha)}
     </section>
 
     <section id="solvency-overview" class="cr-section cr-reveal">
-      ${renderSolvencyReport(company, fin, scores)}
+      ${renderSolvencyReport(company, fin, scores, alpha)}
       ${renderOperatingLens(company, fin.latest?.period)}
       ${renderPriceEpsCard(company) ? `<div style="margin-top:16px">${renderPriceEpsCard(company)}</div>` : ''}
     </section>
 
     <section id="financial-overview" class="cr-section cr-reveal" data-ar-fin-host>
-      ${renderFinancialsCard(company, fin, 'income', 'val')}
+      ${renderFinancialsCard(company, fin, alpha, 'income', 'val')}
     </section>
 
     <section id="forward-overview" class="cr-section cr-reveal">
       ${renderForecastSection(company, model)}
     </section>
+
+    ${papersHtml ? `<section id="papers-overview" class="cr-section cr-reveal" data-wb-papers-host>${papersHtml}</section>` : ''}
 
     ${(nuanceCard || subsectorHtml) ? `<section id="sector-overview" class="cr-section cr-reveal">
       <div class="cr-panel ar-card">${heading('Sector Factors & Unique Nuances', `${company.sector || ''} · Specialized metrics that standard screeners miss`)}</div>
@@ -784,8 +1116,9 @@ export function clearEditedScenario(root, buttonLabel = 'Calculate scenario') {
 export function mountCompanyResearch(root, company, config) {
   const fin = extractStatements(company);
   const model = buildValuationModel(company, config);
+  const alpha = computeAlphaSpreadMetrics(company, fin, model);
   let activeParams = model.available ? { ...model.defaults } : null;
-  let finTab = 'income', finMode = 'val';
+  let finTab = 'income', finMode = 'val', histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false;
 
   function syncWorkbench() {
     if (!model.available || !activeParams) return;
@@ -835,10 +1168,10 @@ export function mountCompanyResearch(root, company, config) {
       if (out) out.innerHTML = `At <b>${activeMos}%</b> MoS → Buy Target <b class="mono">${rupees(tgt)}</b> · <strong class="mono" style="color:var(--ar-${gap <= 0 ? 'good' : 'bad'})">${gap <= 0 ? `In buy zone (${Math.abs(gap).toFixed(1)}% below target)` : `Above target (+${gap.toFixed(1)}%)`}</strong>`;
     }
 
-    // Matrix, Audit & Forecast schedule
-    const { mat, audit } = renderMatrixAndAuditHTML(model, activeParams);
-    const matEl = root.querySelector('[data-wb-matrix]'); if (matEl) matEl.innerHTML = mat;
-    const audEl = root.querySelector('[data-wb-audit]'); if (audEl) audEl.innerHTML = audit;
+    // Comparison Bar, Historical FV Chart, Audit, Forecasts & Papers Artha FV sync
+    const cbEl = root.querySelector('[data-wb-compbar]'); if (cbEl) cbEl.innerHTML = renderCompBarHTML(base, model);
+    const hvEl = root.querySelector('[data-wb-histfv]'); if (hvEl) hvEl.innerHTML = renderHistFvSvg(buildHistoricalFvSeries(company, fin, model, base.blended, histTf));
+    const audEl = root.querySelector('[data-wb-audit]'); if (audEl) audEl.innerHTML = renderAuditHTML(model, activeParams);
     const fcEl = root.querySelector('[data-wb-forecast]');
     if (fcEl && base.schedule.length) {
       const fWrap = renderForecastSection(company, model, activeParams);
@@ -847,12 +1180,12 @@ export function mountCompanyResearch(root, company, config) {
       const inner = tmp.querySelector('[data-wb-forecast]')?.innerHTML;
       if (inner) fcEl.innerHTML = inner;
     }
+    const pHost = root.querySelector('[data-wb-papers-host]');
+    if (pHost) pHost.innerHTML = renderPapersSection(company, model, base.blended, papersFresh, papersStance, papersShowAll);
   }
 
   if (model.available) {
-    const { mat, audit } = renderMatrixAndAuditHTML(model, activeParams);
-    const matEl = root.querySelector('[data-wb-matrix]'); if (matEl) matEl.innerHTML = mat;
-    const audEl = root.querySelector('[data-wb-audit]'); if (audEl) audEl.innerHTML = audit;
+    const audEl = root.querySelector('[data-wb-audit]'); if (audEl) audEl.innerHTML = renderAuditHTML(model, activeParams);
   }
 
   root.addEventListener('input', event => {
@@ -918,14 +1251,49 @@ export function mountCompanyResearch(root, company, config) {
     if (fTabBtn) {
       finTab = fTabBtn.dataset.arFtab;
       const host = root.querySelector('[data-ar-fin-host]');
-      if (host) { host.innerHTML = renderFinancialsCard(company, fin, finTab, finMode); mountInfoTips(host); }
+      if (host) { host.innerHTML = renderFinancialsCard(company, fin, alpha, finTab, finMode); mountInfoTips(host); }
       return;
     }
     const fModeBtn = event.target.closest?.('[data-ar-fmode]');
     if (fModeBtn) {
       finMode = fModeBtn.dataset.arFmode;
       const host = root.querySelector('[data-ar-fin-host]');
-      if (host) { host.innerHTML = renderFinancialsCard(company, fin, finTab, finMode); mountInfoTips(host); }
+      if (host) { host.innerHTML = renderFinancialsCard(company, fin, alpha, finTab, finMode); mountInfoTips(host); }
+      return;
+    }
+    const histBtn = event.target.closest?.('[data-wb-histtf]');
+    if (histBtn) {
+      histTf = histBtn.dataset.wbHisttf;
+      histBtn.closest('.wb-side')?.querySelectorAll('[data-wb-histtf]').forEach(b => b.setAttribute('aria-pressed', String(b === histBtn)));
+      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
+      const hvEl = root.querySelector('[data-wb-histfv]');
+      if (hvEl && curFv) hvEl.innerHTML = renderHistFvSvg(buildHistoricalFvSeries(company, fin, model, curFv, histTf));
+      return;
+    }
+    const pfBtn = event.target.closest?.('[data-ar-pfresh]');
+    if (pfBtn) {
+      papersFresh = pfBtn.dataset.arPfresh === '12m';
+      papersShowAll = false;
+      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
+      const pHost = root.querySelector('[data-wb-papers-host]');
+      if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
+      return;
+    }
+    const psBtn = event.target.closest?.('[data-ar-pstance]');
+    if (psBtn) {
+      papersStance = psBtn.dataset.arPstance;
+      papersShowAll = false;
+      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
+      const pHost = root.querySelector('[data-wb-papers-host]');
+      if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
+      return;
+    }
+    const showAllBtn = event.target.closest?.('[data-ar-pshowall]');
+    if (showAllBtn) {
+      papersShowAll = showAllBtn.dataset.arPshowall === '1';
+      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
+      const pHost = root.querySelector('[data-wb-papers-host]');
+      if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
       return;
     }
     const ncat = event.target.closest?.('[data-ar-ncat]');

@@ -1,0 +1,509 @@
+"""Live & snapshot auto-updater for consensus targets, broker/SEBI reports, TTM fundamentals, and NSE filings (stdlib only)."""
+
+from __future__ import annotations
+
+import http.cookiejar
+import json
+import os
+import re
+import threading
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+SNAPSHOT_PATH = DATA / "live_market.json"
+IST = timezone(timedelta(hours=5, minutes=30))
+TTL_SECONDS = 6 * 3600
+FAIL_TTL_SECONDS = 1800
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+NSE_HEADERS = {"User-Agent": UA, "Referer": "https://www.nseindia.com/"}
+
+SHORT_ALIASES = {
+    "SUNPHARMA": "Sun Pharma",
+    "HDFCBANK": "HDFC Bank",
+    "ICICIBANK": "ICICI Bank",
+    "KOTAKBANK": "Kotak Bank",
+    "AXISBANK": "Axis Bank",
+    "INDUSINDBK": "IndusInd Bank",
+    "SBIN": "SBI",
+    "TCS": "TCS",
+    "INFY": "Infosys",
+    "HINDUNILVR": "HUL",
+    "LT": "L&T",
+    "M&M": "Mahindra",
+    "DRREDDY": "Dr Reddy",
+    "BAJFINANCE": "Bajaj Finance",
+    "BAJAJFINSV": "Bajaj Finserv",
+    "MARUTI": "Maruti Suzuki",
+    "BHARTIARTL": "Bharti Airtel",
+    "ADANIENT": "Adani Enterprises",
+    "ADANIPORTS": "Adani Ports",
+    "TATASTEEL": "Tata Steel",
+    "TATAMOTORS": "Tata Motors",
+    "TMPV": "Tata Motors",
+    "TATAPOWER": "Tata Power",
+    "TATACONSUM": "Tata Consumer",
+    "POWERGRID": "Power Grid",
+    "NTPC": "NTPC",
+    "ONGC": "ONGC",
+    "IOC": "Indian Oil",
+    "BPCL": "BPCL",
+    "HPCL": "HPCL",
+    "JIOFIN": "Jio Financial",
+    "ETERNAL": "Zomato",
+    "DMART": "DMart",
+    "SBILIFE": "SBI Life",
+    "HDFCLIFE": "HDFC Life",
+    "ICICIGI": "ICICI Lombard",
+    "SHRIRAMFIN": "Shriram Finance",
+    "CHOLAFIN": "Cholamandalam",
+    "MUTHOOTFIN": "Muthoot Finance",
+    "BSE": "BSE",
+    "MCX": "MCX",
+    "CDSL": "CDSL",
+    "CAMS": "CAMS",
+}
+
+BROKERS = [
+    "Choice Institutional Equities", "Choice Institutional", "Choice Equity", "Choice Broking",
+    "Kotak Institutional Equities", "Kotak Institutional", "Kotak Securities",
+    "ICICI Securities", "ICICI Direct", "HDFC Securities", "Motilal Oswal", "Nuvama",
+    "Axis Securities", "Axis Capital", "Prabhudas Lilladher", "PL Capital", "Emkay Global", "Emkay",
+    "JM Financial", "Mirae Asset Sharekhan", "Sharekhan", "Elara Capital", "Anand Rathi",
+    "Geojit", "KRChoksey", "DRChoksey", "Systematix", "Ventura", "Yes Securities",
+    "IDBI Capital", "SBI Securities", "Bajaj Broking", "LKP Securities", "Dolat Capital",
+    "Nomura", "CLSA", "Jefferies", "Goldman Sachs", "Morgan Stanley", "JPMorgan", "JP Morgan",
+    "Citigroup", "Citi", "HSBC", "UBS", "Bernstein", "Macquarie", "Bank of America", "BofA",
+    "Investec", "IIFL", "DAM Capital", "Antique", "Nirmal Bang", "Centrum", "Monarch",
+    "SMC Global", "Mehta Equities", "Bonanza", "Angel One", "Swastika", "StoxBox", "BP Equities",
+    "Hem Securities", "Sushil Finance", "InCred", "Avendus", "Spark Capital", "PhillipCapital",
+    "Philip Capital", "Equirus", "Chola Securities", "BOB Capital", "SMIFS", "Arihant Capital",
+    "Asit C Mehta", "Khandwala", "Reliance Securities",
+]
+SEBI_ANALYSTS = [
+    "Sumeet Bagadia", "Kunal Bothra", "Anuj Gupta", "Kunal Rambhia", "Sandeep Jain",
+    "Gaurav Bissa", "Vaishali Parekh", "Rajesh Palviya", "Ganesh Dongre", "Mehul Kothari",
+    "Nilesh Jain", "Avinash Gorakshakar", "Prakash Gaba", "Simi Bhaumik", "Hemen Kapadia",
+    "SEBI-registered", "SEBI registered",
+]
+BROKER_RE = re.compile(r"\b(" + "|".join(re.escape(b) for b in sorted(BROKERS, key=len, reverse=True)) + r")\b", re.I)
+SEBI_RE = re.compile(r"\b(" + "|".join(re.escape(s) for s in sorted(SEBI_ANALYSTS, key=len, reverse=True)) + r")\b", re.I)
+TP_AFTER_RE = re.compile(
+    r"(?:target\s*(?:price)?\s*(?:of|at|to|cut\s*to|raised\s*to|hiked\s*to|slashed\s*to|set\s*at|up\s*to|pegged\s*at)?|\btp\b\s*(?:of|at)?)\s*(?:rs\.?|inr|₹)\s*(\d[\d,]*(?:\.\d+)?)",
+    re.I,
+)
+TP_BEFORE_RE = re.compile(r"(?:rs\.?|inr|₹)\s*(\d[\d,]*(?:\.\d+)?)\s*(?:target\s*(?:price)?|tp\b)", re.I)
+SCAM_RE = re.compile(r"\b(fraud\w*|scam\w*|impersonat\w*|fake\s+tip)\b", re.I)
+
+NEWS_GROUPS = [
+    ("Results", r"financial result|outcome of board meeting|board meeting intimation"),
+    ("Corporate actions", r"dividend|record date|bonus|split|buy ?back|rights issue"),
+    ("Deals", r"merger|amalgamation|acquisition|scheme of arrangement|demerger|joint venture|fund raising|qip"),
+    ("Leadership", r"director|appointment|resignation|cessation|management|kmp"),
+    ("Ratings", r"credit rating"),
+    ("Clarifications", r"news verification|clarification"),
+    ("Press and presentations", r"press release|investor presentation"),
+    ("Legal", r"litigation|dispute|penalt|order"),
+]
+
+_LOCK = threading.Lock()
+_SNAPSHOT: dict | None = None
+_BUNDLE_CACHE: dict[str, dict] = {}
+_NEWS_CACHE: dict[str, tuple[float, list]] = {}
+_YAHOO_SESSION: dict[str, object] = {"opener": None, "crumb": "", "ts": 0.0}
+
+
+def _load_snapshot() -> dict:
+    global _SNAPSHOT
+    with _LOCK:
+        if _SNAPSHOT is not None:
+            return _SNAPSHOT
+        if SNAPSHOT_PATH.exists():
+            try:
+                _SNAPSHOT = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                return _SNAPSHOT
+            except Exception:
+                pass
+        _SNAPSHOT = {"companies": {}}
+        return _SNAPSHOT
+
+
+def _raw_num(block: dict, key: str):
+    val = block.get(key)
+    if isinstance(val, dict):
+        val = val.get("raw")
+    return float(val) if isinstance(val, (int, float)) else None
+
+
+def _round_opt(val: float | None, digits: int = 2) -> float | None:
+    if val is None:
+        return None
+    return round(val, digits)
+
+
+def _cr(val: float | None) -> float | None:
+    return round(val / 1e7, 2) if val is not None else None
+
+
+def _pct(val: float | None) -> float | None:
+    return round(val * 100.0, 2) if val is not None else None
+
+
+def short_company_name(symbol: str, full_name: str) -> str:
+    sym = (symbol or "").upper()
+    if sym in SHORT_ALIASES:
+        return SHORT_ALIASES[sym]
+    name = re.sub(r"\([^)]*\)", "", full_name or "").strip()
+    name = re.sub(r"\b(Limited|Ltd\.?|Private|Pvt\.?|Industries|Industry|Company|Corporation|Corp\.?|Enterprises)\b", "", name, flags=re.I)
+    name = re.sub(r"\s+", " ", name).strip(" ,.-")
+    return name or sym
+
+
+def _yahoo_opener(force_refresh: bool = False):
+    with _LOCK:
+        now = time.monotonic()
+        if not force_refresh and _YAHOO_SESSION["opener"] is not None and _YAHOO_SESSION["crumb"] and now - float(_YAHOO_SESSION["ts"]) < 1800:
+            return _YAHOO_SESSION["opener"], str(_YAHOO_SESSION["crumb"])
+
+    cj = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    op.addheaders = [("User-Agent", UA)]
+    try:
+        op.open("https://fc.yahoo.com", timeout=6)
+    except Exception:
+        pass
+    crumb = op.open("https://query2.finance.yahoo.com/v1/test/getcrumb", timeout=6).read().decode("utf-8", errors="ignore").strip()
+    if not crumb:
+        raise RuntimeError("Empty Yahoo crumb")
+    with _LOCK:
+        _YAHOO_SESSION["opener"] = op
+        _YAHOO_SESSION["crumb"] = crumb
+        _YAHOO_SESSION["ts"] = time.monotonic()
+    return op, crumb
+
+
+def fetch_yahoo_summary(symbol: str, timeout: int = 6) -> tuple[dict | None, dict | None]:
+    sym = (symbol or "").upper()
+    mods = "financialData,defaultKeyStatistics,recommendationTrend,summaryDetail"
+    payload = None
+    for retry in range(2):
+        try:
+            op, crumb = _yahoo_opener(force_refresh=(retry == 1))
+            url = f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{urllib.parse.quote(sym)}.NS?modules={mods}&crumb={urllib.parse.quote(crumb)}"
+            with op.open(url, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403) and retry == 0:
+                continue
+            return None, None
+        except Exception:
+            return None, None
+
+    res = (payload or {}).get("quoteSummary", {}).get("result") or []
+    if not res:
+        return None, None
+    item = res[0]
+    fd = item.get("financialData") or {}
+    ks = item.get("defaultKeyStatistics") or {}
+    sd = item.get("summaryDetail") or {}
+    trends = (item.get("recommendationTrend") or {}).get("trend") or []
+    cur_trend = trends[0] if trends else {}
+    now_iso = datetime.now(IST).date().isoformat()
+
+    analysts = _raw_num(fd, "numberOfAnalystOpinions")
+    mean = _raw_num(fd, "targetMeanPrice")
+    low = _raw_num(fd, "targetLowPrice")
+    high = _raw_num(fd, "targetHighPrice")
+    median = _raw_num(fd, "targetMedianPrice")
+    ratings = {
+        k: int(cur_trend[k])
+        for k in ("strongBuy", "buy", "hold", "sell", "strongSell")
+        if isinstance(cur_trend.get(k), (int, float))
+    }
+    consensus = None
+    if (analysts and mean) or ratings:
+        consensus = {
+            "analysts": int(analysts) if analysts else sum(ratings.values()),
+            "low": _round_opt(low),
+            "mean": _round_opt(mean),
+            "high": _round_opt(high),
+            "median": _round_opt(median),
+            "recommendationKey": fd.get("recommendationKey") or None,
+            "recommendationMean": _round_opt(_raw_num(fd, "recommendationMean")),
+            "ratings": ratings or None,
+            "source": "Analyst Consensus",
+            "updatedAt": now_iso,
+        }
+
+    de_pct = _raw_num(fd, "debtToEquity")
+    fundamentals = {
+        "trailingEps": _round_opt(_raw_num(ks, "trailingEps")),
+        "forwardEps": _round_opt(_raw_num(ks, "forwardEps")),
+        "roePct": _pct(_raw_num(fd, "returnOnEquity")),
+        "roaPct": _pct(_raw_num(fd, "returnOnAssets")),
+        "profitMarginPct": _pct(_raw_num(fd, "profitMargins")),
+        "operatingMarginPct": _pct(_raw_num(fd, "operatingMargins")),
+        "grossMarginPct": _pct(_raw_num(fd, "grossMargins")),
+        "debtToEquityPct": _round_opt(de_pct),
+        "deRatio": _round_opt(de_pct / 100.0) if de_pct is not None else None,
+        "currentRatio": _round_opt(_raw_num(fd, "currentRatio")),
+        "quickRatio": _round_opt(_raw_num(fd, "quickRatio")),
+        "revenueGrowthPct": _pct(_raw_num(fd, "revenueGrowth")),
+        "earningsGrowthPct": _pct(_raw_num(fd, "earningsGrowth")),
+        "totalRevenueCr": _cr(_raw_num(fd, "totalRevenue")),
+        "ebitdaCr": _cr(_raw_num(fd, "ebitda")),
+        "freeCashflowCr": _cr(_raw_num(fd, "freeCashflow")),
+        "operatingCashflowCr": _cr(_raw_num(fd, "operatingCashflow")),
+        "totalCashCr": _cr(_raw_num(fd, "totalCash")),
+        "totalDebtCr": _cr(_raw_num(fd, "totalDebt")),
+        "bookValue": _round_opt(_raw_num(ks, "bookValue")),
+        "priceToBook": _round_opt(_raw_num(ks, "priceToBook")),
+        "trailingPe": _round_opt(_raw_num(sd, "trailingPE")),
+        "forwardPe": _round_opt(_raw_num(sd, "forwardPE")),
+        "marketCapCr": _cr(_raw_num(sd, "marketCap")),
+        "updatedAt": now_iso,
+    }
+    fundamentals = {k: v for k, v in fundamentals.items() if v is not None}
+    return consensus, (fundamentals or None)
+
+
+def _extract_target(title: str, ref_price: float | None = None) -> float | None:
+    match = TP_AFTER_RE.search(title) or TP_BEFORE_RE.search(title)
+    if not match:
+        return None
+    try:
+        tp = float(match.group(1).replace(",", ""))
+    except ValueError:
+        return None
+    if tp < 10 or tp > 250000:
+        return None
+    if ref_price and ref_price > 0 and (tp < ref_price * 0.35 or tp > ref_price * 3.0):
+        return None
+    return round(tp, 2)
+
+
+def parse_broker_rss(xml_bytes: bytes, symbol: str, short_name: str, ref_price: float | None = None, limit: int = 12) -> list[dict]:
+    root = ET.fromstring(xml_bytes)
+    sym_l = (symbol or "").lower()
+    name_l = short_name.lower()
+    tokens = [t for t in name_l.split() if len(t) >= 3]
+    cutoff = (datetime.now(IST) - timedelta(days=100)).strftime("%Y-%m-%d")
+    parsed, seen = [], set()
+
+    for it in root.findall(".//item"):
+        raw_title = (it.findtext("title") or "").strip()
+        if not raw_title or SCAM_RE.search(raw_title):
+            continue
+        title_l = raw_title.lower()
+        if sym_l not in title_l and name_l not in title_l and not (len(tokens) >= 2 and all(t in title_l for t in tokens[:2])):
+            continue
+        bm = BROKER_RE.search(raw_title)
+        sm = SEBI_RE.search(raw_title)
+        tp = _extract_target(raw_title, ref_price=ref_price)
+        if not bm and not sm and not tp:
+            continue
+        src = (it.findtext("source") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        pub_raw = (it.findtext("pubDate") or "").strip()
+        dt = ""
+        if pub_raw:
+            try:
+                dt = parsedate_to_datetime(pub_raw).astimezone(IST).strftime("%Y-%m-%d")
+            except Exception:
+                dt = ""
+        is_sebi = bool(sm and not bm)
+        publisher = bm.group(1) if bm else (sm.group(1) if sm and "sebi" not in sm.group(1).lower() else src or "SEBI Registered Desk")
+        stance = (
+            "Buy" if re.search(r"\b(buy|outperform|overweight|accumulate|add|bullish|upgrade)\b", raw_title, re.I) else
+            "Sell" if re.search(r"\b(sell|underperform|underweight|reduce|downgrade)\b", raw_title, re.I) else
+            "Hold" if re.search(r"\b(hold|neutral|equalweight)\b", raw_title, re.I) else
+            "Report"
+        )
+        key = (publisher.lower(), round(tp) if tp else title_l[:48])
+        if key in seen:
+            continue
+        seen.add(key)
+        clean_title = re.sub(r"\s+-\s+[^-]+$", "", raw_title).strip()
+        parsed.append({
+            "kind": "SEBI Registered Analyst" if is_sebi else "Broker Research",
+            "publisher": publisher,
+            "title": clean_title[:160],
+            "date": dt,
+            "url": link,
+            "target": tp,
+            "horizon": "Latest quarter",
+            "stance": stance,
+            "thesis": raw_title[:240],
+        })
+
+    parsed.sort(key=lambda r: ((r["date"] or "") >= cutoff, r["target"] is not None, r["date"] or ""), reverse=True)
+    return parsed[:limit]
+
+
+def fetch_broker_reports(symbol: str, company_name: str, ref_price: float | None = None, timeout: int = 6) -> list[dict]:
+    short_name = short_company_name(symbol, company_name)
+    q = f'intitle:"{short_name}" ("target of Rs" OR "target price" OR "target to Rs" OR "research report" OR "SEBI") when:120d'
+    url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=en-IN&gl=IN&ceid=IN:en"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return parse_broker_rss(resp.read(), symbol, short_name, ref_price=ref_price)
+    except Exception:
+        return []
+
+
+def compute_consensus(yahoo_cons: dict | None, papers: list[dict] | None) -> dict | None:
+    """Combine broad all-analyst consensus with latest-quarter broker/SEBI targets cleanly."""
+    targets = [float(p["target"]) for p in (papers or []) if isinstance(p.get("target"), (int, float)) and p["target"] > 0]
+    if yahoo_cons and yahoo_cons.get("mean"):
+        low = yahoo_cons.get("low")
+        high = yahoo_cons.get("high")
+        if targets:
+            low = min(low, min(targets)) if low else min(targets)
+            high = max(high, max(targets)) if high else max(targets)
+        return {**yahoo_cons, "low": _round_opt(low), "high": _round_opt(high)}
+    if not targets:
+        return yahoo_cons
+    return {
+        "analysts": len(targets),
+        "low": round(min(targets), 2),
+        "mean": round(sum(targets) / len(targets), 2),
+        "high": round(max(targets), 2),
+        "median": round(sorted(targets)[len(targets) // 2], 2),
+        "recommendationKey": None,
+        "recommendationMean": None,
+        "ratings": None,
+        "source": "Latest-Quarter Broker Targets",
+        "updatedAt": datetime.now(IST).date().isoformat(),
+    }
+
+
+def get_live_bundle(symbol: str, company_name: str, ref_price: float | None = None) -> dict:
+    sym = (symbol or "").upper()
+    now = time.monotonic()
+    with _LOCK:
+        cached = _BUNDLE_CACHE.get(sym)
+        if cached and now < cached.get("expires", 0.0):
+            return cached
+
+    snap_entry = (_load_snapshot().get("companies") or {}).get(sym)
+    if os.environ.get("ARTHA_DISABLE_LIVE_MARKET") == "1":
+        return snap_entry or {"consensus": None, "fundamentals": None, "reports": []}
+
+    today = datetime.now(IST).date().isoformat()
+    if snap_entry and (snap_entry.get("consensus", {}) or {}).get("updatedAt") == today:
+        entry = {**snap_entry, "expires": now + TTL_SECONDS}
+        with _LOCK:
+            _BUNDLE_CACHE[sym] = entry
+        return entry
+
+    if cached and snap_entry:
+        return snap_entry
+
+    consensus, fundamentals = fetch_yahoo_summary(sym, timeout=4)
+    reports = fetch_broker_reports(sym, company_name, ref_price=ref_price, timeout=4)
+    if consensus or fundamentals or reports:
+        entry = {
+            "consensus": consensus or (snap_entry or {}).get("consensus"),
+            "fundamentals": fundamentals or (snap_entry or {}).get("fundamentals"),
+            "reports": reports or (snap_entry or {}).get("reports") or [],
+            "expires": now + TTL_SECONDS,
+        }
+    else:
+        entry = {
+            **(snap_entry or {"consensus": None, "fundamentals": None, "reports": []}),
+            "expires": now + FAIL_TTL_SECONDS,
+        }
+    with _LOCK:
+        _BUNDLE_CACHE[sym] = entry
+    return entry
+
+
+def merge_papers(base_papers: list[dict], live_reports: list[dict], ref_price: float | None = None) -> list[dict]:
+    merged, seen = [], set()
+    cutoff = (datetime.now(IST) - timedelta(days=100)).strftime("%Y-%m-%d")
+    for src in (live_reports or []) + (base_papers or []):
+        pub = (src.get("publisher") or "").strip()
+        tp = src.get("target")
+        if isinstance(tp, (int, float)) and ref_price and ref_price > 0 and (tp < ref_price * 0.25 or tp > ref_price * 4.0):
+            tp = None
+        key = (pub.lower(), round(tp) if isinstance(tp, (int, float)) else (src.get("title") or "").lower()[:45])
+        if key in seen:
+            continue
+        seen.add(key)
+        merged.append({**src, "target": tp})
+    merged.sort(
+        key=lambda r: (
+            (r.get("date") or "") >= cutoff,
+            isinstance(r.get("target"), (int, float)) and r.get("target") > 0,
+            r.get("date") or "",
+        ),
+        reverse=True,
+    )
+    return merged
+
+
+def _news_group(category: str) -> str | None:
+    return next((g for g, pat in NEWS_GROUPS if re.search(pat, category or "", re.I)), None)
+
+
+def merge_live_news(symbol: str, existing_raw: list[dict]) -> list[dict]:
+    """Fetch fresh NSE corporate announcements for a company and merge ahead of snapshot items."""
+    if os.environ.get("ARTHA_DISABLE_LIVE_MARKET") == "1":
+        return existing_raw
+    sym = (symbol or "").upper()
+    now = time.monotonic()
+    with _LOCK:
+        hit = _NEWS_CACHE.get(sym)
+        if hit and now < hit[0]:
+            return hit[1] or existing_raw
+    incoming = []
+    try:
+        url = f"https://www.nseindia.com/api/corporate-announcements?index=equities&symbol={urllib.parse.quote(sym)}"
+        req = urllib.request.Request(url, headers=NSE_HEADERS)
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        since = datetime.now(IST).replace(tzinfo=None) - timedelta(days=365)
+        by_pdf = {}
+        for a in raw if isinstance(raw, list) else []:
+            if (a.get("symbol") or "").upper() != sym:
+                continue
+            when = datetime.strptime(a["an_dt"], "%d-%b-%Y %H:%M:%S")
+            grp = _news_group(a.get("desc", ""))
+            if when >= since and grp:
+                item = {
+                    "date": when.strftime("%Y-%m-%d %H:%M"),
+                    "group": grp,
+                    "category": a.get("desc", ""),
+                    "text": " ".join((a.get("attchmntText") or "").split()),
+                    "pdf": a.get("attchmntFile") or "",
+                }
+                if (same := by_pdf.get(item["pdf"])) and item["pdf"]:
+                    if item["category"] not in same["category"]:
+                        same["category"] += " · " + item["category"]
+                else:
+                    by_pdf[item["pdf"] or id(item)] = item
+        incoming = sorted(by_pdf.values(), key=lambda x: x["date"], reverse=True)
+    except Exception:
+        with _LOCK:
+            _NEWS_CACHE[sym] = (now + FAIL_TTL_SECONDS, [])
+        return existing_raw
+
+    saved = {(r.get("pdf") or r.get("url") or (r.get("date"), r.get("text", ""))): r for r in existing_raw}
+    for row in incoming:
+        key = row.get("pdf") or (row["date"], row.get("text", ""))
+        old = saved.get(key, {})
+        kept = {k: old[k] for k in ("summary", "url") if k in old and old.get("text") == row["text"]}
+        saved[key] = {**row, **kept}
+    merged = sorted(saved.values(), key=lambda r: r.get("date", ""), reverse=True)[:80]
+    with _LOCK:
+        _NEWS_CACHE[sym] = (now + TTL_SECONDS, merged)
+    return merged

@@ -125,7 +125,7 @@ function directory(){
  updateNuanceStrip(rows);
  page=Math.max(0,Math.min(page,Math.ceil(rows.length/size)-1));
  $('#result-count').textContent=`${rows.length} ${rows.length===1?'company':'companies'}${q?' matching “'+$('#company-search').value+'”':''}`;
- $('#company-list').innerHTML=rows.length?companyRows(rows.slice(page*size,page*size+size)):`<div class="empty"><h2>${watch&&!watched().length?'Your watchlist is empty.':'No companies match these filters.'}</h2><p>${watch&&!watched().length?'Save a company with the star, or browse the directory.':'Try a broader search or reset your filters.'}</p><a class="btn" href="/search">Browse all companies</a></div>`;
+ $('#company-list').innerHTML=rows.length?companyRows(rows.slice(page*size,page*size+size)):`<div class="empty"><h2>${watch&&!watched().length?'Your watchlist is empty.':'No companies match these filters.'}</h2><p>${watch&&!watched().length?'Save a company with the star, or browse the directory.':'Try a broader search or reset your filters.'}</p><a class="btn" href="/companies">Browse all companies</a></div>`;
  $('#page-count').textContent=rows.length?`${page*size+1}–${Math.min((page+1)*size,rows.length)} of ${rows.length}`:'0 results';$('#prev').disabled=page===0;$('#next').disabled=(page+1)*size>=rows.length;
  updateSave();updateComparisonButtons(); }
  $('#sector').value=params.get('sector')||'';types();
@@ -254,6 +254,7 @@ async function companyView(symbol) {
     ['solvency-overview', 'Solvency'],
     ['financial-overview', 'Financials'],
     ['forward-overview', 'Forecasts'],
+    ['papers-overview', 'Papers'],
     ['sector-overview', 'Sector Factors'],
     ['news-overview', 'News & Filings'],
     ['business-overview', 'Business'],
@@ -262,9 +263,11 @@ async function companyView(symbol) {
     ['financial-overview', 'Financials'], ['forward-overview', 'Forward view'], ['business-overview', 'The business'],
   ];
   const quality = computeCompanyQuality(company);
+  const paperCount = company.analystConsensus?.analysts || (Array.isArray(company.researchPapers) ? company.researchPapers.length : 0);
   const badgeText = name => {
     if (name === 'Profitability' && Number.isFinite(quality.profPct)) return ` <span class="tab-score" style="display:inline-block">${quality.profPct}</span>`;
     if (name === 'Solvency' && Number.isFinite(quality.solvPct)) return ` <span class="tab-score" style="display:inline-block">${quality.solvPct}</span>`;
+    if (name === 'Papers' && paperCount > 0) return ` <span class="tab-score" style="display:inline-block">${paperCount}</span>`;
     return '';
   };
   main.innerHTML = `
@@ -292,12 +295,11 @@ async function companyView(symbol) {
               `<a class="tab-btn" href="${companyPath}#${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}${badgeText(label)}</a>`).join('')}
           </nav>
         </div>
-        <button type="button" class="ar-all-btn" data-open-research="${esc(defaultSection)}">All research ↗</button>
       </div>
     </div>
     ${company.coverage ? '' : '<p class="cr-coverage">Core listing. Available estimates and sources are shown where captured.</p>'}
     ${company.coverage ? `<details class="ar-snap-details"><summary>Snapshot dates, model basis &amp; saved comparison queue</summary>
-      <div class="cr-actions" style="margin-top:10px"><button type="button" data-compare="${esc(company.symbol)}">+ Compare</button><a class="cr-link" href="/search">Find another company ↗</a>
+      <div class="cr-actions" style="margin-top:10px"><button type="button" data-compare="${esc(company.symbol)}">+ Compare</button>
         <div class="cr-motion"><button type="button" data-cr-pause aria-pressed="false">Pause motion</button><button type="button" data-cr-replay>↻ Replay</button></div></div>
       ${renderSnapshotEvidence(company, config)}</details>` : ''}
     ${renderCompanyResearch(company, config, pricePanel(company))}
@@ -332,10 +334,11 @@ async function companyView(symbol) {
   updateComparisonButtons();
   mountCompanyResearch(main, company, config);
   const peerHost = main.querySelector('#ar-peer-table-host');
-  if (company.coverage && peerHost) {
+  const scatterHost = main.querySelector('#ar-peer-scatter-host');
+  if (company.coverage && (peerHost || scatterHost)) {
     const peerSyms = registry.filter(c => c.coverage && c.symbol !== company.symbol && (c.subtype === company.subtype || c.sector === company.sector))
       .sort((a, b) => Number(b.subtype === company.subtype) - Number(a.subtype === company.subtype) || a.name.localeCompare(b.name))
-      .slice(0, 3).map(c => c.symbol);
+      .slice(0, 5).map(c => c.symbol);
     if (peerSyms.length) {
       Promise.all(peerSyms.map(sym => api('/api/research/company/' + encodeURIComponent(sym)).catch(() => null))).then(loaded => {
         const list = [company, ...loaded.filter(Boolean)].map(co => {
@@ -343,9 +346,41 @@ async function companyView(symbol) {
           const v = m.available ? calcValuation(m, 'Base') : null;
           const q = computeCompanyQuality(co);
           const pr = co.bars?.at(-1)?.[4] ?? m.price;
-          return { co, pr, v, q, m };
+          const yrs = q.fin?.series?.filter(x => Number.isFinite(x.rev) && x.rev > 0).slice(-4) || [];
+          const growth3y = yrs.length >= 2 ? +((((yrs.at(-1).rev / yrs[0].rev) ** (1 / (yrs.length - 1))) - 1) * 100).toFixed(1) : null;
+          return { co, pr, v, q, m, growth3y };
         });
-        peerHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:8px">Peer Valuation Comparison (${esc(company.subtype.replaceAll('_', ' '))})</strong><div class="tbl-wrap"><table class="peer-tbl"><thead><tr><th>Company</th><th>NSE Close</th><th>Fair Value</th><th>Upside</th><th>Prof / Solv</th><th>Quality</th></tr></thead><tbody>${list.map(({ co, pr, v, q }) => `<tr class="${co.symbol === company.symbol ? 'self-row' : ''}"><td>${co.symbol === company.symbol ? esc(co.symbol) : `<a href="/companies/${encodeURIComponent(co.symbol)}">${esc(co.symbol)}</a>`} · <small style="color:var(--ar-muted)">${esc(co.name.slice(0, 24))}</small></td><td class="mono">${Number.isFinite(pr) ? money(pr) : '—'}</td><td class="mono">${v && Number.isFinite(v.blended) ? money(v.blended) : '—'}</td><td class="mono" style="color:var(--ar-${(v?.upsidePct ?? 0) >= 0 ? 'good' : 'bad'})">${v && Number.isFinite(v.upsidePct) ? `${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}%` : '—'}</td><td class="mono">${q.profPct}/${q.solvPct}</td><td class="mono"><b>${q.qualityPct}/100</b></td></tr>`).join('')}</tbody></table></div></div>`;
+        if (peerHost) {
+          peerHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:8px">Peer Valuation Comparison (${esc(company.subtype.replaceAll('_', ' '))})</strong><div class="tbl-wrap"><table class="peer-tbl"><thead><tr><th>Company</th><th>NSE Close</th><th>Fair Value</th><th>Upside</th><th>Prof / Solv</th><th>Quality</th></tr></thead><tbody>${list.slice(0, 4).map(({ co, pr, v, q }) => `<tr class="${co.symbol === company.symbol ? 'self-row' : ''}"><td>${co.symbol === company.symbol ? esc(co.symbol) : `<a href="/companies/${encodeURIComponent(co.symbol)}">${esc(co.symbol)}</a>`} · <small style="color:var(--ar-muted)">${esc(co.name.slice(0, 22))}</small></td><td class="mono">${Number.isFinite(pr) ? money(pr) : '—'}</td><td class="mono">${v && Number.isFinite(v.blended) ? money(v.blended) : '—'}</td><td class="mono" style="color:var(--ar-${(v?.upsidePct ?? 0) >= 0 ? 'good' : 'bad'})">${v && Number.isFinite(v.upsidePct) ? `${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}%` : '—'}</td><td class="mono">${q.profPct}/${q.solvPct}</td><td class="mono"><b>${q.qualityPct}/100</b></td></tr>`).join('')}</tbody></table></div></div>`;
+        }
+        if (scatterHost) {
+          const pts = list.filter(x => Number.isFinite(x.v?.upsidePct) && Number.isFinite(x.growth3y));
+          if (pts.length >= 2) {
+            const xs = pts.map(x => x.v.upsidePct), ys = pts.map(x => x.growth3y);
+            const xMin = Math.min(-40, ...xs) - 8, xMax = Math.max(40, ...xs) + 8;
+            const yMin = Math.min(0, ...ys) - 3, yMax = Math.max(25, ...ys) + 4;
+            const w = 480, h = 230, pL = 44, pR = 16, pT = 18, pB = 28, pw = w - pL - pR, ph = h - pT - pB;
+            const px = v => +(pL + ((v - xMin) / (xMax - xMin || 1)) * pw).toFixed(1);
+            const py = v => +(pT + ph - ((v - yMin) / (yMax - yMin || 1)) * ph).toFixed(1);
+            const zx = px(0), zy = py(12);
+            scatterHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:6px">Competitive Landscape · Upside vs 3Y Growth</strong>
+              <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="2D peer quadrant scatter of valuation upside vs 3-year growth">
+                <rect x="${pL}" y="${pT}" width="${pw}" height="${ph}" rx="6" fill="var(--ar-surface)" stroke="var(--ar-border)"/>
+                <line x1="${zx}" y1="${pT}" x2="${zx}" y2="${pT + ph}" stroke="var(--ar-border-strong)" stroke-dasharray="4 3"/>
+                <line x1="${pL}" y1="${zy}" x2="${pL + pw}" y2="${zy}" stroke="var(--ar-border-strong)" stroke-dasharray="4 3"/>
+                <text x="${pL + pw - 6}" y="${pT + 14}" text-anchor="end" font-size="9.5" fill="var(--ar-good)" font-weight="700">UNDERVALUED + HIGH GROWTH</text>
+                <text x="${pL + 6}" y="${pT + 14}" font-size="9.5" fill="var(--ar-muted)">PREMIUM GROWTH</text>
+                ${pts.map(({ co, v, growth3y }) => {
+                  const cx = px(v.upsidePct), cy = py(growth3y), isSelf = co.symbol === company.symbol;
+                  const col = isSelf ? 'var(--ar-accent)' : v.upsidePct >= 0 ? 'var(--ar-good)' : 'var(--ar-warn)';
+                  return `<a href="/companies/${encodeURIComponent(co.symbol)}"><g class="as-quad-dot"><circle cx="${cx}" cy="${cy}" r="${isSelf ? 7 : 5.5}" fill="${col}" stroke="var(--ar-surface)" stroke-width="2"><title>${esc(co.symbol)}: ${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}% upside · ${growth3y}% 3Y CAGR</title></circle><text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="${isSelf ? '800' : '600'}" fill="var(--ar-ink)" class="mono">${esc(co.symbol)}</text></g></a>`;
+                }).join('')}
+                <text x="${pL + pw / 2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--ar-muted)">← Overvalued · Valuation Upside (%) · Undervalued →</text>
+              </svg></div>`;
+          } else {
+            scatterHost.innerHTML = '';
+          }
+        }
       }).catch(() => {});
     }
   }
@@ -538,7 +573,7 @@ document.addEventListener('keydown',e=>{
 });
 
 
-async function init(){try{registry=await api('/api/research/directory');count();$$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/search'?'search':path==='/compare'?'compare':path==='/watchlist'?'watchlist':'search')));
+async function init(){try{registry=await api('/api/research/directory');count();$$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/compare'?'compare':path==='/watchlist'?'watchlist':'')));
  if(path.startsWith('/companies/'))await companyView(path.split('/')[2]);else if(path==='/compare')await comparison();else directory();
  }catch(e){main.innerHTML=errorHTML(e.message,location.pathname);}}
 init();

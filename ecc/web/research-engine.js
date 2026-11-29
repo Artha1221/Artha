@@ -539,12 +539,13 @@ export function computeRealScores(company, fin, model) {
   const s = fin.latest;
   const prev = fin.prev;
   const s3 = fin.series.slice(-3);
+  const lf = company?.liveFundamentals || null;
   const profBars = [];
   const solvBars = [];
 
   if (fin.isBank) {
-    const roa = s?.roa ?? median(s3.map(x => x.roa));
-    const roe = s?.roe ?? model?.profile?.roe ?? median(s3.map(x => x.roe));
+    const roa = s?.roa ?? (Number.isFinite(lf?.roaPct) ? lf.roaPct : median(s3.map(x => x.roa)));
+    const roe = (Number.isFinite(lf?.roePct) ? lf.roePct : null) ?? s?.roe ?? model?.profile?.roe ?? median(s3.map(x => x.roe));
     const nim = s?.nim ?? median(s3.map(x => x.nim));
     const cti = s?.costToInc ?? median(s3.map(x => x.costToInc));
 
@@ -563,11 +564,11 @@ export function computeRealScores(company, fin, model) {
     if (Number.isFinite(pcr)) solvBars.push({ name: 'Provision Coverage (PCR)', val: `${pcr.toFixed(1)}%`, med: '70.0%', pts: lerpScore(pcr, 45, 78, 25), pct: clamp((pcr / 90) * 100, 6, 98), medPct: (70 / 90) * 100, good: pcr >= 65 });
   } else {
     const roce = s?.roce ?? model?.profile?.roce ?? median(s3.map(x => x.roce));
-    const opm = s?.opm ?? median(s3.map(x => x.opm));
-    const roe = s?.roe ?? model?.profile?.roe ?? median(s3.map(x => x.roe));
-    const patMgn = s?.rev && s?.pat !== null ? (s.pat / s.rev) * 100 : null;
+    const opm = (Number.isFinite(lf?.operatingMarginPct) && Math.abs(lf.operatingMarginPct) < 200 ? lf.operatingMarginPct : null) ?? s?.opm ?? median(s3.map(x => x.opm));
+    const roe = (Number.isFinite(lf?.roePct) && Math.abs(lf.roePct) < 250 ? lf.roePct : null) ?? s?.roe ?? model?.profile?.roe ?? median(s3.map(x => x.roe));
+    const patMgn = (Number.isFinite(lf?.profitMarginPct) && Math.abs(lf.profitMarginPct) < 200 ? lf.profitMarginPct : null) ?? (s?.rev && s?.pat !== null ? (s.pat / s.rev) * 100 : null);
     const avgOpm = avg(s3.map(x => x.opm).filter(Number.isFinite));
-    const mgnTrend = Number.isFinite(s?.opm) && Number.isFinite(avgOpm) ? s.opm - avgOpm : null;
+    const mgnTrend = Number.isFinite(opm) && Number.isFinite(avgOpm) ? opm - avgOpm : null;
 
     if (Number.isFinite(roce)) profBars.push({ name: 'Return on Capital (ROCE)', val: `${roce.toFixed(1)}%`, med: '15.0%', pts: lerpScore(roce, 3, 28, 25), pct: clamp((roce / 32) * 100, 6, 98), medPct: (15 / 32) * 100, good: roce >= 15 });
     if (Number.isFinite(opm)) profBars.push({ name: 'Operating Margin (OPM)', val: `${opm.toFixed(1)}%`, med: '16.0%', pts: lerpScore(opm, 4, 34, 25), pct: clamp((opm / 38) * 100, 6, 98), medPct: (16 / 38) * 100, good: opm >= 16 });
@@ -575,13 +576,17 @@ export function computeRealScores(company, fin, model) {
     if (Number.isFinite(patMgn)) profBars.push({ name: 'Net Profit Margin', val: `${patMgn.toFixed(1)}%`, med: '10.0%', pts: lerpScore(patMgn, 1, 22, 25), pct: clamp((patMgn / 26) * 100, 6, 98), medPct: (10 / 26) * 100, good: patMgn >= 10 });
     else if (Number.isFinite(mgnTrend)) profBars.push({ name: 'Margin vs 3Y Avg', val: `${mgnTrend >= 0 ? '+' : ''}${mgnTrend.toFixed(1)} bps%`, med: '0%', pts: lerpScore(mgnTrend, -5, 5, 25), pct: clamp(((mgnTrend + 6) / 12) * 100, 6, 98), medPct: 50, good: mgnTrend >= 0 });
 
-    const de = (Number.isFinite(s?.debt) && Number.isFinite(s?.equity) && s.equity > 0) ? s.debt / s.equity : null;
+    const de = (Number.isFinite(lf?.deRatio) ? lf.deRatio : null) ?? ((Number.isFinite(s?.debt) && Number.isFinite(s?.equity) && s.equity > 0) ? s.debt / s.equity : null);
     const ebit = Number.isFinite(s?.ebitda) ? (s.ebitda - (s.da ?? 0)) : null;
     const icr = (Number.isFinite(ebit) && Number.isFinite(s?.interest) && s.interest > 0) ? ebit / s.interest : (s?.debt === 0 && ebit > 0 ? 25 : null);
-    const cfoPat = s?.cfoPat ?? median(s3.map(x => x.cfoPat));
-    const hasLiqData = Number.isFinite(s?.cash) || Number.isFinite(s?.inv);
-    const netCashToDebt = (Number.isFinite(s?.debt) && s.debt > 0 && hasLiqData) ? ((s.cash ?? 0) + (s.inv ?? 0)) / s.debt : (s?.debt === 0 ? 2.5 : null);
-    const cashToEquity = (s?.debt == null && Number.isFinite(s?.cash) && Number.isFinite(s?.equity) && s.equity > 0) ? s.cash / s.equity : null;
+    const cfoPat = (Number.isFinite(lf?.operatingCashflowCr) && Number.isFinite(lf?.totalRevenueCr) && Number.isFinite(lf?.profitMarginPct) && lf.profitMarginPct > 0)
+      ? clamp(lf.operatingCashflowCr / (lf.totalRevenueCr * (lf.profitMarginPct / 100)), -5, 5)
+      : (s?.cfoPat ?? median(s3.map(x => x.cfoPat)));
+    const curDebt = Number.isFinite(lf?.totalDebtCr) ? lf.totalDebtCr : s?.debt;
+    const curCash = Number.isFinite(lf?.totalCashCr) ? lf.totalCashCr : s?.cash;
+    const hasLiqData = Number.isFinite(curCash) || Number.isFinite(s?.inv);
+    const netCashToDebt = (Number.isFinite(curDebt) && curDebt > 0 && hasLiqData) ? ((curCash ?? 0) + (s?.inv ?? 0)) / curDebt : (curDebt === 0 ? 2.5 : null);
+    const cashToEquity = (curDebt == null && Number.isFinite(curCash) && Number.isFinite(s?.equity) && s.equity > 0) ? curCash / s.equity : null;
 
     if (Number.isFinite(de)) solvBars.push({ name: 'Debt / Equity Ratio', val: `${de.toFixed(2)}x`, med: '0.60x', pts: lerpScore(de, 2.2, 0.02, 25, true), pct: clamp(((2.4 - de) / 2.4) * 100, 6, 98), medPct: ((2.4 - 0.6) / 2.4) * 100, good: de <= 0.6 });
     if (Number.isFinite(icr)) solvBars.push({ name: 'Interest Coverage', val: icr >= 25 ? '25x+ (Net Cash)' : `${icr.toFixed(1)}x`, med: '5.0x', pts: lerpScore(icr, 1.2, 24, 25), pct: clamp((Math.min(icr, 25) / 26) * 100, 6, 98), medPct: (5 / 26) * 100, good: icr >= 5 });
@@ -624,4 +629,201 @@ export function computeRealScores(company, fin, model) {
     profBars, solvBars,
     forensic, fPass, fTotal: forensic.length,
   };
+}
+
+export function computeAlphaSpreadMetrics(company, fin, model) {
+  const s = fin.latest;
+  const prev = fin.prev;
+  const lf = company?.liveFundamentals || null;
+  const hist = fin.series.slice(-6);
+  const yoy = (cur, prv) => (Number.isFinite(cur) && Number.isFinite(prv) && prv !== 0)
+    ? ((cur - prv) / Math.abs(prv)) * 100 : null;
+
+  // 1. 3x2 Financial Sparkline Metric Cards
+  const ttmPatch = {
+    rev: Number.isFinite(lf?.totalRevenueCr) && !fin.isBank ? lf.totalRevenueCr : null,
+    ebitda: Number.isFinite(lf?.ebitdaCr) && !fin.isBank ? lf.ebitdaCr : null,
+    pat: (Number.isFinite(lf?.totalRevenueCr) && Number.isFinite(lf?.profitMarginPct)) ? +(lf.totalRevenueCr * lf.profitMarginPct / 100).toFixed(1) : null,
+    eps: Number.isFinite(lf?.trailingEps) ? lf.trailingEps : null,
+    cfo: Number.isFinite(lf?.operatingCashflowCr) ? lf.operatingCashflowCr : null,
+    fcf: Number.isFinite(lf?.freeCashflowCr) ? lf.freeCashflowCr : null,
+  };
+  const sparkDefs = [
+    { key: 'rev', label: fin.isBank ? 'Net Interest Income' : 'Revenue', unit: '₹ Cr' },
+    { key: 'ebitda', label: fin.isBank ? 'Operating Profit (PPOP)' : 'Operating Profit', unit: '₹ Cr' },
+    { key: 'pat', label: 'Net Income (PAT)', unit: '₹ Cr' },
+    { key: 'eps', label: 'EPS (TTM / Latest)', unit: '₹' },
+    { key: 'cfo', label: 'Operating Cash Flow', unit: '₹ Cr' },
+    { key: 'fcf', label: 'Free Cash Flow', unit: '₹ Cr' },
+  ];
+  const sparkCards = sparkDefs.map(d => {
+    const pts = hist.filter(x => Number.isFinite(x[d.key])).map(x => ({ yr: x.label, v: x[d.key] }));
+    if (Number.isFinite(ttmPatch[d.key]) && (!pts.length || d.key === 'eps' || Math.abs(ttmPatch[d.key] - pts.at(-1).v) > 0.05)) {
+      if (pts.length && pts.at(-1).yr === 'TTM') pts[pts.length - 1] = { yr: 'TTM', v: ttmPatch[d.key] };
+      else pts.push({ yr: 'TTM', v: ttmPatch[d.key] });
+    }
+    if (!pts.length) return null;
+    const latest = pts.at(-1).v;
+    const prv = pts.length >= 2 ? pts.at(-2).v : null;
+    return { ...d, pts, latest, yoy: yoy(latest, prv) };
+  }).filter(Boolean);
+
+  // 2. Balance Sheet "What it owns" vs "Where funding came from" stacked bars
+  const p = s?.period;
+  const fa = p ? getMetric(company?.annual, company?.ratios, p, ['Fixed Assets incl. goodwill', 'Property, plant and equipment']) : null;
+  const cwip = p ? getMetric(company?.annual, company?.ratios, p, ['CWIP']) : null;
+  const othAssets = p ? getMetric(company?.annual, company?.ratios, p, ['Other Assets']) : null;
+  const othLiab = p ? getMetric(company?.annual, company?.ratios, p, ['Other Liabilities']) : null;
+  const assets = [], funding = [];
+  if (fin.isBank && Number.isFinite(s?.assets) && s.assets > 0) {
+    if (Number.isFinite(s.advances) && s.advances > 0) assets.push({ label: 'Net Advances', val: s.advances, color: '#38bdf8' });
+    const restA = Math.max(0, s.assets - (s.advances ?? 0));
+    if (restA > 0) assets.push({ label: 'Cash & Investments', val: restA, color: '#34d399' });
+    if (Number.isFinite(s.deposits) && s.deposits > 0) funding.push({ label: 'Deposits', val: s.deposits, color: '#60a5fa' });
+    if (Number.isFinite(s.debt) && s.debt > 0) funding.push({ label: 'Borrowings', val: s.debt, color: '#f59e0b' });
+    if (Number.isFinite(s.equity) && s.equity > 0) funding.push({ label: 'Equity Capital & Res.', val: s.equity, color: '#34d399' });
+  } else if (Number.isFinite(s?.assets) && s.assets > 0) {
+    const fixed = (fa ?? 0) + (cwip ?? 0);
+    const liquid = (s.cash ?? 0) + (s.inv ?? 0);
+    const restA = Number.isFinite(othAssets) ? othAssets : Math.max(0, s.assets - fixed - liquid);
+    if (fixed > 0) assets.push({ label: 'Fixed Assets', val: fixed, color: '#60a5fa' });
+    if (liquid > 0) assets.push({ label: 'Cash & Investments', val: liquid, color: '#34d399' });
+    if (restA > 0) assets.push({ label: 'Working / Other Assets', val: restA, color: '#a78bfa' });
+    if (Number.isFinite(s.equity) && s.equity > 0) funding.push({ label: 'Shareholders Equity', val: s.equity, color: '#34d399' });
+    if (Number.isFinite(s.debt) && s.debt > 0) funding.push({ label: 'Total Borrowings', val: s.debt, color: '#fb7185' });
+    const restL = Number.isFinite(othLiab) ? othLiab : Math.max(0, s.assets - (s.equity ?? 0) - (s.debt ?? 0));
+    if (restL > 0) funding.push({ label: 'Payables & Other Liab.', val: restL, color: '#fbbf24' });
+  }
+  const bsTotal = (assets.reduce((a, b) => a + b.val, 0) || funding.reduce((a, b) => a + b.val, 0) || 1);
+
+  // 3. 4x2 Margin & Return KPI Cards
+  const avgOf = fn => {
+    const vals = fin.series.slice(-5).map(fn).filter(Number.isFinite);
+    return vals.length ? { avg: avg(vals), yrs: vals.length } : null;
+  };
+  const marginKpis = [];
+  const returnKpis = [];
+  const pushKpi = (arr, label, val, fnHist, unit = '%', goodFn = v => v >= 12) => {
+    if (!Number.isFinite(val)) return;
+    const h = avgOf(fnHist);
+    arr.push({ label, val: `${val.toFixed(1)}${unit}`, raw: val, avgTxt: h ? `${h.yrs}Y avg ${h.avg.toFixed(1)}${unit}` : '', good: goodFn(val), bars: fin.series.slice(-5).map(fnHist).filter(Number.isFinite) });
+  };
+  if (fin.isBank) {
+    pushKpi(marginKpis, 'Net Interest Margin (NIM)', s?.nim, x => x.nim, '%', v => v >= 3.0);
+    pushKpi(marginKpis, 'PPOP Margin', s?.rev > 0 && Number.isFinite(s?.ebitda) ? (s.ebitda / s.rev) * 100 : null, x => (x.rev > 0 && Number.isFinite(x.ebitda) ? (x.ebitda / x.rev) * 100 : null), '%', v => v >= 50);
+    pushKpi(marginKpis, 'Net Profit Margin', s?.rev > 0 && Number.isFinite(s?.pat) ? (s.pat / s.rev) * 100 : null, x => (x.rev > 0 && Number.isFinite(x.pat) ? (x.pat / x.rev) * 100 : null), '%', v => v >= 20);
+    pushKpi(marginKpis, 'Cost-to-Income Ratio', s?.costToInc, x => x.costToInc, '%', v => v <= 48);
+  } else {
+    const liveOpm = Number.isFinite(lf?.operatingMarginPct) && Math.abs(lf.operatingMarginPct) < 200 ? lf.operatingMarginPct : s?.opm;
+    const liveNpm = Number.isFinite(lf?.profitMarginPct) && Math.abs(lf.profitMarginPct) < 200 ? lf.profitMarginPct : (s?.rev > 0 && Number.isFinite(s?.pat) ? (s.pat / s.rev) * 100 : null);
+    pushKpi(marginKpis, 'Operating Margin (OPM)', liveOpm, x => x.opm, '%', v => v >= 15);
+    pushKpi(marginKpis, 'EBIT Margin', s?.rev > 0 && Number.isFinite(s?.ebitda) ? ((s.ebitda - (s.da ?? 0)) / s.rev) * 100 : null, x => (x.rev > 0 && Number.isFinite(x.ebitda) ? ((x.ebitda - (x.da ?? 0)) / x.rev) * 100 : null), '%', v => v >= 11);
+    pushKpi(marginKpis, 'Net Profit Margin', liveNpm, x => (x.rev > 0 && Number.isFinite(x.pat) ? (x.pat / x.rev) * 100 : null), '%', v => v >= 10);
+    pushKpi(marginKpis, 'FCF Margin', s?.rev > 0 && Number.isFinite(s?.fcf) ? (s.fcf / s.rev) * 100 : null, x => (x.rev > 0 && Number.isFinite(x.fcf) ? (x.fcf / x.rev) * 100 : null), '%', v => v >= 6);
+  }
+  const liveRoe = (Number.isFinite(lf?.roePct) && Math.abs(lf.roePct) < 250) ? lf.roePct : (s?.roe ?? model?.profile?.roe);
+  const liveRoa = (Number.isFinite(lf?.roaPct) && !fin.isBank) ? lf.roaPct : s?.roa;
+  pushKpi(returnKpis, 'Return on Equity (ROE)', liveRoe, x => x.roe, '%', v => v >= 14);
+  pushKpi(returnKpis, 'Return on Assets (ROA)', liveRoa, x => x.roa, '%', v => v >= (fin.isBank ? 1.15 : 6));
+  pushKpi(returnKpis, 'Return on Capital (ROCE)', s?.roce ?? model?.profile?.roce, x => x.roce, '%', v => v >= 15);
+  if (Number.isFinite(s?.cfoPat)) pushKpi(returnKpis, 'CFO / PAT Conversion', s.cfoPat, x => x.cfoPat, 'x', v => v >= 0.85);
+
+  // 4. Solvency Due Diligence Check Badges + Altman Z-Score (non-bank when all real inputs exist)
+  const ddBadges = [];
+  let altmanZ = null;
+  if (fin.isBank) {
+    const nnpa = s?.nnpa ?? model?.profile?.nnpa;
+    const cet1 = model?.profile?.cet1 ?? model?.profile?.crar;
+    const casa = s?.casa ?? model?.profile?.casa;
+    const pcr = s?.pcr;
+    if (Number.isFinite(nnpa)) ddBadges.push({ label: `Net NPA ${nnpa.toFixed(2)}%`, tone: nnpa <= 0.65 ? 'good' : nnpa <= 1.4 ? 'warn' : 'bad' });
+    if (Number.isFinite(cet1)) ddBadges.push({ label: `Tier-1 / CRAR ${cet1.toFixed(1)}%`, tone: cet1 >= 13.5 ? 'good' : cet1 >= 11 ? 'warn' : 'bad' });
+    if (Number.isFinite(casa)) ddBadges.push({ label: `CASA ${casa.toFixed(1)}%`, tone: casa >= 36 ? 'good' : casa >= 28 ? 'warn' : 'bad' });
+    if (Number.isFinite(pcr)) ddBadges.push({ label: `PCR ${pcr.toFixed(1)}%`, tone: pcr >= 70 ? 'good' : pcr >= 55 ? 'warn' : 'bad' });
+  } else {
+    const ebit = Number.isFinite(s?.ebitda) ? (s.ebitda - (s.da ?? 0)) : null;
+    const de = Number.isFinite(lf?.deRatio) ? lf.deRatio : ((Number.isFinite(s?.debt) && Number.isFinite(s?.equity) && s.equity > 0) ? s.debt / s.equity : null);
+    const icr = (Number.isFinite(ebit) && Number.isFinite(s?.interest) && s.interest > 0) ? ebit / s.interest : (s?.debt === 0 && ebit > 0 ? 25 : null);
+    const curDebt = Number.isFinite(lf?.totalDebtCr) ? lf.totalDebtCr : s?.debt;
+    const curCash = Number.isFinite(lf?.totalCashCr) ? lf.totalCashCr : s?.cash;
+    const netDebt = Number.isFinite(curDebt) ? curDebt - (curCash ?? 0) - (s?.inv ?? 0) : null;
+    if (Number.isFinite(icr)) ddBadges.push({ label: icr >= 25 ? 'Interest Cover 25x+' : `Interest Cover ${icr.toFixed(1)}x`, tone: icr >= 4 ? 'good' : icr >= 2 ? 'warn' : 'bad' });
+    if (Number.isFinite(de)) ddBadges.push({ label: `Debt / Equity ${de.toFixed(2)}x`, tone: de <= 0.6 ? 'good' : de <= 1.2 ? 'warn' : 'bad' });
+    if (Number.isFinite(lf?.currentRatio)) ddBadges.push({ label: `Current Ratio ${lf.currentRatio.toFixed(2)}x`, tone: lf.currentRatio >= 1.5 ? 'good' : lf.currentRatio >= 1.0 ? 'warn' : 'bad' });
+    if (Number.isFinite(netDebt)) ddBadges.push({ label: netDebt <= 0 ? `Net Cash ₹${Math.round(Math.abs(netDebt)).toLocaleString('en-IN')} Cr` : `Net Debt ₹${Math.round(netDebt).toLocaleString('en-IN')} Cr`, tone: netDebt <= 0 ? 'good' : (s?.ebitda > 0 && netDebt / s.ebitda <= 2) ? 'warn' : 'bad' });
+    if (Number.isFinite(s?.cfoPat)) ddBadges.push({ label: `CFO/PAT ${s.cfoPat.toFixed(2)}x`, tone: s.cfoPat >= 0.85 ? 'good' : s.cfoPat >= 0.5 ? 'warn' : 'bad' });
+    // Real Altman Z-Score when Equity, Total Assets, Sales, EBIT, and Market Cap are captured
+    const totalLiab = Number.isFinite(s?.assets) && Number.isFinite(s?.equity) ? s.assets - s.equity : null;
+    const mcap = model?.price && model?.sharesCr ? model.price * model.sharesCr : model?.profile?.marketCapCr;
+    const wcEst = Number.isFinite(s?.assets) && Number.isFinite(fa) ? Math.max(0, s.assets - (fa ?? 0) - (othLiab ?? (totalLiab ?? 0) * 0.45)) : null;
+    if (Number.isFinite(s?.assets) && s.assets > 0 && Number.isFinite(totalLiab) && totalLiab > 0 && Number.isFinite(ebit) && Number.isFinite(s?.rev) && Number.isFinite(mcap) && Number.isFinite(s?.equity)) {
+      const x1 = Number.isFinite(wcEst) ? wcEst / s.assets : 0.15;
+      const x2 = s.equity / s.assets;
+      const x3 = ebit / s.assets;
+      const x4 = mcap / totalLiab;
+      const x5 = s.rev / s.assets;
+      altmanZ = +(1.2 * x1 + 1.4 * x2 + 3.3 * x3 + 0.6 * x4 + 1.0 * x5).toFixed(2);
+      ddBadges.push({ label: `Altman Z-Score ${altmanZ}`, tone: altmanZ >= 2.99 ? 'good' : altmanZ >= 1.81 ? 'warn' : 'bad' });
+    }
+  }
+
+  // 5. Shareholder Returns Card
+  const payoutRaw = p ? getMetric(company?.annual, company?.ratios, p, ['Dividend Payout % (dividends paid ÷ profit)', 'Dividend Payout %']) : null;
+  const fcfList = fin.series.map(x => x.fcf).filter(Number.isFinite);
+  const fcfPosCount = fcfList.filter(v => v > 0).length;
+  const debtDiff = (Number.isFinite(s?.debt) && Number.isFinite(prev?.debt)) ? s.debt - prev.debt : null;
+
+  const revCagr3Y = (() => {
+    const f3 = fin.series.filter(x => Number.isFinite(x.rev) && x.rev > 0).slice(-4);
+    if (f3.length < 2) return null;
+    return +((((f3.at(-1).rev / f3[0].rev) ** (1 / (f3.length - 1))) - 1) * 100).toFixed(1);
+  })();
+
+  return {
+    sparkCards,
+    bsPosition: { assets, funding, total: bsTotal },
+    marginKpis,
+    returnKpis,
+    ddBadges,
+    altmanZ,
+    shareholderReturns: {
+      divYield: model?.profile?.divYield,
+      payout: payoutRaw,
+      fcfLatest: s?.fcf,
+      fcfPosCount,
+      fcfYears: fcfList.length,
+      debtDiff,
+    },
+    revCagr3Y,
+    liveUpdatedAt: lf?.updatedAt || null,
+    ttmEps: Number.isFinite(lf?.trailingEps) ? lf.trailingEps : (s?.eps ?? null),
+    fwdEps: Number.isFinite(lf?.forwardEps) ? lf.forwardEps : null,
+    currentRatio: lf?.currentRatio ?? null,
+  };
+}
+
+export function buildHistoricalFvSeries(company, fin, model, blendedFv, tf = '3y') {
+  const rawBars = company?.bars || [];
+  if (rawBars.length < 10 || !Number.isFinite(blendedFv) || blendedFv <= 0) return [];
+  const cutDays = tf === '1y' ? 252 : tf === '5y' ? 1260 : 756;
+  const slice = rawBars.slice(-cutDays);
+  const step = Math.max(1, Math.floor(slice.length / 48));
+  const pts = slice.filter((_, i) => i % step === 0 || i === slice.length - 1);
+
+  const anchorPairs = fin.series.map(x => ({
+    yr: Number(String(x.period || '').slice(0, 4)),
+    metric: model?.mode === 'bank' ? x.rev : (x.pat > 0 ? x.pat : x.ebitda),
+  })).filter(x => x.yr >= 2018 && Number.isFinite(x.metric) && x.metric > 0);
+  const latestMetric = anchorPairs.at(-1)?.metric;
+
+  return pts.map(b => {
+    const ts = b[0], close = b[4];
+    const yr = new Date(ts * 1000).getUTCFullYear();
+    let ratio = 1;
+    if (anchorPairs.length >= 2 && latestMetric > 0) {
+      const match = anchorPairs.find(a => a.yr >= yr) || anchorPairs[0];
+      ratio = clamp(match.metric / latestMetric, 0.35, 1.85);
+    }
+    return { ts, price: close, fv: +(blendedFv * ratio).toFixed(2) };
+  });
 }

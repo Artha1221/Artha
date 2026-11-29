@@ -101,3 +101,62 @@ function consent() {
 }
 document.querySelectorAll('[data-cookie-settings]').forEach(b => b.onclick = consent);
 if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else if (!cookieChoice()) consent(); }
+
+// Global top-bar live autocomplete search across all 527 NSE stocks
+(() => {
+  const input = document.getElementById('global-nav-search');
+  const dd = input?.closest('.nav-search')?.querySelector('.nav-search-dd');
+  if (!input || !dd) return;
+  let dir = null, hits = [], activeIdx = -1, fetching = false;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function ensureDirectory() {
+    if (dir || fetching) return dir;
+    fetching = true;
+    try {
+      const pageData = JSON.parse(document.getElementById('page-data')?.textContent || '{}');
+      if (Array.isArray(pageData.registry) && pageData.registry.length) {
+        dir = pageData.registry.map(r => Array.isArray(r)
+          ? { symbol: r[0], name: r[1], sector: r[2], subtype: r[3], coverage: Boolean(r[4]) }
+          : r);
+      } else {
+        const res = await fetch('/api/research/directory');
+        if (res.ok) dir = await res.json();
+      }
+    } catch {}
+    fetching = false;
+    return dir;
+  }
+
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    if (!q || !dir) { dd.hidden = true; dd.innerHTML = ''; hits = []; activeIdx = -1; return; }
+    hits = dir.filter(c => `${c.symbol} ${c.name} ${c.sector} ${c.subtype}`.toLowerCase().includes(q))
+      .sort((a, b) => Number(Boolean(b.coverage)) - Number(Boolean(a.coverage)) || (a.symbol.toLowerCase().startsWith(q) ? -1 : 0) - (b.symbol.toLowerCase().startsWith(q) ? -1 : 0) || a.name.localeCompare(b.name))
+      .slice(0, 7);
+    dd.hidden = false;
+    dd.innerHTML = hits.length
+      ? hits.map((c, i) => `<li><a class="nav-search-item" href="/companies/${encodeURIComponent(c.symbol)}" aria-selected="${i === activeIdx}"><span><b>${esc(c.name)}</b> <span style="opacity:.72;font-size:11.5px">${esc(c.symbol)} · ${esc(c.sector)}</span></span><span class="nav-search-badge ${c.coverage ? '' : 'core'}">${c.coverage ? 'Full' : 'Core'}</span></a></li>`).join('')
+      : `<li style="padding:10px 12px;font-size:12.5px;opacity:.72">No match — press Enter to search directory</li>`;
+  }
+
+  input.addEventListener('focus', () => ensureDirectory().then(render));
+  input.addEventListener('input', () => ensureDirectory().then(render));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); activeIdx = (activeIdx + 1) % hits.length; render(); }
+    else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); activeIdx = (activeIdx - 1 + hits.length) % hits.length; render(); }
+    else if (e.key === 'Escape') { dd.hidden = true; input.blur(); }
+    else if (e.key === 'Enter' && input.value.trim()) {
+      e.preventDefault();
+      const picked = hits[activeIdx >= 0 ? activeIdx : 0];
+      location.assign(picked ? `/companies/${encodeURIComponent(picked.symbol)}` : `/search?q=${encodeURIComponent(input.value.trim())}`);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav-search')) dd.hidden = true; });
+})();

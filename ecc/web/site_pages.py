@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from research_data import safe_html
+import live_eod
 
 ROOT = Path(__file__).resolve().parent
 SITE = "https://artha-ruddy.vercel.app"
@@ -64,8 +65,12 @@ def enhance(html, title, description, path, noindex=False):
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
     html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/site.js"></script></head>')
-    if 'href="/search"' not in html:
-        html = html.replace('<div class="links">', '<div class="links"><a href="/search">Search</a><a href="/watchlist">Watchlist</a>', 1)
+    nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search 527 NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
+    if 'id="global-nav-search"' not in html:
+        if 'href="/search"' in html:
+            html = re.sub(r'<a\b[^>]*href="/search"[^>]*>.*?</a>', nav_search_html, html, count=1, flags=re.S)
+        else:
+            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/watchlist">Watchlist</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css"></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a>'
@@ -121,7 +126,7 @@ def render_company(symbol):
     html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
     html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
     html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} · {escape(sector)} · {escape(subtype.replace("_", " ").lower())}</div>')
-    bars = load(f'prices/{symbol}.json', [])
+    bars = live_eod.merge_live_bars(symbol, load(f'prices/{symbol}.json', []) or [])
     if bars:
         last = bars[-1]
         day = datetime.fromtimestamp(last[0], timezone.utc).date().isoformat()
@@ -153,7 +158,7 @@ def render_home():
         res = load(f"research/{s}.json") or {}
         keep = ("Summary", "Annual", "Balance sheet", "Cash flow", "Ratios", "Sources")
         views[s] = {"sections": [{"name": x["name"], "markdown": x["markdown"] if x["name"] in keep else ""} for x in res.get("sections", [])]}
-        raw_bars = load(f"prices/{s}.json", []) or []
+        raw_bars = live_eod.merge_live_bars(s, load(f"prices/{s}.json", []) or [])
         if raw_bars:
             step = max(1, len(raw_bars) // 24)
             sampled = [round(r[4], 2) for r in raw_bars[::step]]

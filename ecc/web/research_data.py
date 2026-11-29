@@ -5,6 +5,8 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 from research_forward import eps_reference, sections as forward_sections
+import live_eod
+import live_market
 
 import bleach
 import markdown
@@ -80,8 +82,90 @@ def news_items(items):
     return result
 
 
+def extract_research_papers(symbol, sections):
+    papers, seen = [], set()
+    sources = FORWARD.get('sources', {})
+    for entry in sorted(FORWARD.get('companies', {}).get(symbol, []), key=lambda e: sources.get(e['source'], {}).get('date', ''), reverse=True):
+        src = sources.get(entry['source'], {})
+        url = src.get('url') or ''
+        title = src.get('title') or entry.get('kind') or 'Broker research note'
+        publisher = src.get('publisher') or 'Research Desk'
+        key = (publisher.lower(), title.lower())
+        seen.add(key)
+        if url:
+            seen.add(url)
+        val = entry.get('valuation') or {}
+        target = val.get('target') if isinstance(val.get('target'), (int, float)) else None
+        note = ' '.join(x for x in (entry.get('basis', ''), src.get('note', ''), entry.get('note', '')) if x).strip()
+        stance = 'Buy' if re.search(r'\bbuy\b|\boutperform\b|\boverweight\b|\badd\b', note, re.I) else \
+                 'Sell' if re.search(r'\bsell\b|\bunderperform\b|\breduce\b', note, re.I) else \
+                 'Hold' if re.search(r'\bhold\b|\bneutral\b', note, re.I) else ''
+        papers.append({
+            'kind': entry.get('kind') or 'Broker Estimates',
+            'publisher': publisher,
+            'title': title,
+            'date': src.get('date') or '',
+            'url': url,
+            'target': float(target) if target is not None else None,
+            'horizon': val.get('basis') or '',
+            'stance': stance,
+            'thesis': note,
+        })
+
+    sec = next((s for s in (sections or []) if s.get('name') == 'Research'), None)
+    if sec and sec.get('markdown'):
+        blocks = re.split(r'(?=^###\s+)', sec['markdown'], flags=re.M)
+        for block in blocks:
+            hdr = re.match(r'^###\s+(.+)$', block, flags=re.M)
+            if not hdr:
+                continue
+            head = hdr.group(1).strip()
+            kv = {}
+            summary_parts = []
+            url = ''
+            for tbl in tables(block):
+                h0 = tbl[0][0].lower() if tbl and tbl[0] else ''
+                for r in tbl[1:]:
+                    if len(r) < 2:
+                        continue
+                    k_clean = plain(r[0])
+                    v_raw = r[1]
+                    m_url = re.search(r'\((https?://[^)\s]+)\)', v_raw)
+                    if m_url and not url:
+                        url = m_url.group(1)
+                    v_clean = plain(v_raw)
+                    if h0 in ('summary', 'key takeaways') or any(w in k_clean.lower() for w in ('thesis', 'overall view', 'profitability', 'margin', 'capital', 'growth', 'asset quality')):
+                        summary_parts.append(f"{k_clean}: {v_clean}")
+                    kv.setdefault(k_clean.lower(), v_clean)
+            publisher = kv.get('publisher') or (head.split(':', 1)[-1].strip() if ':' in head else head)
+            title = kv.get('title') or head
+            key = (publisher.lower(), title.lower())
+            if key in seen or (url and url in seen):
+                continue
+            seen.add(key)
+            if url:
+                seen.add(url)
+            label = kv.get('label') or (head.split(':', 1)[0].strip() if ':' in head else 'Research Report')
+            dt = kv.get('date') or ''
+            tp_match = re.findall(r'(?:target\s*price|price\s*target|\btp\b)[^\n₹\d]{0,20}(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)', block, re.I)
+            target = float(tp_match[-1].replace(',', '')) if tp_match else None
+            thesis = kv.get('thesis') or kv.get('overall view') or ' '.join(summary_parts[:2]) or ''
+            papers.append({
+                'kind': label,
+                'publisher': publisher,
+                'title': title,
+                'date': dt,
+                'url': url,
+                'target': target,
+                'horizon': kv.get('sebi registration') or '',
+                'stance': 'Report',
+                'thesis': thesis[:340],
+            })
+    return papers
+
+
 @lru_cache(maxsize=600)
-def company(symbol):
+def _company_base(symbol):
     row = next((r for r in REGISTRY if r[0] == symbol), None)
     if not row:
         raise KeyError(symbol)
@@ -146,10 +230,30 @@ def company(symbol):
             'sections': [{**s,'html':safe_html(s['markdown'])} for s in displayed], 'annual':annual, 'ratios':ratios,
             'strengths': strengths[:3], 'risks':risks[:3], 'intro':intro, 'sourceDates':dates,
             'basis':basis, 'bars':bars, 'news':news_items(read(DATA/'news'/(symbol+'.json'), [])),
+            'researchPapers': extract_research_papers(symbol, displayed),
             'reviewedSourceFacts':REVIEWED_SOURCE_FACTS.get(symbol),
             'scenarioAvailable': any(s['name']=='Model assumptions' for s in displayed) or symbol in EXECUTION_INPUTS or symbol in LENDER_INPUTS or bool(eps_reference(symbol, FORWARD)),
             'forwardAvailable': bool(FORWARD.get('companies', {}).get(symbol)),
             'financialMetrics':financial_metrics(row[3]) if symbol in FINANCIAL_PROFILES else []}
+
+
+def company(symbol):
+    base = _company_base(symbol)
+    merged_bars = live_eod.merge_live_bars(symbol, base['bars'])
+    ref_price = merged_bars[-1][4] if merged_bars and len(merged_bars[-1]) > 4 else None
+    bundle = live_market.get_live_bundle(symbol, base['name'], ref_price=ref_price)
+    papers = live_market.merge_papers(base['researchPapers'], bundle.get('reports') or [], ref_price=ref_price)
+    consensus = live_market.compute_consensus(bundle.get('consensus'), papers)
+    live_news = live_market.merge_live_news(symbol, base['news'])
+    news = base['news'] if live_news is base['news'] else news_items(live_news)
+    return {
+        **base,
+        'bars': merged_bars,
+        'researchPapers': papers,
+        'analystConsensus': consensus,
+        'liveFundamentals': bundle.get('fundamentals'),
+        'news': news,
+    }
 
 
 REGISTRY = read(DATA / 'registry.json')

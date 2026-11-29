@@ -61,10 +61,36 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
         '2024-03': { Sales: '1150', Expenses: '910', 'Operating Profit': '240', 'OPM %': '21', 'Net Profit': sym === 'WOCKPHARMA' ? '-150' : '145', EPS: sym === 'WOCKPHARMA' ? '-8.2' : '29.4', 'ROCE %': '18', 'CFO / positive PAT': '1.12', 'Cash from Operating Activity': '162', 'Equity Capital': '100', Reserves: '845' },
         '2025-03': { Sales: '1300', Expenses: '1010', 'Operating Profit': '290', 'OPM %': '22.3', 'Net Profit': sym === 'WOCKPHARMA' ? '30' : '180', EPS: sym === 'WOCKPHARMA' ? '2.1' : '35.8', 'ROCE %': '21', 'CFO / positive PAT': '1.18', 'Cash from Operating Activity': '212', 'Equity Capital': '100', Reserves: '1025' },
       },
+      ratios: sym === 'HDFCBANK' ? { '2025-03': { 'Net NPA': '0.38%', 'CASA ratio': '34.1%', 'Provision coverage': '67.2%' } } : {},
       strengths: [{ title: 'Core franchise', detail: 'Consistent cash conversion.' }],
       risks: [{ title: 'Valuation cycle', detail: 'Multiple expansion risk.' }],
       bars: prices.bars || prices,
       news: Array.isArray(news) ? news : (news.items || []),
+      researchPapers: [
+        { kind: 'Broker Research', publisher: 'ICICI Direct', title: `${sym} Q2 FY27`, date: '2026-10-30', target: Math.round((prices.bars || prices).at(-1)[4] * 1.15), stance: 'Buy', thesis: 'Strong operating momentum.' },
+        { kind: 'Broker Research', publisher: 'Motilal Oswal', title: `${sym} Core Review`, date: '2026-10-28', target: Math.round((prices.bars || prices).at(-1)[4] * 1.22), stance: 'Buy', thesis: 'Margin expansion ahead.' },
+        { kind: 'Broker Research', publisher: 'Nomura', title: `${sym} Note`, date: '2026-10-26', target: Math.round((prices.bars || prices).at(-1)[4] * 1.08), stance: 'Hold', thesis: 'Balanced risk reward.' },
+        { kind: 'SEBI Registered Analyst', publisher: 'Sumeet Bagadia', title: `${sym} Technical Setup`, date: '2026-10-25', target: Math.round((prices.bars || prices).at(-1)[4] * 1.12), stance: 'Buy', thesis: 'Breakout above resistance.' },
+        { kind: 'Broker Research', publisher: 'Kotak Securities', title: `${sym} Outlook`, date: '2026-10-22', target: Math.round((prices.bars || prices).at(-1)[4] * 0.96), stance: 'Hold', thesis: 'Await valuation comfort.' },
+        { kind: 'Broker Research', publisher: 'Nuvama', title: `${sym} Update`, date: '2026-10-20', target: Math.round((prices.bars || prices).at(-1)[4] * 1.18), stance: 'Buy', thesis: 'Steady execution.' },
+        { kind: 'Broker Research', publisher: 'Emkay Global', title: `${sym} Preview`, date: '2026-10-18', target: Math.round((prices.bars || prices).at(-1)[4] * 1.25), stance: 'Buy', thesis: 'Specialty tailwinds.' },
+      ],
+      analystConsensus: {
+        analysts: 33,
+        low: Math.round((prices.bars || prices).at(-1)[4] * 0.92),
+        mean: Math.round((prices.bars || prices).at(-1)[4] * 1.14),
+        high: Math.round((prices.bars || prices).at(-1)[4] * 1.32),
+        recommendationKey: 'buy',
+        ratings: { strongBuy: 10, buy: 19, hold: 1, sell: 1, strongSell: 2 },
+      },
+      liveFundamentals: {
+        updatedAt: '2026-11-29',
+        trailingEps: 45.7,
+        roePct: 14.2,
+        profitMarginPct: 18.1,
+        operatingMarginPct: 24.3,
+        currentRatio: 2.4,
+      },
       financialMetrics: [],
     };
     const norm = normalizeBars(company.bars);
@@ -91,9 +117,23 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
     assert.match(pageHtml, /ar-nuance-box/);
     assert.match(pageHtml, /id="profitability-overview"/);
     assert.match(pageHtml, /id="solvency-overview"/);
+    assert.match(pageHtml, /id="papers-overview"/);
     assert.match(pageHtml, /id="news-overview"/);
     assert.match(pageHtml, /id="sector-overview"/);
     assert.match(pageHtml, /data-wb-root/);
+    assert.match(pageHtml, /as-comp-wrap/);
+    assert.match(pageHtml, /as-spark-grid/);
+    assert.match(pageHtml, /as-dd-grid/);
+    assert.match(pageHtml, /as-sh-grid/);
+    assert.match(pageHtml, /as-forecast-grid/);
+    assert.match(pageHtml, /12 Month Forecast/);
+    assert.match(pageHtml, /Based on 33 analysts/);
+    assert.match(pageHtml, /Analyst Rating/);
+    assert.match(pageHtml, /Show all 7 reports/);
+    assert.equal((pageHtml.match(/class="paper-card"/g) || []).length, 5, `${sym} should cap visible papers at top 5`);
+    assert.match(pageHtml, /Live TTM · 2026-11-29/);
+    assert.match(pageHtml, /data-wb-histfv/);
+    assert.doesNotMatch(pageHtml, /Sensitivity Matrix|data-wb-matrix|class="mat"/);
     assert.doesNotMatch(pageHtml, /Test your assumptions/i);
     assert.doesNotMatch(pageHtml, /ar-inline-scenario/);
     assert.match(pageHtml, /ar-tip-wrap/);
@@ -109,13 +149,21 @@ test('Candlestick and Price vs EPS handle missing bars safely without throwing',
   assert.doesNotThrow(() => mountInfoTips(null));
 });
 
-test('Homepage and Workspace omit Compare tab, include 2-theme toggle and Quick Compare dock', () => {
+test('Homepage and Workspace remove All research and Search buttons/tabs cleanly', () => {
   const workspaceHtml = fs.readFileSync(path.join(WEB, 'workspace.html'), 'utf8');
+  const workspaceJs = fs.readFileSync(path.join(WEB, 'workspace.js'), 'utf8');
   const homeHtml = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
   assert.doesNotMatch(workspaceHtml, /href="\/compare"/);
+  assert.match(workspaceHtml, /id="global-nav-search"/);
   assert.match(workspaceHtml, /id="quick-compare-dock"/);
   assert.match(workspaceHtml, /research-theme-bar/);
+  assert.doesNotMatch(workspaceJs, /All research/);
+  assert.doesNotMatch(workspaceJs, /href="\/search"/);
   assert.doesNotMatch(homeHtml, /href="\/compare"/);
+  assert.doesNotMatch(homeHtml, /href="\/search"/);
+  assert.doesNotMatch(homeHtml, /Open Research/);
+  assert.doesNotMatch(homeHtml, /id="hero-search"/);
+  assert.match(homeHtml, /id="global-nav-search"/);
   assert.match(homeHtml, /research-theme-bar/);
   assert.match(homeHtml, /src="\/research-theme\.js"/);
 });

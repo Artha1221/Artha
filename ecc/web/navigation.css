@@ -26,3 +26,43 @@ nav .links{gap:20px}nav .links a{white-space:nowrap}
 .masthead nav .links a:not(.btn), body > nav .links a:not(.btn) { color: #43516b; }
 .masthead nav .links a.active, .masthead nav .links a:hover, body > nav .links a:hover { color: var(--brand-link); }
 .masthead nav .links .btn--ghost, body > nav .links .btn--ghost { color: #43516b; border-color: var(--brand-line); }
+
+/* Global Top-Bar Autocomplete Search */
+.nav-search { position: relative; display: flex; align-items: center; }
+.nav-search input {
+  width: min(245px, 42vw);
+  min-height: 34px;
+  padding: 5px 28px 5px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--ar-border, #cbd5e1);
+  background: var(--ar-surface-2, #f2f4f8);
+  color: var(--ar-ink, #101828);
+  font: 500 13px/1.2 var(--font-ui, "Inter", system-ui, sans-serif);
+  outline: none;
+}
+.nav-search input:focus { border-color: var(--ar-accent, #0d9488); background: var(--ar-surface, #fff); }
+.nav-search input::placeholder { color: var(--ar-muted, #626c84); }
+.nav-search kbd {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font: 600 11px/1 ui-monospace, monospace; color: var(--ar-muted, #626c84);
+  border: 1px solid var(--ar-border, #cbd5e1); border-radius: 4px; padding: 2px 5px; pointer-events: none;
+}
+.nav-search-dd {
+  position: absolute; left: 0; right: 0; min-width: 310px; top: calc(100% + 6px); z-index: 250;
+  background: var(--ar-surface, #fff); border: 1px solid var(--ar-border-strong, #cbd5e1); border-radius: 12px;
+  padding: 6px; margin: 0; list-style: none; box-shadow: 0 18px 40px rgba(0, 0, 0, .26);
+  max-height: 330px; overflow-y: auto;
+}
+.nav-search-dd[hidden] { display: none; }
+.nav-search-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--ar-ink, #101828);
+  font: 500 13px/1.25 var(--font-ui, "Inter", system-ui, sans-serif);
+}
+.nav-search-item:hover, .nav-search-item[aria-selected="true"] { background: var(--ar-accent-soft, rgba(13,148,136,.1)); }
+.nav-search-badge {
+  font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  background: rgba(16, 185, 129, .14); color: var(--ar-good, #0f766e);
+}
+.nav-search-badge.core { background: rgba(245, 158, 11, .14); color: var(--ar-warn, #b45309); }
+@media (max-width: 720px) { .nav-search input { width: min(210px, 55vw); } .nav-search-dd { right: auto; width: min(320px, 88vw); } }
