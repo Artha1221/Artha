@@ -76,7 +76,7 @@ export function renderOperatingLens(company, latest) {
     .filter(metric => Number.isFinite(metric.value));
   if (!metrics.length) return '';
   return `<div class="cr-panel ar-card cr-operating" style="margin-top:16px"><div class="cr-panel-head"><div><span class="cr-eyebrow">OPERATING LENS · ${escape(enginePeriodLabel(latest))}</span>
-      <h3>${bank ? 'Returns, margins & credit cost' : 'Capital efficiency & cash discipline'}</h3></div>
+      <h3>${bank ? 'Returns, Margins & Asset Quality' : 'Capital Efficiency & Cash Conversion'}</h3></div>
       ${section(company, 'Ratios') ? button('Definitions & history', 'Ratios') : ''}</div>
     <dl class="cr-operating-grid">${metrics.map(metric => `<div><dt>${labelWithTip(metric.label)}</dt>
       <dd>${escape(metric.raw)}${metric.raw.endsWith(metric.unit) ? '' : `<span> ${escape(metric.unit)}</span>`}</dd>
@@ -272,7 +272,7 @@ function renderExecutiveSnapshot(company, model, fin, scores) {
     const u = val.upsidePct ?? 0;
     const cls = u >= 8 ? 'good' : u <= -8 ? 'bad' : 'warn';
     const tag = u >= 8 ? `${Math.round(u)}% Undervalued` : u <= -8 ? `${Math.abs(Math.round(u))}% Overvalued` : 'Near Fair Value';
-    tiles.push(`<div class="stat-tile"><small>Artha Fair Value</small><strong class="mono" data-wb-snap-fv>${rupees(val.blended)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="pill ${cls}" data-wb-snap-pill>${escape(tag)}</span><a href="#valuation-overview" style="font-size:11.5px;font-weight:600;color:var(--ar-accent)">Tune →</a></div></div>`);
+    tiles.push(`<div class="stat-tile"><small>Artha Fair Value</small><strong class="mono" data-wb-snap-fv>${rupees(val.blended)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="pill ${cls}" data-wb-snap-pill>${escape(tag)}</span><a href="#valuation-overview" style="font-size:11.5px;font-weight:600;color:var(--ar-accent)">Adjust Model →</a></div></div>`);
   }
   const addTile = (lbl, valStr, sub) => {
     if (tiles.length < 4 && valStr) tiles.push(`<div class="stat-tile"><small>${labelWithTip(lbl)}</small><strong class="mono">${escape(valStr)}</strong><span>${escape(sub)}</span></div>`);
@@ -290,8 +290,8 @@ function renderExecutiveSnapshot(company, model, fin, scores) {
     else if (Number.isFinite(s?.pat)) addTile('Net Profit', crFmt(s.pat), `${s.label} · ${company.basis || 'Reported'}`);
   }
   if (!tiles.length) return '';
-  return `<section class="cr-panel ar-card" aria-label="Executive snapshot">
-    <div class="card-head"><h2>Executive snapshot</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${company.liveFundamentals?.updatedAt ? `<span class="pill good mono" title="Live TTM fundamentals refreshed">Live TTM · ${escape(company.liveFundamentals.updatedAt)}</span>` : ''}<span class="pill good">${escape(company.sector)}</span></div></div>
+  return `<section class="cr-panel ar-card" aria-label="Executive Summary">
+    <div class="card-head"><h2>Executive Summary</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${company.liveFundamentals?.updatedAt ? `<span class="pill good mono" title="Live TTM fundamentals refreshed">Live TTM · ${escape(company.liveFundamentals.updatedAt)}</span>` : ''}<span class="pill good">${escape(company.sector)}</span></div></div>
     <div class="ar-grid-4">${tiles.join('')}</div>
     <div class="comp-strip">
       <div class="score-hero">
@@ -352,7 +352,7 @@ function renderHistFvSvg(pts) {
 function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
   if (!model.available) {
     return `<div class="cr-panel ar-card">
-      <div class="card-head"><h2>Valuation model</h2><span class="pill warn">Limited Inputs</span></div>
+      <div class="card-head"><h2>Valuation Model</h2><span class="pill warn">Limited Inputs</span></div>
       <p class="cr-note">Per-share interactive DCF inputs could not be derived automatically for ${escape(company.name)}. Check financial statements or NSE source tables.</p>
     </div>`;
   }
@@ -374,7 +374,7 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
 
   return `<div class="cr-panel ar-card" data-wb-root>
     <div class="card-head">
-      <div><h2>Intrinsic value workbench</h2><p>${escape(model.methodLabel)} · Live sliders recalculate Fair Value, Reverse-DCF, History &amp; Forecasts</p></div>
+      <div><h2>Intrinsic Valuation Model</h2><p>${escape(model.methodLabel)} · Interactive scenario analysis for Fair Value, Reverse-DCF, Historical Valuation &amp; Projections</p></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <div style="display:inline-flex;gap:4px" role="group" aria-label="Valuation scenario presets">
           <button type="button" class="chip" data-wb-case="Bear" aria-pressed="false">Bear</button>
@@ -493,7 +493,7 @@ function renderSankeyHTML(company, fin, yearIdx = -1) {
   const w1 = Math.max(10, Math.min(82, (opex / rev) * 90)), w2 = Math.max(8, Math.min(60, (Math.max(1, rev - opex) / rev) * 90));
   const opts = valid.map((r, i) => `<option value="${i}" ${r === row ? 'selected' : ''}>${escape(r.label)}</option>`).join('');
   return `<div class="cr-panel ar-card" style="margin-top:16px">
-    <div class="card-head"><div><h3>Where every ₹100 of revenue goes</h3><p>Interactive flow breakdown · ${escape(row.label)}</p></div>
+    <div class="card-head"><div><h3>Revenue Allocation Breakdown</h3><p>Per ₹100 of Operating Revenue · ${escape(row.label)}</p></div>
       <label style="font-size:12.5px;color:var(--ar-muted)">Period <select data-ar-sankey-year>${opts}</select></label></div>
     <div class="stream-stage">
       <svg viewBox="0 0 820 240" style="width:100%;height:auto;display:block" role="img" aria-label="Revenue flow breakdown for ${escape(row.label)}">
@@ -535,7 +535,7 @@ function renderProfitabilityReport(company, fin, scores, alpha) {
   const liveTag = alpha.liveUpdatedAt ? ` · Live TTM ${escape(alpha.liveUpdatedAt)}` : '';
   return `<div class="cr-panel ar-card">
     <div class="card-head">
-      <div><h2>Profitability report</h2><p>Continuous 0–25 pts per pillar vs NSE sector norms · ${escape(fin.latest?.label || '')}${liveTag}</p></div>
+      <div><h2>Profitability Analysis</h2><p>Continuous 0–25 pt benchmark scoring across NSE sector norms · ${escape(fin.latest?.label || '')}${liveTag}</p></div>
       <div class="score-hero">
         <span class="score-big mono">${scores.prof}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
         ${renderSegPips(scores.prof, 'Profitability Score')}
@@ -551,7 +551,7 @@ function renderProfitabilityReport(company, fin, scores, alpha) {
 function renderSolvencyReport(company, fin, scores, alpha) {
   const cfPeriods = fin.series.filter(x => Number.isFinite(x.cfo) && Number.isFinite(x.pat)).slice(-5);
   const cfChart = cfPeriods.length ? `<div class="cr-panel ar-card" style="margin-top:16px">
-    <div class="card-head"><div><h3>Cash flow vs Net profit</h3><p>Earnings quality across ${escape(cfPeriods[0].label)}–${escape(cfPeriods.at(-1).label)}</p></div></div>
+    <div class="card-head"><div><h3>Operating Cash Flow vs. Net Income</h3><p>Earnings quality assessment across ${escape(cfPeriods[0].label)}–${escape(cfPeriods.at(-1).label)}</p></div><div class="as-stack-legend" style="font-size:12px"><span><i style="background:var(--vr-profit, #176b61)"></i>Net Profit (PAT)</span><span><i style="background:var(--vr-cash, #a8752a)"></i>Operating Cash Flow</span></div></div>
     ${groupedChart(cfPeriods.map(x => x.period), [
       { key: 'profit', label: 'Net Profit (PAT)', values: cfPeriods.map(x => x.pat) },
       { key: 'cash', label: 'Operating Cash Flow', values: cfPeriods.map(x => x.cfo) },
@@ -560,7 +560,7 @@ function renderSolvencyReport(company, fin, scores, alpha) {
 
   const sh = alpha.shareholderReturns;
   const shCard = `<div class="cr-panel ar-card" style="margin-top:16px">
-    <div class="card-head"><div><h3>Shareholder Returns &amp; Capital Allocation</h3><p>Dividends, Free Cash Flow Consistency &amp; Debt Discipline</p></div></div>
+    <div class="card-head"><div><h3>Shareholder Returns &amp; Capital Allocation</h3><p>Dividend Policy, Free Cash Flow Consistency &amp; Leverage Trajectory</p></div></div>
     <div class="as-sh-grid">
       <div class="stat-tile"><small>Dividend Yield</small><strong class="mono">${Number.isFinite(sh.divYield) ? sh.divYield.toFixed(2) + '%' : '0.00%'}</strong><span>Quoted snapshot</span></div>
       <div class="stat-tile"><small>Dividend Payout</small><strong class="mono">${Number.isFinite(sh.payout) ? Math.round(sh.payout) + '%' : '—'}</strong><span>Of Net Profit</span></div>
@@ -571,7 +571,7 @@ function renderSolvencyReport(company, fin, scores, alpha) {
 
   return `<div class="cr-panel ar-card">
     <div class="card-head">
-      <div><h2>Solvency, Due-Diligence &amp; ${labelWithTip('Forensic F-Score')}</h2><p>Balance sheet resilience, Altman Z-Score &amp; accounting cash verification</p></div>
+      <div><h2>Solvency, Balance Sheet &amp; Forensic Analysis</h2><p>Capital resilience, Altman Z-Score, and ${labelWithTip('Forensic F-Score')} accounting verification</p></div>
       <div class="score-hero">
         <span class="score-big mono">${scores.solv}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
         ${renderSegPips(scores.solv, 'Solvency Score')}
@@ -590,9 +590,44 @@ function renderSolvencyReport(company, fin, scores, alpha) {
   </div>${shCard}${cfChart}`;
 }
 
+function renderBalanceSheetBarsCard(alpha) {
+  const bs = alpha.bsPosition || { assets: [], funding: [], total: 1 };
+  if (!bs.assets.length && !bs.funding.length) return '';
+  const renderStack = (title, parts) => parts.length ? `<div>
+    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">${title}</div>
+    <div class="as-stack-bar">${parts.map(x => `<div class="as-stack-seg" style="width:${((x.val / bs.total) * 100).toFixed(1)}%;background:${x.color}" title="${escape(x.label)}: ${crFmt(x.val)}"></div>`).join('')}</div>
+    <div class="as-stack-legend" style="margin-top:6px">${parts.map(x => `<span><i style="background:${x.color}"></i>${escape(x.label)} <b class="mono">${((x.val / bs.total) * 100).toFixed(0)}%</b></span>`).join('')}</div>
+  </div>` : '';
+  return `<div class="wb-side" style="margin-bottom:16px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Balance Sheet Structure · Total ${escape(crFmt(bs.total))}</div>
+    <div class="ar-grid-2">${renderStack('Asset Composition', bs.assets)}${renderStack('Capital & Liability Structure', bs.funding)}</div>
+  </div>`;
+}
+
+function renderCashFlowSummaryCard(fin) {
+  const hist = fin.series.filter(x => Number.isFinite(x.cfo) || Number.isFinite(x.fcf)).slice(-5);
+  if (!hist.length) return '';
+  const s = hist.at(-1);
+  return `<div class="cr-panel ar-card" style="margin-bottom:16px">
+    <div class="card-head">
+      <div><h3>Cash Flow Profile</h3><p>Operating, investing, financing &amp; free cash generation · ${escape(s.label)}</p></div>
+      <div class="as-stack-legend" style="font-size:12px"><span><i style="background:var(--vr-profit, #176b61)"></i>Operating Cash Flow</span><span><i style="background:var(--vr-cash, #a8752a)"></i>Free Cash Flow</span></div>
+    </div>
+    <div class="ar-grid-4" style="margin-bottom:14px">
+      <div class="stat-tile"><small>Operating Cash Flow</small><strong class="mono">${Number.isFinite(s.cfo) ? crFmt(s.cfo) : '—'}</strong><span>${escape(s.label)}</span></div>
+      <div class="stat-tile"><small>Investing Cash Flow</small><strong class="mono">${Number.isFinite(s.cfi) ? crFmt(s.cfi) : '—'}</strong><span>Capex &amp; investments</span></div>
+      <div class="stat-tile"><small>Financing Cash Flow</small><strong class="mono">${Number.isFinite(s.cff) ? crFmt(s.cff) : '—'}</strong><span>Debt &amp; dividends</span></div>
+      <div class="stat-tile"><small>Free Cash Flow</small><strong class="mono">${Number.isFinite(s.fcf) ? crFmt(s.fcf) : '—'}</strong><span>CFO minus capex</span></div>
+    </div>
+    ${groupedChart(hist.map(x => x.period), [
+      { key: 'profit', label: 'Operating Cash Flow', values: hist.map(x => x.cfo ?? 0) },
+      { key: 'cash', label: 'Free Cash Flow', values: hist.map(x => x.fcf ?? 0) },
+    ], 'Operating cash flow versus free cash flow', '₹ crore')}
+  </div>`;
+}
+
 function renderFinancialsVisualHeader(alpha) {
   const sp = alpha.sparkCards || [];
-  const bs = alpha.bsPosition || { assets: [], funding: [], total: 1 };
   const sparkHtml = sp.length ? `<div class="as-spark-grid">${sp.map(c => {
     const mx = Math.max(...c.pts.map(x => Math.abs(x.v)), 1);
     const valTxt = c.unit === '₹' ? `₹${c.latest.toFixed(2)}` : crFmt(c.latest);
@@ -605,34 +640,69 @@ function renderFinancialsVisualHeader(alpha) {
     </div>`;
   }).join('')}</div>` : '';
 
-  const renderStack = (title, parts) => parts.length ? `<div>
-    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">${title}</div>
-    <div class="as-stack-bar">${parts.map(x => `<div class="as-stack-seg" style="width:${((x.val / bs.total) * 100).toFixed(1)}%;background:${x.color}" title="${escape(x.label)}: ${crFmt(x.val)}"></div>`).join('')}</div>
-    <div class="as-stack-legend" style="margin-top:6px">${parts.map(x => `<span><i style="background:${x.color}"></i>${escape(x.label)} <b class="mono">${((x.val / bs.total) * 100).toFixed(0)}%</b></span>`).join('')}</div>
-  </div>` : '';
-
-  const bsHtml = (bs.assets.length || bs.funding.length) ? `<div class="wb-side" style="margin-bottom:16px">
-    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Balance Sheet Structure · Total ${escape(crFmt(bs.total))}</div>
-    <div class="ar-grid-2">${renderStack('What it owns (Assets)', bs.assets)}${renderStack('Where the funding came from', bs.funding)}</div>
-  </div>` : '';
-
-  return sparkHtml + bsHtml;
+  return sparkHtml + renderBalanceSheetBarsCard(alpha);
 }
 
-function renderFinancialsCard(company, fin, alpha, tabKey = 'income', mode = 'val') {
-  const data = fin.tabs?.[tabKey] || { periods: [], rows: [] };
+function renderFinancialsCard(company, fin, alpha) {
+  return `<div class="cr-panel ar-card" data-ar-fin-box>
+    <div class="card-head">
+      <div><h2>Financial Overview &amp; Capital Structure</h2><p>${escape(company.basis || 'Reported')} · Graphical summary of key performance metrics and balance sheet structure</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="chip" data-open-fin-window="income" style="border-color:var(--ar-accent);color:var(--ar-accent)">Open Financial Statements →</button>
+      </div>
+    </div>
+    ${renderFinancialsVisualHeader(alpha)}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      ${[['income', 'Income Statement'], ['bs', 'Balance Sheet'], ['cf', 'Cash Flow Statement']].map(([k, lbl]) =>
+        `<button type="button" class="chip" data-open-fin-window="${k}">${lbl} →</button>`).join('')}
+      ${section(company, 'Annual') ? button('Original Source Tables', 'Annual') : ''}
+    </div>
+  </div>`;
+}
+
+export function renderFinancialStatementsView(company, fin, alpha, state = {}) {
+  const tabKey = state.tab || 'income';
+  const freq = state.freq || 'annual';
+  const mode = state.mode || 'val';
+  const expandedRow = Number.isInteger(state.expandedRow) ? state.expandedRow : null;
+  const sankeyIdx = Number.isInteger(state.sankeyIdx) ? state.sankeyIdx : -1;
+
+  const pack = fin.statements?.[tabKey] || {};
+  const data = pack[freq] || fin.tabs?.[tabKey] || { periods: [], rows: [] };
   const periods = data.periods || [];
   const rows = data.rows || [];
-  const revRow = fin.tabs.income.rows.find(r => /sales|revenue|net interest income/i.test(r[0]));
-  const assetRow = fin.tabs.bs.rows.find(r => /total assets/i.test(r[0]));
-  const baseRow = tabKey === 'bs' ? assetRow : revRow;
 
-  const body = rows.length ? `<div class="tbl-wrap" tabindex="0" role="region" aria-label="Financial statements"><table class="fin">
+  const incPack = fin.statements?.income?.[freq] || fin.tabs?.income || { periods: [], rows: [] };
+  const incAnnualPack = fin.statements?.income?.annual || fin.tabs?.income || { periods: [], rows: [] };
+  const bsPack = fin.statements?.bs?.[freq] || fin.tabs?.bs || { periods: [], rows: [] };
+  const revRow = incPack.rows?.find(r => /sales|revenue|net interest income/i.test(r[0]));
+  const revAnnRow = incAnnualPack.rows?.find(r => /sales|revenue|net interest income/i.test(r[0]));
+  const assetRow = bsPack.rows?.find(r => /total assets|total liabilities/i.test(r[0]));
+  const baseByPeriod = new Map();
+  if (tabKey === 'bs') {
+    periods.forEach((p, idx) => { if (assetRow && Number.isFinite(assetRow[idx + 1])) baseByPeriod.set(p, assetRow[idx + 1]); });
+  } else {
+    (incAnnualPack.periods || []).forEach((p, idx) => { if (revAnnRow && Number.isFinite(revAnnRow[idx + 1])) baseByPeriod.set(p, revAnnRow[idx + 1]); });
+    (incPack.periods || []).forEach((p, idx) => { if (revRow && Number.isFinite(revRow[idx + 1])) baseByPeriod.set(p, revRow[idx + 1]); });
+    const ttmRev = company?.liveFundamentals?.totalRevenueCr ?? (revRow ? revRow.slice(1).filter(Number.isFinite).at(-1) : null);
+    if (Number.isFinite(ttmRev)) baseByPeriod.set('TTM', ttmRev);
+  }
+
+  const stmtTitles = { income: 'Income Statement', bs: 'Balance Sheet', cf: 'Cash Flow Statement' };
+  const freqLabels = { annual: 'Annual', quarterly: 'Quarterly', ttm: 'Last 12 Months (TTM)' };
+
+  let visualBand = '';
+  if (tabKey === 'income') visualBand = renderSankeyHTML(company, fin, sankeyIdx);
+  else if (tabKey === 'bs') visualBand = renderBalanceSheetBarsCard(alpha);
+  else if (tabKey === 'cf') visualBand = renderCashFlowSummaryCard(fin);
+
+  const body = rows.length ? `<div class="tbl-wrap" tabindex="0" role="region" aria-label="${escape(stmtTitles[tabKey])} table"><table class="fin">
     <thead><tr><th>₹ crore (unless noted)</th>${periods.map((p, i) => `<th class="${i === periods.length - 1 ? 'latest' : ''}">${escape(p)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(r => {
+    <tbody>${rows.map((r, rIdx) => {
       const label = r[0], vals = r.slice(1);
-      const isPctRow = /%|eps/i.test(label);
-      return `<tr><td>${labelWithTip(label)}</td>${vals.map((v, i) => {
+      const isPctRow = /%|eps|ratio|coverage/i.test(label);
+      const isOpen = expandedRow === rIdx;
+      const cells = vals.map((v, i) => {
         const cls = i === periods.length - 1 ? ' class="latest mono"' : ' class="mono"';
         if (!Number.isFinite(v)) return `<td${cls}>—</td>`;
         if (mode === 'yoy') {
@@ -640,32 +710,60 @@ function renderFinancialsCard(company, fin, alpha, tabKey = 'income', mode = 'va
           const g = ((v - vals[i - 1]) / Math.abs(vals[i - 1])) * 100;
           return `<td${cls} style="color:var(--ar-${g >= 0 ? 'good' : 'bad'})">${g >= 0 ? '+' : ''}${g.toFixed(1)}%</td>`;
         }
-        if (mode === 'pct' && !isPctRow && baseRow && Number.isFinite(baseRow[i + 1]) && baseRow[i + 1] !== 0) {
-          return `<td${cls}>${((v / baseRow[i + 1]) * 100).toFixed(1)}%</td>`;
+        const denom = baseByPeriod.get(periods[i]);
+        if (mode === 'pct' && !isPctRow && Number.isFinite(denom) && denom !== 0) {
+          return `<td${cls}>${((v / denom) * 100).toFixed(1)}%</td>`;
         }
         return `<td${cls}>${v.toLocaleString('en-IN', { maximumFractionDigits: isPctRow ? 2 : 0 })}</td>`;
-      }).join('')}</tr>`;
+      }).join('');
+      const mainRow = `<tr><td><button type="button" class="fs-row-btn text-btn" data-fs-row="${rIdx}" aria-expanded="${isOpen}"><span class="fs-row-caret">${isOpen ? '▾' : '▸'}</span>${labelWithTip(label)}</button></td>${cells}</tr>`;
+      if (!isOpen) return mainRow;
+      const finVals = vals.filter(Number.isFinite);
+      const mx = Math.max(1, ...finVals.map(Math.abs));
+      const spark = `<tr class="fs-trend-row"><td colspan="${periods.length + 1}">
+        <div class="fs-trend-inner">
+          <div style="font-size:12px;font-weight:700;color:var(--ar-ink);min-width:160px">${escape(label)} Trend</div>
+          <div class="fs-trend-bars">${vals.map((v, i) => {
+            if (!Number.isFinite(v)) return `<div class="fs-tbar"><small>${escape(periods[i])}</small><span>—</span></div>`;
+            const pctH = Math.max(10, Math.round((Math.abs(v) / mx) * 100));
+            return `<div class="fs-tbar" title="${escape(periods[i])}: ${v.toLocaleString('en-IN')}"><div class="fs-tbar-fill" style="height:${pctH}%;background:var(--ar-${v >= 0 ? 'good' : 'bad'})"></div><small>${escape(periods[i])}</small><span class="mono">${isPctRow ? v.toFixed(1) : Math.round(v).toLocaleString('en-IN')}</span></div>`;
+          }).join('')}</div>
+        </div>
+      </td></tr>`;
+      return mainRow + spark;
     }).join('')}</tbody>
-  </table></div>` : '<p class="cr-note">Statement table unavailable for this tab.</p>';
+  </table></div>` : '<p class="cr-note">Statement table unavailable for this selection.</p>';
 
-  return `<div class="cr-panel ar-card" data-ar-fin-box>
-    <div class="card-head">
-      <div><h2>Financials &amp; Balance Sheet Structure</h2><p>${escape(company.basis || 'Reported')} · Key trends, asset composition &amp; annual statements</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <div style="display:inline-flex;gap:4px" role="group" aria-label="Statement tab">
-          ${[['income', 'Income'], ['bs', 'Balance Sheet'], ['cf', 'Cash Flow']].map(([k, l]) =>
-            `<button type="button" class="chip" data-ar-ftab="${k}" aria-pressed="${tabKey === k}">${l}</button>`).join('')}
+  return `<section class="fs-window" aria-label="Financial Statements">
+    <div class="fs-topbar">
+      <div class="fs-tabs" role="tablist" aria-label="Financial statement type">
+        ${[['income', 'Income Statement'], ['bs', 'Balance Sheet'], ['cf', 'Cash Flow Statement']].map(([k, lbl]) =>
+          `<button type="button" role="tab" class="chip" data-fs-tab="${k}" aria-selected="${tabKey === k}" aria-pressed="${tabKey === k}">${lbl}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="fs-freq" role="group" aria-label="Reporting frequency">
+          ${[['annual', 'Annual'], ['quarterly', 'Quarterly'], ['ttm', 'Last 12 Months']].map(([k, lbl]) =>
+            `<button type="button" class="chip" data-fs-freq="${k}" aria-pressed="${freq === k}">${lbl}</button>`).join('')}
         </div>
-        <div style="display:inline-flex;gap:4px" role="group" aria-label="Display mode">
-          ${[['val', 'Values'], ['pct', 'Common Size %'], ['yoy', 'YoY %']].map(([k, l]) =>
-            `<button type="button" class="chip" data-ar-fmode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}
-        </div>
+        <button type="button" class="chip" data-close-fin-window>← Overview</button>
       </div>
     </div>
-    ${renderFinancialsVisualHeader(alpha)}
-    ${body}
-    <div style="margin-top:12px">${section(company, 'Annual') ? button('Full annual statements', 'Annual') : ''}</div>
-  </div>`;
+    ${visualBand}
+    <div class="cr-panel ar-card">
+      <div class="card-head">
+        <div>
+          <h2>${escape(stmtTitles[tabKey])}</h2>
+          <p>${escape(company.basis || 'Reported')} · ${escape(freqLabels[freq])} · ₹ crore (unless noted)${data.note ? ` · ${escape(data.note)}` : ''}</p>
+        </div>
+        <div class="fs-mode-bar" role="group" aria-label="Display mode">
+          ${[['val', 'Values'], ['yoy', 'Growth'], ['pct', 'Common Size']].map(([k, lbl]) =>
+            `<button type="button" class="chip" data-fs-mode="${k}" aria-pressed="${mode === k}">${lbl}</button>`).join('')}
+        </div>
+      </div>
+      ${body}
+      <p class="cr-note" style="margin:10px 0 0">Click any line item above to inspect its multi-period trend chart. Values follow exchange filings.</p>
+    </div>
+  </section>`;
 }
 
 function renderForecastSection(company, model, p = null) {
@@ -685,9 +783,9 @@ function renderForecastSection(company, model, p = null) {
     </table></div>
   </div>` : '';
   return `<div class="cr-panel ar-card">
-    <div class="card-head"><div><h2>Forecasts &amp; trajectory</h2><p>Updates live as you adjust valuation assumptions</p></div></div>
+    <div class="card-head"><div><h2>Financial Projections &amp; Estimates</h2><p>Dynamic multi-year trajectory linked to valuation assumptions</p></div></div>
     <div data-wb-forecast>${dcfBlock}</div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--ar-accent)">Published analyst &amp; source estimates</summary>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--ar-accent)">Published Brokerage &amp; Consensus Estimates</summary>
       <div class="vr-overview" style="margin-top:12px" data-cr-forecast>${forecastBody(company)}</div>
     </details>
   </div>`;
@@ -699,7 +797,7 @@ function renderNuanceCard(company, subItems) {
   const watches = (nuance?.watchTerms || []).map(t => GLOSSARY[t] ? `<span class="chip">${escape(GLOSSARY[t].title.split(' · ')[0])} ${infoTip(t)}</span>` : '').filter(Boolean).join('');
   if (!nuance && !highlights.length) return '';
   return `<div class="ar-card ar-nuance-box">
-    <div class="ar-nuance-head"><h3>${escape(nuance?.title || `What matters for ${company.sector || company.name}`)}</h3><span class="pill good">${escape(company.sector || company.subtype)}</span></div>
+    <div class="ar-nuance-head"><h3>${escape(nuance?.title || `Key Sector Considerations: ${company.sector || company.name}`)}</h3><span class="pill good">${escape(company.sector || company.subtype)}</span></div>
     ${nuance?.whyDifferent ? `<p class="ar-nuance-why">${escape(nuance.whyDifferent)}</p>` : ''}
     ${watches ? `<div class="sr-watch-terms" style="margin-bottom:${highlights.length ? '12px' : '0'}">${watches}</div>` : ''}
     ${highlights.length ? `<div class="ar-grid-4">${highlights.map(item => `<div class="stat-tile ar-nuance-item"><small>${labelWithTip(item.label)}</small><strong class="mono" style="font-size:16px">${escape(item.value)}</strong><span>${escape([item.period, item.sourceSection].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : ''}
@@ -907,7 +1005,7 @@ function renderPapersSection(company, model, blendedFv, freshOnly = true, stance
 
   return `<div class="cr-panel ar-card" data-wb-papers-root>
     <div class="card-head">
-      <div><h2>Analyst Price Targets &amp; Research Papers</h2><p>Consensus Mean / High / Low across all covered analysts + top 5 broker &amp; SEBI-registered reports</p></div>
+      <div><h2>Analyst Consensus &amp; Research Reports</h2><p>Latest-quarter consensus target range across covered analysts and top 5 brokerage &amp; SEBI-registered reports</p></div>
       ${allPapers.length ? `<div class="ar-filter-row" style="gap:6px">
         <button type="button" class="chip" data-ar-pfresh="12m" aria-pressed="${freshOnly}">Latest Quarter</button>
         <button type="button" class="chip" data-ar-pfresh="all" aria-pressed="${!freshOnly}">All Reports</button>
@@ -951,7 +1049,7 @@ function renderNewsSection(company) {
   return `<section id="news-overview" class="cr-section cr-reveal">
     <div class="cr-panel ar-card">
       <div class="card-head">
-        <h2>NSE filings &amp; latest news</h2>
+        <h2>Regulatory Filings &amp; Corporate Disclosures</h2>
         ${cats.length > 2 ? `<div class="ar-filter-row" role="group" aria-label="Filter filings by category">${cats.map((c, i) => `<button type="button" class="chip" data-ar-ncat="${escape(c)}" aria-pressed="${i === 0}">${escape(c)}</button>`).join('')}</div>` : ''}
       </div>
       <div class="ar-doc-strip-grid">
@@ -987,12 +1085,12 @@ export function renderCompanyResearch(company, config, priceTools) {
         ${heading(valTitle)}${valuationFallback(company, config)}
       </section>
       <section id="market-overview" class="cr-market cr-reveal">
-        <div><h2>Price history</h2><p>${escape(intro || 'Company filings and available research are in the research library.')}</p>
+        <div><h2>Historical Price Performance</h2><p>${escape(intro || 'Company filings and available research are in the research library.')}</p>
           ${businessSection ? button('Read company context', businessSection) : ''}</div>
         <div>${company.bars?.length > 1 ? renderCandlestickCard(company, config) : '<p>Price history is unavailable in this snapshot.</p>'}</div>
       </section>
       <section id="business-overview" class="cr-section cr-reveal">
-        ${heading('Business')}<div class="cr-panel cr-business"><div><h3>${escape(company.name)}</h3><p>${escape(intro || 'See the company profile for listing and source details.')}</p>${businessSection ? button('Full business research', businessSection) : ''}</div></div>
+        ${heading('Business Overview')}<div class="cr-panel cr-business"><div><h3>${escape(company.name)}</h3><p>${escape(intro || 'See the company profile for listing and source details.')}</p>${businessSection ? button('Full Business Profile', businessSection) : ''}</div></div>
       </section>
     </div>`;
   }
@@ -1012,11 +1110,10 @@ export function renderCompanyResearch(company, config, priceTools) {
     ? `<div class="cr-panel ar-card" style="margin-top:12px">${heading(config?.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model diagnostics')}${valuationFallback(company, config)}</div>` : '';
   const papersHtml = renderPapersSection(company, model, baseVal?.blended, true, 'All');
 
-  return `<div class="cr-content">
+  return `<div class="cr-content" data-cr-overview>
     <section id="market-overview" class="cr-section cr-reveal">
       ${company.bars?.length > 1 ? `<div data-ar-candle-host>${renderCandlestickCard(company, chartConfig)}</div>` : '<div class="cr-panel"><p>Price history is unavailable in this snapshot.</p></div>'}
       ${renderExecutiveSnapshot(company, model, fin, scores)}
-      ${company.bars?.length > 1 && priceTools ? `<details class="cr-price-tools"><summary>Period returns &amp; technical snapshot</summary>${priceTools}</details>` : ''}
     </section>
 
     <section id="valuation-overview" class="cr-section cr-reveal">
@@ -1035,7 +1132,7 @@ export function renderCompanyResearch(company, config, priceTools) {
     </section>
 
     <section id="financial-overview" class="cr-section cr-reveal" data-ar-fin-host>
-      ${renderFinancialsCard(company, fin, alpha, 'income', 'val')}
+      ${renderFinancialsCard(company, fin, alpha)}
     </section>
 
     <section id="forward-overview" class="cr-section cr-reveal">
@@ -1045,7 +1142,7 @@ export function renderCompanyResearch(company, config, priceTools) {
     ${papersHtml ? `<section id="papers-overview" class="cr-section cr-reveal" data-wb-papers-host>${papersHtml}</section>` : ''}
 
     ${(nuanceCard || subsectorHtml) ? `<section id="sector-overview" class="cr-section cr-reveal">
-      <div class="cr-panel ar-card">${heading('Sector Factors & Unique Nuances', `${company.sector || ''} · Specialized metrics that standard screeners miss`)}</div>
+      <div class="cr-panel ar-card">${heading('Sector-Specific Operating Drivers', `${company.sector || ''} · Industry-specific operational indicators`)}</div>
       ${nuanceCard}
       ${subsectorHtml}
     </section>` : ''}
@@ -1054,13 +1151,13 @@ export function renderCompanyResearch(company, config, priceTools) {
 
     <section id="business-overview" class="cr-section cr-reveal">
       <div class="cr-panel ar-card">
-        <div class="card-head"><div><h2>Business &amp; Research Thesis</h2><p>${escape(company.sector)} · ${escape(company.basis || '')}</p></div>${businessSection ? button('Full business research', businessSection) : ''}</div>
+        <div class="card-head"><div><h2>Business Overview &amp; Investment Thesis</h2><p>${escape(company.sector)} · ${escape(company.basis || '')}</p></div>${businessSection ? button('Full Business Profile', businessSection) : ''}</div>
         <p style="font-size:13.5px;line-height:1.6;margin:0 0 14px">${escape(intro || 'See the full research library for segment disclosures and filings.')}</p>
-        ${(company.strengths?.length || company.risks?.length) ? `<div class="ar-grid-2">${[['What supports the case', company.strengths || [], 'good'], ['What needs watching', company.risks || [], 'warn']].map(([lbl, items, cls]) =>
+        ${(company.strengths?.length || company.risks?.length) ? `<div class="ar-grid-2">${[['Key Investment Merits', company.strengths || [], 'good'], ['Key Investment Risks', company.risks || [], 'warn']].map(([lbl, items, cls]) =>
           `<div class="wb-side"><span class="pill ${cls}" style="margin-bottom:10px">${lbl}</span>${items.length ? items.map(it => `<div style="padding:8px 0;border-bottom:1px solid var(--ar-border)"><strong style="font-size:13px;display:block">${escape(it.title)}</strong><span style="font-size:12.5px;color:var(--ar-muted)">${escape(firstSentence(it.detail))}</span></div>`).join('') : '<p class="cr-note">No structured signals captured.</p>'}</div>`).join('')}</div>` : ''}
       </div>
     </section>
-  </div>`;
+  </div><div id="ar-fin-window" class="cr-content" hidden></div>`;
 }
 
 export function mountResearchMotion(root, preference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')) {
@@ -1118,7 +1215,24 @@ export function mountCompanyResearch(root, company, config) {
   const model = buildValuationModel(company, config);
   const alpha = computeAlphaSpreadMetrics(company, fin, model);
   let activeParams = model.available ? { ...model.defaults } : null;
-  let finTab = 'income', finMode = 'val', histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false;
+  let histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false;
+  const fsState = { open: false, tab: 'income', freq: 'annual', mode: 'val', expandedRow: null, sankeyIdx: -1 };
+  const overviewWrap = root.querySelector('[data-cr-overview]');
+  const finWin = root.querySelector('#ar-fin-window');
+
+  function setFinWindow(open, tab = null) {
+    if (!overviewWrap || !finWin) return;
+    if (tab) { fsState.tab = tab; fsState.expandedRow = null; }
+    fsState.open = Boolean(open);
+    overviewWrap.hidden = fsState.open;
+    finWin.hidden = !fsState.open;
+    if (fsState.open) {
+      finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+      mountInfoTips(finWin);
+      globalThis.scrollTo?.({ top: 0, behavior: 'smooth' });
+    }
+    root.dispatchEvent(new CustomEvent('artha:fin-state', { detail: { open: fsState.open, tab: fsState.tab } }));
+  }
 
   function syncWorkbench() {
     if (!model.available || !activeParams) return;
@@ -1207,8 +1321,15 @@ export function mountCompanyResearch(root, company, config) {
       return;
     }
     if (event.target.matches('[data-ar-sankey-year]')) {
-      const card = event.target.closest('.ar-card');
-      if (card) card.outerHTML = renderSankeyHTML(company, fin, Number(event.target.value));
+      const idx = Number(event.target.value);
+      if (finWin && finWin.contains(event.target)) {
+        fsState.sankeyIdx = idx;
+        finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+        mountInfoTips(finWin);
+      } else {
+        const card = event.target.closest('.ar-card');
+        if (card) card.outerHTML = renderSankeyHTML(company, fin, idx);
+      }
       return;
     }
     const forecast = root.querySelector('[data-cr-forecast]');
@@ -1247,18 +1368,45 @@ export function mountCompanyResearch(root, company, config) {
       alertBtn.setAttribute('aria-pressed', 'true');
       return;
     }
-    const fTabBtn = event.target.closest?.('[data-ar-ftab]');
-    if (fTabBtn) {
-      finTab = fTabBtn.dataset.arFtab;
-      const host = root.querySelector('[data-ar-fin-host]');
-      if (host) { host.innerHTML = renderFinancialsCard(company, fin, alpha, finTab, finMode); mountInfoTips(host); }
+    const openWinBtn = event.target.closest?.('[data-open-fin-window]');
+    if (openWinBtn) {
+      setFinWindow(true, openWinBtn.dataset.openFinWindow || 'income');
       return;
     }
-    const fModeBtn = event.target.closest?.('[data-ar-fmode]');
-    if (fModeBtn) {
-      finMode = fModeBtn.dataset.arFmode;
-      const host = root.querySelector('[data-ar-fin-host]');
-      if (host) { host.innerHTML = renderFinancialsCard(company, fin, alpha, finTab, finMode); mountInfoTips(host); }
+    if (event.target.closest?.('[data-close-fin-window]')) {
+      setFinWindow(false);
+      root.querySelector('#financial-overview')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const fsTabBtn = event.target.closest?.('[data-fs-tab]');
+    if (fsTabBtn && finWin) {
+      fsState.tab = fsTabBtn.dataset.fsTab;
+      fsState.expandedRow = null;
+      finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+      mountInfoTips(finWin);
+      return;
+    }
+    const fsFreqBtn = event.target.closest?.('[data-fs-freq]');
+    if (fsFreqBtn && finWin) {
+      fsState.freq = fsFreqBtn.dataset.fsFreq;
+      fsState.expandedRow = null;
+      finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+      mountInfoTips(finWin);
+      return;
+    }
+    const fsModeBtn = event.target.closest?.('[data-fs-mode]');
+    if (fsModeBtn && finWin) {
+      fsState.mode = fsModeBtn.dataset.fsMode;
+      finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+      mountInfoTips(finWin);
+      return;
+    }
+    const fsRowBtn = event.target.closest?.('[data-fs-row]');
+    if (fsRowBtn && finWin) {
+      const idx = Number(fsRowBtn.dataset.fsRow);
+      fsState.expandedRow = fsState.expandedRow === idx ? null : idx;
+      finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+      mountInfoTips(finWin);
       return;
     }
     const histBtn = event.target.closest?.('[data-wb-histtf]');
@@ -1344,6 +1492,11 @@ export function mountCompanyResearch(root, company, config) {
     const tip = event.target?.querySelector?.('[data-stream-tip]');
     if (tip) tip.style.opacity = '0';
   }, true);
+
+  root.addEventListener('artha:fin-window', event => {
+    const { open, tab } = event.detail || {};
+    setFinWindow(Boolean(open), tab || null);
+  });
 
   mountCandlestickChart(root, company, chartConfig);
   mountPriceEpsChart(root, company);

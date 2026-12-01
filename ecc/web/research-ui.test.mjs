@@ -10,8 +10,8 @@ import {
 import {
   normalizeBars, extractEpsHistory, renderCandlestickCard, renderPriceEpsCard,
 } from './research-charts.js';
-import { subsectorDriverTitles, renderCompanyResearch, computeCompanyQuality } from './company-research.js';
-import { extractStatements, buildValuationModel, calcValuation, impliedGrowth } from './research-engine.js';
+import { subsectorDriverTitles, renderCompanyResearch, renderFinancialStatementsView, computeCompanyQuality } from './company-research.js';
+import { extractStatements, buildValuationModel, calcValuation, impliedGrowth, computeAlphaSpreadMetrics } from './research-engine.js';
 
 const WEB = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(WEB, 'data');
@@ -106,14 +106,51 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
     assert.ok(q.profPct < 100 && q.solvPct < 100, `${sym} continuous score should not clamp blindly to 100`);
 
     const candleHtml = renderCandlestickCard(company, { baseResult: { value: norm.at(-1).c * 1.1 }, currentComparisonAvailable: true });
-    assert.match(candleHtml, /Daily NSE candlesticks/);
+    assert.match(candleHtml, /Daily NSE Price &amp; Technical Analysis/);
+    assert.match(candleHtml, /data-ar-ind="sma20" aria-pressed="true"/);
     assert.doesNotMatch(candleHtml, /\bNaN\b/);
 
+    const fullIndHtml = renderCandlestickCard(company, { baseResult: { value: norm.at(-1).c * 1.1 }, currentComparisonAvailable: true }, {
+      tf: '6m', showFv: true, anchor: null, indicators: { sma20: true, sma50: true, ema20: true, bb: true, rsi: true, macd: true },
+    });
+    assert.match(fullIndHtml, /RSI \(14\)/);
+    assert.match(fullIndHtml, /MACD \(12, 26, 9\)/);
+    assert.doesNotMatch(fullIndHtml, /\bNaN\b/);
+
     const pepsHtml = renderPriceEpsCard(company);
-    assert.match(pepsHtml, /Price vs\. EPS/);
+    assert.match(pepsHtml, /Price vs\. Earnings Per Share \(EPS\)/);
     assert.doesNotMatch(pepsHtml, /\bNaN\b/);
 
-    const pageHtml = renderCompanyResearch(company, { baseResult: { value: norm.at(-1).c * 1.1, price: norm.at(-1).c }, exact: true }, '');
+    const pageHtml = renderCompanyResearch(company, { baseResult: { value: norm.at(-1).c * 1.1, price: norm.at(-1).c }, exact: true }, '<section class="panel"></section>');
+    assert.match(pageHtml, /Executive Summary/);
+    assert.match(pageHtml, /Intrinsic Valuation Model/);
+    assert.match(pageHtml, /Profitability Analysis/);
+    assert.match(pageHtml, /Solvency, Balance Sheet &amp; Forensic Analysis/);
+    assert.match(pageHtml, /Financial Overview &amp; Capital Structure/);
+    assert.match(pageHtml, /data-open-fin-window="income"/);
+    assert.match(pageHtml, /id="ar-fin-window"/);
+    assert.doesNotMatch(pageHtml, /data-ar-ftab/);
+
+    const fin = extractStatements(company);
+    const alpha = computeAlphaSpreadMetrics(company, fin, model);
+    for (const tab of ['income', 'bs', 'cf']) {
+      for (const freq of ['annual', 'quarterly', 'ttm']) {
+        for (const mode of ['val', 'yoy', 'pct']) {
+          const fsHtml = renderFinancialStatementsView(company, fin, alpha, { tab, freq, mode, expandedRow: 0, sankeyIdx: -1 });
+          assert.match(fsHtml, /class="fs-window"/);
+          assert.match(fsHtml, /data-fs-tab="income"/);
+          assert.match(fsHtml, /data-fs-tab="bs"/);
+          assert.match(fsHtml, /data-fs-tab="cf"/);
+          assert.match(fsHtml, /data-fs-freq="annual"/);
+          assert.match(fsHtml, /data-fs-freq="quarterly"/);
+          assert.match(fsHtml, /data-fs-freq="ttm"/);
+          assert.doesNotMatch(fsHtml, /\bNaN\b/);
+        }
+      }
+    }
+    assert.match(pageHtml, /Regulatory Filings &amp; Corporate Disclosures/);
+    assert.match(pageHtml, /Business Overview &amp; Investment Thesis/);
+    assert.doesNotMatch(pageHtml, /cr-price-tools|Period returns &amp; technical snapshot/);
     assert.match(pageHtml, /ar-nuance-box/);
     assert.match(pageHtml, /id="profitability-overview"/);
     assert.match(pageHtml, /id="solvency-overview"/);
@@ -159,6 +196,9 @@ test('Homepage and Workspace remove All research and Search buttons/tabs cleanly
   assert.match(workspaceHtml, /research-theme-bar/);
   assert.doesNotMatch(workspaceJs, /All research/);
   assert.doesNotMatch(workspaceJs, /href="\/search"/);
+  assert.match(workspaceJs, /data-fin-trigger/);
+  assert.match(workspaceJs, /data-fin-action="overview"/);
+  assert.match(workspaceJs, /data-fin-action="statements"/);
   assert.doesNotMatch(homeHtml, /href="\/compare"/);
   assert.doesNotMatch(homeHtml, /href="\/search"/);
   assert.doesNotMatch(homeHtml, /Open Research/);

@@ -274,23 +274,47 @@ export function extractStatements(company) {
     };
   });
 
-  // Fallback parse BS / CF markdown sections if annual object lacks BS/CF
+  // Fallback parse BS / CF / Quarterly markdown sections for multi-frequency statements
+  const qParsed = parseStatementTableRows(getSec(company, 'Quarterly'));
   const bsParsed = parseStatementTableRows(getSec(company, 'Balance sheet'));
   const cfParsed = parseStatementTableRows(getSec(company, 'Cash flow'));
   const incParsed = parseStatementTableRows(getSec(company, 'Annual', 'Annual inputs'));
 
+  const fmtCol = c => String(c || '').replace(/^Mar (\d{2})(\d{2})$/, (_, a, b) => `FY${b}`).replace(/^Dec (\d{2})(\d{2})$/, (_, a, b) => `CY${b}`).replace(/^(Jun|Sep) 20(\d{2})$/, '$1 $2');
+  const sliceCols = (parsed, indices, limit = 8) => {
+    const keep = indices.slice(-limit);
+    return {
+      periods: keep.map(i => fmtCol(parsed.cols[i])),
+      rows: parsed.rows.map(r => [r.label, ...keep.map(i => r.values[i])]),
+    };
+  };
   const buildFinTab = (parsed, fallbackRows, periodCols) => {
-    if (parsed) {
-      return {
-        periods: parsed.cols.slice(-5).map(c => c.replace(/^Mar /, 'FY').replace(/^Dec /, 'CY')),
-        rows: parsed.rows.map(r => [r.label, ...r.values.slice(-5)]),
-      };
-    }
+    if (parsed) return sliceCols(parsed, parsed.cols.map((_, i) => i), 5);
     const cols = periodCols.slice(-5);
     return {
       periods: cols.map(s => s.label),
       rows: fallbackRows.filter(r => r.slice(1).some(Number.isFinite)),
     };
+  };
+  const buildRollingTtm = (qP, incAnnual) => {
+    if (qP && qP.cols.length >= 4) {
+      const startIdx = 3;
+      const ttmCols = qP.cols.slice(startIdx).map(c => `${fmtCol(c)} TTM`);
+      const rows = qP.rows.map(r => {
+        const isPct = /%|opm|npm|margin|tax/i.test(r.label);
+        const vals = [];
+        for (let k = startIdx; k < qP.cols.length; k++) {
+          const win = r.values.slice(k - 3, k + 1).filter(Number.isFinite);
+          if (win.length < 4) { vals.push(null); continue; }
+          vals.push(isPct ? +(win.reduce((a, b) => a + b, 0) / 4).toFixed(1) : +win.reduce((a, b) => a + b, 0).toFixed(2));
+        }
+        return [r.label, ...vals];
+      }).filter(r => r.slice(1).some(Number.isFinite));
+      if (rows.length && rows[0].slice(1).some(Number.isFinite)) {
+        return { periods: ttmCols.slice(-6), rows: rows.map(r => [r[0], ...r.slice(1).slice(-6)]), note: 'Rolling 4-quarter Trailing Twelve Months (TTM) computed from quarterly filings.' };
+      }
+    }
+    return { ...incAnnual, note: 'Showing latest fiscal-year Income Statement periods.' };
   };
 
   const recent = series.slice(-5);
@@ -331,13 +355,58 @@ export function extractStatements(company) {
     ['Free Cash Flow (est.)', ...recent.map(s => s.fcf)],
   ];
 
+  const incAllCols = incParsed ? incParsed.cols.map((_, i) => i) : [];
+  const incAnnualIdx = incParsed ? incAllCols.filter(i => !/TTM/i.test(incParsed.cols[i])) : [];
+  const incAnnual = incParsed && incAnnualIdx.length
+    ? sliceCols(incParsed, incAnnualIdx, 8)
+    : buildFinTab(null, incomeFallback, recent);
+  const incQuarterly = qParsed
+    ? sliceCols(qParsed, qParsed.cols.map((_, i) => i), 8)
+    : { ...incAnnual, note: 'Quarterly statement table unavailable; displaying audited annual periods.' };
+  const incTtm = buildRollingTtm(qParsed, incAnnual);
+
+  const bsAllIdx = bsParsed ? bsParsed.cols.map((_, i) => i) : [];
+  const bsAnnIdx = bsParsed ? bsAllIdx.filter(i => /^(?:Mar|Dec|FY|CY)\b/i.test(bsParsed.cols[i])) : [];
+  const bsAnnual = bsParsed
+    ? sliceCols(bsParsed, bsAnnIdx.length >= 2 ? bsAnnIdx : bsAllIdx, 8)
+    : buildFinTab(null, bsFallback, recent);
+  const bsQuarterly = bsParsed
+    ? { ...sliceCols(bsParsed, bsAllIdx, 8), note: bsParsed.cols.some(c => /^Sep/i.test(c)) ? 'Balance Sheet snapshots are disclosed semi-annually (Mar & Sep) under Indian filings.' : '' }
+    : { ...bsAnnual, note: 'Interim balance sheet disclosures unavailable; displaying fiscal year-end snapshots.' };
+  const bsTtm = {
+    periods: bsQuarterly.periods.slice(-4),
+    rows: bsQuarterly.rows.map(r => [r[0], ...r.slice(1).slice(-4)]),
+    note: 'Balance Sheet items represent point-in-time positions as of each reporting date.',
+  };
+
+  const cfAnnual = cfParsed
+    ? sliceCols(cfParsed, cfParsed.cols.map((_, i) => i), 8)
+    : buildFinTab(null, cfFallback, recent);
+  const cfQuarterly = { ...cfAnnual, note: 'NSE filings report full Cash Flow Statements annually; displaying audited annual periods.' };
+  const lf = company?.liveFundamentals || null;
+  const cfTtm = (Number.isFinite(lf?.operatingCashflowCr) || Number.isFinite(lf?.freeCashflowCr)) ? {
+    periods: [...cfAnnual.periods.slice(-5), 'TTM'],
+    rows: cfAnnual.rows.map(r => {
+      const lbl = r[0].toLowerCase();
+      const extra = lbl.includes('operating activity') || lbl.includes('operating cash') ? (lf?.operatingCashflowCr ?? null)
+        : lbl.includes('free cash') ? (lf?.freeCashflowCr ?? null) : null;
+      return [r[0], ...r.slice(1).slice(-5), extra];
+    }),
+    note: 'Annual audited cash flows with live TTM Operating & Free Cash Flow.',
+  } : { ...cfAnnual, note: 'Showing audited annual Cash Flow periods.' };
+
   const tabs = {
     income: buildFinTab(incParsed, incomeFallback, recent),
     bs: buildFinTab(bsParsed, bsFallback, recent),
     cf: buildFinTab(cfParsed, cfFallback, recent),
   };
+  const statements = {
+    income: { annual: incAnnual, quarterly: incQuarterly, ttm: incTtm },
+    bs: { annual: bsAnnual, quarterly: bsQuarterly, ttm: bsTtm },
+    cf: { annual: cfAnnual, quarterly: cfQuarterly, ttm: cfTtm },
+  };
 
-  return { periods, series, latest: series.at(-1) || null, prev: series.at(-2) || null, isBank, tabs };
+  return { periods, series, latest: series.at(-1) || null, prev: series.at(-2) || null, isBank, tabs, statements };
 }
 
 export function buildValuationModel(company, config) {

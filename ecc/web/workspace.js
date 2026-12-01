@@ -1,5 +1,3 @@
-import { PriceChart } from './chart.js';
-import { sma, ema, bollinger, rsi, macd } from './indicators.js';
 import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js';
 import { buildValuationModel, calcValuation } from './research-engine.js';
 import { metricValue } from './visual-research.js';
@@ -292,17 +290,23 @@ async function companyView(symbol) {
           <nav class="top-tabs cr-nav-links" aria-label="Company research navigation">
             <div class="tab-indicator" id="ar-tab-ind"></div>
             ${navigation.map(([id, label], index) =>
-              `<a class="tab-btn" href="${companyPath}#${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}${badgeText(label)}</a>`).join('')}
+              (company.coverage && id === 'financial-overview')
+                ? `<button type="button" class="tab-btn tab-dd-btn" data-fin-trigger aria-haspopup="menu" aria-expanded="false">${label} <span class="tab-caret" aria-hidden="true">▾</span></button>`
+                : `<a class="tab-btn" href="${companyPath}#${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}${badgeText(label)}</a>`).join('')}
           </nav>
         </div>
+        ${company.coverage ? `<div class="ar-fin-menu" id="ar-fin-menu" role="menu" aria-label="Financials menu" hidden>
+          <button type="button" role="menuitem" data-fin-action="overview"><strong>Overview</strong><small>Graphical financial summary &amp; balance sheet</small></button>
+          <button type="button" role="menuitem" data-fin-action="statements"><strong>Financial Statements</strong><small>Income Statement, Balance Sheet &amp; Cash Flow</small></button>
+        </div>` : ''}
       </div>
     </div>
     ${company.coverage ? '' : '<p class="cr-coverage">Core listing. Available estimates and sources are shown where captured.</p>'}
-    ${company.coverage ? `<details class="ar-snap-details"><summary>Snapshot dates, model basis &amp; saved comparison queue</summary>
+    ${company.coverage ? `<details class="ar-snap-details"><summary>Snapshot Metadata, Accounting Basis &amp; Comparison Queue</summary>
       <div class="cr-actions" style="margin-top:10px"><button type="button" data-compare="${esc(company.symbol)}">+ Compare</button>
         <div class="cr-motion"><button type="button" data-cr-pause aria-pressed="false">Pause motion</button><button type="button" data-cr-replay>↻ Replay</button></div></div>
       ${renderSnapshotEvidence(company, config)}</details>` : ''}
-    ${renderCompanyResearch(company, config, pricePanel(company))}
+    ${renderCompanyResearch(company, config)}
     <dialog class="cr-library" aria-labelledby="research-library-title">
       <header class="cr-library-head"><div><span class="cr-eyebrow">ARTHA RESEARCH LIBRARY</span>
         <h2 id="research-library-title">${esc(company.name)}</h2></div>
@@ -319,16 +323,76 @@ async function companyView(symbol) {
     if (!main.querySelector('#' + id)) main.querySelector(`.top-tabs a[href$="#${id}"]`)?.remove();
   });
   const moveTabIndicator = () => {
-    const active = main.querySelector('.top-tabs a[aria-current="location"]');
+    const active = main.querySelector('.top-tabs [aria-current="location"]');
     const ind = main.querySelector('#ar-tab-ind');
     if (active && ind) {
       ind.style.width = active.offsetWidth + 'px';
       ind.style.transform = `translateX(${active.offsetLeft}px)`;
     }
   };
+  const finTrigger = main.querySelector('[data-fin-trigger]');
+  const finMenu = main.querySelector('#ar-fin-menu');
+  const navWrap = main.querySelector('.ar-nav-wrap');
+  const closeFinMenu = () => {
+    if (!finMenu || !finTrigger) return;
+    finMenu.hidden = true;
+    finTrigger.setAttribute('aria-expanded', 'false');
+  };
+  const setCurrentTab = (el) => {
+    $$('.top-tabs .tab-btn').forEach(b => b.removeAttribute('aria-current'));
+    el?.setAttribute('aria-current', 'location');
+    moveTabIndicator();
+  };
   requestAnimationFrame(moveTabIndicator);
-  addEventListener('resize', moveTabIndicator);
-  main.querySelector('.top-tabs')?.addEventListener('click', () => requestAnimationFrame(moveTabIndicator));
+  addEventListener('resize', () => { closeFinMenu(); moveTabIndicator(); });
+  main.querySelector('.top-tabs')?.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a.tab-btn');
+    if (a) {
+      closeFinMenu();
+      main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: false } }));
+      setCurrentTab(a);
+    }
+  });
+  finTrigger?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (!finMenu || !navWrap) return;
+    const opening = finMenu.hidden;
+    if (!opening) { closeFinMenu(); return; }
+    const tr = finTrigger.getBoundingClientRect();
+    const wr = navWrap.getBoundingClientRect();
+    finMenu.hidden = false;
+    const maxL = Math.max(0, wr.width - (finMenu.offsetWidth || 260));
+    finMenu.style.left = Math.min(maxL, Math.max(0, tr.left - wr.left)) + 'px';
+    finTrigger.setAttribute('aria-expanded', 'true');
+  });
+  finMenu?.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-fin-action]');
+    if (!btn) return;
+    closeFinMenu();
+    setCurrentTab(finTrigger);
+    if (btn.dataset.finAction === 'overview') {
+      main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: false } }));
+      if (location.hash === '#financial-statements') history.replaceState(null, '', companyPath + '#financial-overview');
+      document.getElementById('financial-overview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      history.replaceState(null, '', companyPath + '#financial-statements');
+      main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: true, tab: 'income' } }));
+    }
+  });
+  main.addEventListener('artha:fin-state', (ev) => {
+    if (ev.detail?.open) {
+      setCurrentTab(finTrigger);
+      if (location.hash !== '#financial-statements') history.replaceState(null, '', companyPath + '#financial-statements');
+    } else if (location.hash === '#financial-statements') {
+      history.replaceState(null, '', companyPath);
+    }
+  });
+  document.addEventListener('click', (ev) => {
+    if (finMenu && !finMenu.hidden && !ev.target.closest('#ar-fin-menu, [data-fin-trigger]')) closeFinMenu();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && finMenu && !finMenu.hidden) closeFinMenu();
+  });
   $('#open-cmp')?.addEventListener('click', () => openQuickCompare(company, config));
   updateSave();
   updateComparisonButtons();
@@ -389,12 +453,6 @@ async function companyView(symbol) {
     main.style.setProperty('--masthead-height', headShell.offsetHeight + 'px');
     moveTabIndicator();
   }).observe(headShell);
-  const priceTools = $('.cr-price-tools');
-  if (priceTools) priceTools.addEventListener('toggle', function loadChart() {
-    if (!priceTools.open) return;
-    drawChart(company);
-    priceTools.removeEventListener('toggle', loadChart);
-  });
 
   const dialog = $('.cr-library');
   const content = $('#company-content');
@@ -424,11 +482,13 @@ async function companyView(symbol) {
     if (sections.has(hashName())) history.replaceState(null, '', location.pathname + location.search);
   });
   const sectionObserver = new IntersectionObserver(entries => {
+    if (main.querySelector('#ar-fin-window') && !main.querySelector('#ar-fin-window').hidden) return;
     const visible = entries.filter(entry => entry.isIntersecting).at(-1);
     if (!visible) return;
-    $$('.top-tabs a, .cr-nav a').forEach(link => {
-      if (link.hash === '#' + visible.target.id) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+    $$('.top-tabs .tab-btn, .cr-nav a').forEach(el => {
+      const match = el.hash ? (el.hash === '#' + visible.target.id) : (el.hasAttribute('data-fin-trigger') && visible.target.id === 'financial-overview');
+      if (match) el.setAttribute('aria-current', 'location');
+      else el.removeAttribute('aria-current');
     });
     moveTabIndicator();
   }, {rootMargin: '-14% 0px -62% 0px'});
@@ -438,6 +498,11 @@ async function companyView(symbol) {
 
   function restore() {
     const name = hashName();
+    if (name === 'financial-statements' && company.coverage) {
+      if (dialog.open) dialog.close();
+      main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: true } }));
+      return;
+    }
     if (!sections.has(name)) {
       if (dialog.open) dialog.close();
       document.getElementById(name)?.scrollIntoView();
@@ -481,27 +546,6 @@ async function companyView(symbol) {
     tableWrap(host);
     if (visual) mountStatementGraphic(item, host);
   }
-}
-
-function pricePanel(c) {
-  return ` <section class="panel"><div class="panel-header"><div><h2>Price & momentum</h2><p>Daily OHLCV · NSE bhavcopy · split/bonus-adjusted history</p></div><span class="eyebrow">INR / share</span></div><div id="chart-controls" class="toolbar"><span class="seg">${[[30,'1M'],[91,'3M'],[182,'6M'],[365,'1Y'],[0,'2Y']].map(([r,t])=>`<button data-range="${r}" aria-pressed="${r===365}" class="${r===365?'on':''}">${t}</button>`).join('')}</span><details class="indicator-controls"><summary>Indicators and their meanings</summary><div class="indicator-options"><label><input type="checkbox" data-ind="sma" checked>SMA <input type="number" aria-label="SMA period" id="sma-length" value="20" min="2" max="200"></label><label><input type="checkbox" data-ind="sma2">SMA <input type="number" aria-label="Second SMA period" id="sma2-length" value="50" min="2" max="200"></label><label><input type="checkbox" data-ind="ema">EMA <input type="number" aria-label="EMA period" id="ema-length" value="20" min="2" max="200"></label><label><input type="checkbox" data-ind="bb">Bollinger</label><label><input type="checkbox" data-ind="rsi">RSI</label><label><input type="checkbox" data-ind="macd">MACD</label></div><dl class="indicator-help"><dt>SMA · simple moving average</dt><dd>The average closing price over the selected number of sessions.</dd><dt>EMA · exponential moving average</dt><dd>An average that gives more weight to recent closing prices.</dd><dt>Bollinger bands</dt><dd>A 20-session average with bands two standard deviations above and below it.</dd><dt>RSI · relative strength index</dt><dd>A 14-session measure of recent gains versus losses, on a scale from 0 to 100.</dd><dt>MACD · moving average convergence divergence</dt><dd>The difference between 12- and 26-session exponential averages, with a 9-session signal average.</dd></dl></details></div><div class="chart" id="price-chart" role="img" aria-label="${esc(c.name)} price chart; equivalent dated data and indicators are in the table below."></div><p class="chart-caption">${c.bars.length?`${c.bars.length} saved trading sessions · ${date(c.bars[0][0])}–${date(c.bars.at(-1)[0])}`:'Price history not captured.'} · Price history and financial statements may have different as-of dates.</p><details class="chart-access"><summary>Accessible chart data & indicators</summary><p class="small">Latest 30 sessions, independent of visual zoom. Indicator values update with the controls above.</p><div class="table-wrap" tabindex="0" aria-label="Historical price data"><table id="price-data"></table></div></details></section>`;
-}
-
-function drawChart(c){
- if(c.bars.length<2){$('#price-chart').innerHTML='<div class="empty">Price history unavailable for this company.</div>';$('#chart-controls').hidden=true;return;}
- const chart=new PriceChart($('#price-chart'),c.bars);let range=365;const closes=c.bars.map(b=>b[4]);
- document.addEventListener('research-theme-change', () => chart.refreshTheme());
- function draw(){const enabled=k=>$(`[data-ind="${k}"]`).checked;const input=$('#sma-length');let len=Number(input.value);if(!Number.isInteger(len)||len<2||len>200){input.setCustomValidity('Use a whole number from 2 to 200.');input.reportValidity();return;}input.setCustomValidity('');
- const second=$('#sma2-length'),emalen=$('#ema-length');for(const input of [second,emalen]){if(!Number.isInteger(Number(input.value))||Number(input.value)<2||Number(input.value)>200){input.setCustomValidity('Use a whole number from 2 to 200.');input.reportValidity();return;}input.setCustomValidity('');}const series={sma:sma(closes,len),sma2:sma(closes,Number(second.value)),ema:ema(closes,Number(emalen.value)),bb:bollinger(closes),rsi:rsi(closes),macd:macd(closes)};const overlays=[],panes=[];
- if(enabled('sma'))overlays.push({label:'SMA '+len,color:'#305e89',values:series.sma});if(enabled('sma2'))overlays.push({label:'SMA '+second.value,color:'#a77925',values:series.sma2});if(enabled('ema'))overlays.push({label:'EMA '+emalen.value,color:'#7461a3',values:series.ema});
- if(enabled('bb'))for(const key of ['upper','mid','lower'])overlays.push({label:key==='mid'?'Bollinger':'',color:'#8392a1',values:series.bb[key]});
- if(enabled('rsi'))panes.push({label:'RSI 14',lines:[{color:'#305e89',values:series.rsi}],levels:[30,70],range:[0,100]});
- if(enabled('macd'))panes.push({label:'MACD 12 26 9',lines:[{color:'#305e89',values:series.macd.macd},{color:'#a77925',values:series.macd.signal}],hist:{values:series.macd.hist}});
- $('#price-chart').style.height=((innerWidth<640?290:340)+panes.length*136)+'px';chart.set({overlays,panes});chart.range(range);
- const active=['sma','sma2','ema','bb','rsi','macd'].filter(enabled).flatMap(k=>k==='bb'?['BB upper','BB midpoint','BB lower']:k==='macd'?['MACD','Signal','Histogram']:[k]);const v=(k,i)=>k.startsWith('BB')?series.bb[{'BB upper':'upper','BB midpoint':'mid','BB lower':'lower'}[k]][i]:['MACD','Signal','Histogram'].includes(k)?series.macd[{'MACD':'macd','Signal':'signal','Histogram':'hist'}[k]][i]:series[k][i];
- $('#price-data').innerHTML=`<thead><tr>${['Date','Open','High','Low','Close','Volume',...active.map(k=>k==='sma'?'SMA '+len:k==='sma2'?'SMA '+second.value:k==='ema'?'EMA '+emalen.value:k.toUpperCase())].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${c.bars.slice(-30).map((b,j)=>`<tr><th scope="row">${date(b[0])}</th>${b.slice(1).map((v,i)=>`<td>${i===4?num(v):money(v)}</td>`).join('')}${active.map(k=>{const n=v(k,c.bars.length-30+j);return `<td>${Number.isFinite(n)?n.toFixed(2):'—'}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
- }
- $('#chart-controls').onchange=draw;$$('[data-range]').forEach(b=>b.onclick=()=>{range=Number(b.dataset.range);$$('[data-range]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});chart.range(range);});draw();
 }
 
 async function comparison(){
