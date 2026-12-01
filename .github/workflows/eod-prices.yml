@@ -2,9 +2,9 @@ name: Update EOD NSE Prices & Market Data
 
 on:
   schedule:
-    # 19:00 IST and 20:30 IST late-publish fallback (UTC+05:30), Monday-Friday
+    # 15:45 IST (market close +15m) and 19:00 IST official Bhavcopy reconciliation (UTC+05:30), Monday-Friday
+    - cron: '15 10 * * 1-5'
     - cron: '30 13 * * 1-5'
-    - cron: '0 15 * * 1-5'
   workflow_dispatch:
     inputs:
       date:
