@@ -70,7 +70,7 @@ def enhance(html, title, description, path, noindex=False):
         if 'href="/search"' in html:
             html = re.sub(r'<a\b[^>]*href="/search"[^>]*>.*?</a>', nav_search_html, html, count=1, flags=re.S)
         else:
-            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/watchlist">Watchlist</a>', 1)
+            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css"></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a>'
@@ -185,7 +185,7 @@ def directory():
 
 
 def sitemap():
-    paths = ["/", "/companies", "/privacy", "/contact"] + [company_url(r[0]) for r in registry()]
+    paths = ["/", "/screener", "/companies", "/privacy", "/contact"] + [company_url(r[0]) for r in registry()]
     return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(SITE + path)}</loc></url>' for path in paths) + '</urlset>'
 
 

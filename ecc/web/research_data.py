@@ -315,6 +315,109 @@ def metric(c, p, aliases):
     return None
 
 
+@lru_cache(maxsize=1)
+def _screener_snapshot():
+    return read(DATA / 'screener.json', {'updatedAt': '', 'total': 0, 'covered': 0, 'sectors': [], 'methods': [], 'rows': []})
+
+
+_SCREENER_BOUNDS = [
+    ('min_mcap', 'marketCapCr', 'min'),
+    ('max_mcap', 'marketCapCr', 'max'),
+    ('min_pe', 'pe', 'min'),
+    ('max_pe', 'pe', 'max'),
+    ('min_pb', 'pb', 'min'),
+    ('max_pb', 'pb', 'max'),
+    ('min_roe', 'roe', 'min'),
+    ('min_roce', 'roce', 'min'),
+    ('max_de', 'de', 'max'),
+    ('min_opm', 'opm', 'min'),
+    ('min_rev_growth', 'revGrowth', 'min'),
+    ('min_pat_growth', 'patGrowth', 'min'),
+    ('min_cfo_pat', 'cfoPat', 'min'),
+    ('min_artha_upside', 'arthaUpside', 'min'),
+    ('max_artha_upside', 'arthaUpside', 'max'),
+    ('min_analyst_upside', 'analystUpside', 'min'),
+    ('min_analysts', 'analystCount', 'min'),
+    ('min_prof_score', 'profScore', 'min'),
+    ('min_solv_score', 'solvScore', 'min'),
+]
+_SCREENER_SORT_KEYS = {
+    'symbol', 'name', 'sector', 'typeName', 'price', 'chg1d', 'chg1y',
+    'marketCapCr', 'pe', 'fwdPe', 'pb', 'roe', 'roce', 'opm', 'netMargin',
+    'de', 'revGrowth', 'patGrowth', 'revCagr3Y', 'cfoPat', 'fcfCr',
+    'arthaFv', 'arthaUpside', 'analystTarget', 'analystUpside', 'analystCount',
+    'profScore', 'solvScore',
+}
+
+
+def screener(params=None):
+    params = params or {}
+    snap = _screener_snapshot()
+    rows = snap.get('rows', [])
+    q = (params.get('q') or '').strip().lower()
+    sector = (params.get('sector') or '').strip()
+    subtype = (params.get('subtype') or '').strip()
+    method = (params.get('method') or '').strip()
+    coverage = (params.get('coverage') or 'all').strip().lower()
+
+    bounds = []
+    for pkey, rkey, op in _SCREENER_BOUNDS:
+        raw = params.get(pkey)
+        if raw is None or raw == '':
+            continue
+        try:
+            val = float(raw)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f'Invalid numeric filter for {pkey}.') from exc
+        if val != val:  # NaN check
+            raise ValueError(f'Invalid numeric filter for {pkey}.')
+        bounds.append((rkey, op, val))
+
+    filtered = []
+    for r in rows:
+        if coverage == 'full' and not r.get('coverage'):
+            continue
+        if coverage == 'core' and r.get('coverage'):
+            continue
+        if sector and r.get('sector') != sector:
+            continue
+        if subtype and r.get('subtype') != subtype:
+            continue
+        if method and r.get('modelMethod') != method:
+            continue
+        if q and q not in f"{r.get('symbol','')} {r.get('name','')} {r.get('sector','')} {r.get('typeName','')}".lower():
+            continue
+        ok = True
+        for rkey, op, val in bounds:
+            rv = r.get(rkey)
+            if rv is None or (op == 'min' and rv < val) or (op == 'max' and rv > val):
+                ok = False
+                break
+        if ok:
+            filtered.append(r)
+
+    sort_key = params.get('sort') or ''
+    if sort_key and sort_key in _SCREENER_SORT_KEYS:
+        reverse = (params.get('dir') or 'desc').lower() != 'asc'
+        present = [r for r in filtered if r.get(sort_key) is not None]
+        missing = [r for r in filtered if r.get(sort_key) is None]
+        present.sort(
+            key=lambda r: r[sort_key].lower() if isinstance(r[sort_key], str) else r[sort_key],
+            reverse=reverse,
+        )
+        filtered = present + missing
+
+    return {
+        'updatedAt': snap.get('updatedAt', ''),
+        'total': snap.get('total', len(rows)),
+        'covered': snap.get('covered', 0),
+        'matched': len(filtered),
+        'sectors': snap.get('sectors', []),
+        'methods': snap.get('methods', []),
+        'rows': filtered,
+    }
+
+
 def compare(symbols, selected_period=None):
     if not 2 <= len(symbols) <= 4 or len(set(symbols)) != len(symbols):
         raise ValueError('Choose two to four different companies.')

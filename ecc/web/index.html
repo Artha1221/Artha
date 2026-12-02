@@ -246,7 +246,9 @@
     max-width: 13ch;
   }
   .hero-brand { display: block; color: var(--ink); }
-  .hero-lead { margin: 18px 0 24px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
+  .hero-lead { margin: 18px 0 20px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
+  .hero-screener { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .hero-screener a.chip { text-decoration: none; display: inline-flex; align-items: center; }
 
   .nav-search { position: relative; display: flex; align-items: center; }
   .nav-search input {
@@ -425,6 +427,7 @@
       <span>Artha.</span>
     </a>
     <div class="links">
+      <a href="/screener">Screener</a>
       <a href="/watchlist">Watchlist</a>
       <a href="#workstation">Workstation</a>
       <a href="#api">Public API</a>
@@ -449,6 +452,13 @@
       <div>
         <h1><span class="hero-brand">Artha.</span> A better way to analyze.</h1>
         <p class="hero-lead">Explore Indian companies through sector-specific research, company filings, interactive daily NSE candlesticks, and Price vs. EPS charts.</p>
+
+        <div class="hero-screener" aria-label="Screener quick launch">
+          <a class="btn primary" href="/screener">Open Stock Screener →</a>
+          <a class="chip" href="/screener?preset=undervalued">Undervalued by Artha</a>
+          <a class="chip" href="/screener?preset=quality">High ROE &amp; Low Debt</a>
+          <a class="chip" href="/screener?preset=analyst">Analyst High-Upside</a>
+        </div>
 
         <p class="hero-strip" id="hero-strip"></p>
       </div>
@@ -557,6 +567,7 @@
     <div>
       <p class="foot-title">Artha</p>
       <ul>
+        <li><a href="/screener">Stock Screener</a></li>
         <li><a href="/companies">All companies</a></li>
         <li><a href="/watchlist">Watchlist</a></li>
         <li><a href="#workstation">Workstation</a></li>

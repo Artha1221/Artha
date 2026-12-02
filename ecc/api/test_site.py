@@ -118,10 +118,22 @@ class SiteTests(unittest.TestCase):
 
     def test_sitemap_matches_registry(self):
         tree = ET.fromstring(sitemap())
-        self.assertEqual(len(tree), len(registry()) + 4)
+        self.assertEqual(len(tree), len(registry()) + 5)
         urls = [node[0].text for node in tree]
+        self.assertIn(SITE + '/screener', urls)
         self.assertIn(SITE + '/companies/J%26KBANK', urls)
         self.assertNotIn(SITE + '/account', urls)
+
+    def test_screener_route_renders(self):
+        for path in ('/screener', '/screener/'):
+            with self.subTest(path=path):
+                status, headers, body = self.call(Pages, 'GET', path)
+                html = body.decode('utf-8')
+                self.assertEqual(status, 200)
+                self.assertNotIn('X-Robots-Tag', headers)
+                self.assertIn('/workspace.js', html)
+                self.assertIn('/screener.css', html)
+                self.assertIn('Stock Screener', html)
 
     def call(self, handler, method, path, body=None, headers=None):
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler)

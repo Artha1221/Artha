@@ -194,5 +194,25 @@ class ResearchTests(unittest.TestCase):
         self.assertAlmostEqual(json.loads(body)['value'], 473.1591336, places=5)
 
 
+    def test_screener_endpoint(self):
+        status, _, body = self.call(handler, 'GET', '/api/research/screener')
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertEqual(data['total'], 527)
+        self.assertEqual(data['covered'], 207)
+        self.assertEqual(len(data['rows']), 527)
+
+        status, _, body = self.call(handler, 'GET', '/api/research/screener?sector=Healthcare&min_roe=10&sort=arthaUpside&dir=desc')
+        self.assertEqual(status, 200)
+        filtered = json.loads(body)
+        self.assertGreater(filtered['matched'], 5)
+        for r in filtered['rows']:
+            self.assertEqual(r['sector'], 'Healthcare')
+            self.assertGreaterEqual(r['roe'], 10)
+        upsides = [r['arthaUpside'] for r in filtered['rows'] if r['arthaUpside'] is not None]
+        self.assertEqual(upsides, sorted(upsides, reverse=True))
+        self.assertEqual(self.call(handler, 'GET', '/api/research/screener?min_roe=abc')[0], 400)
+
+
 if __name__ == '__main__':
     unittest.main()

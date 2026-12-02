@@ -4,7 +4,7 @@ import os
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from research_data import company, compare, directory
+from research_data import company, compare, directory, screener
 from research_scenarios import calculate, public_config
 from public_snapshot import snapshot
 from site_pages import SITE
@@ -36,6 +36,9 @@ class handler(BaseHTTPRequestHandler):
             result = calculate(path.removeprefix('scenario/'), body)
         elif path == 'directory':
             result = directory()
+        elif path == 'screener':
+            qs = parse_qs(route.query, max_num_fields=30)
+            result = screener({k: v[0] for k, v in qs.items() if v})
         elif path.startswith('company/'):
             result = company(path.removeprefix('company/'))
         elif path.startswith('scenario/'):

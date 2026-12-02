@@ -617,7 +617,7 @@ document.addEventListener('keydown',e=>{
 });
 
 
-async function init(){try{registry=await api('/api/research/directory');count();$$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/compare'?'compare':path==='/watchlist'?'watchlist':'')));
- if(path.startsWith('/companies/'))await companyView(path.split('/')[2]);else if(path==='/compare')await comparison();else directory();
+async function init(){try{registry=await api('/api/research/directory');count();$$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/compare'?'compare':path==='/watchlist'?'watchlist':path==='/screener'?'screener':'')));
+ if(path.startsWith('/companies/'))await companyView(path.split('/')[2]);else if(path==='/compare')await comparison();else if(path==='/screener'){const m=await import('./screener.js');await m.renderScreener({main,api,esc,updateSave,updateComparisonButtons,toast});}else directory();
  }catch(e){main.innerHTML=errorHTML(e.message,location.pathname);}}
 init();
