@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from research_forward import eps_reference, sections as forward_sections
 import live_eod
 import live_market
+import signal_news
 
 import bleach
 import markdown
@@ -63,23 +64,8 @@ def family(row):
     return FINANCIAL_PROFILES.get(row[0], {}).get('family') or IT_PROFILES.get(row[0], {}).get('family') or CONSTRUCTION_PROFILES.get(row[0], 'Banks' if row[3] in ('PRIVATE_BANK', 'PSU_BANK') else row[3])
 
 
-def news_items(items):
-    result = []
-    for item in items:
-        text = ' '.join((item.get('summary') or item.get('text') or '').split())
-        text = re.sub(r'\bhas informed the Exchange (?:regarding|about)\b', 'announced', text)
-        text = re.sub(r'\bhas informed the Exchange that\b', 'said that', text)
-        # Keep full sentences; periods inside figures and common names do not end a sentence.
-        sentences = re.split(r'(?<!\bLtd\.)(?<!\bMr\.)(?<!\bDr\.)(?<!\bRs\.)(?<=[.!?])\s+(?=[A-Z₹])',text)
-        url = item.get('url') or item.get('pdf') or ''
-        try:
-            source = urlsplit(url)
-            valid = source.scheme in ('https','http') and bool(source.netloc)
-        except ValueError:
-            valid = False
-        if text and valid:
-            result.append({**item, 'summary':' '.join(sentences[:3]), 'url':url})
-    return result
+def news_items(items, symbol='', name='', sector=''):
+    return signal_news.clean_filings(items, symbol=symbol, name=name, sector=sector)
 
 
 def extract_research_papers(symbol, sections):
@@ -229,7 +215,7 @@ def _company_base(symbol):
     return {'symbol': symbol, 'name': row[1], 'sector':row[2], 'subtype':row[3], 'family':family(row), 'coverage': bool(sections),
             'sections': [{**s,'html':safe_html(s['markdown'])} for s in displayed], 'annual':annual, 'ratios':ratios,
             'strengths': strengths[:3], 'risks':risks[:3], 'intro':intro, 'sourceDates':dates,
-            'basis':basis, 'bars':bars, 'news':news_items(read(DATA/'news'/(symbol+'.json'), [])),
+            'basis':basis, 'bars':bars, 'news':news_items(read(DATA/'news'/(symbol+'.json'), []), symbol=symbol, name=row[1], sector=row[2]),
             'researchPapers': extract_research_papers(symbol, displayed),
             'reviewedSourceFacts':REVIEWED_SOURCE_FACTS.get(symbol),
             'scenarioAvailable': any(s['name']=='Model assumptions' for s in displayed) or symbol in EXECUTION_INPUTS or symbol in LENDER_INPUTS or bool(eps_reference(symbol, FORWARD)),
@@ -245,7 +231,14 @@ def company(symbol):
     papers = live_market.merge_papers(base['researchPapers'], bundle.get('reports') or [], ref_price=ref_price)
     consensus = live_market.compute_consensus(bundle.get('consensus'), papers)
     live_news = live_market.merge_live_news(symbol, base['news'])
-    news = base['news'] if live_news is base['news'] else news_items(live_news)
+    filings = base['news'] if live_news is base['news'] else news_items(live_news, symbol=symbol, name=base['name'], sector=base['sector'])
+    press = live_market.fetch_company_news(symbol, base['name'])
+    if press:
+        press_clean = news_items(press, symbol=symbol, name=base['name'], sector=base['sector'])
+        seen_urls = {x['url'] for x in filings}
+        news = sorted(filings + [p for p in press_clean if p['url'] not in seen_urls], key=lambda x: x.get('date', ''), reverse=True)
+    else:
+        news = filings
     return {
         **base,
         'bars': merged_bars,
@@ -415,6 +408,71 @@ def screener(params=None):
         'sectors': snap.get('sectors', []),
         'methods': snap.get('methods', []),
         'rows': filtered,
+    }
+
+
+@lru_cache(maxsize=1)
+def _signal_feed_snapshot():
+    return read(DATA / 'signal_feed.json', {'updatedAt': '', 'items': []})
+
+
+def signal_feed(params=None):
+    params = params or {}
+    raw_syms = [s.strip().upper() for s in (params.get('symbols') or '').split(',') if s.strip()]
+    by_sym = {r[0]: r for r in REGISTRY}
+    syms = [s for s in dict.fromkeys(raw_syms) if s in by_sym][:40]
+
+    if syms:
+        pool = []
+        for s in syms:
+            row = by_sym[s]
+            raw = read(DATA / 'news' / f'{s}.json', []) or []
+            pool.extend(news_items(raw, symbol=s, name=row[1], sector=row[2]))
+            cached_press = live_market.cached_company_news(s)
+            if cached_press:
+                pool.extend(news_items(cached_press, symbol=s, name=row[1], sector=row[2]))
+        pool.sort(key=lambda x: x.get('date') or '', reverse=True)
+        updated_at = pool[0]['date'][:10] if pool and pool[0].get('date') else ''
+        mode = 'watchlist'
+    else:
+        snap = _signal_feed_snapshot()
+        pool = list(snap.get('items', []))
+        updated_at = snap.get('updatedAt', '')
+        mode = 'market'
+
+    source = (params.get('source') or 'all').strip().lower()
+    tag = (params.get('tag') or '').strip()
+    q = (params.get('q') or '').strip().lower()
+    include_noise = (params.get('include_noise') or '').strip().lower() in ('1', 'true', 'yes')
+
+    try:
+        limit = max(1, min(150, int(params.get('limit') or 40)))
+        offset = max(0, int(params.get('offset') or 0))
+    except ValueError as exc:
+        raise ValueError('limit and offset must be integers.') from exc
+
+    pre_noise = []
+    for it in pool:
+        if source != 'all' and it.get('sourceType', 'filing') != source:
+            continue
+        if tag and it.get('tag') != tag:
+            continue
+        if q and q not in f"{it.get('symbol','')} {it.get('name','')} {it.get('sector','')} {it.get('headline','')} {it.get('summary','')} {it.get('category','')}".lower():
+            continue
+        pre_noise.append(it)
+
+    hidden_noise = sum(1 for it in pre_noise if it.get('isNoise'))
+    matched = pre_noise if include_noise else [it for it in pre_noise if not it.get('isNoise')]
+    tags = sorted({it.get('tag') for it in pool if it.get('tag') and (include_noise or not it.get('isNoise'))})
+
+    return {
+        'updatedAt': updated_at,
+        'mode': mode,
+        'total': len(pool),
+        'matched': len(matched),
+        'hiddenNoise': hidden_noise,
+        'tags': tags,
+        'items': matched[offset:offset + limit],
     }
 
 

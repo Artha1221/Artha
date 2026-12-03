@@ -812,8 +812,14 @@ button.cr-link:hover, .cr-actions a:hover { text-decoration: underline; }
   flex-direction: column;
   gap: 8px;
 }
-.ar-news-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--ar-muted); }
-.ar-news-card h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+.ar-news-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--ar-muted); }
+.ar-news-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ar-news-source { font-size: 11px; font-weight: 600; color: var(--ar-ink-2); }
+.ar-news-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ar-seg-sm { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ar-news-tags { margin-bottom: 12px; gap: 6px; }
+.ar-news-card.is-noise { opacity: 0.84; border-style: dashed; }
+.ar-news-card h3 { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ar-ink); }
 .ar-news-card p { margin: 0; font-size: 13px; color: var(--ar-muted); line-height: 1.48; }
 .ar-news-card a { margin-top: auto; font-size: 12px; font-weight: 600; color: var(--cr-accent); text-decoration: none; }
 .ar-news-card a:hover { text-decoration: underline; }

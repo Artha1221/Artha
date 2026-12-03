@@ -1042,33 +1042,70 @@ function renderPapersSection(company, model, blendedFv, freshOnly = true, stance
   </div>`;
 }
 
-function renderNewsSection(company) {
+function renderNewsPanelHtml(company, nState = { source: 'all', tag: 'All', showNoise: false, showAll: false }) {
   const sym = encodeURIComponent(company.symbol || '');
-  const news = Array.isArray(company.news) ? company.news.slice(0, 6) : [];
-  const cats = ['All', ...new Set(news.map(n => n.category || n.group || 'Filing').filter(Boolean))].slice(0, 5);
-  return `<section id="news-overview" class="cr-section cr-reveal">
-    <div class="cr-panel ar-card">
-      <div class="card-head">
-        <h2>Regulatory Filings &amp; Corporate Disclosures</h2>
-        ${cats.length > 2 ? `<div class="ar-filter-row" role="group" aria-label="Filter filings by category">${cats.map((c, i) => `<button type="button" class="chip" data-ar-ncat="${escape(c)}" aria-pressed="${i === 0}">${escape(c)}</button>`).join('')}</div>` : ''}
+  const all = Array.isArray(company.news) ? company.news : [];
+  const hasMarketNews = all.some(n => (n.sourceType || 'filing') === 'news');
+  const srcFiltered = nState.source === 'all' ? all : all.filter(n => (n.sourceType || 'filing') === nState.source);
+  const hiddenNoise = srcFiltered.filter(n => n.isNoise).length;
+  const visiblePool = nState.showNoise ? srcFiltered : srcFiltered.filter(n => !n.isNoise);
+  const tags = ['All', ...new Set(visiblePool.map(n => n.tag || n.category || 'Filing').filter(Boolean))];
+  const tagFiltered = nState.tag === 'All' ? visiblePool : visiblePool.filter(n => (n.tag || n.category || 'Filing') === nState.tag);
+  const shown = nState.showAll ? tagFiltered : tagFiltered.slice(0, 12);
+
+  const tagTone = (it) => {
+    if (it.isNoise) return '';
+    if (it.tag === 'Market News' || it.tag === 'Earnings' || it.tag === 'Deals & Orders') return 'good';
+    if (it.signal === 'high') return 'good';
+    return 'warn';
+  };
+
+  return `<div class="cr-panel ar-card">
+    <div class="card-head">
+      <div>
+        <h2>Signal News &amp; Regulatory Filings</h2>
+        <p>${all.length ? `${visiblePool.length} curated signal${visiblePool.length === 1 ? '' : 's'}${hiddenNoise ? ` · ${hiddenNoise} routine procedural filing${hiddenNoise === 1 ? '' : 's'} filtered` : ''}` : 'Official NSE archives & corporate disclosures'}</p>
       </div>
-      <div class="ar-doc-strip-grid">
-        <div class="doc-card"><div><strong style="font-size:13.5px">Annual Reports</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">NSE audited annual archive</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-annual-reports?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
-        <div class="doc-card"><div><strong style="font-size:13.5px">Financial Results</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">Quarterly XBRL &amp; outcomes</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
-        <div class="doc-card"><div><strong style="font-size:13.5px">Corporate Announcements</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">Reg 30 &amp; NSE disclosures</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
-      </div>
-      ${news.length ? `<div class="ar-news-grid">${news.map(item => {
-        const link = item.pdf || item.url || '';
-        const cat = item.category || item.group || 'Filing';
-        return `<article class="ar-news-card" data-ar-news-cat="${escape(cat)}">
-          <div class="ar-news-meta"><span class="pill good">${escape(cat)}</span><time class="mono">${escape(item.date || '')}</time></div>
-          <h3>${escape(item.title || cat)}</h3>
-          <p class="news-sum">${escape(String(item.text || item.summary || '').slice(0, 220))}</p>
-          ${link ? `<a href="${escape(link)}" target="_blank" rel="noopener noreferrer">Read original filing ↗</a>` : ''}
-        </article>`;
-      }).join('')}</div>` : '<p class="ar-empty">No recent exchange announcements cached in this snapshot.</p>'}
+      ${all.length ? `<div class="ar-news-controls">
+        ${hasMarketNews ? `<div class="ar-seg-sm" role="group" aria-label="Filter by source">
+          <button type="button" class="chip" data-ar-nsrc="all" aria-pressed="${nState.source === 'all'}">All</button>
+          <button type="button" class="chip" data-ar-nsrc="news" aria-pressed="${nState.source === 'news'}">Market News</button>
+          <button type="button" class="chip" data-ar-nsrc="filing" aria-pressed="${nState.source === 'filing'}">NSE Filings</button>
+        </div>` : ''}
+        ${hiddenNoise ? `<button type="button" class="chip ar-news-noise-btn" data-ar-nnoise aria-pressed="${Boolean(nState.showNoise)}">${nState.showNoise ? `Hide routine (${hiddenNoise})` : `Routine hidden (${hiddenNoise})`}</button>` : ''}
+      </div>` : ''}
     </div>
-  </section>`;
+    ${tags.length > 2 ? `<div class="ar-filter-row ar-news-tags" role="group" aria-label="Filter updates by topic">${tags.map(t => `<button type="button" class="chip" data-ar-ncat="${escape(t)}" aria-pressed="${nState.tag === t}">${escape(t)}</button>`).join('')}</div>` : ''}
+    <div class="ar-doc-strip-grid">
+      <div class="doc-card"><div><strong style="font-size:13.5px">Annual Reports</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">NSE audited annual archive</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-annual-reports?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
+      <div class="doc-card"><div><strong style="font-size:13.5px">Financial Results</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">Quarterly XBRL &amp; outcomes</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
+      <div class="doc-card"><div><strong style="font-size:13.5px">Corporate Announcements</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">Reg 30 &amp; NSE disclosures</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
+    </div>
+    ${shown.length ? `<div class="ar-news-grid">${shown.map(item => {
+      const link = item.url || item.pdf || '';
+      const tag = item.tag || item.category || 'Filing';
+      const src = item.publisher || (item.sourceType === 'news' ? 'Market News' : 'NSE Filing');
+      const isNews = item.sourceType === 'news';
+      const tone = tagTone(item);
+      return `<article class="ar-news-card${item.isNoise ? ' is-noise' : ''}">
+        <div class="ar-news-meta">
+          <div class="ar-news-badges">
+            <span class="pill ${tone}">${escape(tag)}</span>
+            <span class="ar-news-source">${escape(src)}</span>
+          </div>
+          <time class="mono">${escape(item.date || '')}</time>
+        </div>
+        <h3>${escape(item.headline || item.title || item.category || tag)}</h3>
+        <p class="news-sum">${escape(String(item.summary || item.text || '').slice(0, 260))}</p>
+        ${link ? `<a href="${escape(link)}" target="_blank" rel="noopener noreferrer">${isNews ? 'Read article ↗' : 'Open filing PDF ↗'}</a>` : ''}
+      </article>`;
+    }).join('')}</div>` : `<p class="ar-empty">${all.length ? 'Only routine procedural filings match this filter. Toggle “Routine hidden” above to inspect all disclosures.' : 'No recent exchange announcements cached in this snapshot.'}</p>`}
+    ${tagFiltered.length > 12 ? `<div style="margin-top:12px;text-align:center"><button type="button" class="chip" data-ar-nmore="${nState.showAll ? '0' : '1'}">${nState.showAll ? 'Show top 12 updates ↑' : `Show all ${tagFiltered.length} updates ↓`}</button></div>` : ''}
+  </div>`;
+}
+
+function renderNewsSection(company) {
+  return `<section id="news-overview" class="cr-section cr-reveal">${renderNewsPanelHtml(company)}</section>`;
 }
 
 export function renderCompanyResearch(company, config, priceTools) {
@@ -1216,6 +1253,7 @@ export function mountCompanyResearch(root, company, config) {
   const alpha = computeAlphaSpreadMetrics(company, fin, model);
   let activeParams = model.available ? { ...model.defaults } : null;
   let histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false;
+  const newsState = { source: 'all', tag: 'All', showNoise: false, showAll: false };
   const fsState = { open: false, tab: 'income', freq: 'annual', mode: 'val', expandedRow: null, sankeyIdx: -1 };
   const overviewWrap = root.querySelector('[data-cr-overview]');
   const finWin = root.querySelector('#ar-fin-window');
@@ -1444,12 +1482,17 @@ export function mountCompanyResearch(root, company, config) {
       if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
       return;
     }
+    const nsrc = event.target.closest?.('[data-ar-nsrc]');
     const ncat = event.target.closest?.('[data-ar-ncat]');
-    if (ncat) {
-      const card = ncat.closest('#news-overview');
-      const val = ncat.dataset.arNcat;
-      card?.querySelectorAll('[data-ar-ncat]').forEach(b => b.setAttribute('aria-pressed', String(b === ncat)));
-      card?.querySelectorAll('.ar-news-card').forEach(el => { el.hidden = val !== 'All' && el.dataset.arNewsCat !== val; });
+    const nnoise = event.target.closest?.('[data-ar-nnoise]');
+    const nmore = event.target.closest?.('[data-ar-nmore]');
+    if (nsrc || ncat || nnoise || nmore) {
+      if (nsrc) { newsState.source = nsrc.dataset.arNsrc; newsState.tag = 'All'; newsState.showAll = false; }
+      if (ncat) { newsState.tag = ncat.dataset.arNcat; newsState.showAll = false; }
+      if (nnoise) { newsState.showNoise = !newsState.showNoise; newsState.showAll = false; }
+      if (nmore) { newsState.showAll = nmore.dataset.arNmore === '1'; }
+      const host = root.querySelector('#news-overview');
+      if (host) host.innerHTML = renderNewsPanelHtml(company, newsState);
       return;
     }
     const subPill = event.target.closest?.('[data-cr-subsector-pill]');

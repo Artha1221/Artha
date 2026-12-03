@@ -74,7 +74,7 @@ function directory(){
  const sectorCounts = [...registry.filter(c => c.coverage).reduce((m, c) => m.set(c.sector, (m.get(c.sector) || 0) + 1), new Map()).entries()]
    .sort((a, b) => b[1] - a[1]);
  main.innerHTML = intro +
-   (watch ? `<div class="banner">Saved on this device. <button class="text-btn" id="clear-watch">Clear watchlist</button></div>` : '') +
+   (watch ? `<section id="watchlist-signal-host" aria-label="Signal news and filings feed"></section>` : '') +
    (!watch ? `<section class="sr-spotlights" aria-label="Featured sector research">${FEATURED_ENTRY.map(([sym, kind, angle]) => {
      const row = registry.find(r => r[0] === sym);
      return `<a class="sr-spot" href="/companies/${encodeURIComponent(sym)}"><span class="cr-eyebrow">${esc(kind)}</span><strong>${esc(row?.name || sym)}</strong><small>${esc(angle)}</small></a>`;
@@ -82,11 +82,11 @@ function directory(){
    `<section class="directory-panel" aria-labelledby="directory-title">
      <div class="panel-title">
        <div><h2 id="directory-title">${watch ? 'Saved companies' : 'Company directory'}</h2></div>
-       ${!watch ? `<div class="sr-cov-seg" role="group" aria-label="Coverage filter">
+       ${watch ? `<button type="button" class="text-btn" id="clear-watch">Clear watchlist</button>` : `<div class="sr-cov-seg" role="group" aria-label="Coverage filter">
          <button type="button" data-cov="all" aria-pressed="true">All (${registry.length})</button>
          <button type="button" data-cov="full" aria-pressed="false">Full research (${coveredCount})</button>
          <button type="button" data-cov="core" aria-pressed="false">Core (${coreCount})</button>
-       </div>` : ''}
+       </div>`}
      </div>
      <form class="filter-bar" id="filters">
        <label class="search-field">Search companies<span aria-hidden="true">⌕</span><input id="company-search" name="q" type="search" placeholder="Try HDFC Bank, pharma, TCS, AFCONS..." autocomplete="off" value="${esc(params.get('q')||'')}"></label>
@@ -136,7 +136,26 @@ function directory(){
  $('#sector').onchange=()=>{types();page=0;render();};$('#business').onchange=()=>{page=0;render();};
  $('#clear-filters').onclick=()=>{clearTimeout(searchTimer);$('#filters').reset();$('#company-search').value='';covFilter='all';types();page=0;render();$('#company-search').focus();};
  $('#prev').onclick=()=>{page--;render();};$('#next').onclick=()=>{page++;render();};
- if(watch)$('#clear-watch').onclick=()=>{if(save('watch',[])){render();toast('Watchlist cleared.');}};
+ if (watch) {
+   const clr = $('#clear-watch');
+   if (clr) clr.onclick = () => { if (save('watch', [])) { directory(); toast('Watchlist cleared.'); } };
+   const feedHost = $('#watchlist-signal-host');
+   if (feedHost) {
+     import('./watchlist-feed.js').then((m) => m.renderWatchlistFeed({
+       host: feedHost,
+       api,
+       esc,
+       watched,
+       onQuickAdd: (sym) => {
+         const cur = watched();
+         if (!cur.includes(sym) && save('watch', [...cur, sym])) {
+           toast(`${sym} saved to the watchlist.`);
+           directory();
+         }
+       },
+     }));
+   }
+ }
  if(!main.dataset.arTipsBound){ main.dataset.arTipsBound='1'; mountInfoTips(main); }
 }
 

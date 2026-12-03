@@ -214,5 +214,80 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(self.call(handler, 'GET', '/api/research/screener?min_roe=abc')[0], 400)
 
 
+    def test_signal_news_dedupes_and_classifies_noise(self):
+        raw = [
+            {
+                'date': '2026-12-01 09:08',
+                'group': 'Press and presentations',
+                'category': 'Press Release',
+                'text': 'Sun Pharma has informed the Exchange regarding a press release titled "IlumyaÂ® launched in India".',
+                'pdf': 'https://nsearchives.nseindia.com/corporate/SUN_1.pdf',
+                'summary': '',
+            },
+            {
+                'date': '2026-12-01 09:08',
+                'group': 'Press and presentations',
+                'category': 'Press Release',
+                'text': 'Sun Pharma has informed the Exchange regarding a press release titled "IlumyaÂ® launched in India".',
+                'pdf': 'https://nsearchives.nseindia.in/corporate/SUN_1.pdf',
+            },
+            {
+                'date': '2026-11-28 16:00',
+                'group': 'Results',
+                'category': 'Outcome of Board Meeting',
+                'text': 'Example Ltd has submitted to the Exchange, the financial results for the quarter ended September 30, 2026.',
+                'pdf': 'https://nsearchives.nseindia.com/corporate/RES_1.pdf',
+            },
+            {
+                'date': '2026-11-27 12:00',
+                'group': 'Clarifications',
+                'category': 'News Verification',
+                'text': 'The Exchange has sought clarification regarding increase in volume.',
+                'pdf': 'https://nsearchives.nseindia.com/corporate/NV_1.pdf',
+            },
+            {
+                'date': '2026-11-26 10:00',
+                'group': 'Corporate actions',
+                'category': 'Record Date',
+                'text': 'Intimation of record date for corporate action.',
+                'pdf': 'https://nsearchives.nseindia.com/corporate/RD_1.pdf',
+            },
+        ]
+        cleaned = news_items(raw, symbol='SUNPHARMA', name='Sun Pharmaceutical', sector='Healthcare')
+        self.assertEqual(len(cleaned), 4)
+        self.assertEqual(cleaned[0]['headline'], 'Ilumya® launched in India')
+        self.assertEqual(cleaned[0]['url'], 'https://nsearchives.nseindia.com/corporate/SUN_1.pdf')
+        self.assertFalse(cleaned[0]['isNoise'])
+        self.assertEqual(cleaned[1]['tag'], 'Earnings')
+        self.assertFalse(cleaned[1]['isNoise'])
+        self.assertTrue(cleaned[2]['isNoise'])
+        self.assertTrue(cleaned[3]['isNoise'])
+
+    def test_signal_feed_endpoint(self):
+        status, _, body = self.call(handler, 'GET', '/api/research/feed')
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertEqual(data['mode'], 'market')
+        self.assertGreater(data['matched'], 50)
+        self.assertGreater(data['hiddenNoise'], 0)
+        self.assertTrue(all(not it['isNoise'] for it in data['items']))
+
+        status, _, body = self.call(handler, 'GET', '/api/research/feed?symbols=SUNPHARMA,HDFCBANK&include_noise=0')
+        self.assertEqual(status, 200)
+        wl = json.loads(body)
+        self.assertEqual(wl['mode'], 'watchlist')
+        self.assertTrue(all(it['symbol'] in ('SUNPHARMA', 'HDFCBANK') and not it['isNoise'] for it in wl['items']))
+
+        status, _, body = self.call(handler, 'GET', '/api/research/feed?symbols=SUNPHARMA&include_noise=1')
+        self.assertEqual(status, 200)
+        wl_noise = json.loads(body)
+        self.assertTrue(any(it['isNoise'] for it in wl_noise['items']))
+
+        status, _, body = self.call(handler, 'GET', '/api/research/feed?tag=Earnings&limit=10')
+        self.assertEqual(status, 200)
+        earn = json.loads(body)
+        self.assertTrue(all(it['tag'] == 'Earnings' for it in earn['items']))
+
+
 if __name__ == '__main__':
     unittest.main()

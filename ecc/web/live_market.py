@@ -117,7 +117,19 @@ _LOCK = threading.Lock()
 _SNAPSHOT: dict | None = None
 _BUNDLE_CACHE: dict[str, dict] = {}
 _NEWS_CACHE: dict[str, tuple[float, list]] = {}
+_PRESS_CACHE: dict[str, tuple[float, list]] = {}
 _YAHOO_SESSION: dict[str, object] = {"opener": None, "crumb": "", "ts": 0.0}
+
+TRUSTED_NEWS_PUBLISHERS = (
+    "The Economic Times", "Economic Times", "Mint", "Livemint", "Moneycontrol",
+    "Business Standard", "CNBC-TV18", "CNBC TV18", "Reuters", "Bloomberg",
+    "NDTV Profit", "Financial Express", "The Hindu BusinessLine", "BusinessLine",
+    "Business Today", "ET Now", "Fortune India", "Reuters India",
+)
+TRUSTED_PUB_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(p) for p in TRUSTED_NEWS_PUBLISHERS) + r")\b",
+    re.I,
+)
 
 
 def _load_snapshot() -> dict:
@@ -507,3 +519,93 @@ def merge_live_news(symbol: str, existing_raw: list[dict]) -> list[dict]:
     with _LOCK:
         _NEWS_CACHE[sym] = (now + TTL_SECONDS, merged)
     return merged
+
+
+def parse_company_news_rss(xml_bytes: bytes, symbol: str, short_name: str, limit: int = 6) -> list[dict]:
+    root = ET.fromstring(xml_bytes)
+    sym_l = (symbol or "").lower()
+    name_l = short_name.lower()
+    tokens = [t for t in name_l.split() if len(t) >= 3]
+    cutoff = (datetime.now(IST) - timedelta(days=45)).strftime("%Y-%m-%d")
+    items, seen = [], set()
+
+    for it in root.findall(".//item"):
+        raw_title = (it.findtext("title") or "").strip()
+        src = (it.findtext("source") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        if not raw_title or not link or SCAM_RE.search(raw_title):
+            continue
+        if not (TRUSTED_PUB_RE.search(src) or TRUSTED_PUB_RE.search(raw_title)):
+            continue
+        title_l = raw_title.lower()
+        if sym_l not in title_l and name_l not in title_l and not (len(tokens) >= 2 and all(t in title_l for t in tokens[:2])):
+            continue
+        clean_title = re.sub(r"\s+-\s+[^-]+$", "", raw_title).strip()
+        dedupe = re.sub(r"\W+", "", clean_title.lower())[:55]
+        if dedupe in seen:
+            continue
+        seen.add(dedupe)
+
+        dt = ""
+        pub_raw = (it.findtext("pubDate") or "").strip()
+        if pub_raw:
+            try:
+                dt = parsedate_to_datetime(pub_raw).astimezone(IST).strftime("%Y-%m-%d %H:%M")
+            except Exception:
+                dt = ""
+        if dt and dt[:10] < cutoff:
+            continue
+
+        items.append({
+            "date": dt,
+            "group": "Market News",
+            "category": "Market News",
+            "tag": "Market News",
+            "signal": "high",
+            "isNoise": False,
+            "sourceType": "news",
+            "publisher": src or "Financial Press",
+            "headline": clean_title[:150],
+            "summary": clean_title[:240],
+            "url": link,
+        })
+        if len(items) >= limit:
+            break
+    return items
+
+
+def cached_company_news(symbol: str) -> list[dict]:
+    sym = (symbol or "").upper()
+    now = time.monotonic()
+    with _LOCK:
+        hit = _PRESS_CACHE.get(sym)
+        if hit and now < hit[0]:
+            return hit[1]
+    return []
+
+
+def fetch_company_news(symbol: str, company_name: str, timeout: int = 3) -> list[dict]:
+    """Fetch curated ticker-tagged business press headlines (6h in-memory TTL cache)."""
+    if os.environ.get("ARTHA_DISABLE_LIVE_MARKET") == "1":
+        return []
+    sym = (symbol or "").upper()
+    now = time.monotonic()
+    with _LOCK:
+        hit = _PRESS_CACHE.get(sym)
+        if hit and now < hit[0]:
+            return hit[1]
+
+    short_name = short_company_name(sym, company_name)
+    q = f'intitle:"{short_name}" (stock OR shares OR earnings OR results OR order OR deal OR NSE) when:45d'
+    url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=en-IN&gl=IN&ceid=IN:en"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            items = parse_company_news_rss(resp.read(), sym, short_name)
+        ttl = TTL_SECONDS if items else FAIL_TTL_SECONDS
+    except Exception:
+        items = []
+        ttl = FAIL_TTL_SECONDS
+    with _LOCK:
+        _PRESS_CACHE[sym] = (now + ttl, items)
+    return items
