@@ -93,6 +93,13 @@ def breadcrumbs(items):
         {"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + path} for i, (name, path) in enumerate(items)]})
 
 
+def _company_skeleton():
+    return '''<div class="cr-page ar-skel-shell" role="status" aria-label="Loading company research">
+<div class="ar-skel-card ar-skel-head"><div class="ar-skel-row"><div class="ar-skel-line w-40 h-28"></div><div class="ar-skel-line w-20 h-28"></div></div><div class="ar-skel-line w-60"></div><div class="ar-skel-tabs"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="ar-skel-grid"><div class="ar-skel-card ar-skel-tall"></div><div class="ar-skel-card ar-skel-tall"></div></div>
+</div>'''
+
+
 def workspace_page(path, fallback='', title='Artha research workspace', description='Search, compare and explore Indian company research.'):
     html = (ROOT / 'workspace.html').read_text(encoding='utf-8')
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
@@ -104,6 +111,8 @@ def workspace_page(path, fallback='', title='Artha research workspace', descript
     loading = '<div class="loading" role="status">Loading your research workspace…</div>'
     if path == '/companies' and fallback:
         fallback = loading + '<noscript>' + fallback + '</noscript>'
+    elif path.startswith('/companies/') and fallback:
+        fallback = _company_skeleton() + '<noscript>' + fallback + '</noscript>'
     if fallback:
         html = html.replace(loading, fallback)
     return enhance(html, title, description, path, path in ('/compare', '/watchlist'))
@@ -126,7 +135,7 @@ def render_company(symbol):
     html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
     html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
     html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} · {escape(sector)} · {escape(subtype.replace("_", " ").lower())}</div>')
-    bars = live_eod.merge_live_bars(symbol, load(f'prices/{symbol}.json', []) or [])
+    bars = load(f'prices/{symbol}.json', []) or []
     if bars:
         last = bars[-1]
         day = datetime.fromtimestamp(last[0], timezone.utc).date().isoformat()

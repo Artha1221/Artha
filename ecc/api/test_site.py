@@ -135,6 +135,16 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('/screener.css', html)
                 self.assertIn('Stock Screener', html)
 
+    def test_company_page_uses_skeleton_and_cache_control(self):
+        status, headers, body = self.call(Pages, 'GET', '/companies/SUNPHARMA')
+        html = body.decode('utf-8')
+        self.assertEqual(status, 200)
+        self.assertIn('s-maxage=', headers.get('Cache-Control', ''))
+        self.assertIn('ar-skel-shell', html)
+        self.assertIn('<noscript>', html)
+        _, acc_headers, _ = self.call(Pages, 'GET', '/account')
+        self.assertEqual(acc_headers.get('Cache-Control'), 'no-store')
+
     def call(self, handler, method, path, body=None, headers=None):
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

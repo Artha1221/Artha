@@ -45,6 +45,7 @@ const badge=c=>`<span class="tag ${c.coverage?'':'partial'}">${c.coverage?'● R
 const loadHTML=()=>'<div class="loading" role="status">Loading the saved research snapshot…</div>';
 const errorHTML=(text,retry='/companies')=>`<div class="error-state" role="alert"><h2>We couldn’t load this view</h2><p>${esc(text)}</p><a class="btn primary" href="${retry}">Try again</a> <a class="btn" href="/companies">Company directory</a></div>`;
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Research is unavailable.');return d;}
+async function cachedApi(key,url,ttlMs=900000){try{const raw=sessionStorage.getItem(key);if(raw){const hit=JSON.parse(raw);if(hit&&Date.now()-hit.t<ttlMs&&hit.d)return hit.d;}}catch{}const data=await api(url);try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),d:data}));}catch{}return data;}
 function heading(title,description,side=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${description}</p></div>${side}</div>`;}
 function tableWrap(root){$$('table',root).forEach(t=>{if(!t.parentElement.classList.contains('table-wrap')){const w=document.createElement('div');w.className='table-wrap';w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label','Research table; scroll horizontally for more columns');t.before(w);w.append(t);}$$('thead th',t).forEach(th=>th.scope='col');
  const source=$$('thead th',t).findIndex(th=>/\bsources?\b/i.test(th.textContent));
@@ -234,12 +235,21 @@ async function openQuickCompare(company, config) {
   drawPeer(peerSym);
 }
 
-async function companyView(symbol) {
-  main.innerHTML = loadHTML();
-  const company = await api('/api/research/company/' + encodeURIComponent(symbol));
-  const config = company.scenarioAvailable
-    ? await api('/api/research/scenario/' + encodeURIComponent(symbol)).catch(() => null)
-    : null;
+async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = undefined) {
+  let company = prefetchedCompany;
+  let config = prefetchedConfig;
+  if (!company) {
+    const symEnc = encodeURIComponent(symbol);
+    [company, config] = await Promise.all([
+      api('/api/research/company/' + symEnc + '?mode=fast'),
+      api('/api/research/scenario/' + symEnc).catch(() => null),
+    ]);
+  } else if (config === undefined) {
+    config = company.scenarioAvailable
+      ? await api('/api/research/scenario/' + encodeURIComponent(symbol)).catch(() => null)
+      : null;
+  }
+  if (!company.scenarioAvailable) config = null;
   document.title = company.name + ' · Artha';
   main.classList.add('cr-page');
   const companyPath = '/companies/' + encodeURIComponent(company.symbol);
@@ -416,6 +426,22 @@ async function companyView(symbol) {
   updateSave();
   updateComparisonButtons();
   mountCompanyResearch(main, company, config);
+  // Silently refresh live close, news, and press headlines without blocking initial paint
+  api('/api/research/company/' + encodeURIComponent(symbol)).then((fresh) => {
+    if (!fresh || decodeURIComponent(location.pathname).replace(/\/+$/, '') !== companyPath) return;
+    const fLast = fresh.bars?.at(-1);
+    const fPrev = fresh.bars?.at(-2);
+    if (fLast && (!last || fLast[0] !== last[0] || fLast[4] !== last[4])) {
+      const fChg = fLast && fPrev?.[4] > 0 ? fLast[4] / fPrev[4] - 1 : null;
+      const pStack = main.querySelector('.ar-price-stack');
+      if (pStack) {
+        pStack.innerHTML = `<b class="mono">${money(fLast[4])}</b><small>${fChg === null ? '' : `<span class="mono" style="color:var(--ar-${fChg < 0 ? 'bad' : 'good'});font-weight:700">${fChg >= 0 ? '+' : ''}${pct(fChg)}</span> · `}NSE close · ${date(fLast[0])}</small>`;
+      }
+    }
+    if (Array.isArray(fresh.news) && (fresh.news.length !== (company.news || []).length || fresh.news[0]?.headline !== company.news?.[0]?.headline)) {
+      main.dispatchEvent(new CustomEvent('artha:live-refresh', { detail: { news: fresh.news } }));
+    }
+  }).catch(() => {});
   const peerHost = main.querySelector('#ar-peer-table-host');
   const scatterHost = main.querySelector('#ar-peer-scatter-host');
   if (company.coverage && (peerHost || scatterHost)) {
@@ -423,7 +449,7 @@ async function companyView(symbol) {
       .sort((a, b) => Number(b.subtype === company.subtype) - Number(a.subtype === company.subtype) || a.name.localeCompare(b.name))
       .slice(0, 5).map(c => c.symbol);
     if (peerSyms.length) {
-      Promise.all(peerSyms.map(sym => api('/api/research/company/' + encodeURIComponent(sym)).catch(() => null))).then(loaded => {
+      Promise.all(peerSyms.map(sym => api('/api/research/company/' + encodeURIComponent(sym) + '?mode=fast').catch(() => null))).then(loaded => {
         const list = [company, ...loaded.filter(Boolean)].map(co => {
           const m = buildValuationModel(co, null);
           const v = m.available ? calcValuation(m, 'Base') : null;
@@ -636,7 +662,22 @@ document.addEventListener('keydown',e=>{
 });
 
 
-async function init(){try{registry=await api('/api/research/directory');count();$$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/compare'?'compare':path==='/watchlist'?'watchlist':path==='/screener'?'screener':'')));
- if(path.startsWith('/companies/'))await companyView(path.split('/')[2]);else if(path==='/compare')await comparison();else if(path==='/screener'){const m=await import('./screener.js');await m.renderScreener({main,api,esc,updateSave,updateComparisonButtons,toast});}else directory();
+async function init(){try{
+ $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/compare'?'compare':path==='/watchlist'?'watchlist':path==='/screener'?'screener':'')));
+ const dirReq = cachedApi('artha-dir-v1', '/api/research/directory');
+ if(path.startsWith('/companies/')){
+  const sym = path.split('/')[2];
+  const symEnc = encodeURIComponent(sym);
+  const [dirData, coData, scData] = await Promise.all([
+   dirReq,
+   api('/api/research/company/' + symEnc + '?mode=fast'),
+   api('/api/research/scenario/' + symEnc).catch(() => null),
+  ]);
+  registry = dirData; count();
+  await companyView(sym, coData, scData);
+  return;
+ }
+ registry = await dirReq; count();
+ if(path==='/compare')await comparison();else if(path==='/screener'){const m=await import('./screener.js');await m.renderScreener({main,api,cachedApi,esc,updateSave,updateComparisonButtons,toast});}else directory();
  }catch(e){main.innerHTML=errorHTML(e.message,location.pathname);}}
 init();

@@ -1,4 +1,5 @@
 """Read the isolated, public Artha snapshot. No network or credentials."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 from functools import lru_cache
@@ -223,16 +224,42 @@ def _company_base(symbol):
             'financialMetrics':financial_metrics(row[3]) if symbol in FINANCIAL_PROFILES else []}
 
 
-def company(symbol):
+def company(symbol, live=True):
     base = _company_base(symbol)
-    merged_bars = live_eod.merge_live_bars(symbol, base['bars'])
-    ref_price = merged_bars[-1][4] if merged_bars and len(merged_bars[-1]) > 4 else None
-    bundle = live_market.get_live_bundle(symbol, base['name'], ref_price=ref_price)
+    if not live:
+        snap = (live_market._load_snapshot().get('companies') or {}).get(symbol.upper()) or {}
+        ref_price = base['bars'][-1][4] if base['bars'] and len(base['bars'][-1]) > 4 else None
+        papers = live_market.merge_papers(base['researchPapers'], snap.get('reports') or [], ref_price=ref_price)
+        consensus = live_market.compute_consensus(snap.get('consensus'), papers)
+        press = live_market.cached_company_news(symbol)
+        if press:
+            press_clean = news_items(press, symbol=symbol, name=base['name'], sector=base['sector'])
+            seen_urls = {x['url'] for x in base['news']}
+            news = sorted(base['news'] + [p for p in press_clean if p['url'] not in seen_urls], key=lambda x: x.get('date', ''), reverse=True)
+        else:
+            news = base['news']
+        return {
+            **base,
+            'researchPapers': papers,
+            'analystConsensus': consensus,
+            'liveFundamentals': snap.get('fundamentals'),
+            'news': news,
+        }
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_bars = pool.submit(live_eod.merge_live_bars, symbol, base['bars'])
+        f_news = pool.submit(live_market.merge_live_news, symbol, base['news'])
+        f_press = pool.submit(live_market.fetch_company_news, symbol, base['name'])
+        merged_bars = f_bars.result()
+        ref_price = merged_bars[-1][4] if merged_bars and len(merged_bars[-1]) > 4 else None
+        f_bundle = pool.submit(live_market.get_live_bundle, symbol, base['name'], ref_price=ref_price)
+        live_news = f_news.result()
+        press = f_press.result()
+        bundle = f_bundle.result()
+
     papers = live_market.merge_papers(base['researchPapers'], bundle.get('reports') or [], ref_price=ref_price)
     consensus = live_market.compute_consensus(bundle.get('consensus'), papers)
-    live_news = live_market.merge_live_news(symbol, base['news'])
     filings = base['news'] if live_news is base['news'] else news_items(live_news, symbol=symbol, name=base['name'], sector=base['sector'])
-    press = live_market.fetch_company_news(symbol, base['name'])
     if press:
         press_clean = news_items(press, symbol=symbol, name=base['name'], sector=base['sector'])
         seen_urls = {x['url'] for x in filings}

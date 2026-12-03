@@ -42,7 +42,8 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', ('application/xml' if path == '/sitemap.xml' else 'text/html') + '; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')
+        cache = 'no-store' if (status != 200 or path.startswith('/account')) else 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
+        self.send_header('Cache-Control', cache)
         self.send_header('X-Content-Type-Options', 'nosniff')
         if status == 404 or path.startswith('/account'):
             self.send_header('X-Robots-Tag', 'noindex')

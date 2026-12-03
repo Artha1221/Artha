@@ -288,6 +288,15 @@ class ResearchTests(unittest.TestCase):
         earn = json.loads(body)
         self.assertTrue(all(it['tag'] == 'Earnings' for it in earn['items']))
 
+    def test_fast_company_mode_and_cache_headers(self):
+        status, headers, body = self.call(handler, 'GET', '/api/research/company/SUNPHARMA?mode=fast')
+        self.assertEqual(status, 200)
+        self.assertIn('s-maxage=', headers.get('Cache-Control', ''))
+        data = json.loads(body)
+        self.assertEqual(data['symbol'], 'SUNPHARMA')
+        self.assertTrue(data['bars'])
+        self.assertTrue(data['news'])
+
 
 if __name__ == '__main__':
     unittest.main()

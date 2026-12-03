@@ -194,9 +194,9 @@ function emptyState(defaultPreset = 'all') {
   };
 }
 
-export async function renderScreener({ main, api, esc, updateSave, updateComparisonButtons, toast }) {
+export async function renderScreener({ main, api, cachedApi, esc, updateSave, updateComparisonButtons, toast }) {
   main.innerHTML = '<div class="loading" role="status">Loading Artha equity screener…</div>';
-  const data = await api('/api/research/screener');
+  const data = cachedApi ? await cachedApi('artha-screener-v1', '/api/research/screener') : await api('/api/research/screener');
   const rows = data.rows || [];
 
   const params = new URLSearchParams(location.search);

@@ -1541,6 +1541,15 @@ export function mountCompanyResearch(root, company, config) {
     setFinWindow(Boolean(open), tab || null);
   });
 
+  root.addEventListener('artha:live-refresh', event => {
+    const freshNews = event.detail?.news;
+    if (Array.isArray(freshNews)) {
+      company.news = freshNews;
+      const host = root.querySelector('#news-overview');
+      if (host) host.innerHTML = renderNewsPanelHtml(company, newsState);
+    }
+  });
+
   mountCandlestickChart(root, company, chartConfig);
   mountPriceEpsChart(root, company);
   mountInfoTips(root);
