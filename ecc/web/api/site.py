@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
 from site_pages import SITE
+import alerts_engine
 import site_services as accounts
 from site_services import EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
@@ -36,13 +37,39 @@ class handler(BaseHTTPRequestHandler):
         return self.reply(200, {'ok': True}, [(SESSION, accounts.start_session(uid), SESSION_AGE)])
 
     def do_GET(self):
-        if urlsplit(self.path).path.rstrip('/') != '/api/site/config':
-            return self.reply(404, {'error': 'Not found'})
-        csrf = secrets.token_urlsafe(32)
-        user = accounts.session_user(self.cookie(SESSION))
-        self.reply(200, {'csrf': csrf, 'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
-                         'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''), 'signedIn': bool(user)},
-                   [('__Host-artha-csrf', csrf, 3600)])
+        route = urlsplit(self.path).path.rstrip('/')
+        if route == '/api/site/config':
+            csrf = secrets.token_urlsafe(32)
+            user = accounts.session_user(self.cookie(SESSION))
+            uinfo = {'name': user[1].get('name', ''), 'email': user[1].get('email', ''), 'verified': bool(user[1].get('verified'))} if user else None
+            return self.reply(200, {
+                'csrf': csrf,
+                'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
+                'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''),
+                'signedIn': bool(user),
+                'accountsReady': accounts_ready(),
+                'emailReady': contact_ready(),
+                'user': uinfo,
+            }, [('__Host-artha-csrf', csrf, 3600)])
+        if route in ('/api/site/watchlist', '/api/site/alerts'):
+            if not accounts_ready():
+                return self.reply(503, {'error': 'Accounts are not available yet.'})
+            session = accounts.session_user(self.cookie(SESSION))
+            if not session:
+                return self.reply(401, {'error': 'Sign in to access synced watchlist and alerts.'})
+            uid, user = session
+            if route == '/api/site/watchlist':
+                return self.reply(200, {'ok': True, 'synced': True, 'symbols': accounts.get_watchlist(uid)})
+            al = accounts.get_alerts(uid)
+            return self.reply(200, {
+                'ok': True,
+                'emailDigest': al['emailDigest'],
+                'emailReady': contact_ready(),
+                'verified': bool(user.get('verified')),
+                'rules': al['rules'],
+                'evaluated': alerts_engine.evaluate_alerts(al['rules']),
+            })
+        return self.reply(404, {'error': 'Not found'})
 
     def do_POST(self):
         if self.headers.get('Origin') != SITE:
@@ -50,16 +77,18 @@ class handler(BaseHTTPRequestHandler):
         csrf = self.cookie('__Host-artha-csrf')
         if not csrf or not secrets.compare_digest(csrf, self.headers.get('X-CSRF-Token', '')):
             return self.reply(403, {'error': 'Please refresh this page and try again.'})
+        route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 16000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 return self.reply(400, {'error': 'Invalid request.'})
             data = json.loads(self.rfile.read(size))
-            if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
+            if not isinstance(data, dict):
+                raise ValueError()
+            if route not in ('watchlist', 'alerts') and not all(isinstance(v, str) for v in data.values()):
                 raise ValueError()
         except (ValueError, UnicodeDecodeError):
             return self.reply(400, {'error': 'Invalid request.'})
-        route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
         if route == 'contact':
             return self.contact(data)
         if not accounts_ready():
@@ -130,6 +159,86 @@ class handler(BaseHTTPRequestHandler):
         if not session:
             return self.reply(401, {'error': 'Your session has ended. Please sign in again.'})
         uid, user = session
+        if route == 'watchlist':
+            if not accounts.allowed('sync:' + uid, 60, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action', 'replace')
+            try:
+                incoming = alerts_engine.normalize_symbols(data.get('symbols', []))
+            except ValueError as exc:
+                return self.reply(400, {'error': str(exc)})
+            if action == 'merge':
+                existing = accounts.get_watchlist(uid)
+                merged = alerts_engine.normalize_symbols(existing + incoming)
+                saved = accounts.set_watchlist(uid, merged)
+            elif action == 'replace':
+                saved = accounts.set_watchlist(uid, incoming)
+            else:
+                return self.reply(400, {'error': 'Unknown watchlist action.'})
+            return self.reply(200, {'ok': True, 'symbols': saved})
+        if route == 'alerts':
+            if not accounts.allowed('sync:' + uid, 60, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action', '')
+            cur = accounts.get_alerts(uid)
+            rules = list(cur['rules'])
+            if action == 'add':
+                try:
+                    rule = alerts_engine.validate_rule(data.get('rule'))
+                except ValueError as exc:
+                    return self.reply(400, {'error': str(exc)})
+                rules = [r for r in rules if not (r.get('symbol') == rule['symbol'] and r.get('type') == rule['type'] and r.get('threshold') == rule['threshold'])]
+                rules.insert(0, rule)
+                cur = accounts.set_alerts(uid, {**cur, 'rules': rules[:alerts_engine.MAX_RULES]})
+            elif action == 'merge':
+                raw_rules = data.get('rules') or []
+                if not isinstance(raw_rules, list):
+                    return self.reply(400, {'error': 'Invalid rules list.'})
+                seen = {(r.get('symbol'), r.get('type'), r.get('threshold')) for r in rules}
+                for item in raw_rules[:20]:
+                    try:
+                        rule = alerts_engine.validate_rule(item)
+                    except ValueError:
+                        continue
+                    sig = (rule['symbol'], rule['type'], rule['threshold'])
+                    if sig not in seen:
+                        seen.add(sig)
+                        rules.append(rule)
+                cur = accounts.set_alerts(uid, {**cur, 'rules': rules[:alerts_engine.MAX_RULES]})
+            elif action == 'delete':
+                rid = str(data.get('id') or '')
+                cur = accounts.set_alerts(uid, {**cur, 'rules': [r for r in rules if r.get('id') != rid]})
+            elif action == 'prefs':
+                if not isinstance(data.get('emailDigest'), bool):
+                    return self.reply(400, {'error': 'Invalid email digest preference.'})
+                cur = accounts.set_alerts(uid, {**cur, 'emailDigest': data['emailDigest']})
+            elif action == 'send_test':
+                if not contact_ready():
+                    return self.reply(503, {'error': 'Email delivery is not configured yet.'})
+                if not user.get('email'):
+                    return self.reply(400, {'error': 'No email address is attached to this account.'})
+                if not accounts.allowed('digest_test:' + uid, 3, 3600):
+                    return self.reply(429, {'error': 'Too many test emails sent. Please wait an hour.'})
+                ev = alerts_engine.evaluate_alerts(cur['rules'])
+                triggered = [x for x in ev if x['triggered']] or ev[:5]
+                if not triggered:
+                    return self.reply(400, {'error': 'Add at least one alert rule before sending a preview email.'})
+                subject, body = alerts_engine.format_digest_email(user.get('name', ''), triggered, SITE)
+                try:
+                    send_mail(user['email'], '[Preview] ' + subject, body)
+                except Exception:
+                    return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
+                return self.reply(200, {'ok': True, 'sent': True})
+            else:
+                return self.reply(400, {'error': 'Unknown alert action.'})
+            return self.reply(200, {
+                'ok': True,
+                'emailDigest': cur['emailDigest'],
+                'emailReady': contact_ready(),
+                'verified': bool(user.get('verified')),
+                'rules': cur['rules'],
+                'evaluated': alerts_engine.evaluate_alerts(cur['rules']),
+            })
         if not accounts.allowed('acct:' + uid, 10, 900):
             return self.reply(429, {'error': LIMITED})
         if route == 'verify':
@@ -158,7 +267,7 @@ class handler(BaseHTTPRequestHandler):
             if 'password' in user and not accounts.check_password(password, user['password']):
                 return self.reply(401, {'error': 'Your password is not correct.'})
             accounts.end_sessions(uid)
-            accounts.redis(['DEL', 'user:' + uid, 'sessions:' + uid])
+            accounts.delete_user_data(uid)
             return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
         return self.reply(404, {'error': 'Not found'})
 

@@ -1,4 +1,5 @@
-const config = await fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null);
+const configPromise = (window.__arthaConfigPromise ||= fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null));
+const config = await configPromise;
 const post = async (route, data) => {
   const r = await fetch(`/api/site/${route}`, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf}, body: JSON.stringify(data)});
   const result = await r.json().catch(() => ({}));

@@ -1402,8 +1402,18 @@ export function mountCompanyResearch(root, company, config) {
     }
     const alertBtn = event.target.closest?.('[data-ar-pin-alert]');
     if (alertBtn) {
+      const zone = alertBtn.closest('[data-ar-buyzone]');
+      const fv = Number(zone?.dataset.fv || 0);
+      const mos = Number(zone?.querySelector('[data-ar-mos-preset][aria-pressed="true"]')?.dataset.arMosPreset || 20);
+      const buyTarget = Number.isFinite(fv) && fv > 0 ? +(fv * (1 - mos / 100)).toFixed(2) : null;
       alertBtn.textContent = '✓ Buy Alert Pinned';
       alertBtn.setAttribute('aria-pressed', 'true');
+      if (buyTarget && company.symbol) {
+        root.dispatchEvent(new CustomEvent('artha:pin-alert', {
+          bubbles: true,
+          detail: { symbol: company.symbol, type: 'price_below', threshold: buyTarget },
+        }));
+      }
       return;
     }
     const openWinBtn = event.target.closest?.('[data-open-fin-window]');

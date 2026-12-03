@@ -3,6 +3,7 @@ import { buildValuationModel, calcValuation } from './research-engine.js';
 import { metricValue } from './visual-research.js';
 import { SECTOR_NUANCES, GLOSSARY, infoTip, labelWithTip, mountInfoTips } from './glossary-nuances.js';
 import { renderStatementGraphic, mountStatementGraphic } from './visual-statements.js';
+import { addAlertRule, pushWatchlist, syncWatchlistOnLoad } from './user-sync.js';
 
 const $ = (s,root=document) => root.querySelector(s);
 const $$ = (s,root=document) => [...root.querySelectorAll(s)];
@@ -17,7 +18,7 @@ const path=decodeURIComponent(location.pathname).replace(/\/+$/,'')||'/';
 let registry=[], toastTimer, searchTimer;
 const keys={watch:'artha-watch-v1',compare:'artha-compare-v1',};
 function stored(k, fallback){try{const x=JSON.parse(localStorage.getItem(keys[k]));return Array.isArray(fallback)?(Array.isArray(x)?x:fallback):(x&&typeof x==='object'&&!Array.isArray(x)?x:fallback);}catch{return fallback;}}
-function save(k,x){try{localStorage.setItem(keys[k],JSON.stringify(x));}catch{toast('Browser storage is unavailable. This change could not be saved.');return false;}return true;}
+function save(k,x){try{localStorage.setItem(keys[k],JSON.stringify(x));if(k==='watch')pushWatchlist(x);}catch{toast('Browser storage is unavailable. This change could not be saved.');return false;}return true;}
 const selection=()=>stored('compare',[]).filter(s=>registry.some(c=>c.symbol===s));
 const watched=()=>stored('watch',[]).filter(s=>registry.some(c=>c.symbol===s));
 function toast(text){const t=$('#toast');t.textContent=text;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,4500);}
@@ -75,7 +76,7 @@ function directory(){
  const sectorCounts = [...registry.filter(c => c.coverage).reduce((m, c) => m.set(c.sector, (m.get(c.sector) || 0) + 1), new Map()).entries()]
    .sort((a, b) => b[1] - a[1]);
  main.innerHTML = intro +
-   (watch ? `<section id="watchlist-signal-host" aria-label="Signal news and filings feed"></section>` : '') +
+   (watch ? `<section id="watchlist-alerts-host" aria-label="Watchlist alerts"></section><section id="watchlist-signal-host" aria-label="Signal news and filings feed"></section>` : '') +
    (!watch ? `<section class="sr-spotlights" aria-label="Featured sector research">${FEATURED_ENTRY.map(([sym, kind, angle]) => {
      const row = registry.find(r => r[0] === sym);
      return `<a class="sr-spot" href="/companies/${encodeURIComponent(sym)}"><span class="cr-eyebrow">${esc(kind)}</span><strong>${esc(row?.name || sym)}</strong><small>${esc(angle)}</small></a>`;
@@ -140,6 +141,12 @@ function directory(){
  if (watch) {
    const clr = $('#clear-watch');
    if (clr) clr.onclick = () => { if (save('watch', [])) { directory(); toast('Watchlist cleared.'); } };
+   const alertsHost = $('#watchlist-alerts-host');
+   if (alertsHost) {
+     import('./alerts-panel.js').then((m) => m.renderAlertsPanel({
+       host: alertsHost, registry, watched, api, cachedApi, esc, toast,
+     }));
+   }
    const feedHost = $('#watchlist-signal-host');
    if (feedHost) {
      import('./watchlist-feed.js').then((m) => m.renderWatchlistFeed({
@@ -662,6 +669,29 @@ document.addEventListener('keydown',e=>{
 });
 
 
+main.addEventListener('artha:pin-alert', async (e) => {
+ const d = e.detail || {};
+ if (!d.symbol || !d.threshold) return;
+ try {
+  await addAlertRule({ symbol: d.symbol, type: d.type || 'price_below', threshold: d.threshold }, { api, cachedApi, registry });
+  toast(`Buy alert pinned for ${d.symbol} ≤ ₹${Number(d.threshold).toLocaleString('en-IN')}. View in Watchlist.`);
+ } catch (err) {
+  toast(err.message || 'Could not pin alert.');
+ }
+});
+
+function syncAccountWatchlist() {
+ syncWatchlistOnLoad(watched()).then((res) => {
+  if (!res?.signedIn || !Array.isArray(res.symbols)) return;
+  const cur = watched();
+  if (JSON.stringify(res.symbols) !== JSON.stringify(cur)) {
+   try { localStorage.setItem(keys.watch, JSON.stringify(res.symbols)); } catch {}
+   updateSave();
+   if (path === '/watchlist') directory();
+  }
+ }).catch(() => {});
+}
+
 async function init(){try{
  $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(path==='/compare'?'compare':path==='/watchlist'?'watchlist':path==='/screener'?'screener':'')));
  const dirReq = cachedApi('artha-dir-v1', '/api/research/directory');
@@ -674,10 +704,12 @@ async function init(){try{
    api('/api/research/scenario/' + symEnc).catch(() => null),
   ]);
   registry = dirData; count();
+  syncAccountWatchlist();
   await companyView(sym, coData, scData);
   return;
  }
  registry = await dirReq; count();
+ syncAccountWatchlist();
  if(path==='/compare')await comparison();else if(path==='/screener'){const m=await import('./screener.js');await m.renderScreener({main,api,cachedApi,esc,updateSave,updateComparisonButtons,toast});}else directory();
  }catch(e){main.innerHTML=errorHTML(e.message,location.pathname);}}
 init();

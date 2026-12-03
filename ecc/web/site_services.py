@@ -21,6 +21,7 @@ from html import escape
 from urllib.request import Request, urlopen
 
 from site_pages import SITE, simple
+import alerts_engine
 
 SESSION_AGE = 604800
 SUPPORT_EMAIL = 'cloveapi12@gmail.com'
@@ -130,6 +131,54 @@ def end_sessions(uid, keep=''):
         redis(['DEL', *('sess:' + h for h in hashes)], ['SREM', 'sessions:' + uid, *hashes])
 
 
+def get_watchlist(uid):
+    raw = redis(['GET', 'watchlist:' + uid])[0]
+    if not raw:
+        return []
+    try:
+        return alerts_engine.normalize_symbols(json.loads(raw))
+    except Exception:
+        return []
+
+
+def set_watchlist(uid, symbols):
+    clean = alerts_engine.normalize_symbols(symbols)
+    redis(['SET', 'watchlist:' + uid, json.dumps(clean)])
+    return clean
+
+
+def get_alerts(uid):
+    raw = redis(['GET', 'alerts:' + uid])[0]
+    if not raw:
+        return {'emailDigest': False, 'rules': [], 'lastSentDate': ''}
+    try:
+        data = json.loads(raw)
+        return {
+            'emailDigest': bool(data.get('emailDigest')),
+            'rules': list(data.get('rules') or [])[:alerts_engine.MAX_RULES],
+            'lastSentDate': str(data.get('lastSentDate') or ''),
+        }
+    except Exception:
+        return {'emailDigest': False, 'rules': [], 'lastSentDate': ''}
+
+
+def set_alerts(uid, data):
+    payload = {
+        'emailDigest': bool(data.get('emailDigest')),
+        'rules': list(data.get('rules') or [])[:alerts_engine.MAX_RULES],
+        'lastSentDate': str(data.get('lastSentDate') or ''),
+    }
+    cmds = [['SET', 'alerts:' + uid, json.dumps(payload)]]
+    cmds.append(['SADD' if payload['emailDigest'] else 'SREM', 'alert_subscribers', uid])
+    redis(*cmds)
+    return payload
+
+
+def delete_user_data(uid):
+    redis(['DEL', 'user:' + uid, 'sessions:' + uid, 'watchlist:' + uid, 'alerts:' + uid],
+          ['SREM', 'alert_subscribers', uid])
+
+
 def send_verification(uid, user):
     """Email a 24-hour confirmation link; returns False while email delivery is not configured."""
     if not contact_ready():
@@ -164,7 +213,7 @@ PASSWORD_RULE = 'minlength="10" maxlength="128"'
 def auth_shell(title, lede, body, switch):
     recovery = '<p>Forgot your password? Request a recovery link using the email address on your account.</p><a class="btn" href="/account/reset">Reset your password</a>' if accounts_ready() and contact_ready() else '<p>Password reset by email is currently unavailable. You can continue reading all published research without signing in.</p><a class="btn" href="/companies">Browse company research</a>'
     return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p><p class="auth__switch">{switch}</p></section>
-<aside class="recovery-panel"><h2>Access and privacy</h2>{recovery}<p>Need help? <a href="mailto:{SUPPORT_EMAIL}">Email {SUPPORT_EMAIL}</a>. Never share your password.</p><p class="auth__legal">Your account details are private. Read our <a href="/privacy">privacy policy</a>.</p><p>Your account lets you manage your sign-in details and active sessions. Watchlists are saved on this device and do not sync through your account.</p></aside></div>'''
+<aside class="recovery-panel"><h2>Access and privacy</h2>{recovery}<p>Need help? <a href="mailto:{SUPPORT_EMAIL}">Email {SUPPORT_EMAIL}</a>. Never share your password.</p><p class="auth__legal">Your account details are private. Read our <a href="/privacy">privacy policy</a>.</p><p>Your account syncs your watchlist across devices and lets you enable daily 3:45 PM IST watchlist alert digests alongside managing your sign-in details and sessions.</p></aside></div>'''
 
 
 def unavailable():
@@ -202,6 +251,7 @@ def dashboard(uid, user):
 <div class="panels account__panels">
 <section class="account__part" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2><dl class="account__facts"><dt>Name</dt><dd>{name}</dd><dt>Email</dt><dd>{email} <span class="chip chip--{'ok' if verified else 'pending'}">{'Confirmed' if verified else 'Not confirmed'}</span></dd><dt>Sign-in method</dt><dd>{'Google' if google else 'Email and password'}</dd><dt>Member since</dt><dd class="measured">{escape(user.get('created', ''))}</dd></dl>
 {confirm_email}<p class="account__private">Only you can see these details. Artha has no public profiles and does not share your email.</p></section>
+<section class="account__part" aria-labelledby="sync-title"><h2 id="sync-title">Watchlist &amp; Alerts</h2><p>Your followed NSE stocks and alert rules sync automatically when signed in.</p><a class="btn" href="/watchlist">Open Watchlist &amp; Alerts</a></section>
 {password}
 <section class="account__part" aria-labelledby="devices-title"><h2 id="devices-title">Devices</h2><p>Sign out of Artha everywhere, including this browser, if you used a shared or lost device.</p>
 <form method="post" data-route="logout" data-everywhere novalidate><button class="btn" type="submit">Sign out everywhere</button><p class="form-status" role="status" aria-live="polite"></p></form></section>

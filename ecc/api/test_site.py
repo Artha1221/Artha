@@ -287,3 +287,73 @@ class SiteTests(unittest.TestCase):
             smtp.return_value.__enter__.return_value.send_message.assert_called_once()
             smtp.side_effect = OSError('offline')
             self.assertEqual(self.call(Services, 'POST', '/api/site/contact', body, headers)[0], 503)
+
+    def test_watchlist_sync_merge_and_delete_cleanup(self):
+        store = FakeRedis()
+        with patch.dict(os.environ, STORE), patch('site_services.redis', store):
+            self.assertEqual(self.call(Services, 'GET', '/api/site/watchlist')[0], 401)
+            self.assertEqual(self.post('watchlist', {'action': 'replace', 'symbols': ['SUNPHARMA']})[0], 401)
+
+            status, me, _ = self.post('register', {'name': 'Kiran', 'email': 'kiran@example.com', 'password': 'long valid password'})
+            self.assertEqual(status, 200)
+            st, _, data = self.post('watchlist', {'action': 'replace', 'symbols': ['HDFCBANK', 'INVALIDTICKER', 'sunpharma']}, me)
+            self.assertEqual(st, 200)
+            self.assertEqual(data['symbols'], ['HDFCBANK', 'SUNPHARMA'])
+
+            st, _, merged = self.post('watchlist', {'action': 'merge', 'symbols': ['SUNPHARMA', 'TCS']}, me)
+            self.assertEqual(st, 200)
+            self.assertEqual(merged['symbols'], ['HDFCBANK', 'SUNPHARMA', 'TCS'])
+
+            st, _, raw = self.call(Services, 'GET', '/api/site/watchlist', None, {'Cookie': me})
+            self.assertEqual(st, 200)
+            self.assertEqual(json.loads(raw)['symbols'], ['HDFCBANK', 'SUNPHARMA', 'TCS'])
+
+            self.assertEqual(self.post('alerts', {'action': 'prefs', 'emailDigest': True}, me)[0], 200)
+            self.assertIn('e:kiran@example.com', store.data.get('alert_subscribers', set()))
+
+            self.assertEqual(self.post('delete', {'confirm': 'kiran@example.com', 'password': 'long valid password'}, me)[0], 200)
+            self.assertNotIn('watchlist:e:kiran@example.com', store.data)
+            self.assertNotIn('alerts:e:kiran@example.com', store.data)
+            self.assertNotIn('e:kiran@example.com', store.data.get('alert_subscribers', set()))
+
+    def test_alerts_crud_evaluation_and_test_digest(self):
+        store = FakeRedis()
+        env = {**STORE, **{k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}}
+        with patch.dict(os.environ, env), patch('site_services.redis', store), patch('smtplib.SMTP_SSL') as smtp:
+            _, me, _ = self.post('register', {'name': 'Neha', 'email': 'neha@example.com', 'password': 'another valid phrase'})
+            smtp.reset_mock()
+
+            self.assertEqual(self.post('alerts', {'action': 'add', 'rule': {'symbol': 'BADSYM', 'type': 'price_below', 'threshold': 100}}, me)[0], 400)
+            self.assertEqual(self.post('alerts', {'action': 'add', 'rule': {'symbol': 'SUNPHARMA', 'type': 'unknown', 'threshold': 100}}, me)[0], 400)
+            self.assertEqual(self.post('alerts', {'action': 'add', 'rule': {'symbol': 'SUNPHARMA', 'type': 'price_below', 'threshold': -5}}, me)[0], 400)
+
+            st, _, d1 = self.post('alerts', {'action': 'add', 'rule': {'symbol': 'SUNPHARMA', 'type': 'price_below', 'threshold': 9999}}, me)
+            self.assertEqual(st, 200)
+            self.assertTrue(d1['evaluated'][0]['triggered'])
+            rid = d1['rules'][0]['id']
+
+            st, _, d2 = self.post('alerts', {'action': 'add', 'rule': {'symbol': 'PFC', 'type': 'fair_value_upside', 'threshold': 10}}, me)
+            self.assertEqual(st, 200)
+            self.assertEqual(len(d2['rules']), 2)
+
+            st, _, d3 = self.post('alerts', {'action': 'prefs', 'emailDigest': True}, me)
+            self.assertEqual(st, 200)
+            self.assertTrue(d3['emailDigest'])
+
+            st, _, raw = self.call(Services, 'GET', '/api/site/alerts', None, {'Cookie': me})
+            self.assertEqual(st, 200)
+            fetched = json.loads(raw)
+            self.assertEqual(len(fetched['evaluated']), 2)
+            self.assertTrue(any(x['symbol'] == 'SUNPHARMA' and x['triggered'] for x in fetched['evaluated']))
+
+            st, _, sent = self.post('alerts', {'action': 'send_test'}, me)
+            self.assertEqual(st, 200)
+            self.assertTrue(sent['sent'])
+            smtp.return_value.__enter__.return_value.send_message.assert_called_once()
+            mail = smtp.return_value.__enter__.return_value.send_message.call_args[0][0]
+            self.assertEqual(mail['To'], 'neha@example.com')
+            self.assertIn('SUNPHARMA', mail.get_content())
+
+            st, _, d4 = self.post('alerts', {'action': 'delete', 'id': rid}, me)
+            self.assertEqual(st, 200)
+            self.assertEqual(len(d4['rules']), 1)

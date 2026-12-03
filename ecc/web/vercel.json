@@ -8,6 +8,9 @@
     "api/pages.py": {
       "includeFiles": "{data/**,*.html}"
     },
+    "api/site.py": {
+      "includeFiles": "data/{registry.json,screener.json,signal_feed.json,news/**}"
+    },
     "api/research.py": {
       "includeFiles": "{data/**,research_models/**}"
     }

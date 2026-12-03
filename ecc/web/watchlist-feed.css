@@ -244,3 +244,159 @@
   .wf-list { grid-template-columns: 1fr; }
   .wf-right-ctrls, .wf-right-ctrls input { width: 100%; }
 }
+
+/* Watchlist Sync & Alerts Panel */
+.al-panel {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-border);
+  border-radius: var(--radius, 14px);
+  box-shadow: var(--card-shadow);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+.al-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.al-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  color: var(--ar-ink);
+}
+.al-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ar-muted);
+}
+.al-sync-bar, .al-digest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ar-border);
+  background: var(--ar-surface-2);
+  font-size: 12.5px;
+  color: var(--ar-ink-2);
+  margin-bottom: 10px;
+}
+.al-sync-bar.is-synced {
+  border-color: var(--ar-good);
+  background: var(--ar-good-bg);
+  color: var(--ar-ink);
+}
+.al-sync-bar a { color: var(--cr-accent, var(--ar-accent)); font-weight: 600; text-decoration: none; }
+.al-sync-bar a:hover { text-decoration: underline; }
+.al-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ar-ink);
+  cursor: pointer;
+}
+.al-toggle input { width: 16px; min-height: 16px; margin: 0; }
+
+.al-triggered {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--ar-good);
+  background: var(--ar-good-bg);
+  margin-bottom: 14px;
+}
+.al-trig-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ar-ink-2);
+  margin-bottom: 8px;
+}
+.al-trig-head strong { color: var(--ar-good); font-size: 13px; }
+.al-trig-list { display: grid; gap: 6px; }
+.al-trig-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-border);
+  flex-wrap: wrap;
+}
+.al-trig-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.al-trig-msg { font-size: 12.5px; color: var(--ar-ink); }
+.al-open-link { font-size: 12px; font-weight: 600; color: var(--cr-accent, var(--ar-accent)); text-decoration: none; }
+.al-open-link:hover { text-decoration: underline; }
+
+.al-form {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.1fr) minmax(130px, 0.8fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 8px;
+}
+.al-form label { font-size: 11.5px; font-weight: 600; color: var(--ar-ink-2); }
+.al-form input, .al-form select {
+  margin-top: 4px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ar-border);
+  background: var(--ar-surface-2);
+  color: var(--ar-ink);
+  font-size: 13px;
+}
+[data-research-theme="dark"] .al-form select option { background: #0D0F14; color: #F8FAFC; }
+.al-add-btn {
+  min-height: 36px;
+  background: var(--ar-accent);
+  color: var(--ar-accent-ink);
+  border-color: var(--ar-accent);
+}
+.al-err { margin: 6px 0 0; min-height: 18px; font-size: 12px; color: var(--ar-bad); }
+
+.al-rules { display: grid; gap: 8px; margin-top: 10px; }
+.al-rule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ar-border);
+  background: var(--ar-surface-2);
+  flex-wrap: wrap;
+}
+.al-rule-main { display: flex; align-items: center; gap: 10px; }
+.al-rule-main strong { display: block; font-size: 13px; color: var(--ar-ink); }
+.al-rule-main small { display: block; font-size: 12px; color: var(--ar-muted); }
+.al-rule-right { display: flex; align-items: center; gap: 8px; }
+.al-del-btn {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--ar-border);
+  background: var(--ar-surface);
+  color: var(--ar-ink-2);
+  font-size: 15px;
+}
+.al-del-btn:hover { background: var(--ar-bad-bg); color: var(--ar-bad); border-color: var(--ar-bad); }
+.al-empty { padding: 14px 4px 4px; font-size: 13px; color: var(--ar-muted); }
+
+@media (max-width: 720px) {
+  .al-panel { padding: 14px; }
+  .al-form { grid-template-columns: 1fr; }
+}
