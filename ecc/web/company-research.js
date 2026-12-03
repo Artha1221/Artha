@@ -6,7 +6,8 @@ import {
 } from './glossary-nuances.js';
 import {
   renderCandlestickCard, mountCandlestickChart, renderPriceEpsCard, mountPriceEpsChart,
-} from './research-charts.js';
+  renderValuationBandsCard, mountValuationBands,
+} from './research-charts.js?v=p4';
 import {
   extractStatements, buildValuationModel, shiftParams, calcValuation, impliedGrowth, computeRealScores, computeAlphaSpreadMetrics, buildHistoricalFvSeries, parseMarkdownTables, periodLabel as enginePeriodLabel,
 } from './research-engine.js';
@@ -1108,6 +1109,98 @@ function renderNewsSection(company) {
   return `<section id="news-overview" class="cr-section cr-reveal">${renderNewsPanelHtml(company)}</section>`;
 }
 
+export function renderShareholdingCard(company) {
+  const shp = company?.shareholding;
+  const quarters = Array.isArray(shp?.quarters) ? shp.quarters : [];
+  if (!quarters.length) {
+    if (!company?.coverage) return '';
+    return `<div class="cr-panel ar-card" style="margin-top:16px">
+      <div class="card-head"><div><h2>Shareholding Pattern</h2><p>Promoters, FIIs, DIIs &amp; Public ownership</p></div></div>
+      <p class="cr-note" style="margin:0">Quarterly shareholding pattern is not captured in this snapshot.</p>
+    </div>`;
+  }
+  const latest = shp.latest || quarters.at(-1);
+  const prev = quarters.length >= 2 ? quarters.at(-2) : null;
+  const deltas = shp.deltas || {};
+  const hasGovt = quarters.some(q => (q.govt || 0) > 0);
+  const cats = [
+    ['Promoters', 'promoters', 'var(--shp-prom)'],
+    ['FIIs', 'fiis', 'var(--shp-fii)'],
+    ['DIIs', 'diis', 'var(--shp-dii)'],
+    ...(hasGovt ? [['Government', 'govt', 'var(--shp-gov)']] : []),
+    ['Public', 'public', 'var(--shp-pub)'],
+  ];
+
+  const barsHtml = quarters.map(q => {
+    const segs = cats.map(([lbl, key, col]) => {
+      const val = Number(q[key] || 0);
+      return val > 0 ? `<div class="shp-seg" style="width:${Math.min(100, val).toFixed(2)}%;background:${col}" title="${escape(q.label)} · ${lbl}: ${val.toFixed(2)}%"></div>` : '';
+    }).join('');
+    return `<div class="shp-qrow">
+      <span class="mono shp-qlabel">${escape(q.label)}</span>
+      <div class="shp-bar" role="img" aria-label="${escape(q.label)} ownership mix">${segs}</div>
+      <span class="mono shp-qmeta">${Number(q.promoters || 0).toFixed(1)}% / ${(Number(q.fiis || 0) + Number(q.diis || 0)).toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+
+  const fmtDelta = (val) => {
+    if (!Number.isFinite(val)) return '<span class="mono" style="color:var(--ar-muted)">—</span>';
+    const cls = Math.abs(val) < 0.05 ? '' : val > 0 ? 'good' : 'bad';
+    return `<span class="${cls ? `pill ${cls} ` : ''}mono">${val > 0 ? '+' : ''}${val.toFixed(2)} pp</span>`;
+  };
+
+  const rowsHtml = cats.map(([lbl, key, col]) => {
+    const curVal = Number(latest[key] ?? 0);
+    const prevVal = prev ? Number(prev[key] ?? 0) : null;
+    const dVal = Number.isFinite(deltas[key]) ? deltas[key] : (prevVal !== null ? +(curVal - prevVal).toFixed(2) : null);
+    return `<tr>
+      <td><span class="shp-dot" style="background:${col}"></span>${escape(lbl)}</td>
+      <td class="mono"><b>${curVal.toFixed(2)}%</b></td>
+      <td class="mono" style="color:var(--ar-muted)">${prevVal !== null ? `${prevVal.toFixed(2)}%` : '—'}</td>
+      <td>${fmtDelta(dVal)}</td>
+    </tr>`;
+  }).join('');
+
+  const pledgeCur = Number.isFinite(latest.pledge) ? `${latest.pledge.toFixed(2)}%` : 'Not disclosed';
+  const pledgePrev = prev && Number.isFinite(prev.pledge) ? `${prev.pledge.toFixed(2)}%` : '—';
+  const pledgeDelta = Number.isFinite(deltas.pledge) ? fmtDelta(deltas.pledge) : '<span class="mono" style="color:var(--ar-muted)">—</span>';
+
+  return `<div class="cr-panel ar-card" style="margin-top:16px">
+    <div class="card-head">
+      <div>
+        <h2>Shareholding Pattern</h2>
+        <p>${escape(latest.label)}${Number.isFinite(latest.shareholders) ? ` · ${Number(latest.shareholders).toLocaleString('en-IN')} shareholders` : ''} · Quarterly trend &amp; QoQ shifts</p>
+      </div>
+      <div class="shp-legend">
+        ${cats.map(([lbl, , col]) => `<span><i class="shp-dot" style="background:${col}"></i>${escape(lbl)}</span>`).join('')}
+      </div>
+    </div>
+    <div class="ar-grid-2 shp-grid" style="align-items:start">
+      <div class="wb-side">
+        <div class="shp-bar-head"><span>Quarter</span><span>Ownership Mix</span><span>Prom / Inst</span></div>
+        <div class="shp-bars">${barsHtml}</div>
+      </div>
+      <div class="wb-side">
+        <div class="tbl-wrap">
+          <table class="peer-tbl shp-tbl">
+            <thead><tr><th>Category</th><th>${escape(latest.label)}</th><th>${prev ? escape(prev.label) : 'Prev Q'}</th><th>QoQ Δ</th></tr></thead>
+            <tbody>
+              ${rowsHtml}
+              <tr>
+                <td>Promoter Pledge %</td>
+                <td class="mono">${escape(pledgeCur)}</td>
+                <td class="mono" style="color:var(--ar-muted)">${escape(pledgePrev)}</td>
+                <td>${pledgeDelta}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    ${shp.takeaway ? `<p class="shp-takeaway">${escape(shp.takeaway)}</p>` : ''}
+  </div>`;
+}
+
 export function renderCompanyResearch(company, config, priceTools) {
   const businessSection = ['Summary', 'Observations', 'Profile and quote'].find(name => section(company, name));
   const intro = firstSentence(company.intro);
@@ -1149,13 +1242,14 @@ export function renderCompanyResearch(company, config, priceTools) {
 
   return `<div class="cr-content" data-cr-overview>
     <section id="market-overview" class="cr-section cr-reveal">
-      ${company.bars?.length > 1 ? `<div data-ar-candle-host>${renderCandlestickCard(company, chartConfig)}</div>` : '<div class="cr-panel"><p>Price history is unavailable in this snapshot.</p></div>'}
-      ${renderExecutiveSnapshot(company, model, fin, scores)}
+      <div data-ar-candle-host>${company.bars?.length > 1 ? renderCandlestickCard(company, chartConfig) : '<div class="cr-panel"><p>Price history is unavailable in this snapshot.</p></div>'}</div>
+      <div data-ar-exec-host>${renderExecutiveSnapshot(company, model, fin, scores)}</div>
     </section>
 
     <section id="valuation-overview" class="cr-section cr-reveal">
       ${renderWorkbenchMarkup(company, model, fin, '3y')}
       ${contractAlert}
+      <div data-ar-vbands-host>${renderValuationBandsCard(company)}</div>
     </section>
 
     <section id="profitability-overview" class="cr-section cr-reveal">
@@ -1165,14 +1259,14 @@ export function renderCompanyResearch(company, config, priceTools) {
     <section id="solvency-overview" class="cr-section cr-reveal">
       ${renderSolvencyReport(company, fin, scores, alpha)}
       ${renderOperatingLens(company, fin.latest?.period)}
-      ${renderPriceEpsCard(company) ? `<div style="margin-top:16px">${renderPriceEpsCard(company)}</div>` : ''}
+      <div data-ar-peps-host style="margin-top:16px">${renderPriceEpsCard(company)}</div>
     </section>
 
     <section id="financial-overview" class="cr-section cr-reveal" data-ar-fin-host>
       ${renderFinancialsCard(company, fin, alpha)}
     </section>
 
-    <section id="forward-overview" class="cr-section cr-reveal">
+    <section id="forward-overview" class="cr-section cr-reveal" data-ar-forecast-host>
       ${renderForecastSection(company, model)}
     </section>
 
@@ -1193,6 +1287,7 @@ export function renderCompanyResearch(company, config, priceTools) {
         ${(company.strengths?.length || company.risks?.length) ? `<div class="ar-grid-2">${[['Key Investment Merits', company.strengths || [], 'good'], ['Key Investment Risks', company.risks || [], 'warn']].map(([lbl, items, cls]) =>
           `<div class="wb-side"><span class="pill ${cls}" style="margin-bottom:10px">${lbl}</span>${items.length ? items.map(it => `<div style="padding:8px 0;border-bottom:1px solid var(--ar-border)"><strong style="font-size:13px;display:block">${escape(it.title)}</strong><span style="font-size:12.5px;color:var(--ar-muted)">${escape(firstSentence(it.detail))}</span></div>`).join('') : '<p class="cr-note">No structured signals captured.</p>'}</div>`).join('')}</div>` : ''}
       </div>
+      <div data-ar-shareholding-host>${renderShareholdingCard(company)}</div>
     </section>
   </div><div id="ar-fin-window" class="cr-content" hidden></div>`;
 }
@@ -1249,9 +1344,10 @@ export function clearEditedScenario(root, buttonLabel = 'Calculate scenario') {
 
 export function mountCompanyResearch(root, company, config) {
   const fin = extractStatements(company);
-  const model = buildValuationModel(company, config);
-  const alpha = computeAlphaSpreadMetrics(company, fin, model);
+  let model = buildValuationModel(company, config);
+  let alpha = computeAlphaSpreadMetrics(company, fin, model);
   let activeParams = model.available ? { ...model.defaults } : null;
+  let editedSliders = false;
   let histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false;
   const newsState = { source: 'all', tag: 'All', showNoise: false, showAll: false };
   const fsState = { open: false, tab: 'income', freq: 'annual', mode: 'val', expandedRow: null, sankeyIdx: -1 };
@@ -1302,7 +1398,7 @@ export function mountCompanyResearch(root, company, config) {
     const pins = root.querySelectorAll('.spec-pin');
     if (pins.length === 3) {
       pins[0].style.left = pos(bear.blended) + '%'; pins[0].querySelector('.spec-lbl').textContent = `Bear ${rupees(Math.round(bear.blended))}`;
-      pins[1].style.left = pos(model.price) + '%';
+      pins[1].style.left = pos(model.price) + '%'; pins[1].querySelector('.spec-lbl').textContent = `CMP ${rupees(model.price)}`;
       pins[2].style.left = pos(bull.blended) + '%'; pins[2].querySelector('.spec-lbl').textContent = `Bull ${rupees(Math.round(bull.blended))}`;
     }
 
@@ -1344,6 +1440,7 @@ export function mountCompanyResearch(root, company, config) {
     const sl = event.target.closest?.('[data-wb-sl]');
     if (!sl || !activeParams) return;
     const k = sl.dataset.wbSl;
+    editedSliders = true;
     activeParams[k] = Number(sl.value);
     const meta = model.sliders.find(x => x.k === k);
     const valEl = root.querySelector(`[data-wb-val="${k}"]`);
@@ -1379,6 +1476,7 @@ export function mountCompanyResearch(root, company, config) {
   root.addEventListener('click', event => {
     const caseBtn = event.target.closest?.('[data-wb-case]');
     if (caseBtn && model.available) {
+      editedSliders = caseBtn.dataset.wbCase !== 'Base';
       activeParams = shiftParams(model.defaults, caseBtn.dataset.wbCase);
       model.sliders.forEach(sl => {
         const el = root.querySelector(`[data-wb-sl="${sl.k}"]`);
@@ -1524,8 +1622,8 @@ export function mountCompanyResearch(root, company, config) {
     }
   });
 
-  const baseVal = model.available ? calcValuation(model, 'Base') : null;
-  const chartConfig = baseVal && config?.currentComparisonAvailable !== false
+  let baseVal = model.available ? calcValuation(model, 'Base') : null;
+  let chartConfig = baseVal && config?.currentComparisonAvailable !== false
     ? { ...config, baseResult: { ...(config?.baseResult || {}), value: baseVal.blended }, currentComparisonAvailable: true }
     : config;
 
@@ -1552,9 +1650,61 @@ export function mountCompanyResearch(root, company, config) {
   });
 
   root.addEventListener('artha:live-refresh', event => {
-    const freshNews = event.detail?.news;
-    if (Array.isArray(freshNews)) {
-      company.news = freshNews;
+    const fresh = event.detail?.company || event.detail;
+    if (!fresh || typeof fresh !== 'object') return;
+    const barsUpdated = Array.isArray(fresh.bars) && fresh.bars.length > 0;
+    const fundUpdated = Boolean(fresh.liveFundamentals);
+    const consUpdated = Boolean(fresh.analystConsensus || Array.isArray(fresh.researchPapers));
+    if (barsUpdated) company.bars = fresh.bars;
+    if (fresh.liveFundamentals) company.liveFundamentals = fresh.liveFundamentals;
+    if (fresh.analystConsensus) company.analystConsensus = fresh.analystConsensus;
+    if (Array.isArray(fresh.researchPapers)) company.researchPapers = fresh.researchPapers;
+    if (fresh.valuationBands) company.valuationBands = fresh.valuationBands;
+    if (fresh.shareholding) company.shareholding = fresh.shareholding;
+    if (fresh.priceDate) company.priceDate = fresh.priceDate;
+    if (fresh.asOfDate) company.asOfDate = fresh.asOfDate;
+
+    if (barsUpdated || fundUpdated || consUpdated) {
+      model = buildValuationModel(company, config);
+      alpha = computeAlphaSpreadMetrics(company, fin, model);
+      if (model.available && (!activeParams || !editedSliders)) activeParams = { ...model.defaults };
+      baseVal = model.available ? calcValuation(model, 'Base') : null;
+      chartConfig = baseVal && config?.currentComparisonAvailable !== false
+        ? { ...config, baseResult: { ...(config?.baseResult || {}), value: baseVal.blended }, currentComparisonAvailable: true }
+        : config;
+      const scores = computeRealScores(company, fin, model);
+      const execHost = root.querySelector('[data-ar-exec-host]');
+      if (execHost) execHost.innerHTML = renderExecutiveSnapshot(company, model, fin, scores);
+      const snapHost = root.querySelector('[data-ar-snap-evidence-host]');
+      if (snapHost) snapHost.innerHTML = renderSnapshotEvidence(company, config);
+      if (barsUpdated) {
+        mountCandlestickChart(root, company, chartConfig);
+        const pepsHost = root.querySelector('[data-ar-peps-host]');
+        if (pepsHost && !pepsHost.querySelector('[data-ar-peps-wrap]')) {
+          pepsHost.innerHTML = renderPriceEpsCard(company);
+        }
+        mountPriceEpsChart(root, company);
+      }
+      syncWorkbench();
+      if (consUpdated && !model.available) {
+        const fcHost = root.querySelector('[data-ar-forecast-host]');
+        if (fcHost) fcHost.innerHTML = renderForecastSection(company, model);
+      }
+      mountInfoTips(root);
+    }
+    if (fresh.valuationBands) {
+      const vbHost = root.querySelector('[data-ar-vbands-host]');
+      if (vbHost && !vbHost.querySelector('[data-ar-vbands-wrap]')) {
+        vbHost.innerHTML = renderValuationBandsCard(company);
+      }
+      mountValuationBands(root, company);
+    }
+    if (fresh.shareholding) {
+      const shpHost = root.querySelector('[data-ar-shareholding-host]');
+      if (shpHost) shpHost.innerHTML = renderShareholdingCard(company);
+    }
+    if (Array.isArray(fresh.news)) {
+      company.news = fresh.news;
       const host = root.querySelector('#news-overview');
       if (host) host.innerHTML = renderNewsPanelHtml(company, newsState);
     }
@@ -1562,6 +1712,7 @@ export function mountCompanyResearch(root, company, config) {
 
   mountCandlestickChart(root, company, chartConfig);
   mountPriceEpsChart(root, company);
+  mountValuationBands(root, company);
   mountInfoTips(root);
   mountResearchMotion(root);
 }

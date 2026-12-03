@@ -78,7 +78,7 @@
     {
       "src": "/.*\\.(?:css|js|mjs|svg|png|webp)",
       "headers": {
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=86400"
+        "Cache-Control": "public, max-age=0, must-revalidate"
       },
       "continue": true
     },

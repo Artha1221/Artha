@@ -175,7 +175,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{}', headers)[0], 503)
             self.assertEqual(self.call(Services, 'POST', '/api/site/signin', '{}', headers)[0], 503)
             self.assertEqual(self.call(Services, 'POST', '/api/site/contact', '{}', headers)[0], 503)
-            self.assertIn('Accounts are being set up', self.call(Pages, 'GET', '/account')[2].decode())
+            self.assertIn('Account sign-in is temporarily unavailable', self.call(Pages, 'GET', '/account')[2].decode())
         with patch.dict(os.environ, {**STORE, 'GOOGLE_CLIENT_ID': 'test'}), patch('site_services.redis', FakeRedis()):
             with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'wrong'}):
                 self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{"credential":"bad"}', headers)[0], 401)

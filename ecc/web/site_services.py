@@ -211,17 +211,21 @@ PASSWORD_RULE = 'minlength="10" maxlength="128"'
 
 
 def auth_shell(title, lede, body, switch):
-    recovery = '<p>Forgot your password? Request a recovery link using the email address on your account.</p><a class="btn" href="/account/reset">Reset your password</a>' if accounts_ready() and contact_ready() else '<p>Password reset by email is currently unavailable. You can continue reading all published research without signing in.</p><a class="btn" href="/companies">Browse company research</a>'
-    return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">Turn on JavaScript in your browser to sign in.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p><p class="auth__switch">{switch}</p></section>
-<aside class="recovery-panel"><h2>Access and privacy</h2>{recovery}<p>Need help? <a href="mailto:{SUPPORT_EMAIL}">Email {SUPPORT_EMAIL}</a>. Never share your password.</p><p class="auth__legal">Your account details are private. Read our <a href="/privacy">privacy policy</a>.</p><p>Your account syncs your watchlist across devices and lets you enable daily 3:45 PM IST watchlist alert digests alongside managing your sign-in details and sessions.</p></aside></div>'''
+    recovery = (
+        '<p class="auth-aside__meta">Lost access? <a href="/account/reset">Request a recovery link</a> to reset your password.</p>'
+        if accounts_ready() and contact_ready()
+        else '<p class="auth-aside__meta">Email recovery is currently offline. All published research remains open without sign-in. <a href="/companies">Browse company research</a>.</p>'
+    )
+    return f'''<script>(function(){{try{{document.documentElement.dataset.researchTheme=localStorage.getItem('artha-research-theme')==='light'?'light':'dark';}}catch{{document.documentElement.dataset.researchTheme='dark';}}}})()</script><div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">JavaScript is required to authenticate your session.</p></noscript>{body}<p class="form-status" id="account-status" role="status" aria-live="polite"></p><p class="auth__switch">{switch}</p></section>
+<aside class="auth-aside" aria-label="Artha account overview"><div class="auth-brand"><span class="brand-pip" aria-hidden="true"></span><span>Artha</span><span class="auth-brand__tag">Research Workspace</span></div><h2 class="auth-aside__headline">Primary-filing Indian equity research, synchronized across your desk.</h2><ul class="auth-features"><li><strong>Cross-device Watchlist Sync</strong><span>Keep tracked NSE companies synchronized across desktop and mobile sessions.</span></li><li><strong>Price &amp; Fair-Value Buy Zone Alerts</strong><span>Monitor custom price triggers and Artha Fair Value upside thresholds automatically.</span></li><li><strong>Post-Close 3:45 PM IST Filing Digests</strong><span>Receive concise end-of-day summaries of corporate filings and exchange updates.</span></li></ul><div class="auth-aside__foot">{recovery}<p class="auth-aside__meta">Support: <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="auth__legal">Credentials use salted scrypt hashing and HTTP-only session cookies. No public profiles. <a href="/privacy">Privacy policy</a>.</p></div></aside></div>'''
 
 
 def unavailable():
-    return '<p class="auth__notice">Accounts are being set up. You can read all public research without signing in.</p>'
+    return '<p class="auth__notice">Account sign-in is temporarily unavailable while authentication services are configured. All published company research remains open to read without an account.</p>'
 
 
 def google_block():
-    return '<div id="google-signin" class="auth__google"></div><p class="auth__or"><span>or</span></p>' if auth_ready() else ''
+    return '<div id="google-signin" class="auth__google"></div><p class="auth__or"><span>or continue with email</span></p>' if auth_ready() else ''
 
 
 def signin_form():
@@ -236,7 +240,7 @@ def register_form():
     if not accounts_ready():
         return unavailable()
     return google_block() + '<form method="post" class="auth__form" data-route="register" novalidate>' + field('register-name', 'Full name', 'text', 'name', 'maxlength="100" autofocus') + field(
-        'register-email', 'Email address', 'email', 'email', 'maxlength="254"') + field('register-password', 'Password', 'password', 'new-password', PASSWORD_RULE) + '<p class="field__note">At least 10 characters. A short phrase is easier to remember and harder to guess.</p><button class="btn btn--primary btn--block" type="submit">Create account</button></form>'
+        'register-email', 'Email address', 'email', 'email', 'maxlength="254"') + field('register-password', 'Password', 'password', 'new-password', PASSWORD_RULE) + '<p class="field__note">Minimum 10 characters. A passphrase is recommended.</p><button class="btn btn--primary btn--block" type="submit">Create account</button></form>'
 
 
 def dashboard(uid, user):
@@ -268,25 +272,25 @@ def account_page(view='', user=None, token=''):
             done = accounts_ready() and verify_email(token)
         except Exception:
             done = False
-        body = auth_shell('Email confirmed', 'Thank you. Your email address is confirmed.', '', '<a href="/account">Go to your account</a>') if done else auth_shell(
-            'Link expired', 'This confirmation link has expired or was already used. Sign in to send a new one.', '', '<a href="/account">Go to your account</a>')
+        body = auth_shell('Email confirmed', 'Your email address is verified and recovery is active.', '', '<a href="/account">Return to account</a>') if done else auth_shell(
+            'Link expired', 'This verification link is no longer valid. Sign in to request a fresh link.', '', '<a href="/account">Return to account</a>')
         return simple('Confirm email | Artha', 'Confirm your Artha email address.', '/account/verify', body, True, 'workspace-account')
     if view == 'reset':
         if not (accounts_ready() and contact_ready()):
-            body = auth_shell('Reset your password', 'Password reset by email is not available yet.', '', back)
+            body = auth_shell('Password reset unavailable', 'Email-based password recovery is currently offline. Contact support if you need help accessing your account.', '', back)
         elif token:
-            body = auth_shell('Choose a new password', 'Saving it signs you out on every device.', '<form method="post" class="auth__form" data-route="reset" novalidate><input type="hidden" name="token" value="' + escape(token, quote=True) + '">' + field(
-                'reset-password', 'New password', 'password', 'new-password', PASSWORD_RULE) + '<button class="btn btn--primary btn--block" type="submit">Save password</button></form>', back)
+            body = auth_shell('Set a new password', 'Saving a new password signs out all other active sessions.', '<form method="post" class="auth__form" data-route="reset" novalidate><input type="hidden" name="token" value="' + escape(token, quote=True) + '">' + field(
+                'reset-password', 'New password', 'password', 'new-password', PASSWORD_RULE) + '<button class="btn btn--primary btn--block" type="submit">Update password</button></form>', back)
         else:
-            body = auth_shell('Reset your password', 'We will email you a link that works for 30 minutes.', '<form method="post" class="auth__form" data-route="forgot" data-done="If an account uses that email, a reset link is on its way. Check your inbox." novalidate>' + field(
-                'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit">Send reset link</button></form>', back)
+            body = auth_shell('Reset password', 'Enter your account email to receive a 30-minute recovery link.', '<form method="post" class="auth__form" data-route="forgot" data-done="If an account matches that email address, a recovery link has been sent." novalidate>' + field(
+                'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit">Send recovery link</button></form>', back)
         return simple('Reset password | Artha', 'Reset your Artha account password.', '/account/reset', body, True, 'workspace-account')
     if user:
         return simple('Your account | Artha', 'Manage your Artha account.', '/account', dashboard(*user), True)
     if view == 'new':
-        body = auth_shell('Create your account', 'Free. Your details stay private to you.', register_form(), 'Already have an account? <a href="/account">Sign in</a>')
+        body = auth_shell('Create an account', 'Sync your watchlist, price thresholds, and post-close filing digests.', register_form(), 'Already registered? <a href="/account">Sign in</a>')
         return simple('Create account | Artha', 'Create a free Artha account.', '/account/new', body, True, 'workspace-account')
-    body = auth_shell('Sign in', 'Welcome back to Artha.', signin_form(), 'New to Artha? <a href="/account/new">Create an account</a>')
+    body = auth_shell('Sign in to Artha', 'Access your synced watchlist, alerts, and filing digests.', signin_form(), 'New to Artha? <a href="/account/new">Create an account</a>')
     return simple('Sign in | Artha', 'Sign in to your Artha account.', '/account', body, True, 'workspace-account')
 
 

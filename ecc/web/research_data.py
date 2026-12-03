@@ -1,5 +1,6 @@
 """Read the isolated, public Artha snapshot. No network or credentials."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import json
 import re
 from functools import lru_cache
@@ -9,6 +10,7 @@ from research_forward import eps_reference, sections as forward_sections
 import live_eod
 import live_market
 import signal_news
+import valuation_bands
 
 import bleach
 import markdown
@@ -224,11 +226,18 @@ def _company_base(symbol):
             'financialMetrics':financial_metrics(row[3]) if symbol in FINANCIAL_PROFILES else []}
 
 
+def _bar_date(bars):
+    if not bars or not bars[-1]:
+        return None
+    return datetime.fromtimestamp(bars[-1][0], timezone.utc).date().isoformat()
+
+
 def company(symbol, live=True):
     base = _company_base(symbol)
     if not live:
-        snap = (live_market._load_snapshot().get('companies') or {}).get(symbol.upper()) or {}
-        ref_price = base['bars'][-1][4] if base['bars'] and len(base['bars'][-1]) > 4 else None
+        bars = live_eod.merge_cached_bars(symbol, base['bars'])
+        snap = live_market.cached_bundle(symbol)
+        ref_price = bars[-1][4] if bars and len(bars[-1]) > 4 else None
         papers = live_market.merge_papers(base['researchPapers'], snap.get('reports') or [], ref_price=ref_price)
         consensus = live_market.compute_consensus(snap.get('consensus'), papers)
         press = live_market.cached_company_news(symbol)
@@ -238,12 +247,20 @@ def company(symbol, live=True):
             news = sorted(base['news'] + [p for p in press_clean if p['url'] not in seen_urls], key=lambda x: x.get('date', ''), reverse=True)
         else:
             news = base['news']
+        price_date = _bar_date(bars)
         return {
             **base,
+            'bars': bars,
+            'priceDate': price_date,
+            'asOfDate': price_date,
             'researchPapers': papers,
             'analystConsensus': consensus,
             'liveFundamentals': snap.get('fundamentals'),
             'news': news,
+            'valuationBands': valuation_bands.build_valuation_bands(
+                symbol, base['annual'], base['ratios'], bars, base['family'], snap.get('fundamentals')
+            ),
+            'shareholding': valuation_bands.get_shareholding(symbol),
         }
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -266,13 +283,20 @@ def company(symbol, live=True):
         news = sorted(filings + [p for p in press_clean if p['url'] not in seen_urls], key=lambda x: x.get('date', ''), reverse=True)
     else:
         news = filings
+    price_date = _bar_date(merged_bars)
     return {
         **base,
         'bars': merged_bars,
+        'priceDate': price_date,
+        'asOfDate': price_date,
         'researchPapers': papers,
         'analystConsensus': consensus,
         'liveFundamentals': bundle.get('fundamentals'),
         'news': news,
+        'valuationBands': valuation_bands.build_valuation_bands(
+            symbol, base['annual'], base['ratios'], merged_bars, base['family'], bundle.get('fundamentals')
+        ),
+        'shareholding': valuation_bands.get_shareholding(symbol),
     }
 
 

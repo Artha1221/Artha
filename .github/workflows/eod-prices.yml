@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - name: Fetch NSE EOD Bhavcopy and update price snapshots
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
@@ -33,14 +36,23 @@ jobs:
       - name: Refresh analyst consensus, TTM fundamentals, broker reports, and NSE filings
         run: |
           python ecc/data_export/refresh_all_data.py --with-news --workers 6
-      - name: Commit updated snapshots if changed
+      - name: Rebuild screener index and signal feed
         run: |
-          if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json | grep -q .; then
+          node ecc/web/build_screener_index.mjs
+          python ecc/web/build_signal_feed.py
+      - name: Commit updated snapshots if changed and trigger optional deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json | grep -q .; then
             git config user.name "artha-eod-bot"
             git config user.email "actions@users.noreply.github.com"
-            git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json
-            git commit -m "Update EOD prices, fundamentals, consensus, reports, and filings ($(TZ=Asia/Kolkata date +%F))"
+            git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json
+            git commit -m "Update EOD prices, fundamentals, consensus, reports, filings, screener, and feed ($(TZ=Asia/Kolkata date +%F))"
             git push
+            if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]; then
+              curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+            fi
           else
             echo "No data snapshot changes to commit."
           fi

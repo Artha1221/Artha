@@ -3,7 +3,8 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {renderSnapshotEvidence, renderOperatingLens, renderCompanyResearch, renderModelReconciliation,
   subsectorDriverTitles, subsectorEvidence, renderSubsectorLens, renderScenarioPolicy, renderScenarioComparison,
-  mountResearchMotion, clearEditedScenario} from './company-research.js';
+  mountResearchMotion, clearEditedScenario, renderShareholdingCard} from './company-research.js';
+import {renderValuationBandsCard} from './research-charts.js';
 
 test('historical equity scenarios cannot present current-price upside', () => {
   const comparison = renderScenarioComparison({upside:.1,price:100,priceDate:'2026-09-30',currentComparisonAvailable:false});
@@ -291,4 +292,73 @@ test('editing a scenario removes stale results, sensitivities and error state', 
   assert.equal(controls['#scenario-result'].textContent, 'Calculate to apply these assumptions.');
   assert.equal(controls['#sensitivity'].cleared, true);
   assert.doesNotThrow(() => clearEditedScenario({querySelector: () => null}));
+});
+
+test('5Y historical valuation bands render metric tabs, stats, and hide EV/EBITDA for banks', () => {
+  const sample = (label) => ({
+    label,
+    series: [['2022-01', 20], ['2023-01', 24], ['2024-01', 28], ['2025-01', 25], ['2026-01', 30], ['2026-12', 26]],
+    current: 26, median: 25.5, mean: 25.5, std: 3.1, plus1sd: 28.6, minus1sd: 22.4,
+    min: 20, max: 30, percentile: 67, zone: 'Fair',
+  });
+  const opHtml = renderValuationBandsCard({
+    valuationBands: {
+      windowYears: 5, skipEvEbitda: false, available: ['pe', 'pb', 'ev_ebitda'],
+      metrics: { pe: sample('P/E'), pb: sample('P/B'), ev_ebitda: sample('EV/EBITDA') },
+    },
+  });
+  assert.match(opHtml, /5Y Historical Valuation Bands/);
+  assert.match(opHtml, /data-ar-vb-metric="ev_ebitda"/);
+  assert.match(opHtml, /5Y Median 25\.5x/);
+  assert.match(opHtml, /67th percentile/);
+
+  const bankHtml = renderValuationBandsCard({
+    valuationBands: {
+      windowYears: 5, skipEvEbitda: true, available: ['pb', 'pe'],
+      metrics: { pb: sample('P/B'), pe: sample('P/E') },
+    },
+  });
+  assert.doesNotMatch(bankHtml, /data-ar-vb-metric="ev_ebitda"/);
+  assert.match(bankHtml, /omitted for financial institutions/);
+  assert.equal(renderValuationBandsCard({}), '');
+});
+
+test('shareholding pattern renders quarters, QoQ deltas, and graceful fallback', () => {
+  const html = renderShareholdingCard({
+    coverage: true,
+    shareholding: {
+      quarters: [
+        {date: '2026-06', label: 'Jun 2026', promoters: 54.48, fiis: 14.54, diis: 22.06, govt: 0.11, public: 8.81, shareholders: 710246},
+        {date: '2026-09', label: 'Sep 2026', promoters: 52.68, fiis: 14.36, diis: 22.27, govt: 0.0, public: 10.70, pledge: null, shareholders: 714266},
+      ],
+      deltas: {promoters: -1.80, fiis: -0.18, diis: 0.21, govt: -0.11, public: 1.89, pledge: null},
+      takeaway: 'DIIs increased stake (+0.21 pp QoQ) <script>alert(1)</script>',
+    },
+  });
+  assert.match(html, /Shareholding Pattern/);
+  assert.match(html, /7,14,266 shareholders/);
+  assert.match(html, /Promoter Pledge %/);
+  assert.match(html, /\+0\.21 pp/);
+  assert.match(html, /-1\.80 pp/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.match(renderShareholdingCard({coverage: true}), /not captured in this snapshot/);
+  assert.equal(renderShareholdingCard({coverage: false}), '');
+
+  const full = renderCompanyResearch({
+    ...bank(),
+    coverage: true,
+    valuationBands: {
+      windowYears: 5, skipEvEbitda: true, available: ['pb'],
+      metrics: { pb: { label: 'P/B', series: [['2022-01', 2.1], ['2026-12', 2.4]], current: 2.4, median: 2.3, mean: 2.3, std: 0.2, plus1sd: 2.5, minus1sd: 2.1, min: 2.0, max: 2.8, percentile: 70, zone: 'Fair' } },
+    },
+    shareholding: {
+      quarters: [{date: '2026-09', label: 'Sep 2026', promoters: 0, fiis: 40, diis: 43, govt: 0, public: 17}],
+      deltas: {promoters: 0, fiis: -1.5, diis: 1.5, govt: 0, public: 0, pledge: null},
+      takeaway: 'DIIs increased stake.',
+    },
+  }, {}, '');
+  assert.match(full, /data-ar-vbands-host/);
+  assert.match(full, /data-ar-shareholding-host/);
+  assert.match(full, /data-ar-peps-host/);
+  assert.match(full, /data-ar-exec-host/);
 });

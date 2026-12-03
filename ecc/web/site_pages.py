@@ -59,22 +59,39 @@ def metadata(title, description, path, noindex=False):
     return data
 
 
+def _links_span(html):
+    m = re.search(r'<div\s+class="links">', html)
+    if not m:
+        return None
+    depth = 1
+    for tag in re.finditer(r'<(/?)div\b[^>]*>', html[m.end():]):
+        depth += -1 if tag.group(1) else 1
+        if depth == 0:
+            return m.end(), m.end() + tag.start()
+    return None
+
+
 def enhance(html, title, description, path, noindex=False):
-    html = re.sub(r'<div class="links">(.*?)</div>', lambda m: '<div class="links">'+re.sub(r'<a\b[^>]*href="/companies"[^>]*>Companies</a>', '', m[1])+'</div>', html, count=1, flags=re.S)
+    span = _links_span(html)
+    if span:
+        s, e = span
+        html = html[:s] + re.sub(r'<a\b[^>]*href="/companies"[^>]*>Companies</a>', '', html[s:e]) + html[e:]
     html = re.sub(r'<title>.*?</title>', '', html, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
     html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/site.js"></script></head>')
-    nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search 527 NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
+    nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
     if 'id="global-nav-search"' not in html:
         if 'href="/search"' in html:
             html = re.sub(r'<a\b[^>]*href="/search"[^>]*>.*?</a>', nav_search_html, html, count=1, flags=re.S)
         else:
             html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a>', 1)
     if 'class="workspace-account"' in html:
-        html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css"></head>')
+        html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css?v=p4"></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a>'
-    html = re.sub(r'(<div class="links">.*?)</div>', lambda m: m.group(1) + actions + '</div>', html, count=1, flags=re.S)
+    span = _links_span(html)
+    if span:
+        html = html[:span[1]] + actions + html[span[1]:]
     footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
 

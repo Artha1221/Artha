@@ -398,6 +398,17 @@ def compute_consensus(yahoo_cons: dict | None, papers: list[dict] | None) -> dic
     }
 
 
+def cached_bundle(symbol: str) -> dict:
+    """Return warm in-memory live bundle if cached, else snapshot entry (no network I/O)."""
+    sym = (symbol or "").upper()
+    now = time.monotonic()
+    with _LOCK:
+        hit = _BUNDLE_CACHE.get(sym)
+        if hit and now < hit.get("expires", 0.0):
+            return hit
+    return (_load_snapshot().get("companies") or {}).get(sym) or {}
+
+
 def get_live_bundle(symbol: str, company_name: str, ref_price: float | None = None) -> dict:
     sym = (symbol or "").upper()
     now = time.monotonic()

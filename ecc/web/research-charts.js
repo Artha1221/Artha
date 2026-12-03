@@ -311,12 +311,24 @@ function indexFromEvent(svg, event, meta) {
 
 export function mountCandlestickChart(root, company, config) {
   const host = root.querySelector?.('[data-ar-candle-host]') || root.querySelector?.('[data-ar-candle-wrap]')?.parentElement;
-  const allDays = normalizeBars(company?.bars);
-  if (!host || allDays.length < 2) return;
-  const state = { tf: '6m', showFv: true, anchor: null, indicators: { ...DEFAULT_IND } };
+  if (!host) return;
+  if (host._arCandleCtx) {
+    host._arCandleCtx.company = company;
+    host._arCandleCtx.config = config;
+    const days = normalizeBars(company?.bars);
+    if (days.length >= 2) host._arCandleRedraw?.();
+    else host.innerHTML = renderCandlestickCard(company, config, host._arCandleCtx.state);
+    return;
+  }
+  const allDaysCheck = normalizeBars(company?.bars);
+  if (allDaysCheck.length < 2) return;
+  const ctx = { company, config, state: { tf: '6m', showFv: true, anchor: null, indicators: { ...DEFAULT_IND } } };
+  host._arCandleCtx = ctx;
 
   const bindSvg = () => {
-    const model = computeCandleModel(allDays, config, state);
+    const allDays = normalizeBars(ctx.company?.bars);
+    if (allDays.length < 2) return;
+    const model = computeCandleModel(allDays, ctx.config, ctx.state);
     const { days, lo, hi } = model;
     const w = 960, pL = 18, pR = 68, pT = 18, pB = 30, pw = w - pL - pR, ph = hOf(250, pT, pB);
     const xL = pL + 10, xSpan = Math.max(40, pw - 20);
@@ -342,43 +354,44 @@ export function mountCandlestickChart(root, company, config) {
       if (dp) { dp.setAttribute('cx', x); dp.setAttribute('cy', py); dp.setAttribute('visibility', 'visible'); }
       if (pill && ptxt) { pill.setAttribute('transform', `translate(${Math.max(48, Math.min(846, x)).toFixed(1)}, 0)`); pill.setAttribute('visibility', 'visible'); ptxt.textContent = d.date; }
       if (pp && ppt) { pp.setAttribute('transform', `translate(0, ${Math.max(pT + 9, Math.min(pT + ph - 9, py)).toFixed(1)})`); pp.setAttribute('visibility', 'visible'); ppt.textContent = `₹${Math.round(d.c).toLocaleString('en-IN')}`; }
-      if (state.anchor !== null && days[state.anchor]) {
-        const ax = meta.xOf(state.anchor), a = days[state.anchor];
+      if (ctx.state.anchor !== null && days[ctx.state.anchor]) {
+        const ax = meta.xOf(ctx.state.anchor), a = days[ctx.state.anchor];
         if (rb) { rb.setAttribute('x', Math.min(ax, x)); rb.setAttribute('width', Math.abs(x - ax)); rb.setAttribute('visibility', 'visible'); }
         const pct = (((d.c - a.c) / a.c) * 100).toFixed(1), abs = Math.round(d.c - a.c);
-        hud.textContent = `${a.date} → ${d.date} · ${+pct >= 0 ? '+' : ''}${pct}% (${abs >= 0 ? '+₹' : '-₹'}${Math.abs(abs).toLocaleString('en-IN')}) · ${Math.abs(idx - state.anchor)} trading days`;
+        hud.textContent = `${a.date} → ${d.date} · ${+pct >= 0 ? '+' : ''}${pct}% (${abs >= 0 ? '+₹' : '-₹'}${Math.abs(abs).toLocaleString('en-IN')}) · ${Math.abs(idx - ctx.state.anchor)} trading days`;
       } else {
         hud.textContent = hudWithIndicators(d, idx, model);
       }
     };
     ov.onclick = (event) => {
       const idx = indexFromEvent(svg, event, meta);
-      state.anchor = state.anchor === idx ? null : idx;
+      ctx.state.anchor = ctx.state.anchor === idx ? null : idx;
       redraw();
     };
     ov.onmouseleave = () => {
       ['#ar-sum-xhair', '#ar-sum-yhair', '#ar-sum-dot', '#ar-sum-date-pill', '#ar-sum-price-pill', '#ar-sum-range-box'].forEach((id) => svg.querySelector(id)?.setAttribute('visibility', 'hidden'));
-      hud.textContent = state.anchor !== null && days[state.anchor]
-        ? `Pinned ${days[state.anchor].date} (₹${days[state.anchor].c.toLocaleString('en-IN')}) · Hover date to measure`
+      hud.textContent = ctx.state.anchor !== null && days[ctx.state.anchor]
+        ? `Pinned ${days[ctx.state.anchor].date} (₹${days[ctx.state.anchor].c.toLocaleString('en-IN')}) · Hover date to measure`
         : defaultHud;
     };
   };
   const redraw = () => {
-    host.innerHTML = renderCandlestickCard(company, config, state);
+    host.innerHTML = renderCandlestickCard(ctx.company, ctx.config, ctx.state);
     bindSvg();
   };
+  host._arCandleRedraw = redraw;
   host.addEventListener('click', (event) => {
     const tf = event.target.closest?.('[data-ar-tf]');
-    if (tf) { state.tf = tf.dataset.arTf; state.anchor = null; redraw(); return; }
+    if (tf) { ctx.state.tf = tf.dataset.arTf; ctx.state.anchor = null; redraw(); return; }
     const indBtn = event.target.closest?.('[data-ar-ind]');
     if (indBtn) {
       const k = indBtn.dataset.arInd;
-      state.indicators[k] = !state.indicators[k];
+      ctx.state.indicators[k] = !ctx.state.indicators[k];
       redraw();
       return;
     }
-    if (event.target.closest?.('[data-ar-fv]')) { state.showFv = !state.showFv; redraw(); return; }
-    if (event.target.closest?.('[data-ar-clear-pin]')) { state.anchor = null; redraw(); }
+    if (event.target.closest?.('[data-ar-fv]')) { ctx.state.showFv = !ctx.state.showFv; redraw(); return; }
+    if (event.target.closest?.('[data-ar-clear-pin]')) { ctx.state.anchor = null; redraw(); }
   });
   bindSvg();
 }
@@ -494,13 +507,23 @@ export function renderPriceEpsCard(company, state = { tf: '2y', pinnedBar: null 
 
 export function mountPriceEpsChart(root, company) {
   const host = root.querySelector?.('[data-ar-peps-wrap]')?.parentElement;
-  const allDays = normalizeBars(company?.bars);
-  if (!host || allDays.length < 2) return;
-  const state = { tf: '2y', pinnedBar: null };
-  const epsList = extractEpsHistory(company);
+  if (!host) return;
+  if (host._arPepsCtx) {
+    host._arPepsCtx.company = company;
+    const allDays = normalizeBars(company?.bars);
+    if (allDays.length >= 2) host._arPepsRedraw?.();
+    return;
+  }
+  const allDaysInit = normalizeBars(company?.bars);
+  if (allDaysInit.length < 2) return;
+  const ctx = { company, state: { tf: '2y', pinnedBar: null } };
+  host._arPepsCtx = ctx;
 
   const bindSvg = () => {
-    const days = sliceBars(allDays, state.tf);
+    const allDays = normalizeBars(ctx.company?.bars);
+    if (allDays.length < 2) return;
+    const epsList = extractEpsHistory(ctx.company);
+    const days = sliceBars(allDays, ctx.state.tf);
     const bars = epsBarSlots(epsList, days);
     const vals = days.map((d) => d.c), lo = Math.min(...vals) * 0.90, hi = Math.max(...vals) * 1.08;
     const w = 960, pL = 18, pR = 68, pT = 26, pB = 34, pw = w - pL - pR, ph = hOf(280, pT, pB);
@@ -528,20 +551,20 @@ export function mountPriceEpsChart(root, company) {
       if (pp && ppt) { pp.setAttribute('transform', `translate(0, ${Math.max(pT + 9, Math.min(pT + ph - 9, py)).toFixed(1)})`); pp.setAttribute('visibility', 'visible'); ppt.textContent = `₹${Math.round(d.c).toLocaleString('en-IN')}`; }
       svg.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
       if (bIdx !== null) svg.querySelectorAll(`[data-bi="${bIdx}"]`).forEach((el) => el.classList.add('is-hot'));
-      host.querySelector('#ar-peps-sub').textContent = `NSE:${company.symbol} · ${d.date}`;
+      host.querySelector('#ar-peps-sub').textContent = `NSE:${ctx.company.symbol} · ${d.date}`;
       host.querySelector('#ar-ro-price').textContent = `₹${d.c.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const re = host.querySelector('#ar-ro-eps'), rp = host.querySelector('#ar-ro-pe');
       if (re) { re.textContent = eps !== null ? `₹${eps.toFixed(2)}` : 'N/A'; re.style.color = eps !== null && eps < 0 ? 'var(--ar-bad)' : 'var(--ar-ink)'; }
       if (rp) rp.textContent = eps !== null ? (eps > 0 ? `P/E ${(d.c / eps).toFixed(1)}x` : 'P/E N/M') : 'P/E —';
     };
-    if (state.pinnedBar !== null && bars[state.pinnedBar]) focusDay(bars[state.pinnedBar].centerDay);
+    if (ctx.state.pinnedBar !== null && bars[ctx.state.pinnedBar]) focusDay(bars[ctx.state.pinnedBar].centerDay);
     ov.onmousemove = (event) => focusDay(indexFromEvent(svg, event, meta));
     ov.onmouseleave = () => {
-      if (state.pinnedBar !== null && bars[state.pinnedBar]) { focusDay(bars[state.pinnedBar].centerDay); return; }
+      if (ctx.state.pinnedBar !== null && bars[ctx.state.pinnedBar]) { focusDay(bars[ctx.state.pinnedBar].centerDay); return; }
       svg.querySelectorAll('.is-hot').forEach((el) => el.classList.remove('is-hot'));
       ['#ar-peps-xhair', '#ar-peps-ring', '#ar-peps-dot', '#ar-peps-date-pill', '#ar-peps-price-pill'].forEach((id) => svg.querySelector(id)?.setAttribute('visibility', 'hidden'));
       const d = days.at(-1), eps = bars.length ? bars.at(-1).val : null;
-      host.querySelector('#ar-peps-sub').textContent = `NSE:${company.symbol} · ${d.date}`;
+      host.querySelector('#ar-peps-sub').textContent = `NSE:${ctx.company.symbol} · ${d.date}`;
       host.querySelector('#ar-ro-price').textContent = `₹${d.c.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const re = host.querySelector('#ar-ro-eps'), rp = host.querySelector('#ar-ro-pe');
       if (re) { re.textContent = eps !== null ? `₹${eps.toFixed(2)}` : 'N/A'; re.style.color = eps !== null && eps < 0 ? 'var(--ar-bad)' : 'var(--ar-ink)'; }
@@ -549,20 +572,193 @@ export function mountPriceEpsChart(root, company) {
     };
     host._focusBar = (delta) => {
       if (!bars.length) return;
-      const base = state.pinnedBar === null ? bars.length - 1 : state.pinnedBar;
-      state.pinnedBar = Math.max(0, Math.min(bars.length - 1, base + delta));
-      focusDay(bars[state.pinnedBar].centerDay);
+      const base = ctx.state.pinnedBar === null ? bars.length - 1 : ctx.state.pinnedBar;
+      ctx.state.pinnedBar = Math.max(0, Math.min(bars.length - 1, base + delta));
+      focusDay(bars[ctx.state.pinnedBar].centerDay);
     };
   };
   const redraw = () => {
-    host.innerHTML = renderPriceEpsCard(company, state);
+    host.innerHTML = renderPriceEpsCard(ctx.company, ctx.state);
     bindSvg();
   };
+  host._arPepsRedraw = redraw;
   host.addEventListener('click', (event) => {
     const ptf = event.target.closest?.('[data-ar-ptf]');
-    if (ptf) { state.tf = ptf.dataset.arPtf; state.pinnedBar = null; redraw(); return; }
+    if (ptf) { ctx.state.tf = ptf.dataset.arPtf; ctx.state.pinnedBar = null; redraw(); return; }
     const ps = event.target.closest?.('[data-ar-pstep]');
     if (ps) host._focusBar?.(Number(ps.dataset.arPstep));
+  });
+  bindSvg();
+}
+
+function fmtYm(ym) {
+  const [y, m] = String(ym || '').split('-');
+  const mo = MONTHS[Number(m) - 1];
+  return mo ? `${mo} '${y.slice(-2)}` : String(ym || '');
+}
+
+function zoneTone(zone) {
+  if (zone === 'Cheap' || zone === 'Below Median') return 'good';
+  if (zone === 'Expensive') return 'bad';
+  if (zone === 'Above Median') return 'warn';
+  return 'accent';
+}
+
+export function renderValuationBandsCard(company, metricKey = null) {
+  const vb = company?.valuationBands;
+  if (!vb?.available?.length || !vb?.metrics) return '';
+  const key = metricKey && vb.metrics[metricKey] ? metricKey : vb.available[0];
+  const m = vb.metrics[key];
+  if (!m?.series?.length) return '';
+  const series = m.series;
+  const w = 960, h = 232, pL = 18, pR = 66, pT = 20, pB = 30, pw = w - pL - pR, ph = h - pT - pB;
+  const xL = pL + 10, xSpan = Math.max(40, pw - 20);
+  const allVals = series.map((pt) => pt[1]).concat([m.plus1sd, m.minus1sd, m.median, m.current]).filter(Number.isFinite);
+  const lo = Math.max(0, Math.min(...allVals) * 0.88);
+  const hi = Math.max(...allVals) * 1.08 || 1;
+  const xOf = (i) => xL + (i / Math.max(1, series.length - 1)) * xSpan;
+  const yOf = (v) => pT + ph - ((v - lo) / (hi - lo || 1)) * ph;
+
+  const yPlus = yOf(m.plus1sd), yMinus = yOf(m.minus1sd), yMed = yOf(m.median);
+  const bandY = Math.min(yPlus, yMinus), bandH = Math.max(2, Math.abs(yMinus - yPlus));
+  const pathD = series.map((pt, i) => `${i ? 'L' : 'M'}${xOf(i).toFixed(1)} ${yOf(pt[1]).toFixed(1)}`).join(' ');
+  const areaD = `${pathD} L${xOf(series.length - 1).toFixed(1)} ${(pT + ph).toFixed(1)} L${xL.toFixed(1)} ${(pT + ph).toFixed(1)} Z`;
+  const lastIdx = series.length - 1;
+  const curX = xOf(lastIdx), curY = yOf(m.current);
+  const tone = zoneTone(m.zone);
+  const toneVar = tone === 'accent' ? 'var(--ar-accent)' : `var(--ar-${tone})`;
+  const pillCls = tone === 'accent' ? 'warn' : tone;
+
+  const gridLines = [0, 1, 2, 3].map((step) => {
+    const frac = step / 3, y = pT + ph * (1 - frac), val = lo + (hi - lo) * frac;
+    return `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${w - pR}" y2="${y.toFixed(1)}" stroke="var(--ar-border)" stroke-dasharray="3 3"/><text x="${w - pR + 8}" y="${(y + 4).toFixed(1)}" font-size="11" fill="var(--ar-muted)" class="mono">${val.toFixed(1)}x</text>`;
+  }).join('');
+
+  const tickCount = Math.min(6, series.length);
+  const xTicks = Array.from({ length: tickCount }, (_, t) => Math.round((t / Math.max(1, tickCount - 1)) * (series.length - 1)))
+    .filter((idx, t, arr) => arr.indexOf(idx) === t)
+    .map((idx) => `<text x="${xOf(idx).toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--ar-muted)" font-size="11">${escapeHtml(fmtYm(series[idx][0]))}</text>`).join('');
+
+  const vsMed = m.median > 0 ? ((m.current - m.median) / m.median) * 100 : 0;
+  const hudDefault = `${fmtYm(series[lastIdx][0])} · Current ${m.label} ${m.current.toFixed(1)}x (${vsMed >= 0 ? '+' : ''}${vsMed.toFixed(1)}% vs 5Y median ${m.median.toFixed(1)}x)`;
+
+  const tabs = vb.available.map((k) => {
+    const item = vb.metrics[k];
+    return `<button type="button" data-ar-vb-metric="${escapeHtml(k)}" aria-pressed="${k === key}">${escapeHtml(item.label)}</button>`;
+  }).join('');
+
+  return `<div class="cr-panel ar-card" style="margin-top:16px" data-ar-vbands-wrap data-vb-active="${escapeHtml(key)}">
+    <div class="ar-card-head">
+      <div>
+        <h2>5Y Historical Valuation Bands · ${escapeHtml(m.label)}</h2>
+        <p class="mono ar-hud" id="ar-vbands-hud">${escapeHtml(hudDefault)}</p>
+      </div>
+      <div class="ar-filter-row">
+        <div class="ar-seg" role="group" aria-label="Valuation band multiple">${tabs}</div>
+      </div>
+    </div>
+    <div class="vb-chips">
+      <div class="vb-chip"><small>Current ${escapeHtml(m.label)}</small><strong class="mono">${m.current.toFixed(1)}x</strong><span class="pill ${pillCls}">${escapeHtml(m.zone)}</span></div>
+      <div class="vb-chip"><small>5Y Median</small><strong class="mono">${m.median.toFixed(1)}x</strong><span>Mean ${m.mean.toFixed(1)}x</span></div>
+      <div class="vb-chip"><small>−1σ to +1σ Band</small><strong class="mono">${m.minus1sd.toFixed(1)}x – ${m.plus1sd.toFixed(1)}x</strong><span>σ = ${m.std.toFixed(1)}x</span></div>
+      <div class="vb-chip"><small>5Y Range</small><strong class="mono">${m.min.toFixed(1)}x – ${m.max.toFixed(1)}x</strong><span>${m.percentile}th percentile</span></div>
+    </div>
+    <svg viewBox="0 0 ${w} ${h}" id="ar-vbands-chart" style="width:100%;height:auto;display:block" role="img" aria-label="5-year historical ${escapeHtml(m.label)} valuation band chart">
+      <defs>
+        <linearGradient id="ar-vbands-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ar-accent)" stop-opacity="0.16"/><stop offset="100%" stop-color="var(--ar-accent)" stop-opacity="0.01"/></linearGradient>
+      </defs>
+      ${gridLines}
+      <rect x="${pL}" y="${bandY.toFixed(1)}" width="${pw}" height="${bandH.toFixed(1)}" fill="var(--ar-accent)" fill-opacity="0.09"/>
+      <line x1="${pL}" y1="${yPlus.toFixed(1)}" x2="${w - pR}" y2="${yPlus.toFixed(1)}" stroke="var(--ar-muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>
+      <text x="${pL + 6}" y="${(yPlus - 4).toFixed(1)}" font-size="10" fill="var(--ar-muted)" class="mono">+1σ ${m.plus1sd.toFixed(1)}x</text>
+      <line x1="${pL}" y1="${yMinus.toFixed(1)}" x2="${w - pR}" y2="${yMinus.toFixed(1)}" stroke="var(--ar-muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>
+      <text x="${pL + 6}" y="${(yMinus + 11).toFixed(1)}" font-size="10" fill="var(--ar-muted)" class="mono">−1σ ${m.minus1sd.toFixed(1)}x</text>
+      <line x1="${pL}" y1="${yMed.toFixed(1)}" x2="${w - pR}" y2="${yMed.toFixed(1)}" stroke="var(--ar-ink)" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.62"/>
+      <text x="${pL + 6}" y="${(yMed - 5).toFixed(1)}" text-anchor="start" font-size="10.5" font-weight="600" fill="var(--ar-ink)" paint-order="stroke" stroke="var(--ar-surface)" stroke-width="4" class="mono">5Y Median ${m.median.toFixed(1)}x</text>
+      <path d="${areaD}" fill="url(#ar-vbands-fill)"/>
+      <path d="${pathD}" fill="none" stroke="var(--ar-accent)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="${toneVar}" stroke="var(--ar-surface)" stroke-width="2"/>
+      ${xTicks}
+      <line id="ar-vbands-xhair" x1="0" y1="${pT}" x2="0" y2="${pT + ph}" stroke="var(--ar-ink)" stroke-opacity="0.45" stroke-width="1.15" stroke-dasharray="3 3" visibility="hidden" pointer-events="none"/>
+      <circle id="ar-vbands-dot" cx="0" cy="0" r="4.2" fill="var(--ar-ink)" stroke="var(--ar-surface)" stroke-width="1.6" visibility="hidden" pointer-events="none"/>
+      <g id="ar-vbands-pill" visibility="hidden" pointer-events="none"><rect x="-36" y="${pT + ph + 4}" width="72" height="20" rx="4" fill="var(--ar-surface)" stroke="var(--ar-border-strong)"/><text id="ar-vbands-pill-txt" x="0" y="${pT + ph + 17.5}" text-anchor="middle" fill="var(--ar-ink)" font-size="10.5" font-weight="600" class="mono"></text></g>
+      <g id="ar-vbands-ypill" visibility="hidden" pointer-events="none"><rect x="${w - pR + 3}" y="-9" width="58" height="18" rx="4" fill="var(--ar-ink)"/><text id="ar-vbands-ypill-txt" x="${w - pR + 32}" y="3.5" text-anchor="middle" fill="var(--ar-bg)" font-size="10.5" font-weight="700" class="mono"></text></g>
+      <rect id="ar-vbands-overlay" x="${pL}" y="${pT}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/>
+    </svg>
+    <div class="regime-legend">
+      <span>Shaded zone: ±1σ around 5Y mean · Dashed line: 5Y median${vb.skipEvEbitda ? ' · EV/EBITDA omitted for financial institutions' : ''}</span>
+      <span>${series.length} monthly observations · Hover or tap to inspect</span>
+    </div>
+  </div>`;
+}
+
+export function mountValuationBands(root, company) {
+  const host = root.querySelector?.('[data-ar-vbands-host]');
+  if (!host) return;
+  if (host._arVbandsCtx) {
+    host._arVbandsCtx.company = company;
+    host._arVbandsRedraw?.();
+    return;
+  }
+  const ctx = { company, metricKey: null };
+  host._arVbandsCtx = ctx;
+
+  const bindSvg = () => {
+    const vb = ctx.company?.valuationBands;
+    if (!vb?.available?.length) return;
+    const key = ctx.metricKey && vb.metrics[ctx.metricKey] ? ctx.metricKey : vb.available[0];
+    ctx.metricKey = key;
+    const m = vb.metrics[key];
+    const series = m?.series || [];
+    if (!series.length) return;
+    const svg = host.querySelector('#ar-vbands-chart');
+    const ov = host.querySelector('#ar-vbands-overlay');
+    const hud = host.querySelector('#ar-vbands-hud');
+    if (!svg || !ov || !hud) return;
+
+    const w = 960, pL = 18, pR = 66, pT = 20, pB = 30, pw = w - pL - pR, ph = hOf(232, pT, pB);
+    const xL = pL + 10, xSpan = Math.max(40, pw - 20);
+    const allVals = series.map((pt) => pt[1]).concat([m.plus1sd, m.minus1sd, m.median, m.current]).filter(Number.isFinite);
+    const lo = Math.max(0, Math.min(...allVals) * 0.88);
+    const hi = Math.max(...allVals) * 1.08 || 1;
+    const xOf = (i) => xL + (i / Math.max(1, series.length - 1)) * xSpan;
+    const yOf = (v) => pT + ph - ((v - lo) / (hi - lo || 1)) * ph;
+    const meta = { days: series, w, xL, xSpan };
+    const defaultHud = hud.textContent;
+
+    const focusPoint = (event) => {
+      const idx = indexFromEvent(svg, event, meta);
+      const pt = series[idx];
+      if (!pt) return;
+      const x = xOf(idx), py = yOf(pt[1]);
+      const xh = svg.querySelector('#ar-vbands-xhair'), dp = svg.querySelector('#ar-vbands-dot');
+      const xp = svg.querySelector('#ar-vbands-pill'), xpt = svg.querySelector('#ar-vbands-pill-txt');
+      const yp = svg.querySelector('#ar-vbands-ypill'), ypt = svg.querySelector('#ar-vbands-ypill-txt');
+      if (xh) { xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible'); }
+      if (dp) { dp.setAttribute('cx', x); dp.setAttribute('cy', py); dp.setAttribute('visibility', 'visible'); }
+      if (xp && xpt) { xp.setAttribute('transform', `translate(${Math.max(48, Math.min(846, x)).toFixed(1)}, 0)`); xp.setAttribute('visibility', 'visible'); xpt.textContent = fmtYm(pt[0]); }
+      if (yp && ypt) { yp.setAttribute('transform', `translate(0, ${Math.max(pT + 9, Math.min(pT + ph - 9, py)).toFixed(1)})`); yp.setAttribute('visibility', 'visible'); ypt.textContent = `${pt[1].toFixed(1)}x`; }
+      const diff = m.median > 0 ? ((pt[1] - m.median) / m.median) * 100 : 0;
+      hud.textContent = `${fmtYm(pt[0])} · ${m.label} ${pt[1].toFixed(1)}x (${diff >= 0 ? '+' : ''}${diff.toFixed(1)}% vs 5Y median ${m.median.toFixed(1)}x)`;
+    };
+    ov.onmousemove = focusPoint;
+    ov.onclick = focusPoint;
+    ov.onmouseleave = () => {
+      ['#ar-vbands-xhair', '#ar-vbands-dot', '#ar-vbands-pill', '#ar-vbands-ypill'].forEach((id) => svg.querySelector(id)?.setAttribute('visibility', 'hidden'));
+      hud.textContent = defaultHud;
+    };
+  };
+
+  const redraw = () => {
+    host.innerHTML = renderValuationBandsCard(ctx.company, ctx.metricKey);
+    bindSvg();
+  };
+  host._arVbandsRedraw = redraw;
+  host.addEventListener('click', (event) => {
+    const btn = event.target.closest?.('[data-ar-vb-metric]');
+    if (!btn) return;
+    ctx.metricKey = btn.dataset.arVbMetric;
+    redraw();
   });
   bindSvg();
 }

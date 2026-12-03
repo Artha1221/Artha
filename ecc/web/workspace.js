@@ -1,4 +1,4 @@
-import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js';
+import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js?v=p4';
 import { buildValuationModel, calcValuation } from './research-engine.js';
 import { metricValue } from './visual-research.js';
 import { SECTOR_NUANCES, GLOSSARY, infoTip, labelWithTip, mountInfoTips } from './glossary-nuances.js';
@@ -341,7 +341,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     ${company.coverage ? `<details class="ar-snap-details"><summary>Snapshot Metadata, Accounting Basis &amp; Comparison Queue</summary>
       <div class="cr-actions" style="margin-top:10px"><button type="button" data-compare="${esc(company.symbol)}">+ Compare</button>
         <div class="cr-motion"><button type="button" data-cr-pause aria-pressed="false">Pause motion</button><button type="button" data-cr-replay>↻ Replay</button></div></div>
-      ${renderSnapshotEvidence(company, config)}</details>` : ''}
+      <div data-ar-snap-evidence-host>${renderSnapshotEvidence(company, config)}</div></details>` : ''}
     ${renderCompanyResearch(company, config)}
     <dialog class="cr-library" aria-labelledby="research-library-title">
       <header class="cr-library-head"><div><span class="cr-eyebrow">ARTHA RESEARCH LIBRARY</span>
@@ -433,20 +433,27 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
   updateSave();
   updateComparisonButtons();
   mountCompanyResearch(main, company, config);
-  // Silently refresh live close, news, and press headlines without blocking initial paint
+  // Silently refresh live close, fundamentals, valuation bands, shareholding, and news without blocking initial paint
   api('/api/research/company/' + encodeURIComponent(symbol)).then((fresh) => {
     if (!fresh || decodeURIComponent(location.pathname).replace(/\/+$/, '') !== companyPath) return;
     const fLast = fresh.bars?.at(-1);
     const fPrev = fresh.bars?.at(-2);
-    if (fLast && (!last || fLast[0] !== last[0] || fLast[4] !== last[4])) {
+    const barsChanged = Boolean(fLast && (!last || fLast[0] !== last[0] || fLast[4] !== last[4] || (fresh.bars?.length || 0) !== (company.bars?.length || 0)));
+    if (barsChanged) {
       const fChg = fLast && fPrev?.[4] > 0 ? fLast[4] / fPrev[4] - 1 : null;
       const pStack = main.querySelector('.ar-price-stack');
       if (pStack) {
         pStack.innerHTML = `<b class="mono">${money(fLast[4])}</b><small>${fChg === null ? '' : `<span class="mono" style="color:var(--ar-${fChg < 0 ? 'bad' : 'good'});font-weight:700">${fChg >= 0 ? '+' : ''}${pct(fChg)}</span> · `}NSE close · ${date(fLast[0])}</small>`;
       }
     }
-    if (Array.isArray(fresh.news) && (fresh.news.length !== (company.news || []).length || fresh.news[0]?.headline !== company.news?.[0]?.headline)) {
-      main.dispatchEvent(new CustomEvent('artha:live-refresh', { detail: { news: fresh.news } }));
+    const newsChanged = Array.isArray(fresh.news) && (fresh.news.length !== (company.news || []).length || fresh.news[0]?.headline !== company.news?.[0]?.headline);
+    const fundChanged = Boolean(fresh.liveFundamentals && JSON.stringify(fresh.liveFundamentals) !== JSON.stringify(company.liveFundamentals || null));
+    const consChanged = Boolean(fresh.analystConsensus && JSON.stringify(fresh.analystConsensus) !== JSON.stringify(company.analystConsensus || null));
+    const papersChanged = Array.isArray(fresh.researchPapers) && fresh.researchPapers.length !== (company.researchPapers || []).length;
+    const vbChanged = Boolean(fresh.valuationBands && JSON.stringify(fresh.valuationBands) !== JSON.stringify(company.valuationBands || null));
+    const shpChanged = Boolean(fresh.shareholding && JSON.stringify(fresh.shareholding) !== JSON.stringify(company.shareholding || null));
+    if (barsChanged || newsChanged || fundChanged || consChanged || papersChanged || vbChanged || shpChanged) {
+      main.dispatchEvent(new CustomEvent('artha:live-refresh', { detail: { company: fresh, ...fresh } }));
     }
   }).catch(() => {});
   const peerHost = main.querySelector('#ar-peer-table-host');

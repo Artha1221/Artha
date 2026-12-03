@@ -234,7 +234,7 @@
   /* Band 1: Split Hero (Artha Wordmark + Filing-Flow Research Card) */
   .hero { padding: 48px 0 44px; border-bottom: 1px solid var(--border); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 38px; align-items: center; }
-  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 28px; } }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 
   h1 {
     margin: 0;
@@ -246,9 +246,6 @@
     max-width: 13ch;
   }
   .hero-brand { display: block; color: var(--ink); }
-  .hero-lead { margin: 18px 0 20px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
-  .hero-screener { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .hero-screener a.chip { text-decoration: none; display: inline-flex; align-items: center; }
 
   .nav-search { position: relative; display: flex; align-items: center; }
   .nav-search input {
@@ -282,11 +279,6 @@
     font: 500 13px/1.25 var(--font-ui);
   }
   .nav-search-item:hover, .nav-search-item[aria-selected="true"] { background: var(--accent-soft); }
-  .hero-strip {
-    margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border);
-    display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 13px; color: var(--muted);
-  }
-  .hero-strip b { color: var(--ink); font-size: 16px; margin-right: 5px; }
 
   /* Filing-Flow Hero Card */
   .view-card { overflow: hidden; }
@@ -335,7 +327,8 @@
   .sec-head h2 { margin: 0; color: var(--ink); font-size: clamp(25px, 3vw, 34px); font-weight: 740; letter-spacing: -0.03em; line-height: 1.14; }
   .sec-head p { margin: 10px 0 0; color: var(--ink-2); font-size: 15.5px; }
   .split-40-60 { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 28px; align-items: start; }
-  @media (max-width: 900px) { .split-40-60 { grid-template-columns: 1fr; } }
+  .split-40-60 > * { min-width: 0; }
+  @media (max-width: 900px) { .split-40-60 { grid-template-columns: minmax(0, 1fr); } }
 
   /* Band 2: Sector Lens Rail */
   .rail { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
@@ -368,11 +361,10 @@
 
   /* Band 4: Coverage Directory */
   .cov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 820px) { .cov-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) { .cov-grid { grid-template-columns: minmax(0, 1fr); } }
   .cov-card { padding: 20px; }
   .cov-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
   .cov-head h3 { margin: 0; font-size: 17px; }
-  .cov-head span { font-size: 12.5px; color: var(--muted); }
   .cov-sub { margin: 12px 0 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
   .cov-links { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; margin: 0; }
   .cov-links a {
@@ -433,7 +425,7 @@
       <a href="#api">Public API</a>
       <a href="#coverage">Coverage</a>
       <div class="nav-search">
-        <input type="search" id="global-nav-search" placeholder="Search 527 NSE stocks…" autocomplete="off" aria-label="Search NSE companies">
+        <input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies">
         <kbd>/</kbd>
         <ul class="nav-search-dd" hidden></ul>
       </div>
@@ -451,16 +443,6 @@
     <div class="wrap hero-grid">
       <div>
         <h1><span class="hero-brand">Artha.</span> A better way to analyze.</h1>
-        <p class="hero-lead">Explore Indian companies through sector-specific research, company filings, interactive daily NSE candlesticks, and Price vs. EPS charts.</p>
-
-        <div class="hero-screener" aria-label="Screener quick launch">
-          <a class="btn primary" href="/screener">Open Stock Screener →</a>
-          <a class="chip" href="/screener?preset=undervalued">Undervalued by Artha</a>
-          <a class="chip" href="/screener?preset=quality">High ROE &amp; Low Debt</a>
-          <a class="chip" href="/screener?preset=analyst">Analyst High-Upside</a>
-        </div>
-
-        <p class="hero-strip" id="hero-strip"></p>
       </div>
 
       <figure class="panel view-card" id="hero-card" aria-label="Filing-flow structured research card" style="margin:0">
@@ -538,7 +520,7 @@
     <div class="wrap">
       <header class="sec-head">
         <h2>Research coverage</h2>
-        <p>Full research views across all 207 researched companies and 29 business types, backed by audited filings and official NSE prices.</p>
+        <p>Full research views across Indian sectors and business models, backed by audited filings and official NSE prices.</p>
       </header>
       <div id="sectors"></div>
       <details class="panel soon-box" id="soon-box"></details>
@@ -601,17 +583,6 @@ const mdRows = (sym, secName) => {
   const md = research[sym]?.sections?.find(s => s.name === secName)?.markdown || '';
   return md.split('\n').filter(l => /^\|/.test(l) && !/^\|[-\s|:]+\|$/.test(l)).map(l => l.slice(1, -1).split('|').map(c => c.trim()));
 };
-const covered = registry.filter(r => r[4]);
-const researchedSectors = new Set(covered.map(r => r[2])).size;
-const businessTypes = new Set(covered.map(r => r[3])).size;
-
-const strip = document.getElementById('hero-strip');
-if (strip) {
-  strip.innerHTML = `<span><b class="mono">${covered.length}</b>full research views</span>
-    <span><b class="mono">${registry.length}</b>NSE companies</span>
-    <span><b class="mono">${businessTypes}</b>business types</span>
-    <span><b class="mono">${researchedSectors}</b>active sectors · Official NSE prices</span>`;
-}
 
 const $ = s => document.querySelector(s);
 function toast(msg) {
@@ -777,7 +748,7 @@ $('#api-sym').addEventListener('change', e => { apiSym = e.target.value; renderA
 $('#copy-curl').addEventListener('click', () => { navigator.clipboard?.writeText($('#api-curl').textContent); toast('Copied curl command.'); });
 $('#copy-json').addEventListener('click', () => { navigator.clipboard?.writeText($('#api-json').textContent); toast('Copied JSON snapshot.'); });
 
-// Band 4: Coverage Directory across all 207 researched companies
+// Band 4: Coverage Directory
 const secHost = document.getElementById('sectors');
 const soonHost = document.getElementById('soon-box');
 if (secHost && registry.length) {
@@ -786,14 +757,14 @@ if (secHost && registry.length) {
   const active = bySec.filter(x => x.cov.length).sort((a, b) => b.cov.length - a.cov.length);
   const upcoming = bySec.filter(x => !x.cov.length).sort((a, b) => b.rows.length - a.rows.length);
   secHost.innerHTML = `<div class="cov-grid">${active.map(x => `<article class="panel cov-card">
-    <div class="cov-head"><h3>${esc(x.sec)}</h3><span class="mono">${x.cov.length} / ${x.rows.length} researched</span></div>
+    <div class="cov-head"><h3>${esc(x.sec)}</h3></div>
     <p class="cov-sub">${[...new Set(x.cov.map(r => subtitles[r[3]] || r[3].replaceAll('_', ' ').toLowerCase()))].slice(0, 3).join(' · ')}</p>
     <ul class="cov-links">${x.cov.slice(0, 10).map(([sym, nm]) => `<li><a href="/companies/${encodeURIComponent(sym)}">${esc(nm.replace(/\s*(Ltd\.?|Limited)$/i, ''))}</a></li>`).join('')}
-      <li><a href="/companies?sector=${encodeURIComponent(x.sec)}" style="color:var(--good)">All ${x.rows.length} →</a></li></ul>
+      <li><a href="/companies?sector=${encodeURIComponent(x.sec)}" style="color:var(--good)">View all →</a></li></ul>
   </article>`).join('')}</div>`;
   if (soonHost && upcoming.length) {
-    soonHost.innerHTML = `<summary>Explore all ${upcoming.length} additional sectors across the ${registry.length}-company NSE directory</summary>
-      <div class="soon-tags">${upcoming.map(x => `<a href="/companies?sector=${encodeURIComponent(x.sec)}">${esc(x.sec)} (${x.rows.length})</a>`).join('')}</div>`;
+    soonHost.innerHTML = `<summary>Explore additional sectors in the NSE directory</summary>
+      <div class="soon-tags">${upcoming.map(x => `<a href="/companies?sector=${encodeURIComponent(x.sec)}">${esc(x.sec)}</a>`).join('')}</div>`;
   } else if (soonHost) soonHost.hidden = true;
 }
 
