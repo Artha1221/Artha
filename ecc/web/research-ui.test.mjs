@@ -127,7 +127,7 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
     assert.match(pageHtml, /Profitability Analysis/);
     assert.match(pageHtml, /Solvency, Balance Sheet &amp; Forensic Analysis/);
     assert.match(pageHtml, /Financial Overview &amp; Capital Structure/);
-    assert.match(pageHtml, /data-open-fin-window="income"/);
+    assert.doesNotMatch(pageHtml, /data-open-fin-window=|Original Source Tables/);
     assert.match(pageHtml, /id="ar-fin-window"/);
     assert.doesNotMatch(pageHtml, /data-ar-ftab/);
 

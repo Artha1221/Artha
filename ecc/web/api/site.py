@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
-from site_pages import SITE
+from site_pages import site_url
 import alerts_engine
 import site_services as accounts
 from site_services import EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
@@ -19,13 +19,15 @@ class handler(BaseHTTPRequestHandler):
         return accounts.read_cookie(self.headers.get('Cookie'), name)
 
     def ip(self):
-        return self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '').split(',')[0].strip() or self.client_address[0]
+        raw = self.headers.get('X-Vercel-Forwarded-For') or self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '')
+        return raw.split(',')[0].strip() or self.client_address[0]
 
     def reply(self, status, data, cookies=()):
         body = json.dumps(data).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Robots-Tag', 'noindex')
         self.send_header('Content-Length', str(len(body)))
         for name, value, age in cookies:
@@ -72,7 +74,7 @@ class handler(BaseHTTPRequestHandler):
         return self.reply(404, {'error': 'Not found'})
 
     def do_POST(self):
-        if self.headers.get('Origin') != SITE:
+        if self.headers.get('Origin') != site_url():
             return self.reply(403, {'error': 'Request origin is not allowed.'})
         csrf = self.cookie('__Host-artha-csrf')
         if not csrf or not secrets.compare_digest(csrf, self.headers.get('X-CSRF-Token', '')):
@@ -137,11 +139,13 @@ class handler(BaseHTTPRequestHandler):
                 link = secrets.token_urlsafe(32)
                 accounts.redis(['SET', 'reset:' + accounts.digest(link), 'e:' + email, 'EX', 1800])
                 try:
-                    send_mail(email, 'Reset your Artha password', f'Someone asked to reset the password for your Artha account.\n\nChoose a new password within 30 minutes:\n{SITE}/account/reset?token={link}\n\nIf this was not you, ignore this email; your password has not changed.')
+                    send_mail(email, 'Reset your Artha password', f'Someone asked to reset the password for your Artha account.\n\nChoose a new password within 30 minutes:\n{site_url()}/account/reset?token={link}\n\nIf this was not you, ignore this email; your password has not changed.')
                 except Exception:
                     return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
             return self.reply(200, {'ok': True})
         if route == 'reset':
+            if not accounts.allowed('reset_post:ip:' + self.ip(), 15, 900):
+                return self.reply(429, {'error': LIMITED})
             if not accounts.valid_password(password):
                 return self.reply(400, {'error': 'Your password needs 10 to 128 characters.'})
             uid = accounts.redis(['GETDEL', 'reset:' + accounts.digest(data.get('token', ''))])[0]
@@ -223,7 +227,7 @@ class handler(BaseHTTPRequestHandler):
                 triggered = [x for x in ev if x['triggered']] or ev[:5]
                 if not triggered:
                     return self.reply(400, {'error': 'Add at least one alert rule before sending a preview email.'})
-                subject, body = alerts_engine.format_digest_email(user.get('name', ''), triggered, SITE)
+                subject, body = alerts_engine.format_digest_email(user.get('name', ''), triggered, site_url())
                 try:
                     send_mail(user['email'], '[Preview] ' + subject, body)
                 except Exception:
@@ -274,6 +278,8 @@ class handler(BaseHTTPRequestHandler):
     def google(self, data, csrf):
         if not auth_ready():
             return self.reply(503, {'error': 'Google sign-in is not configured yet.'})
+        if not accounts.allowed('glogin:ip:' + self.ip(), 30, 900):
+            return self.reply(429, {'error': LIMITED})
         from google.auth.transport.requests import Request
         from google.oauth2 import id_token
         try:
@@ -300,7 +306,13 @@ class handler(BaseHTTPRequestHandler):
         if not (1 <= len(fields['name'].strip()) <= 100 and 10 <= len(fields['message'].strip()) <= 5000
                 and len(fields['email']) <= 254 and EMAIL.fullmatch(fields['email'])):
             return self.reply(400, {'error': 'Please enter a valid name, email and message (10–5000 characters).'})
-        # shortcut: browser cooldown is not a global rate limit; add a shared limiter before high-volume use.
+        if accounts_ready():
+            try:
+                if not accounts.allowed('contact:ip:' + self.ip(), 5, 3600):
+                    return self.reply(429, {'error': 'Too many messages sent. Please wait an hour and try again.'})
+            except Exception:
+                return self.reply(503, {'error': 'Service is temporarily unavailable. Please try again shortly.'})
+        # shortcut: falls back to cookie cooldown only when Redis is unconfigured.
         if self.cookie('__Host-artha-contact-cooldown'):
             return self.reply(429, {'error': 'Please wait one minute before sending another message.'})
         try:

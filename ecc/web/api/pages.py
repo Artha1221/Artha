@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from site_pages import SITE, company_url, directory, not_found, registry, render_company, render_home, sitemap, workspace_page
+from site_pages import company_url, directory, not_found, registry, render_company, render_home, robots, sitemap, workspace_page
 from site_services import account_page, contact_page, privacy_page, read_cookie, session_user
 
 
@@ -27,6 +27,7 @@ class handler(BaseHTTPRequestHandler):
             return
         routes = {'/': render_home, '/companies': directory, '/privacy': privacy_page,
                   '/contact': contact_page, '/support': contact_page, '/sitemap.xml': sitemap,
+                  '/robots.txt': robots,
                   '/search': lambda: workspace_page('/search', title='Search companies | Artha'),
                   '/screener': lambda: workspace_page('/screener', title='Stock Screener — Indian Equities | Artha',
                                                       description=f'Screen {len(registry())} NSE companies by Artha Fair Value upside, ROE, ROCE, P/E, P/B, debt, cash conversion, and analyst targets.'),
@@ -40,7 +41,8 @@ class handler(BaseHTTPRequestHandler):
         status = 200 if html is not None else 404
         body = (html if html is not None else not_found()).encode('utf-8')
         self.send_response(status)
-        self.send_header('Content-Type', ('application/xml' if path == '/sitemap.xml' else 'text/html') + '; charset=utf-8')
+        ctype = 'text/plain' if path == '/robots.txt' else 'application/xml' if path == '/sitemap.xml' else 'text/html'
+        self.send_header('Content-Type', ctype + '; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         cache = 'no-store' if (status != 200 or path.startswith('/account')) else 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
         self.send_header('Cache-Control', cache)

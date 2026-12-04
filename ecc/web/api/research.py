@@ -1,13 +1,36 @@
 """Public research tools over published snapshots; scenario requests are stateless."""
 import json
 import os
+import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from research_data import company, compare, directory, screener, signal_feed
 from research_scenarios import calculate, public_config
 from public_snapshot import snapshot
-from site_pages import SITE
+from site_pages import site_url
+
+_SCENARIO_LIMIT = 60
+_SCENARIO_WINDOW = 60
+_SCENARIO_BUCKETS = {}
+
+
+def _allow_scenario_post(ip):
+    # shortcut: in-memory per-instance rate limit; move to Redis if scenario POST traffic outgrows single-instance windows.
+    now = time.monotonic()
+    q = _SCENARIO_BUCKETS.get(ip)
+    if q is None:
+        if len(_SCENARIO_BUCKETS) >= 1000:
+            _SCENARIO_BUCKETS.clear()
+        q = _SCENARIO_BUCKETS[ip] = deque()
+    cutoff = now - _SCENARIO_WINDOW
+    while q and q[0] < cutoff:
+        q.popleft()
+    if len(q) >= _SCENARIO_LIMIT:
+        return False
+    q.append(now)
+    return True
 
 
 class handler(BaseHTTPRequestHandler):
@@ -18,6 +41,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', cache_control)
         self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Robots-Tag', 'noindex')
         if self.command in ('GET', 'HEAD') and getattr(self, 'public_api', False):
             self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
@@ -93,8 +117,12 @@ class handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
-        if self.headers.get('Origin') != SITE:
+        if self.headers.get('Origin') != site_url():
             return self.reply(403, {'error': 'Request origin is not allowed.'})
+        raw_ip = self.headers.get('X-Vercel-Forwarded-For') or self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '')
+        ip = raw_ip.split(',')[0].strip() or self.client_address[0]
+        if not _allow_scenario_post(ip):
+            return self.reply(429, {'error': 'Too many scenario requests. Please wait a minute and try again.'})
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 8000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':

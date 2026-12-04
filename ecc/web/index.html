@@ -740,7 +740,7 @@ function renderApi() {
   };
   $('#api-eps').innerHTML = EPS.map(([k, l]) => `<button type="button" class="chip" data-ep="${k}" aria-pressed="${k === apiEp}">${esc(l)}</button>`).join('');
   $('#api-ep-lbl').textContent = `GET ${path}`;
-  $('#api-curl').textContent = `curl -s https://artha-ruddy.vercel.app${path.split('#')[0]}`;
+  $('#api-curl').textContent = `curl -s ${location.origin}${path.split('#')[0]}`;
   $('#api-json').textContent = JSON.stringify({ endpoint: `GET ${path}`, data: payloads[apiEp], meta: { currency: 'INR', mode: 'snapshot' } }, null, 2);
 }
 $('#api-eps').addEventListener('click', e => { const b = e.target.closest('button[data-ep]'); if (b) { apiEp = b.dataset.ep; renderApi(); } });

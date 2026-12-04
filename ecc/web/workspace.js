@@ -41,7 +41,7 @@ function renderQuickCompareDock() {
   dock.hidden = false;
 }
 function count(){ const cc=$('#compare-count'); if(cc) cc.textContent=selection().length?`(${selection().length})`:''; renderQuickCompareDock(); }
-function updateSave(){ $$('[data-watch]').forEach(b=>{const on=watched().includes(b.dataset.watch);b.classList.toggle('saved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.classList.contains('icon-btn')?`${on?'Remove':'Save'} ${b.dataset.watch} ${on?'from':'to'} watchlist`:`${on?'Saved on this device':'Watch company'} ${b.dataset.watch}; ${on?'remove from':'save to'} watchlist`);b.innerHTML=b.classList.contains('icon-btn')?(on?'★':'☆'):(on?'★ Saved on this device':'☆ Watch company');}); }
+function updateSave(){ $$('[data-watch]').forEach(b=>{const on=watched().includes(b.dataset.watch);b.classList.toggle('saved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.classList.contains('icon-btn')?`${on?'Remove':'Save'} ${b.dataset.watch} ${on?'from':'to'} watchlist`:`${on?'Saved on this device':'Add to Watchlist'} ${b.dataset.watch}; ${on?'remove from':'save to'} watchlist`);b.innerHTML=b.classList.contains('icon-btn')?(on?'★':'☆'):(on?'★ Saved on this device':'☆ Add to Watchlist');}); }
 const badge=c=>`<span class="tag ${c.coverage?'':'partial'}">${c.coverage?'● Research available':c.forwardAvailable?'Forward estimates only':'Core listing only'}</span>`;
 const loadHTML=()=>'<div class="loading" role="status">Loading the saved research snapshot…</div>';
 const errorHTML=(text,retry='/companies')=>`<div class="error-state" role="alert"><h2>We couldn’t load this view</h2><p>${esc(text)}</p><a class="btn primary" href="${retry}">Try again</a> <a class="btn" href="/companies">Company directory</a></div>`;
@@ -315,7 +315,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
           </div>
         </div>
         <div class="ar-co-right">
-          <button type="button" data-watch="${esc(company.symbol)}">Watch company</button>
+          <button type="button" data-watch="${esc(company.symbol)}">Add to Watchlist</button>
           <button type="button" id="open-cmp">Quick Compare</button>
           ${verdictPill}
           <div class="ar-price-stack">${quote}</div>

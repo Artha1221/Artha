@@ -357,3 +357,36 @@ class SiteTests(unittest.TestCase):
             st, _, d4 = self.post('alerts', {'action': 'delete', 'id': rid}, me)
             self.assertEqual(st, 200)
             self.assertEqual(len(d4['rules']), 1)
+
+    def test_site_url_env_robots_and_security_controls(self):
+        with patch.dict(os.environ, {'SITE_URL': 'https://artha.test/'}):
+            html = render_company('HDFCBANK')
+            self.assertIn('rel="canonical" href="https://artha.test/companies/HDFCBANK"', html)
+            self.assertIn('https://artha.test/companies/HDFCBANK', sitemap())
+            status, headers, body = self.call(Pages, 'GET', '/robots.txt')
+            self.assertEqual(status, 200)
+            self.assertEqual(headers.get('Content-Type'), 'text/plain; charset=utf-8')
+            self.assertIn(b'Sitemap: https://artha.test/sitemap.xml', body)
+            self.assertEqual(self.call(Services, 'POST', '/api/site/signin', '{}', {'Origin': SITE})[0], 403)
+
+        fake_req = Services.__new__(Services)
+        fake_req.client_address = ('127.0.0.1', 1)
+        fake_req.headers = {'X-Vercel-Forwarded-For': '198.51.100.2, 10.0.0.1', 'X-Real-IP': '1.2.3.4', 'X-Forwarded-For': '5.6.7.8'}
+        self.assertEqual(fake_req.ip(), '198.51.100.2')
+
+        store = FakeRedis()
+        env = {**STORE, 'GOOGLE_CLIENT_ID': 'test', **{k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}}
+        hdrs = {'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': '__Host-artha-csrf=token', 'X-CSRF-Token': 'token', 'X-Vercel-Forwarded-For': '198.51.100.9'}
+        with patch.dict(os.environ, env), patch('site_services.redis', store), patch('smtplib.SMTP_SSL'):
+            msg = json.dumps({'name': 'Asha', 'email': 'asha@example.com', 'message': 'Checking rate limit coverage.'})
+            self.assertEqual([self.call(Services, 'POST', '/api/site/contact', msg, hdrs)[0] for _ in range(6)][5], 429)
+            with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '1', 'nonce': 'wrong'}):
+                codes = [self.call(Services, 'POST', '/api/site/login', '{"credential":"x"}', hdrs)[0] for _ in range(31)]
+                self.assertEqual(codes[30], 429)
+            reset_codes = [self.call(Services, 'POST', '/api/site/reset', '{"token":"bad","password":"valid long password"}', hdrs)[0] for _ in range(16)]
+            self.assertEqual(reset_codes[15], 429)
+
+        cfg = json.loads((Path(__file__).resolve().parents[1] / 'web/vercel.json').read_text(encoding='utf-8'))
+        csp = cfg['routes'][0]['headers'].get('Content-Security-Policy', '')
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertIn("object-src 'none'", csp)

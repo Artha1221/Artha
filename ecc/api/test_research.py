@@ -297,10 +297,31 @@ class ResearchTests(unittest.TestCase):
         status, headers, body = self.call(handler, 'GET', '/api/research/company/SUNPHARMA?mode=fast')
         self.assertEqual(status, 200)
         self.assertIn('s-maxage=', headers.get('Cache-Control', ''))
+        self.assertEqual(headers.get('X-Robots-Tag'), 'noindex')
         data = json.loads(body)
         self.assertEqual(data['symbol'], 'SUNPHARMA')
         self.assertTrue(data['bars'])
         self.assertTrue(data['news'])
+
+    def test_scenario_post_env_origin_and_rate_limit(self):
+        import os
+        from unittest.mock import patch
+        import api.research as research_api
+
+        research_api._SCENARIO_BUCKETS.clear()
+        try:
+            with patch.dict(os.environ, {'SITE_URL': 'https://custom.example/'}):
+                self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', {'Origin': 'https://artha-ruddy.vercel.app', 'Content-Type': 'application/json'})[0], 403)
+                status, headers, _ = self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', {'Origin': 'https://custom.example', 'Content-Type': 'application/json', 'X-Vercel-Forwarded-For': '203.0.113.55'})
+                self.assertEqual(status, 200)
+                self.assertEqual(headers.get('X-Robots-Tag'), 'noindex')
+
+            hdrs = {'Origin': 'https://artha-ruddy.vercel.app', 'Content-Type': 'application/json', 'X-Vercel-Forwarded-For': '203.0.113.77'}
+            with patch.object(research_api, '_SCENARIO_LIMIT', 3):
+                codes = [self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', hdrs)[0] for _ in range(4)]
+                self.assertEqual(codes, [200, 200, 200, 429])
+        finally:
+            research_api._SCENARIO_BUCKETS.clear()
 
 
 if __name__ == '__main__':

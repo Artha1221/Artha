@@ -11,7 +11,14 @@ from research_data import safe_html
 import live_eod
 
 ROOT = Path(__file__).resolve().parent
-SITE = "https://artha-ruddy.vercel.app"
+DEFAULT_SITE = "https://artha-ruddy.vercel.app"
+
+
+def site_url():
+    return (os.environ.get("SITE_URL") or DEFAULT_SITE).strip().rstrip("/")
+
+
+SITE = site_url()
 
 
 def registry():
@@ -38,7 +45,8 @@ def structured(value):
 
 
 def metadata(title, description, path, noindex=False):
-    url = SITE + path
+    base = site_url()
+    url = base + path
     data = f'''<title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="canonical" href="{escape(url, quote=True)}">
@@ -46,11 +54,11 @@ def metadata(title, description, path, noindex=False):
 <meta property="og:title" content="{escape(title, quote=True)}">
 <meta property="og:description" content="{escape(description, quote=True)}">
 <meta property="og:url" content="{escape(url, quote=True)}">
-<meta property="og:image" content="{SITE}/social-card.png">
+<meta property="og:image" content="{base}/social-card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Artha — Indian company research, fundamentals and charts">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{SITE}/social-card.png">'''
+<meta name="twitter:image" content="{base}/social-card.png">'''
     if noindex:
         data += '<meta name="robots" content="noindex,follow">'
     verification = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
@@ -104,10 +112,11 @@ def simple(title, description, path, body, noindex=False, page=''):
 
 
 def breadcrumbs(items):
+    base = site_url()
     nav = '<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>' + ''.join(
         f'<li><a href="{escape(path, quote=True)}">{escape(name)}</a></li>' for name, path in items) + '</ol></nav>'
     return nav + structured({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + path} for i, (name, path) in enumerate(items)]})
+        {"@type": "ListItem", "position": i + 1, "name": name, "item": base + path} for i, (name, path) in enumerate(items)]})
 
 
 def _company_skeleton():
@@ -196,7 +205,8 @@ def render_home():
             latest_news[s] = n[0]
     html = html.replace('</body>', embed({"registry": registry(), "subtypes": load("subtypes.json", {}), "research": views,
                                           "bars": bars, "latestNews": latest_news, "news": (load("news/HDFCBANK.json") or [])[:1]}) + '</body>')
-    html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#organization", "name": "Artha", "url": SITE, "logo": SITE + "/social-card.png"}) + '</head>')
+    base = site_url()
+    html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": base + "/#organization", "name": "Artha", "url": base, "logo": base + "/social-card.png"}) + '</head>')
     return enhance(html, "Artha | A better way to analyze", "Explore Indian companies through sector-specific research, company filings, and official NSE prices.", "/")
 
 
@@ -211,8 +221,13 @@ def directory():
 
 
 def sitemap():
+    base = site_url()
     paths = ["/", "/screener", "/companies", "/privacy", "/contact"] + [company_url(r[0]) for r in registry()]
-    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(SITE + path)}</loc></url>' for path in paths) + '</urlset>'
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc></url>' for path in paths) + '</urlset>'
+
+
+def robots():
+    return f"User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /api/\n\nSitemap: {site_url()}/sitemap.xml\n"
 
 
 def not_found():

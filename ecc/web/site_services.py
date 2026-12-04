@@ -20,7 +20,7 @@ from email.message import EmailMessage
 from html import escape
 from urllib.request import Request, urlopen
 
-from site_pages import SITE, simple
+from site_pages import simple, site_url
 import alerts_engine
 
 SESSION_AGE = 604800
@@ -185,7 +185,7 @@ def send_verification(uid, user):
         return False
     link = secrets.token_urlsafe(32)
     redis(['SET', 'verify:' + digest(link), uid, 'EX', 86400])
-    send_mail(user['email'], 'Confirm your Artha email', f"Welcome to Artha, {user.get('name') or 'there'}.\n\nConfirm this is your email address within 24 hours:\n{SITE}/account/verify?token={link}\n\nIf you did not create an Artha account, ignore this email.")
+    send_mail(user['email'], 'Confirm your Artha email', f"Welcome to Artha, {user.get('name') or 'there'}.\n\nConfirm this is your email address within 24 hours:\n{site_url()}/account/verify?token={link}\n\nIf you did not create an Artha account, ignore this email.")
     return True
 
 

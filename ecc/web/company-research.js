@@ -667,16 +667,8 @@ function renderFinancialsCard(company, fin, alpha) {
   return `<div class="cr-panel ar-card" data-ar-fin-box>
     <div class="card-head">
       <div><h2>Financial Overview &amp; Capital Structure</h2><p>${escape(company.basis || 'Reported')} · Graphical summary of key performance metrics and balance sheet structure</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button type="button" class="chip" data-open-fin-window="income" style="border-color:var(--ar-accent);color:var(--ar-accent)">Open Financial Statements →</button>
-      </div>
     </div>
     ${renderFinancialsVisualHeader(alpha)}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      ${[['income', 'Income Statement'], ['bs', 'Balance Sheet'], ['cf', 'Cash Flow Statement']].map(([k, lbl]) =>
-        `<button type="button" class="chip" data-open-fin-window="${k}">${lbl} →</button>`).join('')}
-      ${section(company, 'Annual') ? button('Original Source Tables', 'Annual') : ''}
-    </div>
   </div>`;
 }
 
