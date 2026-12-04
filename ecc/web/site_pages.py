@@ -102,7 +102,7 @@ def enhance(html, title, description, path, noindex=False):
     span = _links_span(html)
     if span:
         html = html[:span[1]] + actions + html[span[1]:]
-    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
+    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
 
 
@@ -241,10 +241,58 @@ def directory():
                           f'Explore {len(rows)} NSE-listed equities organized across Indian industry sectors with fundamental research, financial statements, valuation models, and NSE filings on Artha.')
 
 
+def sector_slug(name):
+    return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+
+
+def _median(vals):
+    s = sorted(vals)
+    return s[len(s) // 2] if s else None
+
+
+def sectors_index():
+    rows = registry()
+    sc = {r['symbol']: r for r in (load('screener.json', {}) or {}).get('rows', [])}
+    cards = []
+    for sec in sorted({r[2] for r in rows}):
+        sec_rows = [r for r in rows if r[2] == sec]
+        cov = sum(1 for r in sec_rows if r[4])
+        pes = [sc[r[0]]['pe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('pe') and sc[r[0]]['pe'] > 0]
+        roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]
+        med_pe = f'{_median(pes):.1f}x' if pes else '—'
+        med_roe = f'{_median(roes):.1f}%' if roes else '—'
+        cards.append(f'<li><a href="/sectors/{sector_slug(sec)}"><strong>{escape(sec)}</strong></a> · {len(sec_rows)} companies ({cov} full research) · Median P/E {med_pe} · Median ROE {med_roe}</li>')
+    body = breadcrumbs([("Home", "/"), ("Sectors", "/sectors")]) + f'<h1>Indian Equity Sectors</h1><p>Explore all {len(cards)} NSE sectors covered on Artha with median valuation multiples, ROE benchmarks, and company research links.</p><ul>{"".join(cards)}</ul>'
+    html = simple('NSE Sectors — Valuation & Fundamental Benchmarks | Artha',
+                  f'Browse {len(rows)} NSE stocks across {len(cards)} Indian sectors by median P/E, ROE, and research coverage.', '/sectors', body)
+    return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Indian Equity Sectors", "url": site_url() + "/sectors"}) + '</head>', 1)
+
+
+def render_sector(slug):
+    rows = registry()
+    sector = next((r[2] for r in rows if sector_slug(r[2]) == slug), None)
+    if not sector:
+        return None
+    sec_rows = [r for r in rows if r[2] == sector]
+    sc = {r['symbol']: r for r in (load('screener.json', {}) or {}).get('rows', [])}
+    sec_rows.sort(key=lambda r: (not r[4], -(sc.get(r[0], {}).get('marketCapCr') or 0), r[1]))
+    pes = [sc[r[0]]['pe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('pe') and sc[r[0]]['pe'] > 0]
+    roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]
+    cov = sum(1 for r in sec_rows if r[4])
+    stats = f'<p><b>{len(sec_rows)}</b> NSE companies ({cov} Full Research) · Median P/E <b>{f"{_median(pes):.1f}x" if pes else "—"}</b> · Median ROE <b>{f"{_median(roes):.1f}%" if roes else "—"}</b> · <a href="/screener?sector={quote(sector)}">Screen {escape(sector)} stocks →</a></p>'
+    items = ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" — Full research" if r[4] else ""}</li>' for r in sec_rows)
+    desc = f'{sector} sector on Artha: {len(sec_rows)} NSE companies ({cov} with full research), median P/E and ROE benchmarks, financial statements, and filings.'
+    body = breadcrumbs([("Home", "/"), ("Sectors", "/sectors"), (sector, f"/sectors/{slug}")]) + f'<h1>{escape(sector)} Stocks &amp; Research</h1>{stats}<ul class="company-directory">{items}</ul>'
+    html = simple(f'{sector} Stocks — NSE Research &amp; Screener | Artha', desc, f'/sectors/{slug}', body)
+    return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{sector} Stocks", "url": site_url() + f"/sectors/{slug}"}) + '</head>', 1)
+
+
 def sitemap():
     base = site_url()
+    rows = registry()
     lastmod = datetime.fromtimestamp((ROOT / "data/registry.json").stat().st_mtime, timezone.utc).date().isoformat()
-    paths = ["/", "/screener", "/companies", "/privacy", "/contact"] + [company_url(r[0]) for r in registry()]
+    sec_paths = [f"/sectors/{sector_slug(s)}" for s in sorted({r[2] for r in rows})]
+    paths = ["/", "/screener", "/companies", "/sectors", "/privacy", "/contact"] + sec_paths + [company_url(r[0]) for r in rows]
     return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc><lastmod>{lastmod}</lastmod></url>' for path in paths) + '</urlset>'
 
 

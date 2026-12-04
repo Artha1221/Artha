@@ -66,4 +66,5 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           CONTACT_FROM: ${{ secrets.CONTACT_FROM }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
+          SITE_URL: ${{ secrets.SITE_URL }}
         run: python ecc/data_export/send_daily_alerts.py

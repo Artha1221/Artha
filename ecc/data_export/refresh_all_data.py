@@ -65,9 +65,9 @@ def _refresh_company(row: list, with_news: bool) -> tuple[str, dict, int]:
     news_updated = 0
     if with_news:
         news_path = DATA / "news" / f"{symbol}.json"
-        if news_path.exists():
+        if True:
             try:
-                old = json.loads(news_path.read_text(encoding="utf-8"))
+                old = json.loads(news_path.read_text(encoding="utf-8")) if news_path.exists() else []
                 url = fetch_news.URL.format(urllib.parse.quote(symbol))
                 req = urllib.request.Request(url, headers=fetch_news.HEADERS)
                 with urllib.request.urlopen(req, timeout=8) as r:

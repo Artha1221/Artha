@@ -317,6 +317,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
         <div class="ar-co-right">
           <button type="button" data-watch="${esc(company.symbol)}">Add to Watchlist</button>
           <button type="button" id="open-cmp">Quick Compare</button>
+          <button type="button" id="print-report" title="Print or save PDF tear-sheet">Print / PDF</button>
           ${verdictPill}
           <div class="ar-price-stack">${quote}</div>
         </div>
@@ -430,6 +431,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     if (ev.key === 'Escape' && finMenu && !finMenu.hidden) closeFinMenu();
   });
   $('#open-cmp')?.addEventListener('click', () => openQuickCompare(company, config));
+  $('#print-report')?.addEventListener('click', () => window.print());
   updateSave();
   updateComparisonButtons();
   mountCompanyResearch(main, company, config);

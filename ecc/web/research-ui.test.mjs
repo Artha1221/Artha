@@ -148,7 +148,7 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
         }
       }
     }
-    assert.match(pageHtml, /Regulatory Filings &amp; Corporate Disclosures/);
+    assert.match(pageHtml, /Signal News &amp; Regulatory Filings/);
     assert.match(pageHtml, /Business Overview &amp; Investment Thesis/);
     assert.doesNotMatch(pageHtml, /cr-price-tools|Period returns &amp; technical snapshot/);
     assert.match(pageHtml, /ar-nuance-box/);

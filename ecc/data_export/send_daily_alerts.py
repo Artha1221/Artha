@@ -12,7 +12,7 @@ sys.path.insert(0, str(WEB))
 
 import alerts_engine  # noqa: E402
 import site_services as accounts  # noqa: E402
-from site_pages import SITE  # noqa: E402
+from site_pages import site_url  # noqa: E402
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -40,7 +40,7 @@ def main() -> int:
         triggered = [x for x in evaluated if x.get("triggered")]
         if not triggered:
             continue
-        subject, body = alerts_engine.format_digest_email(user.get("name", ""), triggered, SITE)
+        subject, body = alerts_engine.format_digest_email(user.get("name", ""), triggered, site_url())
         try:
             accounts.send_mail(user["email"], subject, body)
             accounts.set_alerts(uid, {**state, "lastSentDate": today})

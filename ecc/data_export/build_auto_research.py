@@ -151,6 +151,20 @@ def _pick(ts: dict[str, dict[str, float]], dt: str, *keys: str, scale: float = 1
     return None
 
 
+def _select_fiscal_dates(ann_ts: dict[str, dict[str, float]]) -> list[str]:
+    valid = [d for d in sorted((ann_ts.get("annualTotalRevenue") or {}).keys()) if (ann_ts["annualTotalRevenue"].get(d) or 0) > 0]
+    mar_dates = [d for d in valid if d[5:7] == "03"][-5:]
+    if len(mar_dates) >= 3:
+        return mar_dates
+    by_mon: dict[str, list[str]] = {}
+    for d in valid:
+        by_mon.setdefault(d[5:7], []).append(d)
+    if not by_mon:
+        return []
+    best_mon = max(by_mon, key=lambda m: (len(by_mon[m]), by_mon[m][-1]))
+    return by_mon[best_mon][-5:] if len(by_mon[best_mon]) >= 3 else []
+
+
 def build_company_doc(
     row: list,
     ann_ts: dict[str, dict[str, float]],
@@ -160,9 +174,7 @@ def build_company_doc(
     today_str: str,
 ) -> dict | None:
     symbol, name, sector, subtype, _ = row
-    rev_dates = sorted((ann_ts.get("annualTotalRevenue") or {}).keys())
-    # Keep March fiscal year-ends matching research_data.py's FY parser (-03)
-    mar_dates = [d for d in rev_dates if d[5:7] == "03" and (ann_ts["annualTotalRevenue"].get(d) or 0) > 0][-5:]
+    mar_dates = _select_fiscal_dates(ann_ts)
     if len(mar_dates) < 3:
         return None
 

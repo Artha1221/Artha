@@ -22,12 +22,12 @@ class ResearchTests(unittest.TestCase):
         assumptions = next(s for s in bank['sections'] if s['name']=='Model assumptions')
         self.assertIn('FY29',assumptions['markdown'])
         self.assertEqual(assumptions['status'],'Illustrative model')
-        core = company('AXISCADES')
+        core = company('ENRIN')
         self.assertFalse(core['coverage'])
         self.assertFalse(core['scenarioAvailable'])
         self.assertTrue({'Forecast','Valuation','Scenarios'} <= {s['name'] for s in core['sections']})
         self.assertIn('No verified company-specific forecast',core['sections'][0]['markdown'])
-        self.assertFalse(public_config('AXISCADES')['kind'])
+        self.assertFalse(public_config('ENRIN')['kind'])
         partial = company('LGEINDIA')
         self.assertFalse(partial['coverage'])
         self.assertTrue(partial['forwardAvailable'])
@@ -112,12 +112,12 @@ class ResearchTests(unittest.TestCase):
         self.assertIn('ERP', company('BSOFT')['intro'])
         self.assertIn('funding costs', company('HDFCBANK')['intro'])
         self.assertIn('profit per tonne', company('TATASTEEL')['intro'])
-        self.assertFalse(company('AXISCADES')['intro'])
+        self.assertFalse(company('ENRIN')['intro'])
 
     def test_scenario_reference_context(self):
         cfg = public_config('TATASTEEL')
         self.assertIn('model price 30 Oct 2026', cfg['period'])
-        self.assertNotIn('fixture', public_config('AXISCADES')['reason'])
+        self.assertNotIn('fixture', public_config('ENRIN')['reason'])
 
     def test_it_peer_groups_and_reporting_calendars(self):
         self.assertEqual(period('Dec 2025'),'2025-12')
@@ -217,6 +217,11 @@ class ResearchTests(unittest.TestCase):
         upsides = [r['arthaUpside'] for r in filtered['rows'] if r['arthaUpside'] is not None]
         self.assertEqual(upsides, sorted(upsides, reverse=True))
         self.assertEqual(self.call(handler, 'GET', '/api/research/screener?min_roe=abc')[0], 400)
+        pb_st, _, pb_body = self.call(handler, 'GET', '/api/research/screener?coverage=full&max_from_52w_high=-15&min_rev_cagr_3y=5')
+        self.assertEqual(pb_st, 200)
+        for r in json.loads(pb_body)['rows']:
+            self.assertLessEqual(r['pctFrom52wHigh'], -15)
+            self.assertGreaterEqual(r['revCagr3Y'], 5)
 
 
     def test_signal_news_dedupes_and_classifies_noise(self):
@@ -318,7 +323,7 @@ class ResearchTests(unittest.TestCase):
 
             hdrs = {'Origin': 'https://artha-ruddy.vercel.app', 'Content-Type': 'application/json', 'X-Vercel-Forwarded-For': '203.0.113.77'}
             with patch.object(research_api, '_SCENARIO_LIMIT', 3):
-                codes = [self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', hdrs)[0] for _ in range(4)]
+                codes = [self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '' if i == 3 else '{}', hdrs)[0] for i in range(4)]
                 self.assertEqual(codes, [200, 200, 200, 429])
         finally:
             research_api._SCENARIO_BUCKETS.clear()

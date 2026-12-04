@@ -61,6 +61,12 @@ class BuildAutoResearchTests(unittest.TestCase):
         self.assertIn("26.0%", rat_md)  # ROCE = (30 - 4) / (80 + 20)
         self.assertIn("0.3x", rat_md)   # Net debt / EBITDA = (20 - 10) / 30
 
+        dec_ann = {k: {d.replace("-03-", "-12-"): v for d, v in vals.items()} for k, vals in ann.items()}
+        dec_doc = bar.build_company_doc(row, dec_ann, {}, bars, {"fundamentals": {"marketCapCr": 305.0}}, "2026-12-04")
+        self.assertIsNotNone(dec_doc)
+        ann_md = next(s["markdown"] for s in dec_doc["sections"] if s["name"] == "Annual")
+        self.assertIn("Dec 2026", ann_md)
+
 
 if __name__ == "__main__":
     unittest.main()

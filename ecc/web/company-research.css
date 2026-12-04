@@ -1727,6 +1727,15 @@ table.peer-tbl.shp-tbl .pill { padding: 2px 7px; font-size: 11px; white-space: n
 }
 @media (max-width: 680px) {
   .ar-head-shell { position: static; padding-bottom: 6px; }
+  body:has(#quick-compare-dock:not([hidden])) .toast { bottom: 124px; }
+}
+@media print {
+  .masthead, .ar-nav-wrap, .ar-co-right button, .ar-snap-details, .cr-actions, .research-theme-bar,
+  .qc-dock, .cmp-backdrop, .cmp-drawer, .utility-bar, footer, #toast { display: none !important; }
+  body, .research-workspace, .cr-page, .ar-card, .cr-panel, .ar-head-shell {
+    background: #fff !important; color: #111 !important; box-shadow: none !important; position: static !important;
+  }
+  .ar-card, .cr-panel { border-color: #d0d7de !important; break-inside: avoid; }
 }
 
 

@@ -62,7 +62,7 @@ export async function pushWatchlist(symbols) {
 async function evaluateGuestRules(rules, api, cachedApi) {
   if (!rules.length) return [];
   const screener = cachedApi
-    ? await cachedApi('artha-screener-v1', '/api/research/screener').catch(() => ({ rows: [] }))
+    ? await cachedApi('artha-screener-v2', '/api/research/screener', 60000).catch(() => ({ rows: [] }))
     : await api('/api/research/screener').catch(() => ({ rows: [] }));
   const rowMap = new Map((screener.rows || []).map((r) => [r.symbol, r]));
   const filingSyms = [...new Set(rules.filter((r) => r.type === 'material_filing').map((r) => r.symbol))];

@@ -118,9 +118,13 @@ class SiteTests(unittest.TestCase):
 
     def test_sitemap_matches_registry(self):
         tree = ET.fromstring(sitemap())
-        self.assertEqual(len(tree), len(registry()) + 5)
+        reg = registry()
+        sectors = {r[2] for r in reg}
+        self.assertEqual(len(tree), len(reg) + 6 + len(sectors))
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/screener', urls)
+        self.assertIn(SITE + '/sectors', urls)
+        self.assertIn(SITE + '/sectors/healthcare', urls)
         self.assertIn(SITE + '/companies/J%26KBANK', urls)
         self.assertNotIn(SITE + '/account', urls)
 
@@ -367,7 +371,7 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertEqual(headers.get('Content-Type'), 'text/plain; charset=utf-8')
             self.assertIn(b'Sitemap: https://artha.test/sitemap.xml', body)
-            self.assertEqual(self.call(Services, 'POST', '/api/site/signin', '{}', {'Origin': SITE})[0], 403)
+            self.assertEqual(self.call(Services, 'POST', '/api/site/signin', '', {'Origin': SITE})[0], 403)
 
         fake_req = Services.__new__(Services)
         fake_req.client_address = ('127.0.0.1', 1)
@@ -411,3 +415,11 @@ class SiteTests(unittest.TestCase):
         search_html = self.call(Pages, 'GET', '/search')[2].decode('utf-8')
         self.assertIn('<meta name="robots" content="noindex,follow">', search_html)
         self.assertTrue(ET.fromstring(sitemap())[0].find('{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod').text)
+
+        st_idx, _, idx_body = self.call(Pages, 'GET', '/sectors')
+        self.assertEqual(st_idx, 200)
+        self.assertIn('CollectionPage', idx_body.decode('utf-8'))
+        st_sec, _, sec_body = self.call(Pages, 'GET', '/sectors/healthcare')
+        self.assertEqual(st_sec, 200)
+        self.assertIn('/screener?sector=Healthcare', sec_body.decode('utf-8'))
+        self.assertEqual(self.call(Pages, 'GET', '/sectors/not-a-sector')[0], 404)

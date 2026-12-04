@@ -50,6 +50,14 @@ const PRESETS = [
     dir: 'desc',
   },
   {
+    id: 'pullback',
+    label: '52W Pullback Value',
+    desc: '≥15% below 52W high with Artha Fair Value upside ≥10%',
+    filters: { coverage: 'full', max_from_52w_high: '-15', min_artha_upside: '10' },
+    sort: 'arthaUpside',
+    dir: 'desc',
+  },
+  {
     id: 'all',
     label: 'All NSE Stocks',
     desc: 'Complete universe sorted by market capitalization',
@@ -68,6 +76,9 @@ const NUM_FILTERS = [
   { key: 'min_opm', field: 'opm', op: 'min', label: 'OPM ≥ %', placeholder: 'e.g. 15', step: '0.5' },
   { key: 'max_de', field: 'de', op: 'max', label: 'Debt / Equity ≤', placeholder: 'e.g. 0.5', step: '0.05' },
   { key: 'min_rev_growth', field: 'revGrowth', op: 'min', label: 'Rev Growth ≥ %', placeholder: 'e.g. 15', step: '1' },
+  { key: 'min_rev_cagr_3y', field: 'revCagr3Y', op: 'min', label: '3Y Rev CAGR ≥ %', placeholder: 'e.g. 12', step: '1' },
+  { key: 'max_from_52w_high', field: 'pctFrom52wHigh', op: 'max', label: 'From 52W High ≤ %', placeholder: 'e.g. -15', step: '1' },
+  { key: 'min_promoter', field: 'promoterPct', op: 'min', label: 'Promoter ≥ %', placeholder: 'e.g. 50', step: '1' },
   { key: 'min_prof_score', field: 'profScore', op: 'min', label: 'Prof. Score ≥', placeholder: '0–100', step: '5' },
   { key: 'min_solv_score', field: 'solvScore', op: 'min', label: 'Solv. Score ≥', placeholder: '0–100', step: '5' },
 ];
@@ -100,6 +111,7 @@ const COLUMNS = {
   price: { label: 'Price', field: 'price', fmt: (r) => fmtInr(r.price, 2) },
   chg1d: { label: '1D %', field: 'chg1d', fmt: (r) => (r.chg1d == null ? '—' : `<span class="${r.chg1d >= 0 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.chg1d, true)}</span>`) },
   chg1y: { label: '1Y %', field: 'chg1y', fmt: (r) => (r.chg1y == null ? '—' : `<span class="${r.chg1y >= 0 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.chg1y, true)}</span>`) },
+  pctFrom52wHigh: { label: 'vs 52W High', field: 'pctFrom52wHigh', fmt: (r) => (r.pctFrom52wHigh == null ? '—' : `<span class="${r.pctFrom52wHigh >= -5 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.pctFrom52wHigh, true)}</span>`) },
   marketCapCr: { label: 'MCap', field: 'marketCapCr', fmt: (r) => fmtCr(r.marketCapCr) },
   arthaFv: { label: 'Artha Value', field: 'arthaFv', fmt: (r) => fmtInr(r.arthaFv, 0) },
   arthaUpside: { label: 'Artha Upside', field: 'arthaUpside', fmt: (r) => pillUpside(r.arthaUpside) },
@@ -117,15 +129,17 @@ const COLUMNS = {
   cfoPat: { label: 'CFO/PAT', field: 'cfoPat', fmt: (r) => fmtX(r.cfoPat, 2) },
   revGrowth: { label: 'Rev Growth', field: 'revGrowth', fmt: (r) => fmtPct(r.revGrowth, true) },
   patGrowth: { label: 'PAT Growth', field: 'patGrowth', fmt: (r) => fmtPct(r.patGrowth, true) },
+  revCagr3Y: { label: '3Y Rev CAGR', field: 'revCagr3Y', fmt: (r) => fmtPct(r.revCagr3Y, true) },
+  promoterPct: { label: 'Promoter %', field: 'promoterPct', fmt: (r) => fmtPct(r.promoterPct) },
   fcfCr: { label: 'FCF', field: 'fcfCr', fmt: (r) => fmtCr(r.fcfCr) },
   profScore: { label: 'Prof.', field: 'profScore', fmt: (r) => pillScore(r.profScore) },
   solvScore: { label: 'Solv.', field: 'solvScore', fmt: (r) => pillScore(r.solvScore) },
 };
 
 const VIEW_COLS = {
-  overview: ['price', 'marketCapCr', 'arthaFv', 'arthaUpside', 'analystUpside', 'pe', 'roe', 'profScore', 'solvScore'],
-  valuation: ['price', 'arthaFv', 'arthaUpside', 'analystTarget', 'analystUpside', 'analystCount', 'pe', 'fwdPe', 'pb'],
-  fundamentals: ['marketCapCr', 'roe', 'roce', 'opm', 'netMargin', 'de', 'cfoPat', 'revGrowth', 'patGrowth', 'fcfCr'],
+  overview: ['price', 'marketCapCr', 'arthaFv', 'arthaUpside', 'analystUpside', 'pe', 'roe', 'pctFrom52wHigh', 'profScore', 'solvScore'],
+  valuation: ['price', 'pctFrom52wHigh', 'arthaFv', 'arthaUpside', 'analystTarget', 'analystUpside', 'pe', 'fwdPe', 'pb'],
+  fundamentals: ['marketCapCr', 'roe', 'roce', 'opm', 'netMargin', 'de', 'cfoPat', 'revCagr3Y', 'promoterPct', 'fcfCr'],
 };
 
 const PAGE_SIZE = 25;
@@ -196,7 +210,7 @@ function emptyState(defaultPreset = 'all') {
 
 export async function renderScreener({ main, api, cachedApi, esc, updateSave, updateComparisonButtons, toast }) {
   main.innerHTML = '<div class="loading" role="status">Loading Artha equity screener…</div>';
-  const data = cachedApi ? await cachedApi('artha-screener-v1', '/api/research/screener') : await api('/api/research/screener');
+  const data = await api('/api/research/screener');
   const rows = data.rows || [];
 
   const params = new URLSearchParams(location.search);

@@ -54,6 +54,10 @@
       "dest": "/api/pages"
     },
     {
+      "src": "/sectors(?:/.*)?",
+      "dest": "/api/pages"
+    },
+    {
       "src": "/(?:sitemap\\.xml|robots\\.txt|privacy|contact|account(?:/new|/reset|/verify)?)/?",
       "dest": "/api/pages"
     },
