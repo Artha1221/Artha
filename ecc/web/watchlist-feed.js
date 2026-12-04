@@ -111,7 +111,7 @@ export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd 
 
       q('#wf-sub').textContent = usingWatch
         ? `Showing curated disclosures for your ${curSyms.length} watched ${curSyms.length === 1 ? 'company' : 'companies'} · ${hidden} routine procedural filing${hidden === 1 ? '' : 's'} filtered`
-        : `Curated high-signal NSE announcements across 527 stocks · ${hidden} routine filing${hidden === 1 ? '' : 's'} filtered`;
+        : `Curated high-signal NSE announcements across NSE stocks · ${hidden} routine filing${hidden === 1 ? '' : 's'} filtered`;
 
       const items = data.items || [];
       if (!items.length) {

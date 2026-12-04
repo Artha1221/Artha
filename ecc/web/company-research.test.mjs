@@ -362,3 +362,41 @@ test('shareholding pattern renders quarters, QoQ deltas, and graceful fallback',
   assert.match(full, /data-ar-peps-host/);
   assert.match(full, /data-ar-exec-host/);
 });
+
+test('core listings render full-width chart and TTM fundamentals card when present', () => {
+  const withTtm = renderCompanyResearch({
+    symbol: 'AXISCADES',
+    name: 'AXISCADES Technologies Ltd.',
+    sector: 'Capital Goods',
+    coverage: false,
+    bars: [[1733184000, 1880, 1920, 1875, 1902, 10000], [1733270400, 1900, 1925, 1890, 1902, 12000]],
+    liveFundamentals: {
+      marketCapCr: 8128,
+      trailingPe: 48.2,
+      priceToBook: 6.4,
+      roePct: 2.4,
+      operatingMarginPct: 14.1,
+      deRatio: 0.42,
+      revenueGrowthPct: 18.5,
+      updatedAt: '2026-12-04',
+    },
+    analystConsensus: { mean: 2150, analysts: 4 },
+  }, {}, '');
+  assert.match(withTtm, /<section id="market-overview" class="cr-section cr-reveal">/);
+  assert.match(withTtm, /data-ar-candle-host/);
+  assert.match(withTtm, /TTM Fundamentals &amp; Snapshot/);
+  assert.match(withTtm, /Market Cap/);
+  assert.match(withTtm, /Trailing P\/E/);
+  assert.match(withTtm, /48\.2x/);
+  assert.match(withTtm, /Analyst Target/);
+  assert.match(withTtm, /\+13%/);
+
+  const bare = renderCompanyResearch({
+    symbol: 'BARECO',
+    name: 'Bare Co Ltd.',
+    sector: 'Services',
+    coverage: false,
+    bars: [],
+  }, {}, '');
+  assert.doesNotMatch(bare, /TTM Fundamentals &amp; Snapshot/);
+});

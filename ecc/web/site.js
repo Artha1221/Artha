@@ -103,7 +103,7 @@ function consent() {
 document.querySelectorAll('[data-cookie-settings]').forEach(b => b.onclick = consent);
 if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else if (!cookieChoice()) consent(); }
 
-// Global top-bar live autocomplete search across all 527 NSE stocks
+// Global top-bar live autocomplete search across all NSE stocks
 (() => {
   const input = document.getElementById('global-nav-search');
   const dd = input?.closest('.nav-search')?.querySelector('.nav-search-dd');

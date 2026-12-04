@@ -198,9 +198,11 @@ class ResearchTests(unittest.TestCase):
         status, _, body = self.call(handler, 'GET', '/api/research/screener')
         self.assertEqual(status, 200)
         data = json.loads(body)
-        self.assertEqual(data['total'], 527)
+        expected_total = len(directory())
+        self.assertGreaterEqual(expected_total, 750)
+        self.assertEqual(data['total'], expected_total)
         self.assertEqual(data['covered'], 207)
-        self.assertEqual(len(data['rows']), 527)
+        self.assertEqual(len(data['rows']), expected_total)
 
         status, _, body = self.call(handler, 'GET', '/api/research/screener?sector=Healthcare&min_roe=10&sort=arthaUpside&dir=desc')
         self.assertEqual(status, 200)

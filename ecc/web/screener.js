@@ -51,7 +51,7 @@ const PRESETS = [
   },
   {
     id: 'all',
-    label: 'All 527 NSE Stocks',
+    label: 'All NSE Stocks',
     desc: 'Complete universe sorted by market capitalization',
     filters: { coverage: 'all' },
     sort: 'marketCapCr',
@@ -377,7 +377,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
     if (!slice.length) {
       q('#sc-table-host').innerHTML = `<div class="sc-empty">
         <h3>No stocks match these filters</h3>
-        <p>Try widening one of your valuation or fundamental thresholds, or switch to All 527 NSE Stocks.</p>
+        <p>Try widening one of your valuation or fundamental thresholds, or switch to All NSE Stocks.</p>
         <button type="button" class="sc-btn sc-btn-primary" id="sc-empty-reset">Reset to Undervalued Screen</button>
       </div>`;
       q('#sc-empty-reset').onclick = () => { state = emptyState('undervalued'); renderAll(); };

@@ -7,7 +7,7 @@ import {
 import {
   renderCandlestickCard, mountCandlestickChart, renderPriceEpsCard, mountPriceEpsChart,
   renderValuationBandsCard, mountValuationBands,
-} from './research-charts.js?v=p4';
+} from './research-charts.js?v=ntm';
 import {
   extractStatements, buildValuationModel, shiftParams, calcValuation, impliedGrowth, computeRealScores, computeAlphaSpreadMetrics, buildHistoricalFvSeries, parseMarkdownTables, periodLabel as enginePeriodLabel,
 } from './research-engine.js';
@@ -1201,6 +1201,38 @@ export function renderShareholdingCard(company) {
   </div>`;
 }
 
+function renderCoreFundamentalsCard(company) {
+  const lf = company.liveFundamentals || {};
+  const cons = company.analystConsensus || {};
+  const cmp = company.bars?.at(-1)?.[4];
+  const tiles = [];
+  const addTile = (lbl, valStr, sub) => {
+    if (tiles.length < 8 && valStr) {
+      tiles.push(`<div class="stat-tile"><small>${escape(lbl)}</small><strong class="mono">${escape(valStr)}</strong><span>${escape(sub)}</span></div>`);
+    }
+  };
+  if (Number.isFinite(lf.marketCapCr)) addTile('Market Cap', crFmt(lf.marketCapCr), 'Exchange capitalization');
+  if (Number.isFinite(lf.trailingPe)) addTile('Trailing P/E', `${lf.trailingPe.toFixed(1)}x`, 'TTM price / earnings');
+  else if (Number.isFinite(lf.forwardPe)) addTile('Forward P/E', `${lf.forwardPe.toFixed(1)}x`, 'Forward consensus multiple');
+  if (Number.isFinite(lf.priceToBook)) addTile('Price / Book', `${lf.priceToBook.toFixed(2)}x`, 'Market value / book');
+  if (Number.isFinite(lf.roePct)) addTile('ROE', `${lf.roePct.toFixed(1)}%`, 'Return on equity (TTM)');
+  if (Number.isFinite(lf.operatingMarginPct)) addTile('Operating Margin', `${lf.operatingMarginPct.toFixed(1)}%`, 'TTM EBIT margin');
+  if (Number.isFinite(lf.deRatio)) addTile('Debt / Equity', `${lf.deRatio.toFixed(2)}x`, 'Total debt / equity');
+  if (Number.isFinite(lf.revenueGrowthPct)) addTile('Revenue Growth', `${lf.revenueGrowthPct > 0 ? '+' : ''}${lf.revenueGrowthPct.toFixed(1)}%`, 'YoY sales growth');
+  if (Number.isFinite(cons.mean)) {
+    const up = Number.isFinite(cmp) && cmp > 0 ? ((cons.mean / cmp) - 1) * 100 : null;
+    const cls = up != null ? (up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn') : '';
+    const badge = up != null ? `<span class="pill ${cls}">${up >= 0 ? '+' : ''}${Math.round(up)}%</span>` : '';
+    const sub = cons.analysts ? `${cons.analysts} ${cons.analysts === 1 ? 'analyst' : 'analysts'}` : 'Consensus target';
+    tiles.push(`<div class="stat-tile"><small>Analyst Target</small><strong class="mono">${rupees(cons.mean)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span>${escape(sub)}</span>${badge}</div></div>`);
+  }
+  if (!tiles.length) return '';
+  return `<section class="cr-panel ar-card" aria-label="TTM Fundamentals" style="margin-top:16px">
+    <div class="card-head"><h2>TTM Fundamentals &amp; Snapshot</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${lf.updatedAt ? `<span class="pill good mono" title="Live TTM fundamentals refreshed">Live TTM · ${escape(lf.updatedAt)}</span>` : ''}<span class="pill good">${escape(company.sector || 'NSE Listing')}</span></div></div>
+    <div class="ar-grid-4">${tiles.join('')}</div>
+  </section>`;
+}
+
 export function renderCompanyResearch(company, config, priceTools) {
   const businessSection = ['Summary', 'Observations', 'Profile and quote'].find(name => section(company, name));
   const intro = firstSentence(company.intro);
@@ -1211,16 +1243,15 @@ export function renderCompanyResearch(company, config, priceTools) {
       ? config.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Intrinsic value'
       : 'Valuation research';
     return `<div class="cr-content">
+      <section id="market-overview" class="cr-section cr-reveal">
+        <div data-ar-candle-host>${company.bars?.length > 1 ? renderCandlestickCard(company, config) : '<div class="cr-panel"><p>Price history is unavailable in this snapshot.</p></div>'}</div>
+        <div data-ar-exec-host>${renderCoreFundamentalsCard(company)}</div>
+      </section>
       <section id="valuation-overview" class="cr-section cr-reveal">
         ${heading(valTitle)}${valuationFallback(company, config)}
       </section>
-      <section id="market-overview" class="cr-market cr-reveal">
-        <div><h2>Historical Price Performance</h2><p>${escape(intro || 'Company filings and available research are in the research library.')}</p>
-          ${businessSection ? button('Read company context', businessSection) : ''}</div>
-        <div>${company.bars?.length > 1 ? renderCandlestickCard(company, config) : '<p>Price history is unavailable in this snapshot.</p>'}</div>
-      </section>
       <section id="business-overview" class="cr-section cr-reveal">
-        ${heading('Business Overview')}<div class="cr-panel cr-business"><div><h3>${escape(company.name)}</h3><p>${escape(intro || 'See the company profile for listing and source details.')}</p>${businessSection ? button('Full Business Profile', businessSection) : ''}</div></div>
+        ${heading('Business Overview')}<div class="cr-panel cr-business"><div><h3>${escape(company.name)}</h3><p>${escape(intro || 'Company filings and available research are in the research library.')}</p>${businessSection ? button('Full Business Profile', businessSection) : ''}</div></div>
       </section>
     </div>`;
   }
@@ -1672,9 +1703,13 @@ export function mountCompanyResearch(root, company, config) {
       chartConfig = baseVal && config?.currentComparisonAvailable !== false
         ? { ...config, baseResult: { ...(config?.baseResult || {}), value: baseVal.blended }, currentComparisonAvailable: true }
         : config;
-      const scores = computeRealScores(company, fin, model);
+      const scores = company.coverage ? computeRealScores(company, fin, model) : null;
       const execHost = root.querySelector('[data-ar-exec-host]');
-      if (execHost) execHost.innerHTML = renderExecutiveSnapshot(company, model, fin, scores);
+      if (execHost) {
+        execHost.innerHTML = company.coverage
+          ? renderExecutiveSnapshot(company, model, fin, scores)
+          : renderCoreFundamentalsCard(company);
+      }
       const snapHost = root.querySelector('[data-ar-snap-evidence-host]');
       if (snapHost) snapHost.innerHTML = renderSnapshotEvidence(company, config);
       if (barsUpdated) {

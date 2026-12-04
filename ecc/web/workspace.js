@@ -1,4 +1,4 @@
-import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js?v=p4';
+import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js?v=ntm';
 import { buildValuationModel, calcValuation } from './research-engine.js';
 import { metricValue } from './visual-research.js';
 import { SECTOR_NUANCES, GLOSSARY, infoTip, labelWithTip, mountInfoTips } from './glossary-nuances.js';
@@ -70,7 +70,7 @@ function directory(){
  const coreCount = registry.length - coveredCount;
  const intro = heading(
    watch ? 'Watchlist' : 'Search NSE research',
-   watch ? 'Companies saved on this device.' : 'Filter 527 NSE stocks by sector nuances, business type, or ticker. Press / to search.',
+   watch ? 'Companies saved on this device.' : `Filter ${registry.length} NSE stocks by sector nuances, business type, or ticker. Press / to search.`,
    `<div class="heading-side"><strong>${watch ? watched().length : coveredCount}</strong>${watch ? 'saved on this device' : `full research · ${registry.length} listed`}</div>`
  );
  const sectorCounts = [...registry.filter(c => c.coverage).reduce((m, c) => m.set(c.sector, (m.get(c.sector) || 0) + 1), new Map()).entries()]
@@ -149,7 +149,7 @@ function directory(){
    }
    const feedHost = $('#watchlist-signal-host');
    if (feedHost) {
-     import('./watchlist-feed.js').then((m) => m.renderWatchlistFeed({
+     import('./watchlist-feed.js?v=ntm').then((m) => m.renderWatchlistFeed({
        host: feedHost,
        api,
        esc,
@@ -717,6 +717,6 @@ async function init(){try{
  }
  registry = await dirReq; count();
  syncAccountWatchlist();
- if(path==='/compare')await comparison();else if(path==='/screener'){const m=await import('./screener.js');await m.renderScreener({main,api,cachedApi,esc,updateSave,updateComparisonButtons,toast});}else directory();
+ if(path==='/compare')await comparison();else if(path==='/screener'){const m=await import('./screener.js?v=ntm');await m.renderScreener({main,api,cachedApi,esc,updateSave,updateComparisonButtons,toast});}else directory();
  }catch(e){main.innerHTML=errorHTML(e.message,location.pathname);}}
 init();
