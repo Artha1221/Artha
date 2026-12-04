@@ -182,7 +182,7 @@ test('narrative pipeline evidence remains qualitative and invalid selections saf
   assert.match(renderSubsectorLens({...company, sections: []}), /not captured in this research snapshot/);
 });
 
-test('all 207 published companies across all 29 covered subtypes retain specialized evidence', () => {
+test('all published companies across covered subtypes retain specialized evidence', () => {
   const registry = JSON.parse(readFileSync(new URL('./data/registry.json', import.meta.url), 'utf8'));
   const subtypes = new Set();
   let companies = 0;
@@ -194,8 +194,8 @@ test('all 207 published companies across all 29 covered subtypes retain speciali
     assert.match(renderSubsectorLens(company), /SUBSECTOR OPERATING DRIVERS/);
     subtypes.add(row[3]); companies++;
   }
-  assert.equal(companies, 207);
-  assert.equal(subtypes.size, 29);
+  assert.ok(companies >= 300, `Expected >= 300 covered companies, got ${companies}`);
+  assert.ok(subtypes.size >= 40, `Expected >= 40 covered subtypes, got ${subtypes.size}`);
 });
 
 test('a numerical year in the header or a programme name does not invent a numerical KPI', () => {

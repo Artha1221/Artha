@@ -16,7 +16,7 @@ import { extractStatements, buildValuationModel, calcValuation, impliedGrowth, c
 const WEB = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(WEB, 'data');
 
-test('every covered subtype across all 207 researched companies has a Sector Nuance entry', () => {
+test('every covered subtype across all researched companies has a Sector Nuance entry', () => {
   const registry = JSON.parse(fs.readFileSync(path.join(DATA, 'registry.json'), 'utf8'));
   const coveredSubtypes = new Set(registry.filter(([, , , , cov]) => cov).map(([, , , subtype]) => subtype));
   assert.ok(coveredSubtypes.size >= 25);

@@ -56,7 +56,7 @@ class PublicResearchTests(unittest.TestCase):
                 self.assertIn('2026-03', result['meta']['financial_periods'])
         self.assertTrue(json.loads(request('/api/research/analysis/HDFCBANK')[2])['data']['intrinsic_value_available'])
         self.assertEqual(request('/api/v1/companies')[0], 404)
-        self.assertEqual(request('/api/research/fundamentals/RELIANCE')[0], 404)
+        self.assertEqual(request('/api/research/fundamentals/AXISCADES')[0], 404)
         self.assertEqual(request('/api/research/prices/HDFCBANK?limit=2')[0], 400)
         status, headers, body = request('/api/research/news/HDFCBANK', 'HEAD')
         self.assertEqual(status, 200)
@@ -134,9 +134,9 @@ class PublicResearchTests(unittest.TestCase):
 
     def test_registry_scope_cannot_be_overridden_by_an_orphan_export(self):
         from research_data import company
-        with patch('public_snapshot.company', return_value={**company('HDFCBANK'), 'symbol': 'RELIANCE'}):
+        with patch('public_snapshot.company', return_value={**company('HDFCBANK'), 'symbol': 'AXISCADES'}):
             with self.assertRaises(KeyError):
-                snapshot('RELIANCE', 'fundamentals')
+                snapshot('AXISCADES', 'fundamentals')
 
     def test_public_cors_flag_is_scoped_to_each_dispatch(self):
         obj = handler.__new__(handler)

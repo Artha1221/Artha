@@ -27,7 +27,7 @@ class ExpandNiftyTotalMarketTests(unittest.TestCase):
         self.assertEqual(len(json_syms), len(set(json_syms)))
         self.assertEqual(set(json_syms), set(csv_syms))
         self.assertEqual(len(json_syms), len(csv_syms))
-        self.assertEqual(sum(1 for r in reg_json if r[4]), 207)
+        self.assertGreaterEqual(sum(1 for r in reg_json if r[4]), 300)
         self.assertTrue(all(r[3] in subtypes for r in reg_json))
         self.assertTrue(all(not r[0].startswith("DUMMY") for r in reg_json))
         for sym in ("AXISCADES", "AARTIPHARM", "SUNPHARMA", "HDFCBANK"):

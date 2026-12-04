@@ -399,6 +399,196 @@ export const SECTOR_NUANCES = {
     whyDifferent: 'Consolidated leverage and parent dividend demands matter alongside commodity-by-commodity cash generation.',
     watchTerms: ['debt_equity', 'ebitda', 'roce'],
   },
+  AUTO_OEM: {
+    title: 'What matters for Auto OEMs',
+    whyDifferent: 'EV transition capex, SUV/premium model mix, and operating leverage drive margins far more than headline unit growth.',
+    watchTerms: ['ebitda', 'roce', 'cfo_pat'],
+  },
+  CV_TRACTOR_OEM: {
+    title: 'What matters for Commercial Vehicle & Tractor OEMs',
+    whyDifferent: 'Freight replacement and monsoon cycles swing volumes sharply; track trough margins, dealer inventory, and finance arm health.',
+    watchTerms: ['ebitda', 'ccc', 'roce'],
+  },
+  AUTO_ANCILLARY: {
+    title: 'What matters for Auto Component Makers',
+    whyDifferent: 'Powertrain-agnostic content per vehicle, export order books, and working capital discipline separate compounders from Tier-2 suppliers.',
+    watchTerms: ['ebitda', 'roce', 'reinvest'],
+  },
+  TYRES: {
+    title: 'What matters for Tyre Manufacturers',
+    whyDifferent: 'Replacement demand carries higher margins than OEM fitment, while natural rubber and crude derivatives dictate gross spreads.',
+    watchTerms: ['ebitda', 'roce', 'debt_equity'],
+  },
+  FMCG_STAPLES: {
+    title: 'What matters for Consumer Staples',
+    whyDifferent: 'Low capital intensity and high ROCE make volume growth, distribution depth, and gross-margin defence vs local rivals paramount.',
+    watchTerms: ['roce', 'ebitda', 'cfo_pat'],
+  },
+  ALCOBEV: {
+    title: 'What matters for Alcoholic Beverages',
+    whyDifferent: 'State-level excise policy and prestige-and-above premiumisation govern realisation growth and working capital cycles.',
+    watchTerms: ['ebitda', 'roce', 'ccc'],
+  },
+  AGRI_PROCESSING: {
+    title: 'What matters for Agri & Food Processing',
+    whyDifferent: 'Seasonal crop procurement inflates debt and working capital; focus on value-added branded mix over raw commodity trading.',
+    watchTerms: ['ccc', 'ebitda', 'cfo_pat'],
+  },
+  CONSUMER_PRODUCTS: {
+    title: 'What matters for Consumer Durables & Paints',
+    whyDifferent: 'Seasonal cooling/festive demand, dealer credit days, and competitive ad/discount intensity determine sustainable ROCE.',
+    watchTerms: ['roce', 'ebitda', 'ccc'],
+  },
+  RETAIL: {
+    title: 'What matters for Retail Chains',
+    whyDifferent: 'Same-store sales growth (SSSG), store payback periods, and lease-adjusted returns matter more than gross square footage expansion.',
+    watchTerms: ['roce', 'ccc', 'ebitda'],
+  },
+  HOTELS: {
+    title: 'What matters for Hospitality',
+    whyDifferent: 'High fixed operating costs mean Occupancy × Average Room Rate (RevPAR) flows almost straight to EBITDA once fixed costs clear.',
+    watchTerms: ['ebitda', 'debt_equity', 'roce'],
+  },
+  RESTAURANTS: {
+    title: 'What matters for QSR & Restaurants',
+    whyDifferent: 'Store-level payback, ADS/SSSG recovery, and delivery aggregator commissions govern expansion cash burn versus compounding.',
+    watchTerms: ['ebitda', 'cfo_pat', 'roce'],
+  },
+  CONSUMER_SERVICES: {
+    title: 'What matters for Consumer Services',
+    whyDifferent: 'Customer retention cost, take-rate discipline, and operating leverage decide when platform scale converts into free cash flow.',
+    watchTerms: ['ebitda', 'cfo_pat', 'roe'],
+  },
+  MEDIA: {
+    title: 'What matters for Media & Entertainment',
+    whyDifferent: 'Advertising cyclicality and content/IP amortisation schedules can mask true cash flows; inspect CFO/PAT closely.',
+    watchTerms: ['cfo_pat', 'ebitda', 'roce'],
+  },
+  TEXTILES: {
+    title: 'What matters for Textiles & Apparel',
+    whyDifferent: 'Export US/EU retail restocking, cotton-yarn spreads, and long receivable/inventory cycles drive earnings volatility.',
+    watchTerms: ['ccc', 'ebitda', 'roce'],
+  },
+  FOREST_MATERIALS: {
+    title: 'What matters for Paper & Forest Products',
+    whyDifferent: 'Pulp self-sufficiency and packaging/board capacity mix cushion swings from cheap imported paper.',
+    watchTerms: ['ebitda', 'roce', 'debt_equity'],
+  },
+  SPECIALTY_CHEMICALS: {
+    title: 'What matters for Specialty Chemicals',
+    whyDifferent: 'Global destocking cycles, custom synthesis contracts, and asset turns on brownfield/greenfield capex drive multi-year ROCE.',
+    watchTerms: ['ebitda', 'roce', 'reinvest'],
+  },
+  FERTILISERS_AGROCHEMICALS: {
+    title: 'What matters for Fertilisers & Agrochemicals',
+    whyDifferent: 'Government subsidy timing and monsoon dispersion heavily sway year-end debt and receivable days.',
+    watchTerms: ['ccc', 'receivable_days', 'ebitda'],
+  },
+  COMMODITY_TRADING: {
+    title: 'What matters for Commodity Trading',
+    whyDifferent: 'Thin trading margins require strict inventory hedging, receivable controls, and positive operating cash conversion.',
+    watchTerms: ['cfo_pat', 'ccc', 'debt_equity'],
+  },
+  IT_HARDWARE: {
+    title: 'What matters for IT & EMS Hardware',
+    whyDifferent: 'Slim assembly margins make PLI incentives, customer concentration, and tight inventory/payable management essential.',
+    watchTerms: ['ccc', 'ebitda', 'roce'],
+  },
+  TELECOM_OPERATOR: {
+    title: 'What matters for Telecom Operators',
+    whyDifferent: 'Enormous upfront spectrum/5G capex means ARPU expansion and net-debt reduction matter as much as subscriber market share.',
+    watchTerms: ['ebitda', 'debt_equity', 'fcff'],
+  },
+  TELECOM_INFRA: {
+    title: 'What matters for Telecom Infrastructure',
+    whyDifferent: 'Tenancy ratio per tower, operator receivables, and energy-cost pass-through anchor steady free cash generation.',
+    watchTerms: ['ebitda', 'cfo_pat', 'receivable_days'],
+  },
+  LOGISTICS: {
+    title: 'What matters for Ports & Logistics',
+    whyDifferent: 'Cargo mix, rail/port concession life, and turnaround efficiency keep operating margins resilient through trade cycles.',
+    watchTerms: ['ebitda', 'roce', 'debt_equity'],
+  },
+  AVIATION: {
+    title: 'What matters for Aviation',
+    whyDifferent: 'Yields minus fuel/lease cost per ASK (RASK-CASK), fleet grounding risk, and off-balance-sheet aircraft leases drive equity risk.',
+    watchTerms: ['ebitda', 'debt_equity', 'cfo_pat'],
+  },
+  ROLLING_STOCK_CAPGOODS: {
+    title: 'What matters for Capital Goods & Engineering',
+    whyDifferent: 'Industrial/rail capex visibility, order-book execution speed, and customer advances keep growth self-funded.',
+    watchTerms: ['order_book', 'ebitda', 'roce'],
+  },
+  POWER_EQUIPMENT: {
+    title: 'What matters for Power & T&D Equipment',
+    whyDifferent: 'Transformer/switchgear backlog and raw-material price-variation clauses determine whether top-line surges hold margins.',
+    watchTerms: ['order_book', 'ebitda', 'ccc'],
+  },
+  POWER_REGULATED: {
+    title: 'What matters for Regulated Power Utilities',
+    whyDifferent: 'Fixed regulated ROE on approved equity means capitalisation speed and discom receivable recovery drive predictable earnings.',
+    watchTerms: ['roe', 'debt_equity', 'receivable_days'],
+  },
+  POWER_MERCHANT: {
+    title: 'What matters for Power Generation',
+    whyDifferent: 'Plant load factor (PLF), fuel linkage security, and PPA vs merchant tariff exposure control cash flow stability.',
+    watchTerms: ['ebitda', 'debt_equity', 'cfo_pat'],
+  },
+  RENEWABLE_IPP: {
+    title: 'What matters for Renewable Power Producers',
+    whyDifferent: 'High upfront project debt makes tariff competitiveness, grid curtailment, and execution pace key to equity IRR.',
+    watchTerms: ['ebitda', 'debt_equity', 'fcff'],
+  },
+  UPSTREAM_OIL_GAS: {
+    title: 'What matters for Upstream Oil & Gas',
+    whyDifferent: 'Crude/gas realisations net of windfall/cess rules and reserve replacement capex govern free cash generation.',
+    watchTerms: ['ebitda', 'roce', 'fcff'],
+  },
+  REFINING_MARKETING: {
+    title: 'What matters for Refining & Marketing',
+    whyDifferent: 'Singapore GRMs, retail fuel marketing margins, and regulated under-recoveries drive sharp quarterly earnings swings.',
+    watchTerms: ['ebitda', 'debt_equity', 'cfo_pat'],
+  },
+  GAS_TRANSMISSION_LNG: {
+    title: 'What matters for Gas Transmission & LNG',
+    whyDifferent: 'Pipeline tariff revisions, regasification utilisation, and long-term ship-or-pay contracts drive steady cash flows.',
+    watchTerms: ['ebitda', 'roce', 'cfo_pat'],
+  },
+  CITY_GAS: {
+    title: 'What matters for City Gas Distribution',
+    whyDifferent: 'CNG/domestic PNG volume growth, cheap APM gas allocation mix, and geographical exclusivity determine unit EBITDA/scm.',
+    watchTerms: ['ebitda', 'roce', 'reinvest'],
+  },
+  OIL_SERVICES_LUBES: {
+    title: 'What matters for Lubricants & Oil Services',
+    whyDifferent: 'Base-oil input lags and branded retail pricing power preserve high ROCE even during crude spikes.',
+    watchTerms: ['roce', 'ebitda', 'cfo_pat'],
+  },
+  RESIDENTIAL_DEVELOPER: {
+    title: 'What matters for Residential Real Estate',
+    whyDifferent: 'Accounting revenue lags handovers by years; pre-sales bookings, customer collections, and operating cash flow reveal real demand.',
+    watchTerms: ['cfo_pat', 'debt_equity', 'roce'],
+  },
+  DIVERSIFIED_DEVELOPER: {
+    title: 'What matters for Diversified Developers',
+    whyDifferent: 'Recurring commercial rental annuity provides a valuation floor alongside cyclical residential launches.',
+    watchTerms: ['ebitda', 'debt_equity', 'cfo_pat'],
+  },
+  RETAIL_MALLS: {
+    title: 'What matters for Retail Malls',
+    whyDifferent: 'Tenant sales velocity, lease renewal spreads, and high occupancy keep net operating income growing above inflation.',
+    watchTerms: ['ebitda', 'debt_equity', 'cfo_pat'],
+  },
+  REIT: {
+    title: 'What matters for REITs',
+    whyDifferent: 'Statutory P/E misleads due to depreciation; focus on Net Distributable Cash Flow (NDCF), Grade-A occupancy, and WALE.',
+    watchTerms: ['cfo_pat', 'debt_equity'],
+  },
+  CEMENT: {
+    title: 'What matters for Cement Producers',
+    whyDifferent: 'Regional capacity utilisation, petcoke/power costs, and EV/tonne replacement economics decide pricing power.',
+    watchTerms: ['ebitda', 'roce', 'debt_equity'],
+  },
 };
 
 function parseFirstRows(markdown) {
