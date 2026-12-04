@@ -66,3 +66,10 @@ nav .links{gap:20px}nav .links a{white-space:nowrap}
 }
 .nav-search-badge.core { background: rgba(245, 158, 11, .14); color: var(--ar-warn, #b45309); }
 @media (max-width: 720px) { .nav-search input { width: min(210px, 55vw); } .nav-search-dd { right: auto; width: min(320px, 88vw); } }
+@media (max-width: 680px) {
+  .masthead nav .links > .nav-search, body > nav .links > .nav-search { display: flex; flex: 1 1 100%; order: 10; }
+  .nav-search input { width: 100%; min-height: 40px; font-size: 16px; padding-right: 12px; }
+  .nav-search kbd { display: none; }
+  .nav-search-dd { left: 0; right: 0; min-width: 0; width: 100%; }
+  .masthead nav .links > a, .masthead nav .links .btn--ghost { min-height: 36px; }
+}

@@ -58,6 +58,8 @@ def metadata(title, description, path, noindex=False):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Artha — Indian company research, fundamentals and charts">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{escape(title, quote=True)}">
+<meta name="twitter:description" content="{escape(description, quote=True)}">
 <meta name="twitter:image" content="{base}/social-card.png">'''
     if noindex:
         data += '<meta name="robots" content="noindex,follow">'
@@ -135,13 +137,13 @@ def workspace_page(path, fallback='', title='Artha research workspace', descript
             html = html.replace('</body>', data[0] + '</body>')
         fallback = re.search(r'<main\b[^>]*>(.*?)</main>', fallback, re.S)[1]
     loading = '<div class="loading" role="status">Loading your research workspace…</div>'
-    if path == '/companies' and fallback:
+    if path in ('/companies', '/screener') and fallback:
         fallback = loading + '<noscript>' + fallback + '</noscript>'
     elif path.startswith('/companies/') and fallback:
         fallback = _company_skeleton() + '<noscript>' + fallback + '</noscript>'
     if fallback:
         html = html.replace(loading, fallback)
-    return enhance(html, title, description, path, path in ('/compare', '/watchlist'))
+    return enhance(html, title, description, path, path in ('/compare', '/watchlist', '/search'))
 
 
 def research_html(section):
@@ -177,13 +179,15 @@ def render_company(symbol):
     links = '<aside class="related"><h2>Explore related companies</h2><ul>' + ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in peers) + '</ul></aside>' if peers else ''
     html = html.replace('<footer>', links + '<footer>', 1)
     html = html.replace('</body>', embed({"registry": registry(), "research": research, "bars": bars, "news": load(f"news/{symbol}.json")}) + '</body>')
-    return workspace_page(path, html, title, description)
+    page = workspace_page(path, html, title, description)
+    return page.replace('</head>', structured({"@context": "https://schema.org", "@type": "Corporation", "name": name, "tickerSymbol": f"NSE:{symbol}", "url": site_url() + path}) + '</head>', 1)
 
 
 def render_home():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
+    rows = registry()
     links = '<div class="directory-teaser"><h2>Explore company research</h2><ul>' + ''.join(
-        f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in registry() if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
+        f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in rows if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
     html = html.replace('<div id="sectors"></div>', '<div id="sectors">' + links + '</div>')
     featured = ("HDFCBANK", "SUNPHARMA", "BSE")
     views = {}
@@ -203,11 +207,27 @@ def render_home():
         n = load(f"news/{s}.json") or []
         if n:
             latest_news[s] = n[0]
-    html = html.replace('</body>', embed({"registry": registry(), "subtypes": load("subtypes.json", {}), "research": views,
+    html = html.replace('</body>', embed({"registry": rows, "subtypes": load("subtypes.json", {}), "research": views,
                                           "bars": bars, "latestNews": latest_news, "news": (load("news/HDFCBANK.json") or [])[:1]}) + '</body>')
     base = site_url()
-    html = html.replace('</head>', structured({"@context": "https://schema.org", "@type": "Organization", "@id": base + "/#organization", "name": "Artha", "url": base, "logo": base + "/social-card.png"}) + '</head>')
-    return enhance(html, "Artha | A better way to analyze", "Explore Indian companies through sector-specific research, company filings, and official NSE prices.", "/")
+    schema = [
+        {"@context": "https://schema.org", "@type": "Organization", "@id": base + "/#organization", "name": "Artha", "url": base, "logo": base + "/social-card.png"},
+        {"@context": "https://schema.org", "@type": "WebSite", "@id": base + "/#website", "name": "Artha", "url": base,
+         "potentialAction": {"@type": "SearchAction", "target": base + "/companies?q={search_term_string}", "query-input": "required name=search_term_string"}},
+    ]
+    html = html.replace('</head>', structured(schema) + '</head>')
+    return enhance(html, "Artha — Indian Stock Research Engine & NSE Stock Screener",
+                   f"Fundamental research engine and stock screener for {len(rows)} NSE-listed Indian companies: intrinsic value models, financial statements, shareholding patterns, and NSE filings.", "/")
+
+
+def screener_page():
+    rows = registry()
+    total, covered = len(rows), sum(1 for r in rows if r[4])
+    links = ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a></li>' for r in [r for r in rows if r[4]][:20])
+    desc = f"Screen {total} NSE-listed Indian stocks ({covered} with full research) by Artha Fair Value upside, ROE, ROCE, P/E, P/B, debt, cash conversion, and analyst targets."
+    body = breadcrumbs([("Home", "/"), ("Stock Screener", "/screener")]) + f'<h1>Indian Stock Screener</h1><p>{escape(desc)}</p><ul>{links}</ul>'
+    html = workspace_page('/screener', body, f'Indian Stock Screener — Screen {total} NSE Stocks | Artha', desc)
+    return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "WebApplication", "name": "Artha Indian Stock Screener", "url": site_url() + "/screener", "applicationCategory": "FinanceApplication", "operatingSystem": "All"}) + '</head>', 1)
 
 
 def directory():
@@ -217,13 +237,15 @@ def directory():
         body += f'<section><h2>{escape(sector)}</h2><ul class="company-directory">'
         body += ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" — Full research" if r[4] else ""}</li>' for r in rows if r[2] == sector)
         body += '</ul></section>'
-    return workspace_page('/companies', body, 'NSE Company Directory by Sector | Artha')
+    return workspace_page('/companies', body, 'NSE Company Directory by Sector | Artha',
+                          f'Explore {len(rows)} NSE-listed equities organized across Indian industry sectors with fundamental research, financial statements, valuation models, and NSE filings on Artha.')
 
 
 def sitemap():
     base = site_url()
+    lastmod = datetime.fromtimestamp((ROOT / "data/registry.json").stat().st_mtime, timezone.utc).date().isoformat()
     paths = ["/", "/screener", "/companies", "/privacy", "/contact"] + [company_url(r[0]) for r in registry()]
-    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc></url>' for path in paths) + '</urlset>'
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc><lastmod>{lastmod}</lastmod></url>' for path in paths) + '</urlset>'
 
 
 def robots():

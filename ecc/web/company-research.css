@@ -4,6 +4,7 @@
 
 .research-workspace {
   --paper: #F7F8FA;
+  overflow-x: clip;
   --line: #E4E7EC;
   --gold: #83bdf1;
   --font-ui: "Inter", system-ui, -apple-system, sans-serif;
@@ -82,6 +83,7 @@
 }
 [data-research-theme="light"] .research-workspace {
   --paper: #F7F8FA;
+  overflow-x: clip;
 }
 [data-research-theme="light"] .research-workspace .masthead,
 [data-research-theme="light"] .research-workspace .masthead nav {
@@ -995,8 +997,13 @@ button.cr-link:hover, .cr-actions a:hover { text-decoration: underline; }
   .sr-chips, .sr-nuance-strip { padding-inline: 16px; }
   .qc-dock { left: 12px; right: 12px; bottom: 12px; max-width: none; }
   .ar-grid-4, .ar-grid-3, .ar-grid-2, .ar-bm-list, .ar-forensic-grid, .ar-doc-strip-grid { grid-template-columns: minmax(0, 1fr); }
-  .ar-co-row { flex-direction: column; align-items: flex-start; }
+  .ar-co-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ar-co-right { width: 100%; justify-content: flex-start; gap: 8px; }
   .ar-price-stack { text-align: left; }
+  .top-tabs .tab-btn { min-height: 38px; padding: 7px 12px; }
+  .ar-fin-menu { max-width: calc(100vw - 32px); }
+  .cmp-drawer { width: 100vw; max-width: 100vw; }
+  .cr-page :is(input, select, textarea) { font-size: 16px; }
 }
 
 /* Exact artha-options-preview.html Obsidian & Chrome / Ribbon Glass components */
@@ -1717,6 +1724,9 @@ table.peer-tbl.shp-tbl .pill { padding: 2px 7px; font-size: 11px; white-space: n
   .vb-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shp-bar-head,
   .shp-qrow { grid-template-columns: 62px minmax(0, 1fr) 78px; gap: 8px; }
+}
+@media (max-width: 680px) {
+  .ar-head-shell { position: static; padding-bottom: 6px; }
 }
 
 

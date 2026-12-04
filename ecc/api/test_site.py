@@ -390,3 +390,24 @@ class SiteTests(unittest.TestCase):
         csp = cfg['routes'][0]['headers'].get('Content-Security-Policy', '')
         self.assertIn("frame-ancestors 'none'", csp)
         self.assertIn("object-src 'none'", csp)
+
+    def test_technical_seo_metadata_and_structured_data(self):
+        home = render_home()
+        self.assertIn('Indian Stock Research Engine &amp; NSE Stock Screener', home)
+        self.assertIn('SearchAction', home)
+        self.assertIn('name="twitter:title"', home)
+        self.assertIn('name="twitter:description"', home)
+
+        co = render_company('HDFCBANK')
+        self.assertIn('"@type": "Corporation"', co)
+        self.assertIn('NSE:HDFCBANK', co)
+
+        _, sc_hdrs, sc_body = self.call(Pages, 'GET', '/screener')
+        sc_html = sc_body.decode('utf-8')
+        self.assertNotIn('X-Robots-Tag', sc_hdrs)
+        self.assertIn('"@type": "WebApplication"', sc_html)
+        self.assertIn('<noscript>', sc_html)
+
+        search_html = self.call(Pages, 'GET', '/search')[2].decode('utf-8')
+        self.assertIn('<meta name="robots" content="noindex,follow">', search_html)
+        self.assertTrue(ET.fromstring(sitemap())[0].find('{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod').text)

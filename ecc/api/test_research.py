@@ -311,7 +311,7 @@ class ResearchTests(unittest.TestCase):
         research_api._SCENARIO_BUCKETS.clear()
         try:
             with patch.dict(os.environ, {'SITE_URL': 'https://custom.example/'}):
-                self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', {'Origin': 'https://artha-ruddy.vercel.app', 'Content-Type': 'application/json'})[0], 403)
+                self.assertEqual(self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '', {'Origin': 'https://artha-ruddy.vercel.app'})[0], 403)
                 status, headers, _ = self.call(handler, 'POST', '/api/research/scenario/HDFCBANK', '{}', {'Origin': 'https://custom.example', 'Content-Type': 'application/json', 'X-Vercel-Forwarded-For': '203.0.113.55'})
                 self.assertEqual(status, 200)
                 self.assertEqual(headers.get('X-Robots-Tag'), 'noindex')

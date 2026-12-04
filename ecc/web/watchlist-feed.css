@@ -243,6 +243,7 @@
   .wf-panel { padding: 14px; }
   .wf-list { grid-template-columns: 1fr; }
   .wf-right-ctrls, .wf-right-ctrls input { width: 100%; }
+  .wf-right-ctrls input, .al-panel :is(input, select) { font-size: 16px; min-height: 40px; }
 }
 
 /* Watchlist Sync & Alerts Panel */

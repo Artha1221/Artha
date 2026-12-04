@@ -394,8 +394,14 @@
   .sc-num-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
 }
 @media (max-width: 640px) {
-  .sc-row-primary, .sc-num-grid { grid-template-columns: 1fr; }
-  .sc-col-sticky { position: static; min-width: 165px; border-right: 0; }
+  .sc-presets { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 8px; padding-bottom: 4px; scrollbar-width: none; }
+  .sc-presets::-webkit-scrollbar { display: none; }
+  .sc-preset { flex: 0 0 215px; scroll-snap-align: start; }
+  .sc-row-primary { grid-template-columns: 1fr; }
+  .sc-num-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-filter-body input, .sc-filter-body select { font-size: 16px; min-height: 40px; }
+  .sc-table-wrap { -webkit-overflow-scrolling: touch; }
+  .sc-col-sticky { position: static; min-width: 150px; max-width: 180px; border-right: 0; }
   .sc-table thead th:first-child { position: static; }
   .sc-meta { text-align: left; }
 }

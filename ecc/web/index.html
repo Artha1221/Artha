@@ -402,7 +402,12 @@
   }
   .toast.show { transform: translateY(0); opacity: 1; }
   @media (max-width: 720px) {
+    body.home { overflow-x: clip; }
+    .mast-inner { padding: 10px 16px; gap: 10px; }
+    .mast .links { width: 100%; justify-content: flex-start; gap: 8px 10px; }
     .mast .links > a[href^="#"] { display: none; }
+    .mast .nav-search { flex: 1 1 100%; order: 10; }
+    .mast .nav-search input { width: 100%; font-size: 16px; min-height: 40px; }
     .research-theme-bar button { font-size: 11px; padding: 4px 7px; }
     .cs-strip { grid-template-columns: 1fr; }
     .cs-strip div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); }
