@@ -76,7 +76,7 @@ function directory(){
  const sectorCounts = [...registry.filter(c => c.coverage).reduce((m, c) => m.set(c.sector, (m.get(c.sector) || 0) + 1), new Map()).entries()]
    .sort((a, b) => b[1] - a[1]);
  main.innerHTML = intro +
-   (watch ? `<section id="watchlist-alerts-host" aria-label="Watchlist alerts"></section><section id="watchlist-signal-host" aria-label="Signal news and filings feed"></section>` : '') +
+   (watch ? `<section id="watchlist-xray-host" aria-label="Portfolio X-Ray"></section><section id="watchlist-alerts-host" aria-label="Watchlist alerts"></section><section id="watchlist-signal-host" aria-label="Signal news and filings feed"></section>` : '') +
    (!watch ? `<section class="sr-spotlights" aria-label="Featured sector research">${FEATURED_ENTRY.map(([sym, kind, angle]) => {
      const row = registry.find(r => r[0] === sym);
      return `<a class="sr-spot" href="/companies/${encodeURIComponent(sym)}"><span class="cr-eyebrow">${esc(kind)}</span><strong>${esc(row?.name || sym)}</strong><small>${esc(angle)}</small></a>`;
@@ -141,6 +141,12 @@ function directory(){
  if (watch) {
    const clr = $('#clear-watch');
    if (clr) clr.onclick = () => { if (save('watch', [])) { directory(); toast('Watchlist cleared.'); } };
+   const xrayHost = $('#watchlist-xray-host');
+   if (xrayHost) {
+     import('./portfolio-xray.js').then((m) => m.renderPortfolioXRay({
+       host: xrayHost, watched, cachedApi, esc,
+     }));
+   }
    const alertsHost = $('#watchlist-alerts-host');
    if (alertsHost) {
      import('./alerts-panel.js').then((m) => m.renderAlertsPanel({
@@ -194,7 +200,7 @@ async function openQuickCompare(company, config) {
     drawer.innerHTML = `<div class="card-head" style="margin-bottom:14px"><h2 style="margin:0;font-size:18px">Quick compare: ${esc(company.symbol)} vs ${esc(peerSym)}</h2><button type="button" class="btn" id="close-cmp" aria-label="Close compare drawer">Close ✕</button></div><div class="loading">Loading ${esc(peerSym)}…</div>`;
     $('#close-cmp')?.addEventListener('click', closeCmp);
     try {
-      const peer = await api('/api/research/company/' + encodeURIComponent(peerSym));
+      const peer = await cachedApi('artha-co-v1:' + peerSym, '/api/research/company/' + encodeURIComponent(peerSym) + '?mode=fast', 300000);
       const pA = lastPrice(company), pB = lastPrice(peer);
       const qA = computeCompanyQuality(company), qB = computeCompanyQuality(peer);
       const mA = buildValuationModel(company, config), mB = buildValuationModel(peer, null);
@@ -317,6 +323,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
         <div class="ar-co-right">
           <button type="button" data-watch="${esc(company.symbol)}">Add to Watchlist</button>
           <button type="button" id="open-cmp">Quick Compare</button>
+          <button type="button" id="share-card-btn" title="Download branded PNG valuation card">Share Card</button>
           <button type="button" id="print-report" title="Print or save PDF tear-sheet">Print / PDF</button>
           ${verdictPill}
           <div class="ar-price-stack">${quote}</div>
@@ -431,83 +438,106 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     if (ev.key === 'Escape' && finMenu && !finMenu.hidden) closeFinMenu();
   });
   $('#open-cmp')?.addEventListener('click', () => openQuickCompare(company, config));
+  $('#share-card-btn')?.addEventListener('click', async () => {
+    try {
+      const { exportShareCard } = await import('./share-card.js');
+      const res = await exportShareCard(company, fixedModel, fixedVal, quality);
+      toast(res.copied ? 'Share card downloaded & copied to clipboard.' : 'Share card downloaded as PNG.');
+    } catch {
+      toast('Could not generate share card in this browser.');
+    }
+  });
   $('#print-report')?.addEventListener('click', () => window.print());
   updateSave();
   updateComparisonButtons();
   mountCompanyResearch(main, company, config);
-  // Silently refresh live close, fundamentals, valuation bands, shareholding, and news without blocking initial paint
-  api('/api/research/company/' + encodeURIComponent(symbol)).then((fresh) => {
-    if (!fresh || decodeURIComponent(location.pathname).replace(/\/+$/, '') !== companyPath) return;
-    const fLast = fresh.bars?.at(-1);
-    const fPrev = fresh.bars?.at(-2);
-    const barsChanged = Boolean(fLast && (!last || fLast[0] !== last[0] || fLast[4] !== last[4] || (fresh.bars?.length || 0) !== (company.bars?.length || 0)));
-    if (barsChanged) {
-      const fChg = fLast && fPrev?.[4] > 0 ? fLast[4] / fPrev[4] - 1 : null;
-      const pStack = main.querySelector('.ar-price-stack');
-      if (pStack) {
-        pStack.innerHTML = `<b class="mono">${money(fLast[4])}</b><small>${fChg === null ? '' : `<span class="mono" style="color:var(--ar-${fChg < 0 ? 'bad' : 'good'});font-weight:700">${fChg >= 0 ? '+' : ''}${pct(fChg)}</span> · `}NSE close · ${date(fLast[0])}</small>`;
+  // Throttle live refresh to once per 5 min per symbol to keep repeat navigation fast and light
+  const liveKey = 'artha-live-ts:' + company.symbol;
+  const lastLive = (() => { try { return Number(sessionStorage.getItem(liveKey) || 0); } catch { return 0; } })();
+  if (Date.now() - lastLive > 300000) {
+    try { sessionStorage.setItem(liveKey, String(Date.now())); } catch {}
+    api('/api/research/company/' + encodeURIComponent(symbol)).then((fresh) => {
+      if (!fresh || decodeURIComponent(location.pathname).replace(/\/+$/, '') !== companyPath) return;
+      const fLast = fresh.bars?.at(-1);
+      const fPrev = fresh.bars?.at(-2);
+      const barsChanged = Boolean(fLast && (!last || fLast[0] !== last[0] || fLast[4] !== last[4] || (fresh.bars?.length || 0) !== (company.bars?.length || 0)));
+      if (barsChanged) {
+        const fChg = fLast && fPrev?.[4] > 0 ? fLast[4] / fPrev[4] - 1 : null;
+        const pStack = main.querySelector('.ar-price-stack');
+        if (pStack) {
+          pStack.innerHTML = `<b class="mono">${money(fLast[4])}</b><small>${fChg === null ? '' : `<span class="mono" style="color:var(--ar-${fChg < 0 ? 'bad' : 'good'});font-weight:700">${fChg >= 0 ? '+' : ''}${pct(fChg)}</span> · `}NSE close · ${date(fLast[0])}</small>`;
+        }
       }
-    }
-    const newsChanged = Array.isArray(fresh.news) && (fresh.news.length !== (company.news || []).length || fresh.news[0]?.headline !== company.news?.[0]?.headline);
-    const fundChanged = Boolean(fresh.liveFundamentals && JSON.stringify(fresh.liveFundamentals) !== JSON.stringify(company.liveFundamentals || null));
-    const consChanged = Boolean(fresh.analystConsensus && JSON.stringify(fresh.analystConsensus) !== JSON.stringify(company.analystConsensus || null));
-    const papersChanged = Array.isArray(fresh.researchPapers) && fresh.researchPapers.length !== (company.researchPapers || []).length;
-    const vbChanged = Boolean(fresh.valuationBands && JSON.stringify(fresh.valuationBands) !== JSON.stringify(company.valuationBands || null));
-    const shpChanged = Boolean(fresh.shareholding && JSON.stringify(fresh.shareholding) !== JSON.stringify(company.shareholding || null));
-    if (barsChanged || newsChanged || fundChanged || consChanged || papersChanged || vbChanged || shpChanged) {
-      main.dispatchEvent(new CustomEvent('artha:live-refresh', { detail: { company: fresh, ...fresh } }));
-    }
-  }).catch(() => {});
+      const newsChanged = Array.isArray(fresh.news) && (fresh.news.length !== (company.news || []).length || fresh.news[0]?.headline !== company.news?.[0]?.headline);
+      const fundChanged = Boolean(fresh.liveFundamentals && JSON.stringify(fresh.liveFundamentals) !== JSON.stringify(company.liveFundamentals || null));
+      const consChanged = Boolean(fresh.analystConsensus && JSON.stringify(fresh.analystConsensus) !== JSON.stringify(company.analystConsensus || null));
+      const papersChanged = Array.isArray(fresh.researchPapers) && fresh.researchPapers.length !== (company.researchPapers || []).length;
+      const vbChanged = Boolean(fresh.valuationBands && JSON.stringify(fresh.valuationBands) !== JSON.stringify(company.valuationBands || null));
+      const shpChanged = Boolean(fresh.shareholding && JSON.stringify(fresh.shareholding) !== JSON.stringify(company.shareholding || null));
+      if (barsChanged || newsChanged || fundChanged || consChanged || papersChanged || vbChanged || shpChanged) {
+        main.dispatchEvent(new CustomEvent('artha:live-refresh', { detail: { company: fresh, ...fresh } }));
+      }
+    }).catch(() => {});
+  }
   const peerHost = main.querySelector('#ar-peer-table-host');
   const scatterHost = main.querySelector('#ar-peer-scatter-host');
   if (company.coverage && (peerHost || scatterHost)) {
-    const peerSyms = registry.filter(c => c.coverage && c.symbol !== company.symbol && (c.subtype === company.subtype || c.sector === company.sector))
-      .sort((a, b) => Number(b.subtype === company.subtype) - Number(a.subtype === company.subtype) || a.name.localeCompare(b.name))
-      .slice(0, 5).map(c => c.symbol);
-    if (peerSyms.length) {
-      Promise.all(peerSyms.map(sym => api('/api/research/company/' + encodeURIComponent(sym) + '?mode=fast').catch(() => null))).then(loaded => {
-        const list = [company, ...loaded.filter(Boolean)].map(co => {
-          const m = buildValuationModel(co, null);
-          const v = m.available ? calcValuation(m, 'Base') : null;
-          const q = computeCompanyQuality(co);
-          const pr = co.bars?.at(-1)?.[4] ?? m.price;
-          const yrs = q.fin?.series?.filter(x => Number.isFinite(x.rev) && x.rev > 0).slice(-4) || [];
-          const growth3y = yrs.length >= 2 ? +((((yrs.at(-1).rev / yrs[0].rev) ** (1 / (yrs.length - 1))) - 1) * 100).toFixed(1) : null;
-          return { co, pr, v, q, m, growth3y };
-        });
-        if (peerHost) {
-          peerHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:8px">Peer Valuation Comparison (${esc(company.subtype.replaceAll('_', ' '))})</strong><div class="tbl-wrap"><table class="peer-tbl"><thead><tr><th>Company</th><th>NSE Close</th><th>Fair Value</th><th>Upside</th><th>Prof / Solv</th><th>Quality</th></tr></thead><tbody>${list.slice(0, 4).map(({ co, pr, v, q }) => `<tr class="${co.symbol === company.symbol ? 'self-row' : ''}"><td>${co.symbol === company.symbol ? esc(co.symbol) : `<a href="/companies/${encodeURIComponent(co.symbol)}">${esc(co.symbol)}</a>`} · <small style="color:var(--ar-muted)">${esc(co.name.slice(0, 22))}</small></td><td class="mono">${Number.isFinite(pr) ? money(pr) : '—'}</td><td class="mono">${v && Number.isFinite(v.blended) ? money(v.blended) : '—'}</td><td class="mono" style="color:var(--ar-${(v?.upsidePct ?? 0) >= 0 ? 'good' : 'bad'})">${v && Number.isFinite(v.upsidePct) ? `${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}%` : '—'}</td><td class="mono">${q.profPct}/${q.solvPct}</td><td class="mono"><b>${q.qualityPct}/100</b></td></tr>`).join('')}</tbody></table></div></div>`;
+    cachedApi('artha-screener-v1', '/api/research/screener', 900000).then((scData) => {
+      const rows = scData?.rows || [];
+      const selfRow = rows.find((r) => r.symbol === company.symbol);
+      const selfMcap = selfRow?.marketCapCr ?? fixedModel?.profile?.marketCapCr ?? 0;
+      const peerRows = rows
+        .filter((r) => r.coverage && r.symbol !== company.symbol && (r.subtype === company.subtype || r.sector === company.sector))
+        .sort((a, b) => Number(b.subtype === company.subtype) - Number(a.subtype === company.subtype) || Math.abs((a.marketCapCr || 0) - selfMcap) - Math.abs((b.marketCapCr || 0) - selfMcap))
+        .slice(0, 5);
+      const selfYrs = quality.fin?.series?.filter((x) => Number.isFinite(x.rev) && x.rev > 0).slice(-4) || [];
+      const selfGrowth3y = selfRow?.revCagr3Y ?? (selfYrs.length >= 2 ? +((((selfYrs.at(-1).rev / selfYrs[0].rev) ** (1 / (selfYrs.length - 1))) - 1) * 100).toFixed(1) : null);
+      const list = [
+        { co: company, pr: last?.[4] ?? fixedModel.price, v: fixedVal, q: quality, growth3y: selfGrowth3y },
+        ...peerRows.map((r) => ({
+          co: { symbol: r.symbol, name: r.name },
+          pr: r.price,
+          v: { blended: r.arthaFv, upsidePct: r.arthaUpside },
+          q: {
+            profPct: r.profScore ?? '—',
+            solvPct: r.solvScore ?? '—',
+            qualityPct: (Number.isFinite(r.profScore) && Number.isFinite(r.solvScore)) ? Math.round((r.profScore + r.solvScore) / 2) : '—',
+          },
+          growth3y: r.revCagr3Y,
+        })),
+      ];
+      if (peerHost) {
+        peerHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:8px">Peer Valuation Comparison (${esc(company.subtype.replaceAll('_', ' '))})</strong><div class="tbl-wrap"><table class="peer-tbl"><thead><tr><th>Company</th><th>NSE Close</th><th>Fair Value</th><th>Upside</th><th>Prof / Solv</th><th>Quality</th></tr></thead><tbody>${list.slice(0, 4).map(({ co, pr, v, q }) => `<tr class="${co.symbol === company.symbol ? 'self-row' : ''}"><td>${co.symbol === company.symbol ? esc(co.symbol) : `<a href="/companies/${encodeURIComponent(co.symbol)}">${esc(co.symbol)}</a>`} · <small style="color:var(--ar-muted)">${esc(co.name.slice(0, 22))}</small></td><td class="mono">${Number.isFinite(pr) ? money(pr) : '—'}</td><td class="mono">${v && Number.isFinite(v.blended) ? money(v.blended) : '—'}</td><td class="mono" style="color:var(--ar-${(v?.upsidePct ?? 0) >= 0 ? 'good' : 'bad'})">${v && Number.isFinite(v.upsidePct) ? `${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}%` : '—'}</td><td class="mono">${q.profPct}/${q.solvPct}</td><td class="mono"><b>${q.qualityPct}/100</b></td></tr>`).join('')}</tbody></table></div></div>`;
+      }
+      if (scatterHost) {
+        const pts = list.filter((x) => Number.isFinite(x.v?.upsidePct) && Number.isFinite(x.growth3y));
+        if (pts.length >= 2) {
+          const xs = pts.map((x) => x.v.upsidePct), ys = pts.map((x) => x.growth3y);
+          const xMin = Math.min(-40, ...xs) - 8, xMax = Math.max(40, ...xs) + 8;
+          const yMin = Math.min(0, ...ys) - 3, yMax = Math.max(25, ...ys) + 4;
+          const w = 480, h = 230, pL = 44, pR = 16, pT = 18, pB = 28, pw = w - pL - pR, ph = h - pT - pB;
+          const px = (v) => +(pL + ((v - xMin) / (xMax - xMin || 1)) * pw).toFixed(1);
+          const py = (v) => +(pT + ph - ((v - yMin) / (yMax - yMin || 1)) * ph).toFixed(1);
+          const zx = px(0), zy = py(12);
+          scatterHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:6px">Competitive Landscape · Upside vs 3Y Growth</strong>
+            <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="2D peer quadrant scatter of valuation upside vs 3-year growth">
+              <rect x="${pL}" y="${pT}" width="${pw}" height="${ph}" rx="6" fill="var(--ar-surface)" stroke="var(--ar-border)"/>
+              <line x1="${zx}" y1="${pT}" x2="${zx}" y2="${pT + ph}" stroke="var(--ar-border-strong)" stroke-dasharray="4 3"/>
+              <line x1="${pL}" y1="${zy}" x2="${pL + pw}" y2="${zy}" stroke="var(--ar-border-strong)" stroke-dasharray="4 3"/>
+              <text x="${pL + pw - 6}" y="${pT + 14}" text-anchor="end" font-size="9.5" fill="var(--ar-good)" font-weight="700">UNDERVALUED + HIGH GROWTH</text>
+              <text x="${pL + 6}" y="${pT + 14}" font-size="9.5" fill="var(--ar-muted)">PREMIUM GROWTH</text>
+              ${pts.map(({ co, v, growth3y }) => {
+                const cx = px(v.upsidePct), cy = py(growth3y), isSelf = co.symbol === company.symbol;
+                const col = isSelf ? 'var(--ar-accent)' : v.upsidePct >= 0 ? 'var(--ar-good)' : 'var(--ar-warn)';
+                return `<a href="/companies/${encodeURIComponent(co.symbol)}"><g class="as-quad-dot"><circle cx="${cx}" cy="${cy}" r="${isSelf ? 7 : 5.5}" fill="${col}" stroke="var(--ar-surface)" stroke-width="2"><title>${esc(co.symbol)}: ${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}% upside · ${growth3y}% 3Y CAGR</title></circle><text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="${isSelf ? '800' : '600'}" fill="var(--ar-ink)" class="mono">${esc(co.symbol)}</text></g></a>`;
+              }).join('')}
+              <text x="${pL + pw / 2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--ar-muted)">← Overvalued · Valuation Upside (%) · Undervalued →</text>
+            </svg></div>`;
+        } else {
+          scatterHost.innerHTML = '';
         }
-        if (scatterHost) {
-          const pts = list.filter(x => Number.isFinite(x.v?.upsidePct) && Number.isFinite(x.growth3y));
-          if (pts.length >= 2) {
-            const xs = pts.map(x => x.v.upsidePct), ys = pts.map(x => x.growth3y);
-            const xMin = Math.min(-40, ...xs) - 8, xMax = Math.max(40, ...xs) + 8;
-            const yMin = Math.min(0, ...ys) - 3, yMax = Math.max(25, ...ys) + 4;
-            const w = 480, h = 230, pL = 44, pR = 16, pT = 18, pB = 28, pw = w - pL - pR, ph = h - pT - pB;
-            const px = v => +(pL + ((v - xMin) / (xMax - xMin || 1)) * pw).toFixed(1);
-            const py = v => +(pT + ph - ((v - yMin) / (yMax - yMin || 1)) * ph).toFixed(1);
-            const zx = px(0), zy = py(12);
-            scatterHost.innerHTML = `<div class="wb-side"><strong style="font-size:13px;display:block;margin-bottom:6px">Competitive Landscape · Upside vs 3Y Growth</strong>
-              <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="2D peer quadrant scatter of valuation upside vs 3-year growth">
-                <rect x="${pL}" y="${pT}" width="${pw}" height="${ph}" rx="6" fill="var(--ar-surface)" stroke="var(--ar-border)"/>
-                <line x1="${zx}" y1="${pT}" x2="${zx}" y2="${pT + ph}" stroke="var(--ar-border-strong)" stroke-dasharray="4 3"/>
-                <line x1="${pL}" y1="${zy}" x2="${pL + pw}" y2="${zy}" stroke="var(--ar-border-strong)" stroke-dasharray="4 3"/>
-                <text x="${pL + pw - 6}" y="${pT + 14}" text-anchor="end" font-size="9.5" fill="var(--ar-good)" font-weight="700">UNDERVALUED + HIGH GROWTH</text>
-                <text x="${pL + 6}" y="${pT + 14}" font-size="9.5" fill="var(--ar-muted)">PREMIUM GROWTH</text>
-                ${pts.map(({ co, v, growth3y }) => {
-                  const cx = px(v.upsidePct), cy = py(growth3y), isSelf = co.symbol === company.symbol;
-                  const col = isSelf ? 'var(--ar-accent)' : v.upsidePct >= 0 ? 'var(--ar-good)' : 'var(--ar-warn)';
-                  return `<a href="/companies/${encodeURIComponent(co.symbol)}"><g class="as-quad-dot"><circle cx="${cx}" cy="${cy}" r="${isSelf ? 7 : 5.5}" fill="${col}" stroke="var(--ar-surface)" stroke-width="2"><title>${esc(co.symbol)}: ${v.upsidePct >= 0 ? '+' : ''}${Math.round(v.upsidePct)}% upside · ${growth3y}% 3Y CAGR</title></circle><text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="${isSelf ? '800' : '600'}" fill="var(--ar-ink)" class="mono">${esc(co.symbol)}</text></g></a>`;
-                }).join('')}
-                <text x="${pL + pw / 2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--ar-muted)">← Overvalued · Valuation Upside (%) · Undervalued →</text>
-              </svg></div>`;
-          } else {
-            scatterHost.innerHTML = '';
-          }
-        }
-      }).catch(() => {});
-    }
+      }
+    }).catch(() => {});
   }
   const headShell = main.querySelector('.ar-head-shell');
   if (headShell) new ResizeObserver(() => {
@@ -709,8 +739,8 @@ async function init(){try{
   const symEnc = encodeURIComponent(sym);
   const [dirData, coData, scData] = await Promise.all([
    dirReq,
-   api('/api/research/company/' + symEnc + '?mode=fast'),
-   api('/api/research/scenario/' + symEnc).catch(() => null),
+   cachedApi('artha-co-v1:' + sym, '/api/research/company/' + symEnc + '?mode=fast', 300000),
+   cachedApi('artha-sc-v1:' + sym, '/api/research/scenario/' + symEnc, 300000).catch(() => null),
   ]);
   registry = dirData; count();
   syncAccountWatchlist();

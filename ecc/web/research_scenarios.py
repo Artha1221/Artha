@@ -74,7 +74,7 @@ def ttm_error(sections, margin):
 
 
 def config(symbol):
-    c = company(symbol)
+    c = company(symbol, live=False)
     if symbol in LENDERS:
         cfg = lender_equity.config(LENDERS[symbol],c['bars'])
         reference = eps_reference(symbol, FORWARD)
@@ -307,7 +307,7 @@ def public_config(symbol):
                 continue
         result['scenarioCases'] = cases
     if cfg['kind'] == 'Operating FCFF':
-        reviewed = company(symbol).get('reviewedSourceFacts') or {}
+        reviewed = company(symbol, live=False).get('reviewedSourceFacts') or {}
         if reviewed.get('model_consequence'):
             result['assumptionPolicy'] = {**result['assumptionPolicy'],
                                           'reviewed_equity_bridge':reviewed['model_consequence']}

@@ -36,6 +36,7 @@ jobs:
       - name: Refresh analyst consensus, TTM fundamentals, broker reports, and NSE filings
         run: |
           python ecc/data_export/refresh_all_data.py --with-news --workers 6
+          python ecc/data_export/fetch_indices.py || echo "Indices refresh skipped"
       - name: Rebuild screener index and signal feed
         run: |
           node ecc/web/build_screener_index.mjs
@@ -44,10 +45,10 @@ jobs:
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json | grep -q .; then
+          if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json ecc/web/data/indices.json | grep -q .; then
             git config user.name "artha-eod-bot"
             git config user.email "actions@users.noreply.github.com"
-            git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json
+            git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json ecc/web/data/indices.json
             git commit -m "Update EOD prices, fundamentals, consensus, reports, filings, screener, and feed ($(TZ=Asia/Kolkata date +%F))"
             git push
             if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]; then

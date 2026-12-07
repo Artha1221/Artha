@@ -84,14 +84,15 @@ export function extractProfile(company) {
   const dMap = kvFromSection(depSec);
   const nMap = kvFromSection(npaSec);
 
+  const lf = company?.liveFundamentals || null;
   const lastBar = company?.bars?.length ? company.bars.at(-1) : null;
   const quotedPrice = parseNum(lookupKV(pMap, /^current price$/, /^price$/, 'nse close'));
   const price = Number.isFinite(lastBar?.[4]) ? lastBar[4] : quotedPrice;
-  const marketCapCr = parseNum(lookupKV(pMap, 'market cap'));
+  const marketCapCr = parseNum(lookupKV(pMap, 'market cap')) ?? (Number.isFinite(lf?.marketCapCr) ? lf.marketCapCr : null);
   const bookValue = parseNum(lookupKV(pMap, 'book value', 'bvps'));
-  const pe = parseNum(lookupKV(pMap, 'stock p/e', /^p\/e$/));
-  const pb = parseNum(lookupKV(pMap, /^p\/b$/, 'price to book'));
-  const roe = parseNum(lookupKV(pMap, /^roe$/));
+  const pe = parseNum(lookupKV(pMap, 'stock p/e', /^p\/e$/)) ?? (Number.isFinite(lf?.trailingPe) ? lf.trailingPe : null);
+  const pb = parseNum(lookupKV(pMap, /^p\/b$/, 'price to book')) ?? (Number.isFinite(lf?.priceToBook) ? lf.priceToBook : null);
+  const roe = parseNum(lookupKV(pMap, /^roe$/)) ?? (Number.isFinite(lf?.roePct) ? lf.roePct : null);
   const roce = parseNum(lookupKV(pMap, /^roce$/));
   const divYield = parseNum(lookupKV(pMap, 'dividend yield'));
   const faceValue = parseNum(lookupKV(pMap, 'face value'));
@@ -193,7 +194,7 @@ export function extractStatements(company) {
   const annual = company?.annual || {};
   const ratios = company?.ratios || {};
 
-  const revAlias = isBank ? ['Net interest income', 'Interest earned'] : ['Sales', 'Revenue from operations', 'Revenue', 'Net premium earned', 'Net premium income'];
+  const revAlias = isBank ? ['Net interest income', 'Interest earned'] : ['Sales', 'Revenue from operations', 'Revenue', 'Gross premium income', 'Gross premiums written', 'Net premium earned', 'Net premium income'];
   const ebitdaAlias = isBank ? ['Operating profit before provisions'] : ['Operating Profit', 'EBITDA'];
   const patAlias = ['Net Profit', 'Net profit', 'Profit after tax', 'PAT', 'Profit attributable to parent'];
   const epsAlias = ['EPS in Rs', 'Basic EPS · ₹', 'Basic EPS', 'EPS'];
@@ -424,7 +425,8 @@ export function buildValuationModel(company, config) {
     sharesCr = s.equity / profile.bookValue;
   }
 
-  const isLender = fin.isBank || ['NBFC_HFC'].includes(company?.subtype);
+  const isInsurer = ['LIFE_INSURANCE', 'GENERAL_INSURANCE'].includes(company?.subtype);
+  const isLender = fin.isBank || isInsurer || ['NBFC_HFC'].includes(company?.subtype);
   if (!Number.isFinite(price) || !Number.isFinite(sharesCr) || sharesCr <= 0 || !s) {
     return { available: false, mode: fin.isBank ? 'bank' : 'fcff', profile, fin, price, sharesCr };
   }
@@ -446,7 +448,9 @@ export function buildValuationModel(company, config) {
     const growth = +clamp(gVals.at(-1) ?? cagrRev ?? 13, 7, 19).toFixed(1);
     const tg = 6.0;
     const gordonPb = (baseRoe - tg) / Math.max(2.5, coe - tg);
-    const fairPb = +clamp(Math.max(profile.pb ? profile.pb * 0.95 : 0, gordonPb, 1.15), 1.0, 3.6).toFixed(2);
+    const maxPb = isInsurer ? 8.5 : 3.6;
+    const fairPb = +clamp(Math.max(profile.pb ? profile.pb * 0.95 : 0, gordonPb, 1.15), 1.0, maxPb).toFixed(2);
+    const riWt = isInsurer ? 25 : 50;
     const subsPs = Number.isFinite(profile.subsInvestmentCr) && profile.subsInvestmentCr > 0
       ? Math.round((profile.subsInvestmentCr * (company.symbol === 'HDFCBANK' ? 12 : 4)) / sharesCr) : 0;
 
@@ -459,7 +463,7 @@ export function buildValuationModel(company, config) {
       bvps,
       profile,
       fin,
-      defaults: { growth, roe: baseRoe, coe, tg, mult: fairPb, weight: 50, subs: subsPs },
+      defaults: { growth, roe: baseRoe, coe, tg, mult: fairPb, weight: riWt, subs: subsPs },
       sliders: [
         { k: 'growth', lbl: 'Loan / BV CAGR (5Y)', min: 4, max: 26, step: 0.5, unit: '%' },
         { k: 'roe', lbl: 'Sustainable ROE', min: 6, max: 24, step: 0.5, unit: '%' },
@@ -469,7 +473,7 @@ export function buildValuationModel(company, config) {
         { k: 'weight', lbl: 'RI Model Weight (vs P/B)', min: 0, max: 100, step: 5, unit: '%' },
         { k: 'subs', lbl: 'Subsidiaries SOTP / Share', min: 0, max: Math.max(250, subsPs * 3), step: 5, unit: '₹' },
       ],
-      methodLabel: 'Residual Income + P/B SOTP',
+      methodLabel: isInsurer ? 'Residual Income + P/B (Insurer)' : 'Residual Income + P/B SOTP',
     };
   }
 

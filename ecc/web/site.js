@@ -160,4 +160,77 @@ if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else i
     }
   });
   document.addEventListener('click', e => { if (!e.target.closest('.nav-search')) dd.hidden = true; });
+
+  // Instant Cmd+K / Ctrl+K Command Palette & hover prefetch for company links
+  const QUICK_CMDS = [
+    { name: 'Screener: Undervalued by Artha', meta: 'Preset', url: '/screener?preset=undervalued', kind: 'Preset' },
+    { name: 'Screener: 52W Pullback Value', meta: 'Preset', url: '/screener?preset=pullback', kind: 'Preset' },
+    { name: 'Screener: High ROE & Low Debt', meta: 'Preset', url: '/screener?preset=quality', kind: 'Preset' },
+    { name: 'Screener: Quality Banks & Lenders', meta: 'Preset', url: '/screener?preset=banks', kind: 'Preset' },
+    { name: 'Screener: Growth Leaders', meta: 'Preset', url: '/screener?preset=growth', kind: 'Preset' },
+    { name: 'Sector Benchmarks & Valuation Hub', meta: 'Directory', url: '/sectors', kind: 'Page' },
+    { name: 'My Watchlist & Portfolio X-Ray', meta: 'Portfolio', url: '/watchlist', kind: 'Page' },
+    { name: 'Peer Side-by-Side Comparison', meta: 'Tool', url: '/compare', kind: 'Page' },
+  ];
+  let dlg = null, cmdHits = [], cmdIdx = 0;
+  const openCmdK = async () => {
+    await ensureDirectory();
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.className = 'ar-cmdk';
+      dlg.setAttribute('aria-label', 'Artha Command Palette');
+      dlg.innerHTML = '<div class="ar-cmdk-box"><div class="ar-cmdk-head"><input type="search" class="ar-cmdk-inp" placeholder="Jump to any NSE stock, screener preset, or page…" autocomplete="off"><kbd>ESC</kbd></div><ul class="ar-cmdk-list"></ul></div>';
+      document.body.appendChild(dlg);
+      const cInp = dlg.querySelector('.ar-cmdk-inp'), cList = dlg.querySelector('.ar-cmdk-list');
+      const paint = () => {
+        const q = cInp.value.trim().toLowerCase();
+        const cmdMatches = QUICK_CMDS.filter(x => !q || `${x.name} ${x.meta}`.toLowerCase().includes(q)).slice(0, q ? 4 : 5);
+        const coMatches = (dir || []).filter(c => !q ? c.coverage : `${c.symbol} ${c.name} ${c.sector}`.toLowerCase().includes(q))
+          .sort((a, b) => Number(Boolean(b.coverage)) - Number(Boolean(a.coverage)) || (q && (a.symbol.toLowerCase().startsWith(q) ? -1 : 0) - (b.symbol.toLowerCase().startsWith(q) ? -1 : 0)) || a.name.localeCompare(b.name))
+          .slice(0, 7)
+          .map(c => ({ name: c.name, meta: `${c.symbol} · ${c.sector}`, url: `/companies/${encodeURIComponent(c.symbol)}`, kind: c.coverage ? 'Full' : 'Core' }));
+        cmdHits = q ? [...coMatches, ...cmdMatches] : [...cmdMatches, ...coMatches.slice(0, 4)];
+        if (cmdIdx >= cmdHits.length) cmdIdx = 0;
+        cList.innerHTML = cmdHits.length
+          ? cmdHits.map((h, i) => `<li><a class="nav-search-item" href="${h.url}" aria-selected="${i === cmdIdx}"><span><b>${esc(h.name)}</b><span style="opacity:.72;font-size:11.5px">${esc(h.meta)}</span></span><span class="nav-search-badge ${h.kind === 'Core' ? 'core' : ''}">${esc(h.kind)}</span></a></li>`).join('')
+          : '<li style="padding:12px;font-size:13px;opacity:.7">No matching stock or view.</li>';
+      };
+      cInp.addEventListener('input', () => { cmdIdx = 0; paint(); });
+      cInp.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' && cmdHits.length) { e.preventDefault(); cmdIdx = (cmdIdx + 1) % cmdHits.length; paint(); }
+        else if (e.key === 'ArrowUp' && cmdHits.length) { e.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdHits.length) % cmdHits.length; paint(); }
+        else if (e.key === 'Enter' && cmdHits.length) { e.preventDefault(); location.assign(cmdHits[cmdIdx].url); }
+      });
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      dlg._paint = paint;
+    }
+    dlgIdxReset(dlg);
+  };
+  const dlgIdxReset = (d) => {
+    cmdIdx = 0;
+    const inp2 = d.querySelector('.ar-cmdk-inp');
+    inp2.value = '';
+    d._paint();
+    d.showModal();
+    inp2.focus();
+  };
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dlg?.open) dlg.close();
+      else openCmdK();
+    }
+  });
+  const prefetched = new Set();
+  document.addEventListener('mouseover', e => {
+    const a = e.target.closest?.('a[href^="/companies/"]');
+    const href = a?.getAttribute('href');
+    if (href && !prefetched.has(href) && prefetched.size < 12) {
+      prefetched.add(href);
+      const l = document.createElement('link');
+      l.rel = 'prefetch';
+      l.href = href;
+      document.head.appendChild(l);
+    }
+  });
 })();

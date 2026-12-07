@@ -5,6 +5,7 @@ import {renderSnapshotEvidence, renderOperatingLens, renderCompanyResearch, rend
   subsectorDriverTitles, subsectorEvidence, renderSubsectorLens, renderScenarioPolicy, renderScenarioComparison,
   mountResearchMotion, clearEditedScenario, renderShareholdingCard} from './company-research.js';
 import {renderValuationBandsCard} from './research-charts.js';
+import {buildValuationModel, calcValuation} from './research-engine.js';
 
 test('historical equity scenarios cannot present current-price upside', () => {
   const comparison = renderScenarioComparison({upside:.1,price:100,priceDate:'2026-09-30',currentComparisonAvailable:false});
@@ -399,4 +400,31 @@ test('core listings render full-width chart and TTM fundamentals card when prese
     bars: [],
   }, {}, '');
   assert.doesNotMatch(bare, /TTM Fundamentals &amp; Snapshot/);
+});
+
+test('insurers unlock Residual Income + P/B valuation using liveFundamentals market cap and premium revenue', () => {
+  const insurer = {
+    symbol: 'LICI',
+    name: 'Life Insurance Corporation of India',
+    sector: 'Financial Services',
+    subtype: 'LIFE_INSURANCE',
+    coverage: true,
+    bars: [[1733184000, 400, 410, 398, 405, 10000]],
+    liveFundamentals: { marketCapCr: 256415, trailingPe: 8.3, priceToBook: 3.04, roePct: 40.6 },
+    annual: {
+      '2025-03': { 'Gross premium income': '850000', 'Net profit': '40000', 'Total equity': '85000' },
+      '2026-03': { 'Gross premium income': '900000', 'Net profit': '45000', 'Total equity': '110000' },
+    },
+    ratios: {},
+    sections: [
+      { name: 'Profile and quote', markdown: '| Metric | Value |\n|---|---|\n| Face Value | ₹10 |' },
+      { name: 'Annual', markdown: '| ₹ crore | Mar 2025 | Mar 2026 |\n|---|---|\n| Gross premium income | 850000 | 900000 |\n| Net profit | 40000 | 45000 |' },
+      { name: 'Balance sheet', markdown: '| ₹ crore | Mar 2025 | Mar 2026 |\n|---|---|\n| Total equity | 85000 | 110000 |' },
+    ],
+  };
+  const model = buildValuationModel(insurer, null);
+  assert.equal(model.available, true);
+  assert.equal(model.methodLabel, 'Residual Income + P/B (Insurer)');
+  const val = calcValuation(model, 'Base');
+  assert.ok(Number.isFinite(val.blended) && val.blended > 0);
 });

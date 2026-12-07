@@ -3,6 +3,7 @@ import json
 import os
 import re
 from datetime import datetime, timezone
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -21,8 +22,23 @@ def site_url():
 SITE = site_url()
 
 
+@lru_cache(maxsize=8)
+def _tpl(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+@lru_cache(maxsize=1)
+def _registry_data():
+    return tuple(tuple(r) for r in json.loads((ROOT / "data/registry.json").read_text(encoding="utf-8")))
+
+
+@lru_cache(maxsize=1)
+def _screener_map():
+    return {r['symbol']: r for r in (load('screener.json', {}) or {}).get('rows', [])}
+
+
 def registry():
-    return json.loads((ROOT / "data/registry.json").read_text(encoding="utf-8"))
+    return _registry_data()
 
 
 def company_url(symbol):
@@ -129,7 +145,7 @@ def _company_skeleton():
 
 
 def workspace_page(path, fallback='', title='Artha research workspace', description='Search, compare and explore Indian company research.'):
-    html = (ROOT / 'workspace.html').read_text(encoding='utf-8')
+    html = _tpl('workspace.html')
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
     if '<main' in fallback:
         data = re.search(r'<script type="application/json" id="page-data">.*?</script>', fallback, re.S)
@@ -159,7 +175,7 @@ def render_company(symbol):
     path = company_url(symbol)
     title = f"{name} ({symbol}) Research, Financials & Charts | Artha"
     description = f"Explore {name} ({symbol}) on Artha: {'company research, financials, valuation and' if covered else ''} price charts and exchange announcements. {sector} research for Indian investors."
-    html = (ROOT / "company.html").read_text(encoding="utf-8")
+    html = _tpl("company.html")
     html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
     html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
     html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} · {escape(sector)} · {escape(subtype.replace("_", " ").lower())}</div>')
@@ -184,7 +200,7 @@ def render_company(symbol):
 
 
 def render_home():
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    html = _tpl("index.html")
     rows = registry()
     links = '<div class="directory-teaser"><h2>Explore company research</h2><ul>' + ''.join(
         f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in rows if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
@@ -197,7 +213,7 @@ def render_home():
         res = load(f"research/{s}.json") or {}
         keep = ("Summary", "Annual", "Balance sheet", "Cash flow", "Ratios", "Sources")
         views[s] = {"sections": [{"name": x["name"], "markdown": x["markdown"] if x["name"] in keep else ""} for x in res.get("sections", [])]}
-        raw_bars = live_eod.merge_live_bars(s, load(f"prices/{s}.json", []) or [])
+        raw_bars = live_eod.merge_cached_bars(s, load(f"prices/{s}.json", []) or [])
         if raw_bars:
             step = max(1, len(raw_bars) // 24)
             sampled = [round(r[4], 2) for r in raw_bars[::step]]
@@ -252,7 +268,7 @@ def _median(vals):
 
 def sectors_index():
     rows = registry()
-    sc = {r['symbol']: r for r in (load('screener.json', {}) or {}).get('rows', [])}
+    sc = _screener_map()
     cards = []
     for sec in sorted({r[2] for r in rows}):
         sec_rows = [r for r in rows if r[2] == sec]
@@ -274,7 +290,7 @@ def render_sector(slug):
     if not sector:
         return None
     sec_rows = [r for r in rows if r[2] == sector]
-    sc = {r['symbol']: r for r in (load('screener.json', {}) or {}).get('rows', [])}
+    sc = _screener_map()
     sec_rows.sort(key=lambda r: (not r[4], -(sc.get(r[0], {}).get('marketCapCr') or 0), r[1]))
     pes = [sc[r[0]]['pe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('pe') and sc[r[0]]['pe'] > 0]
     roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]

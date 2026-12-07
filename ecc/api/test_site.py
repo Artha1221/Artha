@@ -174,7 +174,7 @@ class SiteTests(unittest.TestCase):
 
     def test_auth_and_contact_fail_closed(self):
         headers = {'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': '__Host-artha-csrf=token', 'X-CSRF-Token': 'token'}
-        self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{}')[0], 403)
+        self.assertEqual(self.call(Services, 'POST', '/api/site/login', '')[0], 403)
         with patch.dict(os.environ, {'KV_REST_API_URL': '', 'GOOGLE_CLIENT_ID': '', 'SMTP_HOST': ''}):
             self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{}', headers)[0], 503)
             self.assertEqual(self.call(Services, 'POST', '/api/site/signin', '{}', headers)[0], 503)

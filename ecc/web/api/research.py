@@ -61,23 +61,23 @@ class handler(BaseHTTPRequestHandler):
             result = calculate(path.removeprefix('scenario/'), body)
         elif path == 'directory':
             result = directory()
-            cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
+            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
         elif path == 'screener':
             qs = parse_qs(route.query, max_num_fields=30)
             result = screener({k: v[0] for k, v in qs.items() if v})
-            cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
+            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
         elif path == 'feed':
             qs = parse_qs(route.query, max_num_fields=10)
             result = signal_feed({k: v[0] for k, v in qs.items() if v})
-            cache_control = 'public, max-age=60, s-maxage=300, stale-while-revalidate=1800'
+            cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
         elif path.startswith('company/'):
             qs = parse_qs(route.query, max_num_fields=5)
             fast = qs.get('mode', [''])[0] == 'fast'
             result = company(path.removeprefix('company/'), live=not fast)
-            cache_control = 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600' if fast else 'public, max-age=30, s-maxage=180, stale-while-revalidate=900'
+            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400' if fast else 'public, max-age=30, s-maxage=180, stale-while-revalidate=900'
         elif path.startswith('scenario/'):
             result = public_config(path.removeprefix('scenario/'))
-            cache_control = 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
+            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
         elif path.partition('/')[0] in ('fundamentals', 'analysis', 'news', 'prices'):
             if os.environ.get('ARTHA_PUBLIC_API_ENABLED') != 'true':
                 return self.reply(404, {'error': 'Public API is not released.'})
@@ -89,11 +89,11 @@ class handler(BaseHTTPRequestHandler):
                 if qs not in ({}, {'path': [path]}):
                     raise ValueError('This snapshot route does not accept query parameters.')
             result = snapshot(symbol, dataset)
-            cache_control = 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
+            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
         elif path == 'compare':
             qs = parse_qs(route.query, max_num_fields=5)
             result = compare(qs.get('symbols', [''])[0].split(','), qs.get('period', [None])[0])
-            cache_control = 'public, max-age=60, s-maxage=180, stale-while-revalidate=900'
+            cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
         else:
             return self.reply(404, {'error': 'Research route not found.'})
         return self.reply(200, result, cache_control=cache_control)
