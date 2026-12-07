@@ -200,6 +200,7 @@ if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else i
         if (e.key === 'ArrowDown' && cmdHits.length) { e.preventDefault(); cmdIdx = (cmdIdx + 1) % cmdHits.length; paint(); }
         else if (e.key === 'ArrowUp' && cmdHits.length) { e.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdHits.length) % cmdHits.length; paint(); }
         else if (e.key === 'Enter' && cmdHits.length) { e.preventDefault(); location.assign(cmdHits[cmdIdx].url); }
+        else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
       });
       dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
       dlg._paint = paint;

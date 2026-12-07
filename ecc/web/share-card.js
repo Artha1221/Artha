@@ -153,14 +153,18 @@ export async function exportShareCard(company, model, fixedVal, quality) {
   const a = document.createElement('a');
   a.href = url;
   a.download = `${company.symbol}-artha-card.png`;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   let copied = false;
   try {
     if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      copied = true;
+      await Promise.race([
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => { copied = true; }),
+        new Promise((r) => setTimeout(r, 350)),
+      ]);
     }
   } catch {}
   return { downloaded: true, copied };
