@@ -321,8 +321,11 @@ def build_valuation_bands(symbol, annual, ratios, bars, family, live_fundamental
     }
 
 
+_HOLDER_GROUPS = {"promoter", "founder", "dii", "fii", "govt", "public"}
+
+
 def get_shareholding(symbol: str) -> dict | None:
-    """Return normalized quarterly shareholding pattern, QoQ deltas, and institutional takeaway."""
+    """Return normalized quarterly shareholding pattern, QoQ deltas, takeaway, and named holders."""
     raw = _load_cached_json("shareholding.json").get((symbol or "").upper())
     if not isinstance(raw, dict):
         return None
@@ -367,9 +370,27 @@ def get_shareholding(symbol: str) -> dict | None:
     takeaway = "; ".join(notes) + f" in {latest['label']}." if notes else f"Institutional and promoter ownership remained broadly steady QoQ in {latest['label']}."
     takeaway = takeaway[0].upper() + takeaway[1:]
 
+    holders = []
+    for h in raw.get("holders") or []:
+        if not isinstance(h, dict):
+            continue
+        name = str(h.get("name") or "").strip()
+        pct = h.get("pct")
+        group = str(h.get("group") or "public").lower()
+        if not name or not isinstance(pct, (int, float)) or pct <= 0:
+            continue
+        if group not in _HOLDER_GROUPS:
+            group = "public"
+        item = {"name": name, "group": group, "pct": round(float(pct), 2)}
+        if isinstance(h.get("pledge"), (int, float)) and h["pledge"] > 0:
+            item["pledge"] = round(float(h["pledge"]), 2)
+        holders.append(item)
+
     return {
         "quarters": quarters,
         "latest": latest,
         "deltas": deltas,
         "takeaway": takeaway,
+        "holders": holders,
+        "holdersDate": str(raw.get("holdersDate") or latest["label"]),
     }

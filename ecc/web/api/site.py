@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from site_pages import site_url
 import alerts_engine
 import site_services as accounts
-from site_services import EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
+from site_services import BETA_USECASES, EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
 SESSION = '__Host-artha-session'
 LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
@@ -93,6 +93,8 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(400, {'error': 'Invalid request.'})
         if route == 'contact':
             return self.contact(data)
+        if route == 'beta':
+            return self.beta_waitlist(data)
         if not accounts_ready():
             return self.reply(503, {'error': 'Accounts are not available yet.'})
         try:
@@ -320,3 +322,38 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return self.reply(503, {'error': 'Your message was not sent. Please try again later.'})
         return self.reply(200, {'ok': True}, [('__Host-artha-contact-cooldown', '1', 60)])
+
+    def beta_waitlist(self, data):
+        if not accounts_ready():
+            return self.reply(503, {'error': 'Waitlist signup is temporarily unavailable. Please try again later.'})
+        if data.get('website', ''):
+            return self.reply(400, {'error': 'Invalid request.'})
+        name = data.get('name', '').strip()
+        email = data.get('email', '').strip().lower()
+        org = data.get('org', '').strip()
+        usecase = data.get('usecase', '').strip()
+        notes = data.get('notes', '').strip()
+        if not (1 <= len(name) <= 100 and len(email) <= 254 and EMAIL.fullmatch(email)):
+            return self.reply(400, {'error': 'Please enter your name and a valid email address.'})
+        if len(org) > 120 or len(notes) > 1000:
+            return self.reply(400, {'error': 'Organization or project notes exceed maximum length.'})
+        if usecase not in BETA_USECASES:
+            usecase = 'Other'
+        if not accounts.allowed('beta:ip:' + self.ip(), 8, 3600):
+            return self.reply(429, {'error': 'Too many beta requests. Please wait an hour and try again.'})
+        lead = {
+            'name': name,
+            'email': email,
+            'org': org,
+            'usecase': usecase,
+            'notes': notes,
+            'created': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        }
+        accounts.redis(['SET', 'beta:lead:' + email, json.dumps(lead)], ['SADD', 'beta_waitlist', email])
+        if contact_ready():
+            try:
+                send_mail(os.environ['CONTACT_TO'], f'Artha API Beta request: {name}',
+                          f'Name: {name}\nEmail: {email}\nOrg: {org or "-"}\nInterest: {usecase}\n\n{notes or "-"}', email)
+            except Exception:
+                pass
+        return self.reply(200, {'ok': True})

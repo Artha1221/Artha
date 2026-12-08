@@ -26,6 +26,13 @@ import alerts_engine
 SESSION_AGE = 604800
 SUPPORT_EMAIL = 'cloveapi12@gmail.com'
 EMAIL = re.compile(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+')
+BETA_USECASES = (
+    'AI Agent / MCP Integration',
+    'Excel / Spreadsheet Add-in',
+    'Public Research REST API',
+    'Investor / Mentor Feedback',
+    'Other',
+)
 
 
 def redis(*commands):
@@ -302,6 +309,37 @@ def contact_page():
         body += '<p>The contact form is currently unavailable. Please email us instead.</p>'
     body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p>'
     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
+
+
+def api_beta_page():
+    opts = ''.join(f'<option value="{escape(opt, quote=True)}">{escape(opt)}</option>' for opt in BETA_USECASES)
+    form_html = (
+        f'''<form method="post" class="auth__form beta-form" data-route="beta" data-done="You are on the Artha API &amp; MCP Beta waitlist. We will reach out with early access details." novalidate>
+{field('beta-name', 'Full name', 'text', 'name', 'maxlength="100"')}
+{field('beta-email', 'Email address', 'email', 'email', 'maxlength="254"')}
+<div class="field"><div class="field__label"><label for="beta-org">Role or organization (optional)</label></div><div class="field__control"><input id="beta-org" name="org" type="text" autocomplete="organization" maxlength="120" aria-describedby="beta-org-help"></div><p class="field__help" id="beta-org-help"></p></div>
+<div class="field"><div class="field__label"><label for="beta-usecase">Primary interest</label></div><div class="field__control"><select id="beta-usecase" name="usecase">{opts}</select></div></div>
+<div class="field"><div class="field__label"><label for="beta-notes">What are you building or reviewing? (optional)</label></div><div class="field__control"><textarea id="beta-notes" name="notes" rows="3" maxlength="1000" placeholder="e.g. Excel DCF templates, MCP tools for Claude/Gemini, research feedback..."></textarea></div></div>
+<label class="honeypot" aria-hidden="true">Leave blank<input id="beta-website" name="website" tabindex="-1" autocomplete="off" aria-describedby="beta-website-help"></label><span id="beta-website-help" hidden></span>
+<button class="btn btn--primary" type="submit">Request Beta Access</button>
+<p class="form-status" role="status" aria-live="polite"></p>
+</form>'''
+        if accounts_ready()
+        else '<p class="auth__notice">Waitlist signup is temporarily offline while storage is configured. Please write directly below.</p>'
+    )
+    body = f'''<h1>Artha API &amp; MCP (Beta)</h1>
+<p>Programmatic access to primary NSE/BSE XBRL filings, sector KPIs, archetype valuations, and Excel/AI integrations across 748+ Indian equities.</p>
+<div class="beta-grid">
+  <section class="beta-card"><h2>Verified Filings &amp; MCP</h2><p>Structured XBRL financial facts, quarterly shareholding with named holders, and provenance designed for AI agents.</p></section>
+  <section class="beta-card"><h2>Excel &amp; Quant Feeds</h2><p>Pull live EOD prices, fundamentals, Artha Fair Value bands, and ownership snapshots directly into spreadsheets or Python.</p></section>
+  <section class="beta-card"><h2>Built for Investors &amp; Builders</h2><p>Join early to shape endpoints, rate limits, MCP schemas, and institutional research workflows before general launch.</p></section>
+</div>
+<h2>Join the early-access waitlist</h2>
+{form_html}
+<p class="beta-foot">Investor, institutional, or technical questions? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>'''
+    return simple('Artha API & MCP (Beta) | NSE Filings, Sector KPIs & Excel Feeds',
+                  'Request early access to the Artha Data API, MCP server for AI agents, Excel integration, and primary NSE shareholding/KPI datasets.',
+                  '/api-beta', body)
 
 
 def privacy_page():

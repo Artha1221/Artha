@@ -294,7 +294,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     ['solvency-overview', 'Solvency'],
     ['financial-overview', 'Financials'],
     ['forward-overview', 'Forecasts'],
-    ['papers-overview', 'Papers'],
+    ['papers-overview', 'Prices'],
     ['sector-overview', 'Sector Factors'],
     ['news-overview', 'News & Filings'],
     ['business-overview', 'Business'],
@@ -307,7 +307,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
   const badgeText = name => {
     if (name === 'Profitability' && Number.isFinite(quality.profPct)) return ` <span class="tab-score" style="display:inline-block">${quality.profPct}</span>`;
     if (name === 'Solvency' && Number.isFinite(quality.solvPct)) return ` <span class="tab-score" style="display:inline-block">${quality.solvPct}</span>`;
-    if (name === 'Papers' && paperCount > 0) return ` <span class="tab-score" style="display:inline-block">${paperCount}</span>`;
+    if (name === 'Prices' && paperCount > 0) return ` <span class="tab-score" style="display:inline-block">${paperCount}</span>`;
     return '';
   };
   main.innerHTML = `
@@ -336,20 +336,22 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
             ${navigation.map(([id, label], index) =>
               (company.coverage && id === 'financial-overview')
                 ? `<button type="button" class="tab-btn tab-dd-btn" data-fin-trigger aria-haspopup="menu" aria-expanded="false">${label} <span class="tab-caret" aria-hidden="true">▾</span></button>`
-                : `<a class="tab-btn" href="${companyPath}#${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}${badgeText(label)}</a>`).join('')}
+                : (company.coverage && id === 'papers-overview')
+                  ? `<button type="button" class="tab-btn tab-dd-btn" data-prices-trigger aria-haspopup="menu" aria-expanded="false">${label}${badgeText(label)} <span class="tab-caret" aria-hidden="true">▾</span></button>`
+                  : `<a class="tab-btn" href="${companyPath}#${id}" ${index === 0 ? 'aria-current="location"' : ''}>${label}${badgeText(label)}</a>`).join('')}
           </nav>
         </div>
         ${company.coverage ? `<div class="ar-fin-menu" id="ar-fin-menu" role="menu" aria-label="Financials menu" hidden>
           <button type="button" role="menuitem" data-fin-action="overview"><strong>Overview</strong><small>Graphical financial summary &amp; balance sheet</small></button>
           <button type="button" role="menuitem" data-fin-action="statements"><strong>Financial Statements</strong><small>Income Statement, Balance Sheet &amp; Cash Flow</small></button>
+        </div>
+        <div class="ar-fin-menu" id="ar-prices-menu" role="menu" aria-label="Prices menu" hidden>
+          <button type="button" role="menuitem" data-prices-action="targets"><strong>Target Price</strong><small>12-month analyst consensus chart &amp; rating votes</small></button>
+          <button type="button" role="menuitem" data-prices-action="reports"><strong>Research Reports</strong><small>All brokerage notes, target prices &amp; source links</small></button>
         </div>` : ''}
       </div>
     </div>
     ${company.coverage ? '' : '<p class="cr-coverage">Core listing. Available estimates and sources are shown where captured.</p>'}
-    ${company.coverage ? `<details class="ar-snap-details"><summary>Snapshot Metadata, Accounting Basis &amp; Comparison Queue</summary>
-      <div class="cr-actions" style="margin-top:10px"><button type="button" data-compare="${esc(company.symbol)}">+ Compare</button>
-        <div class="cr-motion"><button type="button" data-cr-pause aria-pressed="false">Pause motion</button><button type="button" data-cr-replay>↻ Replay</button></div></div>
-      <div data-ar-snap-evidence-host>${renderSnapshotEvidence(company, config)}</div></details>` : ''}
     ${renderCompanyResearch(company, config)}
     <dialog class="cr-library" aria-labelledby="research-library-title">
       <header class="cr-library-head"><div><span class="cr-eyebrow">ARTHA RESEARCH LIBRARY</span>
@@ -376,11 +378,26 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
   };
   const finTrigger = main.querySelector('[data-fin-trigger]');
   const finMenu = main.querySelector('#ar-fin-menu');
+  const pricesTrigger = main.querySelector('[data-prices-trigger]');
+  const pricesMenu = main.querySelector('#ar-prices-menu');
   const navWrap = main.querySelector('.ar-nav-wrap');
   const closeFinMenu = () => {
     if (!finMenu || !finTrigger) return;
     finMenu.hidden = true;
     finTrigger.setAttribute('aria-expanded', 'false');
+  };
+  const closePricesMenu = () => {
+    if (!pricesMenu || !pricesTrigger) return;
+    pricesMenu.hidden = true;
+    pricesTrigger.setAttribute('aria-expanded', 'false');
+  };
+  const openMenuUnder = (trigger, menu) => {
+    const tr = trigger.getBoundingClientRect();
+    const wr = navWrap.getBoundingClientRect();
+    menu.hidden = false;
+    const maxL = Math.max(0, wr.width - (menu.offsetWidth || 260));
+    menu.style.left = Math.min(maxL, Math.max(0, tr.left - wr.left)) + 'px';
+    trigger.setAttribute('aria-expanded', 'true');
   };
   const setCurrentTab = (el) => {
     $$('.top-tabs .tab-btn').forEach(b => b.removeAttribute('aria-current'));
@@ -388,11 +405,12 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     moveTabIndicator();
   };
   requestAnimationFrame(moveTabIndicator);
-  addEventListener('resize', () => { closeFinMenu(); moveTabIndicator(); });
+  addEventListener('resize', () => { closeFinMenu(); closePricesMenu(); moveTabIndicator(); });
   main.querySelector('.top-tabs')?.addEventListener('click', (ev) => {
     const a = ev.target.closest('a.tab-btn');
     if (a) {
       closeFinMenu();
+      closePricesMenu();
       main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: false } }));
       setCurrentTab(a);
     }
@@ -401,13 +419,17 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     ev.stopPropagation();
     if (!finMenu || !navWrap) return;
     const opening = finMenu.hidden;
+    closePricesMenu();
     if (!opening) { closeFinMenu(); return; }
-    const tr = finTrigger.getBoundingClientRect();
-    const wr = navWrap.getBoundingClientRect();
-    finMenu.hidden = false;
-    const maxL = Math.max(0, wr.width - (finMenu.offsetWidth || 260));
-    finMenu.style.left = Math.min(maxL, Math.max(0, tr.left - wr.left)) + 'px';
-    finTrigger.setAttribute('aria-expanded', 'true');
+    openMenuUnder(finTrigger, finMenu);
+  });
+  pricesTrigger?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (!pricesMenu || !navWrap) return;
+    const opening = pricesMenu.hidden;
+    closeFinMenu();
+    if (!opening) { closePricesMenu(); return; }
+    openMenuUnder(pricesTrigger, pricesMenu);
   });
   finMenu?.addEventListener('click', (ev) => {
     const btn = ev.target.closest('[data-fin-action]');
@@ -423,6 +445,17 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
       main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: true, tab: 'income' } }));
     }
   });
+  pricesMenu?.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-prices-action]');
+    if (!btn) return;
+    closePricesMenu();
+    setCurrentTab(pricesTrigger);
+    const view = btn.dataset.pricesAction === 'reports' ? 'reports' : 'targets';
+    main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: false } }));
+    main.dispatchEvent(new CustomEvent('artha:prices-view', { detail: { view } }));
+    history.replaceState(null, '', companyPath + (view === 'reports' ? '#research-reports' : '#target-price'));
+    document.getElementById('papers-overview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   main.addEventListener('artha:fin-state', (ev) => {
     if (ev.detail?.open) {
       setCurrentTab(finTrigger);
@@ -433,9 +466,13 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
   });
   document.addEventListener('click', (ev) => {
     if (finMenu && !finMenu.hidden && !ev.target.closest('#ar-fin-menu, [data-fin-trigger]')) closeFinMenu();
+    if (pricesMenu && !pricesMenu.hidden && !ev.target.closest('#ar-prices-menu, [data-prices-trigger]')) closePricesMenu();
   });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && finMenu && !finMenu.hidden) closeFinMenu();
+    if (ev.key === 'Escape') {
+      if (finMenu && !finMenu.hidden) closeFinMenu();
+      if (pricesMenu && !pricesMenu.hidden) closePricesMenu();
+    }
   });
   $('#open-cmp')?.addEventListener('click', () => openQuickCompare(company, config));
   $('#share-card-btn')?.addEventListener('click', async () => {
@@ -577,7 +614,10 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     const visible = entries.filter(entry => entry.isIntersecting).at(-1);
     if (!visible) return;
     $$('.top-tabs .tab-btn, .cr-nav a').forEach(el => {
-      const match = el.hash ? (el.hash === '#' + visible.target.id) : (el.hasAttribute('data-fin-trigger') && visible.target.id === 'financial-overview');
+      const match = el.hash
+        ? (el.hash === '#' + visible.target.id)
+        : (el.hasAttribute('data-fin-trigger') && visible.target.id === 'financial-overview')
+          || (el.hasAttribute('data-prices-trigger') && visible.target.id === 'papers-overview');
       if (match) el.setAttribute('aria-current', 'location');
       else el.removeAttribute('aria-current');
     });
@@ -589,6 +629,13 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
 
   function restore() {
     const name = hashName();
+    if ((name === 'target-price' || name === 'research-reports') && company.coverage) {
+      if (dialog.open) dialog.close();
+      main.dispatchEvent(new CustomEvent('artha:prices-view', { detail: { view: name === 'research-reports' ? 'reports' : 'targets' } }));
+      setCurrentTab(pricesTrigger);
+      document.getElementById('papers-overview')?.scrollIntoView();
+      return;
+    }
     if (name === 'financial-statements' && company.coverage) {
       if (dialog.open) dialog.close();
       main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: true } }));

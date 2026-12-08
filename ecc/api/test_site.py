@@ -120,9 +120,10 @@ class SiteTests(unittest.TestCase):
         tree = ET.fromstring(sitemap())
         reg = registry()
         sectors = {r[2] for r in reg}
-        self.assertEqual(len(tree), len(reg) + 6 + len(sectors))
+        self.assertEqual(len(tree), len(reg) + 7 + len(sectors))
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/screener', urls)
+        self.assertIn(SITE + '/api-beta', urls)
         self.assertIn(SITE + '/sectors', urls)
         self.assertIn(SITE + '/sectors/healthcare', urls)
         self.assertIn(SITE + '/companies/J%26KBANK', urls)
@@ -423,3 +424,25 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(st_sec, 200)
         self.assertIn('/screener?sector=Healthcare', sec_body.decode('utf-8'))
         self.assertEqual(self.call(Pages, 'GET', '/sectors/not-a-sector')[0], 404)
+
+    def test_api_beta_page_and_waitlist_submission(self):
+        with patch.dict(os.environ, {'KV_REST_API_URL': '', 'KV_REST_API_TOKEN': ''}):
+            st_off, _, body_off = self.call(Pages, 'GET', '/api-beta')
+            self.assertEqual(st_off, 200)
+            self.assertIn('Artha API &amp; MCP (Beta)', body_off.decode('utf-8'))
+            self.assertEqual(self.post('beta', {'name': 'Yogesh', 'email': 'y@example.com'})[0], 503)
+
+        store = FakeRedis()
+        with patch.dict(os.environ, STORE), patch('site_services.redis', store):
+            st_on, _, body_on = self.call(Pages, 'GET', '/api-beta')
+            self.assertEqual(st_on, 200)
+            self.assertIn('data-route="beta"', body_on.decode('utf-8'))
+            self.assertEqual(self.post('beta', {'name': 'Bot', 'email': 'b@example.com', 'website': 'spam'})[0], 400)
+            self.assertEqual(self.post('beta', {'name': 'Investor', 'email': 'not-an-email'})[0], 400)
+            ok, _, res = self.post('beta', {'name': 'Rohan', 'email': 'Rohan@Fund.in', 'org': 'Alpha Capital', 'usecase': 'Excel / Spreadsheet Add-in', 'notes': 'Interested in API'})
+            self.assertEqual(ok, 200)
+            self.assertTrue(res['ok'])
+            saved = json.loads(store.data['beta:lead:rohan@fund.in'])
+            self.assertEqual(saved['usecase'], 'Excel / Spreadsheet Add-in')
+            self.assertIn('rohan@fund.in', store.data['beta_waitlist'])
+            self.assertEqual([self.post('beta', {'name': 'R', 'email': f'r{i}@example.com'})[0] for i in range(8)][7], 429)

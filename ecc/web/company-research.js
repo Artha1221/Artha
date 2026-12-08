@@ -2,7 +2,7 @@ import {
   definitions, metricValue, monetaryUnit, groupedChart, forecastBody, scenarioPoints,
 } from './visual-research.js';
 import {
-  SECTOR_NUANCES, GLOSSARY, labelWithTip, infoTip, extractNuanceHighlights, mountInfoTips,
+  SECTOR_NUANCES, GLOSSARY, labelWithTip, labelWithContextTip, infoTip, extractNuanceHighlights, mountInfoTips,
 } from './glossary-nuances.js';
 import {
   renderCandlestickCard, mountCandlestickChart, renderPriceEpsCard, mountPriceEpsChart,
@@ -144,16 +144,198 @@ export function subsectorEvidence(company) {
   });
 }
 
+function parseSubsectorNumber(raw) {
+  const txt = String(raw || '').replace(/,/g, '').trim();
+  if (!txt || /^(?:—|-|na|n\/a|unavailable|not disclosed)$/i.test(txt)) return null;
+  if (/^(?:fy\d+|q\d|h\d|\d{4}$)/i.test(txt)) return null;
+  const m = txt.match(/^(?:~|about\s+|over\s+|more than\s+)?(?:[₹$€£]|INR\s*|USD\s*)?([−–+\-]?\d+(?:\.\d+)?)\s*(tn|bn|mn|cr|crore|lakh|%|x|bps)?/i);
+  if (!m) return null;
+  let n = Number(m[1].replace(/[−–]/g, '-'));
+  if (!Number.isFinite(n)) return null;
+  const unit = (m[2] || '').toLowerCase();
+  const scale = unit === 'tn' ? 1e12 : unit === 'bn' ? 1e9 : (unit === 'cr' || unit === 'crore') ? 1e7 : unit === 'mn' ? 1e6 : unit === 'lakh' ? 1e5 : 1;
+  return n * scale;
+}
+
+function isPeriodHeader(text) {
+  const s = String(text || '').trim();
+  return /^(?:FY\s*\d{2,4}|Q[1-4]\s*FY\s*\d{2,4}|H[12]\s*FY\s*\d{2,4}|9M\s*FY\s*\d{2,4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}|\d{4})$/i.test(s)
+    || /\bfull\s*year\b|\bFY\s*\d{2}\b/i.test(s);
+}
+
+function periodKind(text) {
+  const s = String(text || '').trim();
+  if (/^FY\s*\d{2,4}$/i.test(s)) return 'fy';
+  if (/^Q[1-4]\s*FY\s*\d{2,4}$/i.test(s)) return 'q';
+  if (/^H[12]\s*FY\s*\d{2,4}$/i.test(s)) return 'h';
+  if (/^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}$/i.test(s)) return 'mon';
+  return 'mixed';
+}
+
+function renderInlineMarkdown(text) {
+  let out = '';
+  let last = 0;
+  const src = String(text || '');
+  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+  for (const m of src.matchAll(re)) {
+    out += escape(src.slice(last, m.index).replace(/[*_`]/g, ''));
+    out += `<a href="${escape(m[2])}" target="_blank" rel="noopener noreferrer">${escape(m[1])}</a>`;
+    last = m.index + m[0].length;
+  }
+  out += escape(src.slice(last).replace(/[*_`]/g, ''));
+  return out;
+}
+
+function renderSubsectorVisuals(selected) {
+  const plain = s => String(s || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
+  const isContextCol = h => /what it means|read it as|context|why it matters|why it moves|definition|explanation|note|source|how the company competes|comment/i.test(h);
+
+  // Extract safe prose commentary from HTML outside tables, or fallback to markdown prose lines
+  let proseHtml = '';
+  const rawHtml = String(selected.html || '');
+  const withoutTables = rawHtml.replace(/<table[\s\S]*?<\/table>/gi, '').trim();
+  if (/<(?:p|ul|ol|li)\b/i.test(withoutTables)) {
+    proseHtml = `<div class="sub-prose">${withoutTables}</div>`;
+  } else {
+    const paras = String(selected.markdown || '')
+      .split(/\n\s*\n/)
+      .filter(b => b.trim() && !/^\s*[|#>]/.test(b))
+      .map(b => `<p>${renderInlineMarkdown(b.trim())}</p>`);
+    if (paras.length) proseHtml = `<div class="sub-prose">${paras.join('')}</div>`;
+  }
+
+  const tables = parseMarkdownTables(selected.markdown || '');
+  if (!tables.length) {
+    return proseHtml || '<p class="cr-note">Operating disclosure narrative is shown above.</p>';
+  }
+
+  const visualBlocks = tables.map(tbl => {
+    const hdr = (tbl[0] || []).map(plain);
+    const bodyRows = tbl.slice(1).filter(r => r.some(c => plain(c)));
+    if (hdr.length < 2 || !bodyRows.length) return '';
+
+    const ctxIdx = [];
+    const valIdx = [];
+    for (let i = 1; i < hdr.length; i++) {
+      if (isContextCol(hdr[i])) ctxIdx.push(i);
+      else valIdx.push(i);
+    }
+
+    const numCols = valIdx.filter(i => {
+      let hits = 0;
+      for (const r of bodyRows) {
+        if (parseSubsectorNumber(plain(r[i])) !== null) hits++;
+      }
+      return hits > 0;
+    });
+
+    const periodCols = numCols.filter(i => isPeriodHeader(hdr[i]));
+    const kinds = new Set(periodCols.map(i => periodKind(hdr[i])));
+    const uniformPeriods = periodCols.length >= 2 && kinds.size === 1 && !kinds.has('mixed');
+
+    // Case A: Multi-period series (>=2 numeric columns with mostly period headers or >=3 columns)
+    if (periodCols.length >= 2 || (numCols.length >= 3 && ctxIdx.length <= 1)) {
+      const cols = periodCols.length >= 2 ? periodCols : numCols;
+      const chartSeries = [];
+      const cards = bodyRows.slice(0, 12).map(row => {
+        const label = plain(row[0]);
+        const ctx = ctxIdx.map(ci => plain(row[ci])).filter(Boolean).join(' · ');
+        const pts = cols.map(ci => {
+          const raw = plain(row[ci]);
+          return { p: hdr[ci], raw, num: parseSubsectorNumber(raw) };
+        }).filter(x => x.raw && !/^(?:—|-|na|n\/a)$/i.test(x.raw));
+        const numPts = pts.filter(x => Number.isFinite(x.num));
+        if (!label || !pts.length) return '';
+        const latest = numPts.at(-1) || pts.at(-1);
+        const first = numPts[0];
+        let deltaPill = '';
+        if (uniformPeriods && numPts.length >= 2 && first && latest && Number.isFinite(first.num) && Number.isFinite(latest.num) && first.num !== 0) {
+          const pct = ((latest.num - first.num) / Math.abs(first.num)) * 100;
+          if (Math.abs(pct) < 500) {
+            deltaPill = `<span class="pill ${pct >= 0 ? 'good' : 'bad'} mono" style="font-size:10.5px">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span>`;
+          }
+        }
+        if (uniformPeriods && cols.length >= 3 && numPts.length === cols.length && chartSeries.length < 3) {
+          const palette = ['revenue', 'profit', 'cash'];
+          chartSeries.push({ key: palette[chartSeries.length], label, values: numPts.map(x => x.num) });
+        }
+        const mx = Math.max(1, ...numPts.map(x => Math.abs(x.num)));
+        const bars = numPts.length ? `<div class="as-spark-bars">${numPts.map(x => `<div class="as-spark-col" title="${escape(x.p)}: ${escape(x.raw)}" style="height:${Math.max(12, Math.round((Math.abs(x.num) / mx) * 100))}%;background:var(--ar-${x.num >= 0 ? 'good' : 'bad'})"></div>`).join('')}</div>` : '';
+        const periodFooter = uniformPeriods && pts.length > 1
+          ? `<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ar-muted)"><span>${escape(pts[0].p)}</span><span>${escape(pts.at(-1).p)}</span></div>`
+          : `<div class="sub-period-chips">${pts.map(x => `<span><small>${escape(x.p)}</small><b class="mono">${escape(x.raw)}</b></span>`).join('')}</div>`;
+        return `<div class="as-spark-card">
+          <div class="as-spark-head"><small style="color:var(--ar-muted);font-weight:600">${labelWithContextTip(label, ctx)}</small>${deltaPill}</div>
+          <strong class="mono" style="font-size:16px">${escape(latest.raw)}</strong>
+          ${bars}
+          ${periodFooter}
+        </div>`;
+      }).filter(Boolean).join('');
+
+      const multiChart = uniformPeriods && chartSeries.length >= 2
+        ? `<div style="margin-bottom:12px">${groupedChart(cols.map(ci => hdr[ci]), chartSeries, `${selected.name} trend`, '')}</div>`
+        : '';
+      return multiChart + (cards ? `<div class="as-spark-grid sub-kpi-grid">${cards}</div>` : '');
+    }
+
+    // Case B: Key-value numeric KPIs (with optional YoY / % share / (i) context column)
+    if (numCols.length >= 1) {
+      const mainIdx = numCols[0];
+      const auxCols = valIdx.filter(i => i !== mainIdx);
+      const parsedVals = bodyRows.map(r => parseSubsectorNumber(plain(r[mainIdx]))).filter(Number.isFinite);
+      const maxAbs = Math.max(1, ...parsedVals.map(Math.abs));
+      const allPct = bodyRows.every(r => !plain(r[mainIdx]) || /%/.test(plain(r[mainIdx])));
+      const cards = bodyRows.slice(0, 16).map(row => {
+        const label = plain(row[0]);
+        const valRaw = plain(row[mainIdx]) || auxCols.map(ci => plain(row[ci])).find(Boolean) || '';
+        const ctxParts = [
+          ...auxCols.filter(ci => !/change|yoy|share|growth|%/i.test(hdr[ci])).map(ci => `${hdr[ci]}: ${plain(row[ci])}`),
+          ...ctxIdx.map(ci => plain(row[ci])),
+        ].filter(x => x && !/: $/.test(x));
+        const badgeCol = auxCols.find(ci => /change|yoy|share|growth|status|pro\s*\/\s*con/i.test(hdr[ci]) && plain(row[ci]));
+        const badgeTxt = badgeCol !== undefined ? plain(row[badgeCol]) : '';
+        const badgeCls = /^-|decline|down|weak|con\b/i.test(badgeTxt) ? 'bad' : /^\+|grow|up|gain|pro\b/i.test(badgeTxt) ? 'good' : '';
+        const nVal = parseSubsectorNumber(valRaw);
+        const barPct = Number.isFinite(nVal) ? Math.max(8, Math.round((allPct ? Math.min(100, Math.abs(nVal)) : (Math.abs(nVal) / maxAbs) * 100))) : 0;
+        if (!label || !valRaw) return '';
+        return `<div class="as-spark-card sub-kpi-card">
+          <div class="as-spark-head"><small style="color:var(--ar-muted);font-weight:600">${labelWithContextTip(label, ctxParts.join(' · '))}</small>${badgeTxt ? `<span class="pill ${badgeCls} mono" style="font-size:10.5px">${escape(badgeTxt)}</span>` : ''}</div>
+          <strong class="mono" style="font-size:16px">${escape(valRaw)}</strong>
+          ${hdr[mainIdx] && hdr[mainIdx].toLowerCase() !== 'value' && hdr[mainIdx].toLowerCase() !== 'measure' ? `<span style="font-size:11px;color:var(--ar-muted)">${escape(hdr[mainIdx])}</span>` : ''}
+          ${barPct ? `<div class="shp-holder-track" style="margin-top:auto"><span style="width:${barPct}%;background:var(--ar-${(nVal ?? 0) >= 0 ? 'accent' : 'bad'})"></span></div>` : ''}
+        </div>`;
+      }).filter(Boolean).join('');
+      if (cards) return `<div class="as-spark-grid sub-kpi-grid">${cards}</div>`;
+    }
+
+    // Case C: Qualitative / pipeline / strategy cards
+    const narrCards = bodyRows.slice(0, 12).map(row => {
+      const title = plain(row[0]);
+      if (!title) return '';
+      const badge = hdr.length >= 2 ? plain(row[1]) : '';
+      const rest = hdr.slice(2).map((h, idx) => {
+        const v = plain(row[idx + 2]);
+        return v ? `<div><small>${escape(h)}:</small> <span>${escape(v)}</span></div>` : '';
+      }).filter(Boolean).join('');
+      const ctx = ctxIdx.map(ci => plain(row[ci])).filter(Boolean).join(' · ');
+      return `<article class="sub-narr-card">
+        <div class="sub-narr-head"><strong>${labelWithContextTip(title, ctx)}</strong>${badge ? `<span class="pill">${escape(badge)}</span>` : ''}</div>
+        ${rest ? `<div class="sub-narr-body">${rest}</div>` : ''}
+      </article>`;
+    }).filter(Boolean).join('');
+    return narrCards ? `<div class="sub-narr-grid">${narrCards}</div>` : '';
+  }).filter(Boolean).join('');
+
+  return visualBlocks + (proseHtml ? `<div style="margin-top:12px">${proseHtml}</div>` : '');
+}
+
 export function renderSubsectorLens(company, index = 0) {
   if (!company.coverage || !subsectorDriverTitles[company.subtype]) return '';
   const evidence = subsectorEvidence(company), selected = evidence[index] || evidence[0];
-  if (!selected) return `<div class="cr-panel cr-subsector"><h3>${escape(subsectorDriverTitles[company.subtype])}</h3>
-    <p>Subsector operating disclosures are not captured in this research snapshot. Review the original company documents before using a numerical driver.</p>
-    ${section(company, 'Sources') ? button('Review original sources', 'Sources') : ''}</div>`;
-  const status = { captured_numeric: 'Figures & definitions', partial_numeric: 'Partial numerical disclosure', source_narrative: 'Source narrative' }[selected.status];
+  if (!selected) return `<div class="cr-panel ar-card cr-subsector"><h3>${escape(subsectorDriverTitles[company.subtype])}</h3>
+    <p class="cr-note" style="margin:6px 0 0">Subsector operating disclosures are not captured in this research snapshot.</p></div>`;
+  const status = { captured_numeric: 'Visual & contextual', partial_numeric: 'Partial numerical disclosure', source_narrative: 'Source narrative' }[selected.status];
   const plain = text => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
-  const content = (selected.html || '').replace(/<table>/g, `<div class="table-wrap" tabindex="0" role="region" aria-label="${escape(selected.name)} source table; scroll horizontally"><table>`)
-    .replace(/<\/table>/g, '</table></div>').replace(/<th>/g, '<th scope="col">');
   const nuance = SECTOR_NUANCES[company.subtype];
   const pills = evidence.length > 1 ? `<div class="ar-nuance-pills" role="group" aria-label="Operating disclosures">${evidence.map((item, i) =>
     `<button type="button" class="ar-chip" data-cr-subsector-pill="${i}" aria-pressed="${item === selected}">${escape(item.title || item.name)}</button>`).join('')}</div>` : '';
@@ -163,13 +345,11 @@ export function renderSubsectorLens(company, index = 0) {
       <span class="cr-disclosure-status">${status}</span></div>
     ${nuance ? `<p class="ar-nuance-why">${escape(nuance.whyDifferent)}</p>` : ''}
     ${pills}
-    <label class="cr-subsector-select">Company-specific disclosure<select data-cr-subsector>${evidence.map((item, i) =>
+    <label class="cr-subsector-select">Operating driver view<select data-cr-subsector>${evidence.map((item, i) =>
       `<option value="${i}" ${item === selected ? 'selected' : ''}>${escape(item.title || item.name)}</option>`).join('')}</select></label>
-    <p class="cr-note">Read each figure with its original period, units and operating scope. Different-length periods and different business definitions are not combined.</p>
+    <p class="cr-note">Tap any <span class="mono">(i)</span> icon for metric definitions and filing context. Periods keep their original disclosure scope.</p>
     ${selected.gaps.length ? `<details class="cr-source-gaps"><summary>Inputs not captured in this disclosure</summary>${selected.gaps.map(gap => `<p>${escape(plain(gap))}</p>`).join('')}</details>` : ''}
-    <div class="cr-subsector-copy research-copy">${content || '<p>Rendered evidence is unavailable. Open the full disclosure to read the saved text.</p>'}</div>
-    <div class="cr-subsector-actions">${button('Full disclosure & context', selected.name)}
-      ${section(company, 'Sources') ? button('Original company sources', 'Sources') : section(company, 'Company documents') ? button('Original company documents', 'Company documents') : ''}</div>
+    <div class="cr-subsector-copy">${renderSubsectorVisuals(selected)}</div>
   </div>`;
 }
 
@@ -965,7 +1145,7 @@ function renderAnalystRatingCard(symbol, ac, mean, price) {
   </div>`;
 }
 
-function renderPapersSection(company, model, blendedFv, freshOnly = true, stanceFilter = 'All', showAll = false) {
+function renderPricesSection(company, model, blendedFv, freshOnly = true, stanceFilter = 'All', _showAll = false, view = 'targets') {
   const allPapers = getFallbackPapers(company);
   const ac = company.analystConsensus || null;
   const price = model?.price ?? company.bars?.at(-1)?.[4];
@@ -976,7 +1156,7 @@ function renderPapersSection(company, model, blendedFv, freshOnly = true, stance
   const pool = byFresh.length ? byFresh : allPapers;
   const stances = ['All', ...new Set(pool.map(p => p.stance || 'Report'))];
   const filtered = stanceFilter === 'All' ? pool : pool.filter(p => (p.stance || 'Report') === stanceFilter);
-  const shown = filtered.slice(0, showAll ? filtered.length : 5);
+  const activeView = view === 'reports' ? 'reports' : 'targets';
 
   const targeted = pool.filter(p => Number.isFinite(p.target) && p.target > 0);
   const mean = Number.isFinite(ac?.mean) ? ac.mean : (targeted.length ? targeted.reduce((a, b) => a + b.target, 0) / targeted.length : null);
@@ -984,56 +1164,56 @@ function renderPapersSection(company, model, blendedFv, freshOnly = true, stance
   const high = Number.isFinite(ac?.high) ? ac.high : (targeted.length ? Math.max(...targeted.map(p => p.target)) : mean);
   const analystCount = ac?.analysts || targeted.length;
 
-  let targetBlock = '';
-  if (Number.isFinite(mean) && mean > 0 && Number.isFinite(price)) {
-    const upPct = ((mean - price) / price) * 100;
-    const upCls = upPct >= 0 ? 'good' : 'bad';
-    const arthaFv = Number.isFinite(blendedFv) ? blendedFv : mean;
-    const spreadPct = ((arthaFv - mean) / mean) * 100;
-    targetBlock = `<div class="as-forecast-grid">
-      <div class="as-fc-card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-          <div><strong style="font-size:15px">${escape(company.symbol)} Price Forecast</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">Based on ${analystCount} analyst${analystCount === 1 ? '' : 's'} · Latest quarter consensus</div></div>
-          <span class="pill ${Math.abs(spreadPct) > 20 ? 'warn' : 'good'} mono">Artha FV ${rupees(arthaFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}%)</span>
+  let bodyHtml = '';
+  if (activeView === 'targets') {
+    if (Number.isFinite(mean) && mean > 0 && Number.isFinite(price)) {
+      const upPct = ((mean - price) / price) * 100;
+      const upCls = upPct >= 0 ? 'good' : 'bad';
+      const arthaFv = Number.isFinite(blendedFv) ? blendedFv : mean;
+      const spreadPct = ((arthaFv - mean) / mean) * 100;
+      bodyHtml = `<div class="as-forecast-grid">
+        <div class="as-fc-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+            <div><strong style="font-size:15px">${escape(company.symbol)} Price Forecast</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">Based on ${analystCount} analyst${analystCount === 1 ? '' : 's'} · Latest quarter consensus</div></div>
+            <span class="pill ${Math.abs(spreadPct) > 20 ? 'warn' : 'good'} mono">Artha FV ${rupees(arthaFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}%)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px">
+            <strong class="mono" style="font-size:28px;line-height:1">${rupees(mean)}</strong>
+            <span class="pill ${upCls} mono">${upPct >= 0 ? '↗ +' : '↘ '}${Math.abs(upPct).toFixed(1)}% ${upPct >= 0 ? 'Upside' : 'Downside'}</span>
+            <span style="font-size:13px;color:var(--ar-muted)">from <b class="mono" style="color:var(--ar-ink)">${rupees(price)}</b> today</span>
+          </div>
+          ${renderForecastFanSvg(company, price, low, mean, high)}
+          <p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);line-height:1.45">${escape(company.name)} (${escape(company.symbol)}) has a 12-month consensus target of <b class="mono">${rupees(mean)}</b> (Low ${rupees(low)} · High ${rupees(high)}) across ${analystCount} analysts in the latest quarter.</p>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px">
-          <strong class="mono" style="font-size:28px;line-height:1">${rupees(mean)}</strong>
-          <span class="pill ${upCls} mono">${upPct >= 0 ? '↗ +' : '↘ '}${Math.abs(upPct).toFixed(1)}% ${upPct >= 0 ? 'Upside' : 'Downside'}</span>
-          <span style="font-size:13px;color:var(--ar-muted)">from <b class="mono" style="color:var(--ar-ink)">${rupees(price)}</b> today</span>
+        ${renderAnalystRatingCard(company.symbol, ac, mean, price)}
+      </div>`;
+    } else {
+      const arthaRange = Number.isFinite(blendedFv) && blendedFv > 0
+        ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill good mono">Artha Model Fair Value: ${rupees(blendedFv)}</span>${Number.isFinite(price) ? `<span class="mono" style="font-size:12px;color:var(--ar-muted)">NSE Close ${rupees(price)}</span>` : ''}</div>`
+        : '';
+      bodyHtml = `<div class="as-fc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <strong style="font-size:14.5px">Analyst Consensus Target Unavailable</strong>
+            <p class="cr-note" style="margin:4px 0 0">No published multi-analyst consensus target or broker vote breakdown is currently available for ${escape(company.symbol)}.</p>
+            ${arthaRange}
+          </div>
+          ${allPapers.length ? `<button type="button" class="chip" data-ar-pview="reports">View Research Reports (${allPapers.length}) →</button>` : ''}
         </div>
-        ${renderForecastFanSvg(company, price, low, mean, high)}
-        <p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);line-height:1.45">${escape(company.name)} (${escape(company.symbol)}) has a 12-month consensus target of <b class="mono">${rupees(mean)}</b> (Low ${rupees(low)} · High ${rupees(high)}) across ${analystCount} analysts in the latest quarter.</p>
-      </div>
-      ${renderAnalystRatingCard(company.symbol, ac, mean, price)}
-    </div>`;
-  } else if (allPapers.length) {
-    targetBlock = `<div class="alert-bar">
-      <span><b>Analyst Targets:</b> No published multi-analyst consensus target is available yet for ${escape(company.symbol)} — showing latest research &amp; credit rating reports below.</span>
-      <span class="mono" style="font-size:12px">${pool.length} report${pool.length === 1 ? '' : 's'}</span>
-    </div>`;
-  }
-
-  if (!targetBlock && !allPapers.length) return '';
-
-  return `<div class="cr-panel ar-card" data-wb-papers-root>
-    <div class="card-head">
-      <div><h2>Analyst Consensus &amp; Research Reports</h2><p>Latest-quarter consensus target range across covered analysts and top 5 brokerage &amp; SEBI-registered reports</p></div>
-      ${allPapers.length ? `<div class="ar-filter-row" style="gap:6px">
-        <button type="button" class="chip" data-ar-pfresh="12m" aria-pressed="${freshOnly}">Latest Quarter</button>
-        <button type="button" class="chip" data-ar-pfresh="all" aria-pressed="${!freshOnly}">All Reports</button>
-        ${stances.map(st => `<button type="button" class="chip" data-ar-pstance="${escape(st)}" aria-pressed="${stanceFilter === st}">${escape(st)}</button>`).join('')}
-      </div>` : ''}
-    </div>
-    ${targetBlock}
-    ${shown.length ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px">
-      <strong style="font-size:13px">Top ${Math.min(shown.length, 5)} Research Reports${filtered.length > 5 && !showAll ? ` (of ${filtered.length})` : ''}</strong>
-      <span style="font-size:11.5px;color:var(--ar-muted)">Brokerages &amp; SEBI-registered analysts</span>
-    </div>
-    <div class="paper-grid">
-      ${shown.map(p => {
+      </div>`;
+    }
+  } else {
+    const filterBar = allPapers.length ? `<div class="ar-filter-row" style="gap:6px;margin-bottom:12px">
+      <button type="button" class="chip" data-ar-pfresh="12m" aria-pressed="${freshOnly}">Latest Quarter</button>
+      <button type="button" class="chip" data-ar-pfresh="all" aria-pressed="${!freshOnly}">All Reports (${allPapers.length})</button>
+      ${stances.map(st => `<button type="button" class="chip" data-ar-pstance="${escape(st)}" aria-pressed="${stanceFilter === st}">${escape(st)}</button>`).join('')}
+    </div>` : '';
+    const listHtml = filtered.length ? `<div class="paper-grid">
+      ${filtered.map(p => {
         const hasTp = Number.isFinite(p.target) && p.target > 0 && Number.isFinite(price);
         const up = hasTp ? (((p.target - price) / price) * 100).toFixed(1) : null;
         const stTone = p.stance === 'Buy' ? 'good' : p.stance === 'Sell' ? 'bad' : 'warn';
+        const safeUrl = /^https?:\/\//i.test(p.url || '') ? p.url : '';
         return `<article class="paper-card">
           <div>
             <div class="paper-top">
@@ -1045,12 +1225,26 @@ function renderPapersSection(company, model, blendedFv, freshOnly = true, stance
           </div>
           <div class="paper-foot">
             <span class="mono">${up !== null ? `Target vs NSE: <b>${+up >= 0 ? '+' : ''}${up}%</b>` : escape(p.horizon || 'Published research')}</span>
-            ${p.url ? `<a class="chip" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Read paper ↗</a>` : ''}
+            ${safeUrl ? `<a class="chip" href="${escape(safeUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Read report ↗</a>` : `<span style="font-size:11px;color:var(--ar-muted)">Direct link unavailable</span>`}
           </div>
         </article>`;
       }).join('')}
+    </div>` : `<p class="cr-note" style="margin:0">No external brokerage research reports are indexed for ${escape(company.symbol)} yet. Check <a href="#target-price" data-ar-pview="targets">Target Price</a> for consensus coverage or exchange filings below.</p>`;
+    bodyHtml = `${filterBar}${listHtml}`;
+  }
+
+  return `<div class="cr-panel ar-card" data-wb-papers-root data-prices-view="${activeView}">
+    <div class="card-head">
+      <div>
+        <h2>${activeView === 'reports' ? 'Prices · Research Reports' : 'Prices · Target Price &amp; Analyst Votes'}</h2>
+        <p>${activeView === 'reports' ? 'All indexed brokerage notes, target prices &amp; source links' : '12-month consensus target range, implied upside &amp; rating distribution'}</p>
+      </div>
+      <div class="ar-filter-row" role="tablist" aria-label="Prices view" style="gap:6px">
+        <button type="button" role="tab" class="chip" data-ar-pview="targets" aria-selected="${activeView === 'targets'}" aria-pressed="${activeView === 'targets'}">Target Price</button>
+        <button type="button" role="tab" class="chip" data-ar-pview="reports" aria-selected="${activeView === 'reports'}" aria-pressed="${activeView === 'reports'}">Research Reports${allPapers.length ? ` (${allPapers.length})` : ''}</button>
+      </div>
     </div>
-    ${filtered.length > 5 ? `<div style="margin-top:12px;text-align:center"><button type="button" class="chip" data-ar-pshowall="${showAll ? '0' : '1'}">${showAll ? 'Show top 5 reports ↑' : `Show all ${filtered.length} reports ↓`}</button></div>` : ''}` : ''}
+    ${bodyHtml}
   </div>`;
 }
 
@@ -1176,6 +1370,41 @@ export function renderShareholdingCard(company) {
   const pledgePrev = prev && Number.isFinite(prev.pledge) ? `${prev.pledge.toFixed(2)}%` : '—';
   const pledgeDelta = Number.isFinite(deltas.pledge) ? fmtDelta(deltas.pledge) : '<span class="mono" style="color:var(--ar-muted)">—</span>';
 
+  const holderMeta = {
+    promoter: ['Promoter', 'var(--shp-prom)'],
+    founder: ['Founder / Dir', 'var(--shp-prom)'],
+    dii: ['DII / Fund', 'var(--shp-dii)'],
+    fii: ['FII / FPI', 'var(--shp-fii)'],
+    govt: ['Govt', 'var(--shp-gov)'],
+    public: ['Public / Corp', 'var(--shp-pub)'],
+  };
+  const holders = Array.isArray(shp.holders) ? shp.holders.filter(h => h?.name && Number.isFinite(h?.pct) && h.pct > 0) : [];
+  const renderHolderRow = (h) => {
+    const [lbl, col] = holderMeta[h.group] || holderMeta.public;
+    const pledgeTag = Number.isFinite(h.pledge) && h.pledge > 0
+      ? `<span class="pill warn mono shp-pledge-tag">Pledged ${h.pledge.toFixed(1)}%</span>`
+      : '';
+    return `<div class="shp-holder-row">
+      <div class="shp-holder-main">
+        <span class="shp-cat-tag" style="--shp-c:${col}">${escape(lbl)}</span>
+        <span class="shp-holder-name" title="${escape(h.name)}">${escape(h.name)}</span>
+        ${pledgeTag}
+      </div>
+      <div class="shp-holder-right">
+        <span class="shp-holder-track"><span style="width:${Math.min(100, h.pct).toFixed(2)}%;background:${col}"></span></span>
+        <strong class="mono">${h.pct.toFixed(2)}%</strong>
+      </div>
+    </div>`;
+  };
+  const holdersHtml = holders.length ? `<div class="shp-holders">
+    <div class="shp-holders-head">
+      <div><strong>Major Shareholders</strong><span>NSE XBRL · ${escape(shp.holdersDate || latest.label)}</span></div>
+      <span class="pill mono">${holders.length} disclosed</span>
+    </div>
+    <div class="shp-holders-list">${holders.slice(0, 8).map(renderHolderRow).join('')}</div>
+    ${holders.length > 8 ? `<details class="shp-more"><summary>Show all ${holders.length} disclosed holders</summary><div class="shp-holders-list">${holders.slice(8).map(renderHolderRow).join('')}</div></details>` : ''}
+  </div>` : '';
+
   return `<div class="cr-panel ar-card" style="margin-top:16px">
     <div class="card-head">
       <div>
@@ -1208,6 +1437,7 @@ export function renderShareholdingCard(company) {
         </div>
       </div>
     </div>
+    ${holdersHtml}
     ${shp.takeaway ? `<p class="shp-takeaway">${escape(shp.takeaway)}</p>` : ''}
   </div>`;
 }
@@ -1244,9 +1474,105 @@ function renderCoreFundamentalsCard(company) {
   </section>`;
 }
 
+function extractObservationPoints(company) {
+  const obs = section(company, 'Observations');
+  const pros = (company.strengths || []).map(x => ({ ...x }));
+  const cons = (company.risks || []).map(x => ({ ...x }));
+  if (!obs?.markdown) return { pros, cons };
+  const plain = s => String(s || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
+  for (const tbl of parseMarkdownTables(obs.markdown)) {
+    const hdr = (tbl[0] || []).map(h => h.toLowerCase());
+    const idxProCon = hdr.findIndex(h => /pro\s*\/\s*con/.test(h));
+    if (idxProCon < 0) continue;
+    for (const row of tbl.slice(1)) {
+      const kind = plain(row[idxProCon]).toLowerCase();
+      const title = plain(row[0]);
+      const number = plain(row[2] || '');
+      const detail = plain(row[3] || '');
+      const context = plain(row[4] || '');
+      if (!title || !detail) continue;
+      const target = kind.includes('con') ? cons : pros;
+      const existing = target.find(x => x.title?.toLowerCase() === title.toLowerCase());
+      if (existing) {
+        if (!existing.number && number) existing.number = number;
+        if (!existing.context && context) existing.context = context;
+        if (detail.length > (existing.detail || '').length) existing.detail = detail;
+      } else {
+        target.push({ title, detail, number, context });
+      }
+    }
+  }
+  return { pros: pros.slice(0, 4), cons: cons.slice(0, 4) };
+}
+
+function buildBusinessNarrative(company, fin) {
+  const plain = s => String(s || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+  const skip = p => /^(?:Data as of\b|Descriptive research only\b|Price (?:is|reflects) the official NSE close\b|Figures are (?:standalone|consolidated)\b|Amounts in ₹ crore\b)/i.test(p);
+  const paras = [];
+  const seen = new Set();
+  const pushPara = raw => {
+    const txt = plain(raw);
+    if (!txt || txt.length < 35 || skip(txt)) return;
+    const key = txt.slice(0, 64).toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    paras.push(txt);
+  };
+  if (company.intro) pushPara(company.intro);
+  for (const secName of ['Summary', 'Observations', 'Prospects and risks']) {
+    const sec = section(company, secName);
+    if (!sec?.markdown) continue;
+    for (const block of sec.markdown.split(/\n\s*\n/)) {
+      const b = block.trim();
+      if (!b || /^[|#>`*]/.test(b) || /^-\s/.test(b)) continue;
+      pushPara(b);
+      if (paras.length >= 4) break;
+    }
+    if (paras.length >= 4) break;
+  }
+  const totalLen = paras.join(' ').length;
+  if (totalLen < 260) {
+    const nuance = SECTOR_NUANCES[company.subtype];
+    if (nuance?.whyDifferent) pushPara(nuance.whyDifferent);
+    const s = fin?.latest;
+    const lf = company.liveFundamentals || {};
+    if (s && Number.isFinite(s.rev) && Number.isFinite(s.pat)) {
+      const npmStr = Number.isFinite(s.npm) ? ` (${s.npm.toFixed(1)}% net margin)` : '';
+      const roeStr = Number.isFinite(lf.roePct) ? ` with TTM ROE of ${lf.roePct.toFixed(1)}%` : '';
+      pushPara(`In ${s.label || s.period}, ${company.name} reported revenue of ${crFmt(s.rev)} and net profit of ${crFmt(s.pat)}${npmStr}${roeStr}, evaluated on a ${company.basis || 'reported'} accounting basis.`);
+    }
+  }
+  return paras.slice(0, 4);
+}
+
+function renderBusinessOverviewCard(company, fin) {
+  const paras = buildBusinessNarrative(company, fin);
+  const lf = company.liveFundamentals || {};
+  const s = fin?.latest;
+  const facts = [];
+  if (Number.isFinite(lf.marketCapCr)) facts.push(['Market Capitalization', crFmt(lf.marketCapCr), 'Exchange valuation']);
+  if (s && Number.isFinite(s.rev)) facts.push(['Annual Revenue', crFmt(s.rev), s.label || s.period]);
+  if (s && Number.isFinite(s.pat)) facts.push(['Net Profit (PAT)', crFmt(s.pat), Number.isFinite(s.npm) ? `${s.npm.toFixed(1)}% net margin` : (s.label || s.period)]);
+  facts.push(['Industry Archetype', company.subtype ? company.subtype.replaceAll('_', ' ') : (company.sector || 'NSE Equity'), company.basis || 'Reported basis']);
+
+  const { pros, cons } = extractObservationPoints(company);
+  const thesisCols = (pros.length || cons.length) ? `<div class="ar-grid-2" style="margin-top:14px">${[['Key Investment Merits', pros, 'good'], ['Key Investment Risks', cons, 'warn']].map(([lbl, items, cls]) =>
+    `<div class="wb-side"><span class="pill ${cls}" style="margin-bottom:10px">${lbl}</span>${items.length ? items.map(it => `<div class="biz-merit-item">
+      <div class="biz-merit-head"><strong>${escape(it.title)}</strong>${it.number ? `<span class="pill ${cls} mono">${escape(it.number)}</span>` : ''}</div>
+      <p>${escape(it.detail)}</p>
+      ${it.context ? `<small class="biz-merit-ctx">${escape(it.context)}</small>` : ''}
+    </div>`).join('') : '<p class="cr-note">No structured signals captured.</p>'}</div>`).join('')}</div>` : '';
+
+  return `<div class="cr-panel ar-card">
+    <div class="card-head"><div><h2>Business Overview &amp; Investment Thesis</h2><p>${escape(company.sector || '')}${company.basis ? ` · ${escape(company.basis)}` : ''}</p></div></div>
+    ${facts.length ? `<div class="ar-grid-4" style="margin-bottom:14px">${facts.slice(0, 4).map(([lbl, val, sub]) => `<div class="stat-tile"><small>${escape(lbl)}</small><strong class="mono">${escape(val)}</strong><span>${escape(sub)}</span></div>`).join('')}</div>` : ''}
+    <div class="biz-narrative">${paras.length ? paras.map(p => `<p>${escape(p)}</p>`).join('') : '<p>Primary exchange filings and operating history are summarized across the sections above.</p>'}</div>
+    ${thesisCols}
+  </div>`;
+}
+
 export function renderCompanyResearch(company, config, priceTools) {
-  const businessSection = ['Summary', 'Observations', 'Profile and quote'].find(name => section(company, name));
-  const intro = firstSentence(company.intro);
+  const intro = company.intro || '';
 
   // Preserve exact contract for uncovered / synthetic test-fixture stocks
   if (!company.coverage) {
@@ -1262,7 +1588,7 @@ export function renderCompanyResearch(company, config, priceTools) {
         ${heading(valTitle)}${valuationFallback(company, config)}
       </section>
       <section id="business-overview" class="cr-section cr-reveal">
-        ${heading('Business Overview')}<div class="cr-panel cr-business"><div><h3>${escape(company.name)}</h3><p>${escape(intro || 'Company filings and available research are in the research library.')}</p>${businessSection ? button('Full Business Profile', businessSection) : ''}</div></div>
+        ${heading('Business Overview')}<div class="cr-panel cr-business"><div><h3>${escape(company.name)}</h3><p>${escape(intro || 'Company filings and available research are summarized above.')}</p></div></div>
       </section>
     </div>`;
   }
@@ -1280,7 +1606,7 @@ export function renderCompanyResearch(company, config, priceTools) {
   const nuanceCard = renderNuanceCard(company, subItems);
   const contractAlert = (!model.available || config?.currentComparisonAvailable === false || isSensitivity(config))
     ? `<div class="cr-panel ar-card" style="margin-top:12px">${heading(config?.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model diagnostics')}${valuationFallback(company, config)}</div>` : '';
-  const papersHtml = renderPapersSection(company, model, baseVal?.blended, true, 'All');
+  const pricesHtml = renderPricesSection(company, model, baseVal?.blended, true, 'All', false, 'targets');
 
   return `<div class="cr-content" data-cr-overview>
     <section id="market-overview" class="cr-section cr-reveal">
@@ -1312,7 +1638,7 @@ export function renderCompanyResearch(company, config, priceTools) {
       ${renderForecastSection(company, model)}
     </section>
 
-    ${papersHtml ? `<section id="papers-overview" class="cr-section cr-reveal" data-wb-papers-host>${papersHtml}</section>` : ''}
+    <section id="papers-overview" class="cr-section cr-reveal" data-wb-papers-host>${pricesHtml}</section>
 
     ${(nuanceCard || subsectorHtml) ? `<section id="sector-overview" class="cr-section cr-reveal">
       <div class="cr-panel ar-card">${heading('Sector-Specific Operating Drivers', `${company.sector || ''} · Industry-specific operational indicators`)}</div>
@@ -1323,12 +1649,7 @@ export function renderCompanyResearch(company, config, priceTools) {
     ${renderNewsSection(company)}
 
     <section id="business-overview" class="cr-section cr-reveal">
-      <div class="cr-panel ar-card">
-        <div class="card-head"><div><h2>Business Overview &amp; Investment Thesis</h2><p>${escape(company.sector)} · ${escape(company.basis || '')}</p></div>${businessSection ? button('Full Business Profile', businessSection) : ''}</div>
-        <p style="font-size:13.5px;line-height:1.6;margin:0 0 14px">${escape(intro || 'See the full research library for segment disclosures and filings.')}</p>
-        ${(company.strengths?.length || company.risks?.length) ? `<div class="ar-grid-2">${[['Key Investment Merits', company.strengths || [], 'good'], ['Key Investment Risks', company.risks || [], 'warn']].map(([lbl, items, cls]) =>
-          `<div class="wb-side"><span class="pill ${cls}" style="margin-bottom:10px">${lbl}</span>${items.length ? items.map(it => `<div style="padding:8px 0;border-bottom:1px solid var(--ar-border)"><strong style="font-size:13px;display:block">${escape(it.title)}</strong><span style="font-size:12.5px;color:var(--ar-muted)">${escape(firstSentence(it.detail))}</span></div>`).join('') : '<p class="cr-note">No structured signals captured.</p>'}</div>`).join('')}</div>` : ''}
-      </div>
+      ${renderBusinessOverviewCard(company, fin)}
       <div data-ar-shareholding-host>${renderShareholdingCard(company)}</div>
     </section>
   </div><div id="ar-fin-window" class="cr-content" hidden></div>`;
@@ -1390,7 +1711,7 @@ export function mountCompanyResearch(root, company, config) {
   let alpha = computeAlphaSpreadMetrics(company, fin, model);
   let activeParams = model.available ? { ...model.defaults } : null;
   let editedSliders = false;
-  let histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false;
+  let histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false, pricesView = 'targets';
   const newsState = { source: 'all', tag: 'All', showNoise: false, showAll: false };
   const fsState = { open: false, tab: 'income', freq: 'annual', mode: 'val', expandedRow: null, sankeyIdx: -1 };
   const overviewWrap = root.querySelector('[data-cr-overview]');
@@ -1471,7 +1792,7 @@ export function mountCompanyResearch(root, company, config) {
       if (inner) fcEl.innerHTML = inner;
     }
     const pHost = root.querySelector('[data-wb-papers-host]');
-    if (pHost) pHost.innerHTML = renderPapersSection(company, model, base.blended, papersFresh, papersStance, papersShowAll);
+    if (pHost) pHost.innerHTML = renderPricesSection(company, model, base.blended, papersFresh, papersStance, papersShowAll, pricesView);
   }
 
   if (model.available) {
@@ -1606,13 +1927,22 @@ export function mountCompanyResearch(root, company, config) {
       if (hvEl && curFv) hvEl.innerHTML = renderHistFvSvg(buildHistoricalFvSeries(company, fin, model, curFv, histTf));
       return;
     }
+    const pvBtn = event.target.closest?.('[data-ar-pview]');
+    if (pvBtn) {
+      pricesView = pvBtn.dataset.arPview === 'reports' ? 'reports' : 'targets';
+      if (pricesView === 'reports') papersFresh = false;
+      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
+      const pHost = root.querySelector('[data-wb-papers-host]');
+      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
+      return;
+    }
     const pfBtn = event.target.closest?.('[data-ar-pfresh]');
     if (pfBtn) {
       papersFresh = pfBtn.dataset.arPfresh === '12m';
       papersShowAll = false;
       const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
       const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
+      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
       return;
     }
     const psBtn = event.target.closest?.('[data-ar-pstance]');
@@ -1621,7 +1951,7 @@ export function mountCompanyResearch(root, company, config) {
       papersShowAll = false;
       const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
       const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
+      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
       return;
     }
     const showAllBtn = event.target.closest?.('[data-ar-pshowall]');
@@ -1629,7 +1959,7 @@ export function mountCompanyResearch(root, company, config) {
       papersShowAll = showAllBtn.dataset.arPshowall === '1';
       const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
       const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPapersSection(company, model, curFv, papersFresh, papersStance, papersShowAll);
+      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
       return;
     }
     const nsrc = event.target.closest?.('[data-ar-nsrc]');
@@ -1689,6 +2019,14 @@ export function mountCompanyResearch(root, company, config) {
   root.addEventListener('artha:fin-window', event => {
     const { open, tab } = event.detail || {};
     setFinWindow(Boolean(open), tab || null);
+  });
+
+  root.addEventListener('artha:prices-view', event => {
+    pricesView = event.detail?.view === 'reports' ? 'reports' : 'targets';
+    if (pricesView === 'reports') papersFresh = false;
+    const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
+    const pHost = root.querySelector('[data-wb-papers-host]');
+    if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
   });
 
   root.addEventListener('artha:live-refresh', event => {

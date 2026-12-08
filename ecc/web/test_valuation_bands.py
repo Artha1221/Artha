@@ -105,10 +105,33 @@ class ValuationBandsTests(unittest.TestCase):
         self.assertIsNone(missing)
         self.assertEqual(shp["latest"]["label"], "Sep 2026")
         self.assertIsNone(shp["latest"]["pledge"])
+        self.assertEqual(shp["holders"], [])
+        self.assertEqual(shp["holdersDate"], "Sep 2026")
         self.assertAlmostEqual(shp["deltas"]["promoters"], -1.80, places=2)
         self.assertAlmostEqual(shp["deltas"]["diis"], 0.21, places=2)
         self.assertIn("DIIs increased", shp["takeaway"])
         self.assertIn("Promoters trimmed", shp["takeaway"])
+
+    def test_get_shareholding_normalizes_named_holders_and_pledge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "shareholding.json").write_text(json.dumps({
+                "JSWSTEEL": {
+                    "quarters": [{"date": "2026-09", "label": "Sep 2026", "promoters": 44.3, "fiis": 26.23, "diis": 11.34, "govt": 0.51, "public": 17.49, "pledge": 12.25}],
+                    "holdersDate": "Sep 2026",
+                    "holders": [
+                        {"name": "JFE STEEL", "group": "fii", "pct": 15.0},
+                        {"name": "JSW TECHNO", "group": "promoter", "pct": 10.82, "pledge": 20.96},
+                        {"name": "ZERO", "group": "public", "pct": 0},
+                    ],
+                }
+            }), encoding="utf-8")
+            with patch.object(vb, "DATA", data_dir):
+                vb._CACHE.clear()
+                shp = vb.get_shareholding("JSWSTEEL")
+        self.assertEqual(len(shp["holders"]), 2)
+        self.assertEqual(shp["holders"][1]["pledge"], 20.96)
+        self.assertEqual(shp["holdersDate"], "Sep 2026")
 
 
 if __name__ == "__main__":

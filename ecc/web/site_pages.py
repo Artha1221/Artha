@@ -111,14 +111,14 @@ def enhance(html, title, description, path, noindex=False):
         if 'href="/search"' in html:
             html = re.sub(r'<a\b[^>]*href="/search"[^>]*>.*?</a>', nav_search_html, html, count=1, flags=re.S)
         else:
-            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a>', 1)
+            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a><a href="/api-beta">API Beta</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css?v=p4"></head>')
     actions = '<a class="btn btn--ghost" href="/account" data-account-link>Sign in</a>'
     span = _links_span(html)
     if span:
         html = html[:span[1]] + actions + html[span[1]:]
-    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
+    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/api-beta">API Beta</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
 
 
@@ -308,7 +308,7 @@ def sitemap():
     rows = registry()
     lastmod = datetime.fromtimestamp((ROOT / "data/registry.json").stat().st_mtime, timezone.utc).date().isoformat()
     sec_paths = [f"/sectors/{sector_slug(s)}" for s in sorted({r[2] for r in rows})]
-    paths = ["/", "/screener", "/companies", "/sectors", "/privacy", "/contact"] + sec_paths + [company_url(r[0]) for r in rows]
+    paths = ["/", "/screener", "/companies", "/sectors", "/api-beta", "/privacy", "/contact"] + sec_paths + [company_url(r[0]) for r in rows]
     return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc><lastmod>{lastmod}</lastmod></url>' for path in paths) + '</urlset>'
 
 

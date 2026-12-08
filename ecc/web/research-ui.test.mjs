@@ -166,13 +166,14 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
     assert.match(pageHtml, /12 Month Forecast/);
     assert.match(pageHtml, /Based on 33 analysts/);
     assert.match(pageHtml, /Analyst Rating/);
-    assert.match(pageHtml, /Show all 7 reports/);
-    assert.equal((pageHtml.match(/class="paper-card"/g) || []).length, 5, `${sym} should cap visible papers at top 5`);
+    assert.match(pageHtml, /data-ar-pview="targets"/);
+    assert.match(pageHtml, /data-ar-pview="reports"/);
+    assert.match(pageHtml, /Research Reports \(7\)/);
     assert.match(pageHtml, /Live TTM · 2026-11-29/);
     assert.match(pageHtml, /data-wb-histfv/);
     assert.doesNotMatch(pageHtml, /Sensitivity Matrix|data-wb-matrix|class="mat"/);
     assert.doesNotMatch(pageHtml, /Test your assumptions/i);
-    assert.doesNotMatch(pageHtml, /ar-inline-scenario/);
+    assert.doesNotMatch(pageHtml, /ar-inline-scenario|Full Business Profile|Full disclosure &amp; context|Original company sources/);
     assert.match(pageHtml, /ar-tip-wrap/);
     assert.doesNotMatch(pageHtml, /\bNaN\b/);
     assert.ok(Array.isArray(extractNuanceHighlights(company)));
@@ -199,6 +200,10 @@ test('Homepage and Workspace remove All research and Search buttons/tabs cleanly
   assert.match(workspaceJs, /data-fin-trigger/);
   assert.match(workspaceJs, /data-fin-action="overview"/);
   assert.match(workspaceJs, /data-fin-action="statements"/);
+  assert.match(workspaceJs, /data-prices-trigger/);
+  assert.match(workspaceJs, /data-prices-action="targets"/);
+  assert.match(workspaceJs, /data-prices-action="reports"/);
+  assert.doesNotMatch(workspaceJs, /ar-snap-details|Snapshot Metadata/);
   assert.doesNotMatch(homeHtml, /href="\/compare"/);
   assert.doesNotMatch(homeHtml, /href="\/search"/);
   assert.doesNotMatch(homeHtml, /Open Research/);

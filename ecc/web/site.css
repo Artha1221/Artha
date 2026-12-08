@@ -105,3 +105,14 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .prose-page .account__part > h2 { grid-row: auto; }
   .account__part > :not(h2) { grid-column: 1; }
 }
+
+.honeypot { display: none; }
+.beta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-md); margin-block: var(--space-lg) var(--space-xl); }
+.beta-card { padding: var(--space-lg); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+.beta-card h2 { font-size: var(--text-lg); margin: 0 0 var(--space-xs); }
+.beta-card p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.beta-form { max-width: 34rem; gap: var(--space-sm); }
+.beta-form select, .beta-form textarea { width: 100%; padding: var(--space-sm) var(--space-md); background: var(--color-paper-3); color: var(--color-ink); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); font: inherit; outline: 2px solid transparent; outline-offset: -3px; }
+.beta-form textarea { border-radius: var(--radius-card); resize: vertical; }
+.beta-form select:focus-visible, .beta-form textarea:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
+.beta-foot { margin-top: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }

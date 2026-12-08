@@ -248,9 +248,26 @@ export function matchGlossaryKey(label) {
   return found ? found[1] : null;
 }
 
+export function inlineTip(title, what, read = '') {
+  const w = String(what || '').trim();
+  const r = String(read || '').trim();
+  if (!w && !r) return '';
+  return `<span class="ar-tip-wrap"><button type="button" class="ar-tip-btn" data-tip-btn aria-label="Explain ${escapeHtml(title)}" aria-expanded="false">i</button><span class="ar-tip-pop" role="tooltip"><strong>${escapeHtml(title)}</strong>${w ? `<span>${escapeHtml(w)}</span>` : ''}${r ? `<em>${escapeHtml(r)}</em>` : ''}</span></span>`;
+}
+
 export function labelWithTip(label) {
   const key = matchGlossaryKey(label);
   return key ? `${escapeHtml(label)} ${infoTip(key)}` : escapeHtml(label);
+}
+
+export function labelWithContextTip(label, context = '') {
+  const key = matchGlossaryKey(label);
+  const item = key ? GLOSSARY[key] : null;
+  const ctx = String(context || '').trim();
+  if (item && ctx) return `${escapeHtml(label)} ${inlineTip(item.title, item.what, ctx)}`;
+  if (item) return `${escapeHtml(label)} ${infoTip(key)}`;
+  if (ctx) return `${escapeHtml(label)} ${inlineTip(label, ctx)}`;
+  return escapeHtml(label);
 }
 
 export const SECTOR_NUANCES = {

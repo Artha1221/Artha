@@ -171,6 +171,7 @@ if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else i
     { name: 'Sector Benchmarks & Valuation Hub', meta: 'Directory', url: '/sectors', kind: 'Page' },
     { name: 'My Watchlist & Portfolio X-Ray', meta: 'Portfolio', url: '/watchlist', kind: 'Page' },
     { name: 'Peer Side-by-Side Comparison', meta: 'Tool', url: '/compare', kind: 'Page' },
+    { name: 'Artha API & MCP (Beta)', meta: 'Early access · Filings API, MCP & Excel', url: '/api-beta', kind: 'Beta' },
   ];
   let dlg = null, cmdHits = [], cmdIdx = 0;
   const openCmdK = async () => {

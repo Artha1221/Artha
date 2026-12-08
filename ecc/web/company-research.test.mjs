@@ -157,8 +157,8 @@ test('subsector evidence preserves insurer periods, units, source links and diff
   const evidence = subsectorEvidence(company);
   assert.equal(evidence[0].status, 'captured_numeric');
   const html = renderSubsectorLens(company);
-  for (const text of ['H1 FY27', 'FY26 full year', '₹232bn', '₹405bn', 'not a YoY comparison', 'https://nseindia.com/issuer.pdf', 'scope="col"', 'role="region"']) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /growth rate|NaN|undefined/);
+  for (const text of ['H1 FY27', 'FY26 full year', '₹232bn', '₹405bn', 'not a YoY comparison', 'https://nseindia.com/issuer.pdf', 'as-spark-card', 'ar-tip-btn']) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /growth rate|NaN|undefined|Full disclosure &amp; context|Original company sources/);
 });
 
 test('missing operating inputs retain their actual reason and are not converted into zero', () => {
@@ -427,4 +427,67 @@ test('insurers unlock Residual Income + P/B valuation using liveFundamentals mar
   assert.equal(model.methodLabel, 'Residual Income + P/B (Insurer)');
   const val = calcValuation(model, 'Base');
   assert.ok(Number.isFinite(val.blended) && val.blended > 0);
+});
+
+test('renderShareholdingCard renders major named holders, escapes HTML, and collapses >8 rows', () => {
+  const html = renderShareholdingCard({
+    coverage: true,
+    shareholding: {
+      quarters: [{ date: '2026-09', label: 'Sep 2026', promoters: 44.3, fiis: 26.2, diis: 11.3, govt: 0, public: 18.2, pledge: 12.25 }],
+      deltas: { promoters: 0, fiis: 0, diis: 0, govt: 0, public: 0, pledge: 0 },
+      holdersDate: 'Sep 2026',
+      holders: [
+        { name: 'Promoter Co <script>x</script>', group: 'promoter', pct: 25.5, pledge: 10.2 },
+        { name: 'Deepinder Goyal', group: 'founder', pct: 4.4 },
+        { name: 'SBI Mutual Fund', group: 'dii', pct: 4.1 },
+        { name: 'Vanguard Fund', group: 'fii', pct: 3.5 },
+        { name: 'President of India', group: 'govt', pct: 2.1 },
+        { name: 'Holder 6', group: 'public', pct: 1.9 },
+        { name: 'Holder 7', group: 'public', pct: 1.7 },
+        { name: 'Holder 8', group: 'public', pct: 1.5 },
+        { name: 'Holder 9 Hidden', group: 'public', pct: 1.2 },
+      ],
+    },
+  });
+  assert.match(html, /Major Shareholders/);
+  assert.match(html, /NSE XBRL · Sep 2026/);
+  assert.match(html, /Promoter Co &lt;script&gt;x&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>x<\/script>/);
+  assert.match(html, /Founder \/ Dir/);
+  assert.match(html, /Pledged 10\.2%/);
+  assert.match(html, /<details class="shp-more"><summary>Show all 9 disclosed holders<\/summary>/);
+  assert.match(html, /Holder 9 Hidden/);
+});
+
+test('Prices section supports Target Price vs Research Reports views, empty consensus fallback, and elaborate Business Overview', () => {
+  const reports = Array.from({ length: 7 }, (_, i) => ({
+    kind: 'Broker Report',
+    publisher: `Broker ${i + 1}`,
+    title: `Initiation Note ${i + 1}`,
+    date: '2026-12-01',
+    url: `https://example.com/r${i + 1}`,
+    target: 200 + i * 10,
+    stance: 'Buy',
+    thesis: `Thesis ${i + 1}`,
+  }));
+  const co = {
+    ...bank(),
+    coverage: true,
+    intro: 'First sentence of business profile. Second sentence with market position details.',
+    strengths: [{ title: 'Deposit Franchise', detail: 'Granular retail deposits. CASA ratio stays resilient across cycles.' }],
+    risks: [{ title: 'Margin Pressure', detail: 'Funding cost normalization. Credit growth lags deposit repricing.' }],
+    researchPapers: reports,
+  };
+  const defHtml = renderCompanyResearch(co, {}, '');
+  assert.match(defHtml, /Prices · Target Price &amp; Analyst Votes/);
+  assert.match(defHtml, /12 Month Forecast/);
+  assert.match(defHtml, /Research Reports \(7\)/);
+  assert.doesNotMatch(defHtml, /Full Business Profile|Broker 7/);
+  assert.match(defHtml, /Second sentence with market position details/);
+  assert.match(defHtml, /CASA ratio stays resilient across cycles/);
+
+  const noConsCo = { ...co, researchPapers: [{ publisher: 'Credit Desk', title: 'Update', date: '2026-12-01', stance: 'Report', kind: 'Filing' }] };
+  const noConsHtml = renderCompanyResearch(noConsCo, {}, '');
+  assert.match(noConsHtml, /Analyst Consensus Target Unavailable/);
+  assert.match(noConsHtml, /View Research Reports \(1\)/);
 });
