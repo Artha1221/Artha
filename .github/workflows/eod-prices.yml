@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install Python dependencies
+        run: pip install -q -r ecc/web/requirements.txt
       - name: Fetch NSE EOD Bhavcopy and update price snapshots
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
