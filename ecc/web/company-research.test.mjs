@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {renderSnapshotEvidence, renderOperatingLens, renderCompanyResearch, renderModelReconciliation,
   subsectorDriverTitles, subsectorEvidence, renderSubsectorLens, renderScenarioPolicy, renderScenarioComparison,
-  mountResearchMotion, clearEditedScenario, renderShareholdingCard} from './company-research.js';
+  mountResearchMotion, clearEditedScenario, renderShareholdingCard, renderPricesSection} from './company-research.js';
 import {renderValuationBandsCard} from './research-charts.js';
 import {buildValuationModel, calcValuation} from './research-engine.js';
 
@@ -479,15 +479,32 @@ test('Prices section supports Target Price vs Research Reports views, empty cons
     researchPapers: reports,
   };
   const defHtml = renderCompanyResearch(co, {}, '');
-  assert.match(defHtml, /Prices · Target Price &amp; Analyst Votes/);
+  assert.match(defHtml, /<h2>Target Price<\/h2>/);
   assert.match(defHtml, /12 Month Forecast/);
-  assert.match(defHtml, /Research Reports \(7\)/);
-  assert.doesNotMatch(defHtml, /Full Business Profile|Broker 7/);
+  assert.doesNotMatch(defHtml, /Prices ·|data-ar-pview|data-ar-pfresh|data-ar-pstance|data-ar-nsrc|data-ar-ncat|Full Business Profile|Broker 7/);
   assert.match(defHtml, /Second sentence with market position details/);
   assert.match(defHtml, /CASA ratio stays resilient across cycles/);
 
-  const noConsCo = { ...co, researchPapers: [{ publisher: 'Credit Desk', title: 'Update', date: '2026-12-01', stance: 'Report', kind: 'Filing' }] };
+  const repHtml = renderPricesSection(co, { price: 100 }, 120, 'reports');
+  assert.match(repHtml, /<h2>Research Reports<\/h2>/);
+  assert.doesNotMatch(repHtml, /Prices ·|Latest Quarter|All Reports|data-ar-pstance|data-ar-pfresh/);
+  assert.match(repHtml, /Broker 7/);
+
+  const noConsCo = {
+    ...co,
+    researchPapers: [{ publisher: 'Credit Desk', title: 'Update', date: '2026-12-01', stance: 'Report', kind: 'Filing' }],
+    news: [
+      { sourceType: 'news', tag: 'Market News', headline: 'Q3 Margin Beat', date: '2026-12-01', summary: 'Strong quarter.' },
+      { sourceType: 'filing', tag: 'Earnings', headline: 'Financial Results', date: '2026-11-30', summary: 'Filed XBRL.' },
+      { sourceType: 'filing', tag: 'Procedural', isNoise: true, headline: 'Trading Window Closure', date: '2026-11-28', summary: 'Routine.' },
+    ],
+  };
   const noConsHtml = renderCompanyResearch(noConsCo, {}, '');
   assert.match(noConsHtml, /Analyst Consensus Target Unavailable/);
-  assert.match(noConsHtml, /View Research Reports \(1\)/);
+  assert.doesNotMatch(noConsHtml, /data-ar-pview/);
+  assert.match(noConsHtml, /data-ar-news-filter/);
+  assert.match(noConsHtml, /All curated signals \(2\)/);
+  assert.match(noConsHtml, /By Source/);
+  assert.match(noConsHtml, /By Topic/);
+  assert.match(noConsHtml, /All filings incl\. routine \(\+1\)/);
 });

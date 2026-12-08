@@ -149,6 +149,7 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
       }
     }
     assert.match(pageHtml, /Signal News &amp; Regulatory Filings/);
+    assert.match(pageHtml, /data-ar-news-filter/);
     assert.match(pageHtml, /Business Overview &amp; Investment Thesis/);
     assert.doesNotMatch(pageHtml, /cr-price-tools|Period returns &amp; technical snapshot/);
     assert.match(pageHtml, /ar-nuance-box/);
@@ -163,12 +164,11 @@ test('Candlestick and Price vs EPS charts render cleanly across positive and neg
     assert.match(pageHtml, /as-dd-grid/);
     assert.match(pageHtml, /as-sh-grid/);
     assert.match(pageHtml, /as-forecast-grid/);
+    assert.match(pageHtml, /<h2>Target Price<\/h2>/);
     assert.match(pageHtml, /12 Month Forecast/);
     assert.match(pageHtml, /Based on 33 analysts/);
     assert.match(pageHtml, /Analyst Rating/);
-    assert.match(pageHtml, /data-ar-pview="targets"/);
-    assert.match(pageHtml, /data-ar-pview="reports"/);
-    assert.match(pageHtml, /Research Reports \(7\)/);
+    assert.doesNotMatch(pageHtml, /Prices ·|data-ar-pview|data-ar-pfresh|data-ar-pstance|data-ar-nsrc|data-ar-ncat/);
     assert.match(pageHtml, /Live TTM · 2026-11-29/);
     assert.match(pageHtml, /data-wb-histfv/);
     assert.doesNotMatch(pageHtml, /Sensitivity Matrix|data-wb-matrix|class="mat"/);

@@ -1825,6 +1825,70 @@ table.peer-tbl.shp-tbl .pill { padding: 2px 7px; font-size: 11px; white-space: n
 .biz-merit-item p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ar-ink-2); }
 .biz-merit-ctx { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ar-muted); line-height: 1.45; }
 
+.research-workspace :is(a, button).chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 0;
+  padding: 5px 11px;
+  min-height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--ar-border-strong);
+  background: var(--ar-surface);
+  color: var(--ar-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.research-workspace :is(a, button).chip:hover {
+  border-color: var(--ar-accent);
+  background: var(--ar-accent-soft);
+}
+[data-research-theme="dark"] .research-workspace :is(a, button).chip {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(226, 232, 240, 0.34);
+  color: #F8FAFC;
+}
+[data-research-theme="dark"] .research-workspace :is(a, button).chip:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+.research-workspace button.chip[aria-pressed="true"] {
+  background: var(--ar-accent);
+  border-color: var(--ar-accent);
+  color: var(--ar-accent-ink);
+}
+[data-research-theme="dark"] .research-workspace button.chip[aria-pressed="true"] {
+  background: #E2E8F0;
+  border-color: #E2E8F0;
+  color: #060709;
+}
+[data-research-theme="dark"] .ar-news-card a { color: #F8FAFC; }
+.ar-news-select {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ar-border-strong);
+  background: var(--ar-surface-2);
+  color: var(--ar-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  max-width: 100%;
+  cursor: pointer;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 
 
 

@@ -1145,20 +1145,13 @@ function renderAnalystRatingCard(symbol, ac, mean, price) {
   </div>`;
 }
 
-function renderPricesSection(company, model, blendedFv, freshOnly = true, stanceFilter = 'All', _showAll = false, view = 'targets') {
+export function renderPricesSection(company, model, blendedFv, view = 'targets') {
   const allPapers = getFallbackPapers(company);
   const ac = company.analystConsensus || null;
   const price = model?.price ?? company.bars?.at(-1)?.[4];
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 105);
-  const isFresh = d => { const t = Date.parse(d); return Number.isFinite(t) ? t >= cutoff.getTime() : false; };
-  const byFresh = freshOnly ? allPapers.filter(p => isFresh(p.date)) : allPapers;
-  const pool = byFresh.length ? byFresh : allPapers;
-  const stances = ['All', ...new Set(pool.map(p => p.stance || 'Report'))];
-  const filtered = stanceFilter === 'All' ? pool : pool.filter(p => (p.stance || 'Report') === stanceFilter);
   const activeView = view === 'reports' ? 'reports' : 'targets';
 
-  const targeted = pool.filter(p => Number.isFinite(p.target) && p.target > 0);
+  const targeted = allPapers.filter(p => Number.isFinite(p.target) && p.target > 0);
   const mean = Number.isFinite(ac?.mean) ? ac.mean : (targeted.length ? targeted.reduce((a, b) => a + b.target, 0) / targeted.length : null);
   const low = Number.isFinite(ac?.low) ? ac.low : (targeted.length ? Math.min(...targeted.map(p => p.target)) : mean);
   const high = Number.isFinite(ac?.high) ? ac.high : (targeted.length ? Math.max(...targeted.map(p => p.target)) : mean);
@@ -1192,24 +1185,16 @@ function renderPricesSection(company, model, blendedFv, freshOnly = true, stance
         ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill good mono">Artha Model Fair Value: ${rupees(blendedFv)}</span>${Number.isFinite(price) ? `<span class="mono" style="font-size:12px;color:var(--ar-muted)">NSE Close ${rupees(price)}</span>` : ''}</div>`
         : '';
       bodyHtml = `<div class="as-fc-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <div>
-            <strong style="font-size:14.5px">Analyst Consensus Target Unavailable</strong>
-            <p class="cr-note" style="margin:4px 0 0">No published multi-analyst consensus target or broker vote breakdown is currently available for ${escape(company.symbol)}.</p>
-            ${arthaRange}
-          </div>
-          ${allPapers.length ? `<button type="button" class="chip" data-ar-pview="reports">View Research Reports (${allPapers.length}) →</button>` : ''}
+        <div>
+          <strong style="font-size:14.5px">Analyst Consensus Target Unavailable</strong>
+          <p class="cr-note" style="margin:4px 0 0">No published multi-analyst consensus target or broker vote breakdown is currently available for ${escape(company.symbol)}.${allPapers.length ? ' Switch to Research Reports from the Prices menu above to browse indexed reports.' : ''}</p>
+          ${arthaRange}
         </div>
       </div>`;
     }
   } else {
-    const filterBar = allPapers.length ? `<div class="ar-filter-row" style="gap:6px;margin-bottom:12px">
-      <button type="button" class="chip" data-ar-pfresh="12m" aria-pressed="${freshOnly}">Latest Quarter</button>
-      <button type="button" class="chip" data-ar-pfresh="all" aria-pressed="${!freshOnly}">All Reports (${allPapers.length})</button>
-      ${stances.map(st => `<button type="button" class="chip" data-ar-pstance="${escape(st)}" aria-pressed="${stanceFilter === st}">${escape(st)}</button>`).join('')}
-    </div>` : '';
-    const listHtml = filtered.length ? `<div class="paper-grid">
-      ${filtered.map(p => {
+    bodyHtml = allPapers.length ? `<div class="paper-grid">
+      ${allPapers.map(p => {
         const hasTp = Number.isFinite(p.target) && p.target > 0 && Number.isFinite(price);
         const up = hasTp ? (((p.target - price) / price) * 100).toFixed(1) : null;
         const stTone = p.stance === 'Buy' ? 'good' : p.stance === 'Sell' ? 'bad' : 'warn';
@@ -1229,35 +1214,62 @@ function renderPricesSection(company, model, blendedFv, freshOnly = true, stance
           </div>
         </article>`;
       }).join('')}
-    </div>` : `<p class="cr-note" style="margin:0">No external brokerage research reports are indexed for ${escape(company.symbol)} yet. Check <a href="#target-price" data-ar-pview="targets">Target Price</a> for consensus coverage or exchange filings below.</p>`;
-    bodyHtml = `${filterBar}${listHtml}`;
+    </div>` : `<p class="cr-note" style="margin:0">No external brokerage research reports are indexed for ${escape(company.symbol)} yet.</p>`;
   }
 
   return `<div class="cr-panel ar-card" data-wb-papers-root data-prices-view="${activeView}">
     <div class="card-head">
       <div>
-        <h2>${activeView === 'reports' ? 'Prices · Research Reports' : 'Prices · Target Price &amp; Analyst Votes'}</h2>
-        <p>${activeView === 'reports' ? 'All indexed brokerage notes, target prices &amp; source links' : '12-month consensus target range, implied upside &amp; rating distribution'}</p>
-      </div>
-      <div class="ar-filter-row" role="tablist" aria-label="Prices view" style="gap:6px">
-        <button type="button" role="tab" class="chip" data-ar-pview="targets" aria-selected="${activeView === 'targets'}" aria-pressed="${activeView === 'targets'}">Target Price</button>
-        <button type="button" role="tab" class="chip" data-ar-pview="reports" aria-selected="${activeView === 'reports'}" aria-pressed="${activeView === 'reports'}">Research Reports${allPapers.length ? ` (${allPapers.length})` : ''}</button>
+        <h2>${activeView === 'reports' ? 'Research Reports' : 'Target Price'}</h2>
+        <p>${activeView === 'reports' ? 'Indexed brokerage notes, target prices &amp; source links' : '12-month consensus target range, implied upside &amp; rating distribution'}</p>
       </div>
     </div>
     ${bodyHtml}
   </div>`;
 }
 
-function renderNewsPanelHtml(company, nState = { source: 'all', tag: 'All', showNoise: false, showAll: false }) {
+function renderNewsPanelHtml(company, nState = { filter: 'all', showAll: false }) {
   const sym = encodeURIComponent(company.symbol || '');
   const all = Array.isArray(company.news) ? company.news : [];
-  const hasMarketNews = all.some(n => (n.sourceType || 'filing') === 'news');
-  const srcFiltered = nState.source === 'all' ? all : all.filter(n => (n.sourceType || 'filing') === nState.source);
-  const hiddenNoise = srcFiltered.filter(n => n.isNoise).length;
-  const visiblePool = nState.showNoise ? srcFiltered : srcFiltered.filter(n => !n.isNoise);
-  const tags = ['All', ...new Set(visiblePool.map(n => n.tag || n.category || 'Filing').filter(Boolean))];
-  const tagFiltered = nState.tag === 'All' ? visiblePool : visiblePool.filter(n => (n.tag || n.category || 'Filing') === nState.tag);
-  const shown = nState.showAll ? tagFiltered : tagFiltered.slice(0, 12);
+  const curated = all.filter(n => !n.isNoise);
+  const basePool = curated.length ? curated : all;
+  const hiddenNoise = all.length - curated.length;
+  const hasMarketNews = basePool.some(n => (n.sourceType || 'filing') === 'news');
+  const newsCount = basePool.filter(n => (n.sourceType || 'filing') === 'news').length;
+  const filingCount = basePool.length - newsCount;
+  const tagCounts = new Map();
+  for (const n of basePool) {
+    const t = n.tag || n.category || 'Filing';
+    if (t) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+  }
+  const activeFilter = nState.filter || 'all';
+  let pool = basePool;
+  if (activeFilter === 'noise:all') pool = all;
+  else if (activeFilter === 'src:news') pool = basePool.filter(n => (n.sourceType || 'filing') === 'news');
+  else if (activeFilter === 'src:filing') pool = basePool.filter(n => (n.sourceType || 'filing') !== 'news');
+  else if (activeFilter.startsWith('tag:')) {
+    const want = activeFilter.slice(4);
+    pool = basePool.filter(n => (n.tag || n.category || 'Filing') === want);
+    if (!pool.length) pool = basePool;
+  }
+  const shown = nState.showAll ? pool : pool.slice(0, 12);
+
+  const filterSelectHtml = all.length ? `<label class="ar-news-filter-wrap">
+    <span class="sr-only">Filter news and regulatory filings</span>
+    <select class="ar-news-select" data-ar-news-filter aria-label="Filter news and regulatory filings">
+      <option value="all"${activeFilter === 'all' ? ' selected' : ''}>All curated signals (${basePool.length})</option>
+      ${hasMarketNews ? `<optgroup label="By Source">
+        <option value="src:news"${activeFilter === 'src:news' ? ' selected' : ''}>Market News (${newsCount})</option>
+        <option value="src:filing"${activeFilter === 'src:filing' ? ' selected' : ''}>NSE Filings (${filingCount})</option>
+      </optgroup>` : ''}
+      ${tagCounts.size > 1 ? `<optgroup label="By Topic">
+        ${[...tagCounts.entries()].map(([t, cnt]) => `<option value="tag:${escape(t)}"${activeFilter === `tag:${t}` ? ' selected' : ''}>${escape(t)} (${cnt})</option>`).join('')}
+      </optgroup>` : ''}
+      ${hiddenNoise > 0 ? `<optgroup label="Procedural Disclosures">
+        <option value="noise:all"${activeFilter === 'noise:all' ? ' selected' : ''}>All filings incl. routine (+${hiddenNoise})</option>
+      </optgroup>` : ''}
+    </select>
+  </label>` : '';
 
   const tagTone = (it) => {
     if (it.isNoise) return '';
@@ -1270,18 +1282,10 @@ function renderNewsPanelHtml(company, nState = { source: 'all', tag: 'All', show
     <div class="card-head">
       <div>
         <h2>Signal News &amp; Regulatory Filings</h2>
-        <p>${all.length ? `${visiblePool.length} curated signal${visiblePool.length === 1 ? '' : 's'}${hiddenNoise ? ` · ${hiddenNoise} routine procedural filing${hiddenNoise === 1 ? '' : 's'} filtered` : ''}` : 'Official NSE archives & corporate disclosures'}</p>
+        <p>${pool.length ? `${pool.length} signal${pool.length === 1 ? '' : 's'}${hiddenNoise > 0 && activeFilter !== 'noise:all' ? ` · ${hiddenNoise} routine procedural filtered` : ''}` : 'Official NSE archives &amp; corporate disclosures'}</p>
       </div>
-      ${all.length ? `<div class="ar-news-controls">
-        ${hasMarketNews ? `<div class="ar-seg-sm" role="group" aria-label="Filter by source">
-          <button type="button" class="chip" data-ar-nsrc="all" aria-pressed="${nState.source === 'all'}">All</button>
-          <button type="button" class="chip" data-ar-nsrc="news" aria-pressed="${nState.source === 'news'}">Market News</button>
-          <button type="button" class="chip" data-ar-nsrc="filing" aria-pressed="${nState.source === 'filing'}">NSE Filings</button>
-        </div>` : ''}
-        ${hiddenNoise ? `<button type="button" class="chip ar-news-noise-btn" data-ar-nnoise aria-pressed="${Boolean(nState.showNoise)}">${nState.showNoise ? `Hide routine (${hiddenNoise})` : `Routine hidden (${hiddenNoise})`}</button>` : ''}
-      </div>` : ''}
+      ${filterSelectHtml}
     </div>
-    ${tags.length > 2 ? `<div class="ar-filter-row ar-news-tags" role="group" aria-label="Filter updates by topic">${tags.map(t => `<button type="button" class="chip" data-ar-ncat="${escape(t)}" aria-pressed="${nState.tag === t}">${escape(t)}</button>`).join('')}</div>` : ''}
     <div class="ar-doc-strip-grid">
       <div class="doc-card"><div><strong style="font-size:13.5px">Annual Reports</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">NSE audited annual archive</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-annual-reports?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
       <div class="doc-card"><div><strong style="font-size:13.5px">Financial Results</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:3px">Quarterly XBRL &amp; outcomes</div></div><a class="chip" href="https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol=${sym}" target="_blank" rel="noopener noreferrer">Open on NSE ↗</a></div>
@@ -1305,8 +1309,8 @@ function renderNewsPanelHtml(company, nState = { source: 'all', tag: 'All', show
         <p class="news-sum">${escape(String(item.summary || item.text || '').slice(0, 260))}</p>
         ${link ? `<a href="${escape(link)}" target="_blank" rel="noopener noreferrer">${isNews ? 'Read article ↗' : 'Open filing PDF ↗'}</a>` : ''}
       </article>`;
-    }).join('')}</div>` : `<p class="ar-empty">${all.length ? 'Only routine procedural filings match this filter. Toggle “Routine hidden” above to inspect all disclosures.' : 'No recent exchange announcements cached in this snapshot.'}</p>`}
-    ${tagFiltered.length > 12 ? `<div style="margin-top:12px;text-align:center"><button type="button" class="chip" data-ar-nmore="${nState.showAll ? '0' : '1'}">${nState.showAll ? 'Show top 12 updates ↑' : `Show all ${tagFiltered.length} updates ↓`}</button></div>` : ''}
+    }).join('')}</div>` : `<p class="ar-empty">No recent exchange announcements cached in this snapshot.</p>`}
+    ${pool.length > 12 ? `<div style="margin-top:12px;text-align:center"><button type="button" class="chip" data-ar-nmore="${nState.showAll ? '0' : '1'}">${nState.showAll ? 'Show top 12 updates ↑' : `Show all ${pool.length} updates ↓`}</button></div>` : ''}
   </div>`;
 }
 
@@ -1606,7 +1610,7 @@ export function renderCompanyResearch(company, config, priceTools) {
   const nuanceCard = renderNuanceCard(company, subItems);
   const contractAlert = (!model.available || config?.currentComparisonAvailable === false || isSensitivity(config))
     ? `<div class="cr-panel ar-card" style="margin-top:12px">${heading(config?.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model diagnostics')}${valuationFallback(company, config)}</div>` : '';
-  const pricesHtml = renderPricesSection(company, model, baseVal?.blended, true, 'All', false, 'targets');
+  const pricesHtml = renderPricesSection(company, model, baseVal?.blended, 'targets');
 
   return `<div class="cr-content" data-cr-overview>
     <section id="market-overview" class="cr-section cr-reveal">
@@ -1711,8 +1715,8 @@ export function mountCompanyResearch(root, company, config) {
   let alpha = computeAlphaSpreadMetrics(company, fin, model);
   let activeParams = model.available ? { ...model.defaults } : null;
   let editedSliders = false;
-  let histTf = '3y', papersFresh = true, papersStance = 'All', papersShowAll = false, pricesView = 'targets';
-  const newsState = { source: 'all', tag: 'All', showNoise: false, showAll: false };
+  let histTf = '3y', pricesView = 'targets';
+  const newsState = { filter: 'all', showAll: false };
   const fsState = { open: false, tab: 'income', freq: 'annual', mode: 'val', expandedRow: null, sankeyIdx: -1 };
   const overviewWrap = root.querySelector('[data-cr-overview]');
   const finWin = root.querySelector('#ar-fin-window');
@@ -1792,7 +1796,7 @@ export function mountCompanyResearch(root, company, config) {
       if (inner) fcEl.innerHTML = inner;
     }
     const pHost = root.querySelector('[data-wb-papers-host]');
-    if (pHost) pHost.innerHTML = renderPricesSection(company, model, base.blended, papersFresh, papersStance, papersShowAll, pricesView);
+    if (pHost) pHost.innerHTML = renderPricesSection(company, model, base.blended, pricesView);
   }
 
   if (model.available) {
@@ -1816,6 +1820,13 @@ export function mountCompanyResearch(root, company, config) {
     if (event.target.matches('[data-cr-subsector]')) {
       event.target.closest('.cr-subsector').outerHTML = renderSubsectorLens(company, Number(event.target.value));
       mountInfoTips(root);
+      return;
+    }
+    if (event.target.matches('[data-ar-news-filter]')) {
+      newsState.filter = event.target.value || 'all';
+      newsState.showAll = false;
+      const host = root.querySelector('#news-overview');
+      if (host) host.innerHTML = renderNewsPanelHtml(company, newsState);
       return;
     }
     if (event.target.matches('[data-ar-sankey-year]')) {
@@ -1927,50 +1938,9 @@ export function mountCompanyResearch(root, company, config) {
       if (hvEl && curFv) hvEl.innerHTML = renderHistFvSvg(buildHistoricalFvSeries(company, fin, model, curFv, histTf));
       return;
     }
-    const pvBtn = event.target.closest?.('[data-ar-pview]');
-    if (pvBtn) {
-      pricesView = pvBtn.dataset.arPview === 'reports' ? 'reports' : 'targets';
-      if (pricesView === 'reports') papersFresh = false;
-      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
-      const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
-      return;
-    }
-    const pfBtn = event.target.closest?.('[data-ar-pfresh]');
-    if (pfBtn) {
-      papersFresh = pfBtn.dataset.arPfresh === '12m';
-      papersShowAll = false;
-      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
-      const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
-      return;
-    }
-    const psBtn = event.target.closest?.('[data-ar-pstance]');
-    if (psBtn) {
-      papersStance = psBtn.dataset.arPstance;
-      papersShowAll = false;
-      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
-      const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
-      return;
-    }
-    const showAllBtn = event.target.closest?.('[data-ar-pshowall]');
-    if (showAllBtn) {
-      papersShowAll = showAllBtn.dataset.arPshowall === '1';
-      const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
-      const pHost = root.querySelector('[data-wb-papers-host]');
-      if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
-      return;
-    }
-    const nsrc = event.target.closest?.('[data-ar-nsrc]');
-    const ncat = event.target.closest?.('[data-ar-ncat]');
-    const nnoise = event.target.closest?.('[data-ar-nnoise]');
     const nmore = event.target.closest?.('[data-ar-nmore]');
-    if (nsrc || ncat || nnoise || nmore) {
-      if (nsrc) { newsState.source = nsrc.dataset.arNsrc; newsState.tag = 'All'; newsState.showAll = false; }
-      if (ncat) { newsState.tag = ncat.dataset.arNcat; newsState.showAll = false; }
-      if (nnoise) { newsState.showNoise = !newsState.showNoise; newsState.showAll = false; }
-      if (nmore) { newsState.showAll = nmore.dataset.arNmore === '1'; }
+    if (nmore) {
+      newsState.showAll = nmore.dataset.arNmore === '1';
       const host = root.querySelector('#news-overview');
       if (host) host.innerHTML = renderNewsPanelHtml(company, newsState);
       return;
@@ -2023,10 +1993,9 @@ export function mountCompanyResearch(root, company, config) {
 
   root.addEventListener('artha:prices-view', event => {
     pricesView = event.detail?.view === 'reports' ? 'reports' : 'targets';
-    if (pricesView === 'reports') papersFresh = false;
     const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
     const pHost = root.querySelector('[data-wb-papers-host]');
-    if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, papersFresh, papersStance, papersShowAll, pricesView);
+    if (pHost) pHost.innerHTML = renderPricesSection(company, model, curFv, pricesView);
   });
 
   root.addEventListener('artha:live-refresh', event => {
