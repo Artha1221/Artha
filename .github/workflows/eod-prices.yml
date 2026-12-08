@@ -48,8 +48,8 @@ jobs:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json ecc/web/data/indices.json | grep -q .; then
-            git config user.name "artha-eod-bot"
-            git config user.email "actions@users.noreply.github.com"
+            git config user.name "Artha1221"
+            git config user.email "yogesh.mitmpl2024@learner.manipal.edu"
             git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json ecc/web/data/indices.json
             git commit -m "Update EOD prices, fundamentals, consensus, reports, filings, screener, and feed ($(TZ=Asia/Kolkata date +%F))"
             git push
