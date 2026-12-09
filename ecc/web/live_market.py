@@ -11,8 +11,10 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -21,6 +23,8 @@ SNAPSHOT_PATH = DATA / "live_market.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 TTL_SECONDS = 6 * 3600
 FAIL_TTL_SECONDS = 1800
+REPORT_WINDOW_DAYS = 100
+TRENDLYNE_TTL_SECONDS = 2 * 3600
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
 NSE_HEADERS = {"User-Agent": UA, "Referer": "https://www.nseindia.com/"}
@@ -74,8 +78,9 @@ SHORT_ALIASES = {
 BROKERS = [
     "Choice Institutional Equities", "Choice Institutional", "Choice Equity", "Choice Broking",
     "Kotak Institutional Equities", "Kotak Institutional", "Kotak Securities",
-    "ICICI Securities", "ICICI Direct", "HDFC Securities", "Motilal Oswal", "Nuvama",
-    "Axis Securities", "Axis Capital", "Prabhudas Lilladher", "PL Capital", "Emkay Global", "Emkay",
+    "ICICI Securities", "ICICI Securities Limited", "ICICI Direct", "HDFC Securities", "HDFC Sec", "Motilal Oswal",
+    "Nuvama", "Nuvama Institutional", "Axis Securities", "Axis Direct", "Axis Capital", "Prabhudas Lilladher",
+    "PL Capital", "Emkay Global", "Emkay",
     "JM Financial", "Mirae Asset Sharekhan", "Sharekhan", "Elara Capital", "Anand Rathi",
     "Geojit", "KRChoksey", "DRChoksey", "Systematix", "Ventura", "Yes Securities",
     "IDBI Capital", "SBI Securities", "Bajaj Broking", "LKP Securities", "Dolat Capital",
@@ -83,7 +88,7 @@ BROKERS = [
     "Citigroup", "Citi", "HSBC", "UBS", "Bernstein", "Macquarie", "Bank of America", "BofA",
     "Investec", "IIFL", "DAM Capital", "Antique", "Nirmal Bang", "Centrum", "Monarch",
     "SMC Global", "Mehta Equities", "Bonanza", "Angel One", "Swastika", "StoxBox", "BP Equities",
-    "Hem Securities", "Sushil Finance", "InCred", "Avendus", "Spark Capital", "PhillipCapital",
+    "Hem Securities", "Sushil Finance", "InCred", "InCred Equities", "Avendus", "Spark Capital", "PhillipCapital",
     "Philip Capital", "Equirus", "Chola Securities", "BOB Capital", "SMIFS", "Arihant Capital",
     "Asit C Mehta", "Khandwala", "Reliance Securities",
 ]
@@ -101,6 +106,27 @@ TP_AFTER_RE = re.compile(
 )
 TP_BEFORE_RE = re.compile(r"(?:rs\.?|inr|₹)\s*(\d[\d,]*(?:\.\d+)?)\s*(?:target\s*(?:price)?|tp\b)", re.I)
 SCAM_RE = re.compile(r"\b(fraud\w*|scam\w*|impersonat\w*|fake\s+tip)\b", re.I)
+SOCIAL_SOURCE_RE = re.compile(r"\b(facebook|instagram|telegram|youtube|twitter|x\.com|reddit|whatsapp)\b", re.I)
+
+_MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+_INDEX_SYMBOLS = {"NIFTY", "NIFTY50", "BANKNIFTY", "SENSEX", "FINNIFTY", "MIDCPNIFTY"}
+_SKIP_REPORT_TYPES = {
+    "daily note", "ipo subscribe", "ipo avoid", "ipo neutral", "ipo",
+    "economy", "sector", "derivative", "commodity", "currency",
+}
+_TL_TR_RE = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S | re.I)
+_TL_TD_RE = re.compile(r"<td\b[^>]*>(.*?)</td>", re.S | re.I)
+_TL_LD_RE = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S | re.I)
+_TL_DATE_RE = re.compile(r"\b(\d{1,2}\s+[A-Za-z]{3,4}\s+20\d{2})\b", re.I)
+_TL_STOCK_RE = re.compile(r"/research-reports/stock/\d+/([A-Z0-9&.-]+)/|/equity/\d+/([A-Z0-9&.-]+)/", re.I)
+_TL_BROKER_RE = re.compile(r'<a\b[^>]*href="[^"]*?/research-reports/broker/[^"]*"[^>]*>(.*?)</a>', re.S | re.I)
+_TL_POST_RE = re.compile(r'href="(https://trendlyne\.com/posts/\d+/[^"\s<>]+)"', re.I)
+_TL_PDF_TITLE_RE = re.compile(r'<a\b[^>]*href="https://trendlyne\.com/get-document/post/pdf/\d+/?"[^>]*>(.*?)</a>', re.S | re.I)
+_TL_STOCK_NAME_RE = re.compile(r'<a\b[^>]*href="https://trendlyne\.com/research-reports/stock/\d+/[^"]*"[^>]*>(.*?)</a>', re.S | re.I)
+_TL_TP_RE = re.compile(r"(?:price\s+target\s+of|target\s*(?:price)?\s*(?:of|at)?)\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]*(?:\.\d+)?)", re.I)
 
 NEWS_GROUPS = [
     ("Results", r"financial result|outcome of board meeting|board meeting intimation"),
@@ -118,6 +144,7 @@ _SNAPSHOT: dict | None = None
 _BUNDLE_CACHE: dict[str, dict] = {}
 _NEWS_CACHE: dict[str, tuple[float, list]] = {}
 _PRESS_CACHE: dict[str, tuple[float, list]] = {}
+_TRENDLYNE_CACHE: dict[str, object] = {"ts": 0.0, "by_symbol": {}}
 _YAHOO_SESSION: dict[str, object] = {"opener": None, "crumb": "", "ts": 0.0}
 
 TRUSTED_NEWS_PUBLISHERS = (
@@ -287,6 +314,39 @@ def fetch_yahoo_summary(symbol: str, timeout: int = 6) -> tuple[dict | None, dic
     return consensus, (fundamentals or None)
 
 
+def _normalize_iso_date(raw: str) -> str:
+    s = (raw or "").strip()
+    if not s:
+        return ""
+    if m := re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", s):
+        return m.group(1)
+    if m := re.fullmatch(r"(20\d{2}-\d{2})", s):
+        return f"{m.group(1)}-01"
+    if m := re.search(r"\b(\d{1,2})\s+([A-Za-z]{3,4})\.?\s+(20\d{2})\b", s):
+        mon = _MONTHS.get(m.group(2).lower())
+        if mon:
+            return f"{int(m.group(3)):04d}-{mon:02d}-{int(m.group(1)):02d}"
+    if m := re.search(r"\b([A-Za-z]{3,4})\.?\s+(\d{1,2}),?\s+(20\d{2})\b", s):
+        mon = _MONTHS.get(m.group(1).lower())
+        if mon:
+            return f"{int(m.group(3)):04d}-{mon:02d}-{int(m.group(2)):02d}"
+    return ""
+
+
+def _classify_stance(text: str) -> str:
+    return (
+        "Buy" if re.search(r"\b(buy|outperform|overweight|accumulate|add|bullish|upgrade|subscribe)\b", text, re.I) else
+        "Sell" if re.search(r"\b(sell|underperform|underweight|reduce|downgrade|avoid)\b", text, re.I) else
+        "Hold" if re.search(r"\b(hold|neutral|equalweight)\b", text, re.I) else
+        "Report"
+    )
+
+
+def _pub_norm(pub: str) -> str:
+    s = re.sub(r"\b(limited|ltd|research|private|pvt)\b", "", (pub or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
 def _extract_target(title: str, ref_price: float | None = None) -> float | None:
     match = TP_AFTER_RE.search(title) or TP_BEFORE_RE.search(title)
     if not match:
@@ -307,12 +367,16 @@ def parse_broker_rss(xml_bytes: bytes, symbol: str, short_name: str, ref_price: 
     sym_l = (symbol or "").lower()
     name_l = short_name.lower()
     tokens = [t for t in name_l.split() if len(t) >= 3]
-    cutoff = (datetime.now(IST) - timedelta(days=100)).strftime("%Y-%m-%d")
+    cutoff = (datetime.now(IST) - timedelta(days=REPORT_WINDOW_DAYS)).strftime("%Y-%m-%d")
     parsed, seen = [], set()
 
     for it in root.findall(".//item"):
         raw_title = (it.findtext("title") or "").strip()
         if not raw_title or SCAM_RE.search(raw_title):
+            continue
+        src = (it.findtext("source") or "").strip()
+        tail_src = m.group(1) if (m := re.search(r"\s+-\s+([^-]+)$", raw_title)) else ""
+        if SOCIAL_SOURCE_RE.search(src) or SOCIAL_SOURCE_RE.search(tail_src):
             continue
         title_l = raw_title.lower()
         if sym_l not in title_l and name_l not in title_l and not (len(tokens) >= 2 and all(t in title_l for t in tokens[:2])):
@@ -322,7 +386,6 @@ def parse_broker_rss(xml_bytes: bytes, symbol: str, short_name: str, ref_price: 
         tp = _extract_target(raw_title, ref_price=ref_price)
         if not bm and not sm and not tp:
             continue
-        src = (it.findtext("source") or "").strip()
         link = (it.findtext("link") or "").strip()
         pub_raw = (it.findtext("pubDate") or "").strip()
         dt = ""
@@ -331,15 +394,12 @@ def parse_broker_rss(xml_bytes: bytes, symbol: str, short_name: str, ref_price: 
                 dt = parsedate_to_datetime(pub_raw).astimezone(IST).strftime("%Y-%m-%d")
             except Exception:
                 dt = ""
+        if dt and dt < cutoff:
+            continue
         is_sebi = bool(sm and not bm)
         publisher = bm.group(1) if bm else (sm.group(1) if sm and "sebi" not in sm.group(1).lower() else src or "SEBI Registered Desk")
-        stance = (
-            "Buy" if re.search(r"\b(buy|outperform|overweight|accumulate|add|bullish|upgrade)\b", raw_title, re.I) else
-            "Sell" if re.search(r"\b(sell|underperform|underweight|reduce|downgrade)\b", raw_title, re.I) else
-            "Hold" if re.search(r"\b(hold|neutral|equalweight)\b", raw_title, re.I) else
-            "Report"
-        )
-        key = (publisher.lower(), round(tp) if tp else title_l[:48])
+        stance = _classify_stance(raw_title)
+        key = (_pub_norm(publisher), round(tp) if tp else title_l[:48])
         if key in seen:
             continue
         seen.add(key)
@@ -356,13 +416,13 @@ def parse_broker_rss(xml_bytes: bytes, symbol: str, short_name: str, ref_price: 
             "thesis": raw_title[:240],
         })
 
-    parsed.sort(key=lambda r: ((r["date"] or "") >= cutoff, r["target"] is not None, r["date"] or ""), reverse=True)
+    parsed.sort(key=lambda r: (r["date"] or "", r["target"] is not None), reverse=True)
     return parsed[:limit]
 
 
 def fetch_broker_reports(symbol: str, company_name: str, ref_price: float | None = None, timeout: int = 6) -> list[dict]:
     short_name = short_company_name(symbol, company_name)
-    q = f'intitle:"{short_name}" ("target of Rs" OR "target price" OR "target to Rs" OR "research report" OR "SEBI") when:120d'
+    q = f'intitle:"{short_name}" ("target" OR "initiates" OR "research report" OR "brokerage" OR "ICICI Direct" OR "Motilal Oswal" OR "SEBI") when:{REPORT_WINDOW_DAYS}d'
     url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=en-IN&gl=IN&ceid=IN:en"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -370,6 +430,174 @@ def fetch_broker_reports(symbol: str, company_name: str, ref_price: float | None
             return parse_broker_rss(resp.read(), symbol, short_name, ref_price=ref_price)
     except Exception:
         return []
+
+
+def _strip_tags(raw: str) -> str:
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
+
+
+def parse_trendlyne_reports_html(html: str, cutoff_iso: str) -> tuple[list[tuple[str, dict]], str | None]:
+    """Parse public Trendlyne research report rows, keeping only public /posts/ URLs."""
+    items: list[tuple[str, dict]] = []
+    oldest: str | None = None
+
+    for tr_m in _TL_TR_RE.finditer(html or ""):
+        tr_html = tr_m.group(1)
+        review_ld = {}
+        for ld_raw in _TL_LD_RE.findall(tr_html):
+            try:
+                ld_obj = json.loads(unescape(ld_raw))
+                if isinstance(ld_obj, dict) and ld_obj.get("@type") == "Review":
+                    review_ld = ld_obj
+                    break
+            except Exception:
+                pass
+
+        tr_clean = _TL_LD_RE.sub("", tr_html)
+        tds = [_strip_tags(td) for td in _TL_TD_RE.findall(tr_clean)]
+        dt_iso = ""
+        for cell in tds[:3]:
+            if m_dt := _TL_DATE_RE.search(cell):
+                dt_iso = _normalize_iso_date(m_dt.group(1))
+                break
+        if not dt_iso and review_ld.get("datePublished"):
+            dt_iso = _normalize_iso_date(str(review_ld["datePublished"]))
+        if not dt_iso:
+            continue
+
+        if oldest is None or dt_iso < oldest:
+            oldest = dt_iso
+        if dt_iso < cutoff_iso:
+            continue
+
+        m_sym = _TL_STOCK_RE.search(tr_html)
+        sym = (m_sym.group(1) or m_sym.group(2)).upper() if m_sym else ""
+        if not sym or sym in _INDEX_SYMBOLS:
+            continue
+
+        m_post = _TL_POST_RE.search(tr_html)
+        post_url = m_post.group(1) if m_post else str(review_ld.get("url") or "")
+        if "trendlyne.com/posts/" not in post_url or "get-document" in post_url:
+            continue
+
+        m_pub = _TL_BROKER_RE.search(tr_clean)
+        publisher = _strip_tags(m_pub.group(1)) if m_pub else str((review_ld.get("author") or {}).get("name") or "").strip()
+        if not publisher or "consensus" in publisher.lower():
+            continue
+
+        raw_type = (tds[8] if len(tds) > 8 else "").strip()
+        type_l = raw_type.lower()
+        if type_l in _SKIP_REPORT_TYPES or type_l.startswith("ipo ") or "daily note" in type_l:
+            continue
+
+        desc = unescape(str(review_ld.get("description") or "")).strip()
+        stance = _classify_stance(raw_type or desc)
+
+        tp: float | None = None
+        if len(tds) > 5:
+            raw_tp = tds[5].replace(",", "").strip()
+            if re.fullmatch(r"\d+(?:\.\d+)?", raw_tp):
+                cand = float(raw_tp)
+                if 10 <= cand <= 250000:
+                    tp = round(cand, 2)
+        if tp is None and desc:
+            if m_tp := _TL_TP_RE.search(desc):
+                cand = float(m_tp.group(1).replace(",", ""))
+                if 10 <= cand <= 250000:
+                    tp = round(cand, 2)
+
+        m_sname = _TL_STOCK_NAME_RE.search(tr_clean)
+        stock_name = _strip_tags(m_sname.group(1)) if m_sname else sym
+        m_title = _TL_PDF_TITLE_RE.search(tr_clean)
+        raw_title = _strip_tags(m_title.group(1)) if m_title else ""
+        norm_sname = re.sub(r"\b(limited|ltd\.?)\b", "", stock_name, flags=re.I).strip(" .")
+        norm_rtitle = re.sub(r"\b(limited|ltd\.?)\b", "", raw_title, flags=re.I).strip(" .")
+        if not raw_title or raw_title.lower() in ("pdf", "post", "cache") or (norm_sname and norm_rtitle.lower() == norm_sname.lower()):
+            tp_part = f"; target of Rs {int(round(tp))}" if tp else ""
+            title = f"{stance if stance != 'Report' else 'Research'} {stock_name}{tp_part}: {publisher}"
+        else:
+            title = raw_title
+
+        thesis = desc or (f"{publisher} {stance} note on {stock_name}" + (f" with target price ₹{tp:,.0f}." if tp else "."))
+        items.append((sym, {
+            "kind": "Broker Research",
+            "publisher": publisher,
+            "title": title[:160],
+            "date": dt_iso,
+            "url": post_url,
+            "target": tp,
+            "horizon": "Latest quarter",
+            "stance": stance,
+            "thesis": thesis[:200],
+        }))
+
+    return items, oldest
+
+
+def _fetch_trendlyne_page(page: int, cutoff_iso: str, timeout: int = 10) -> tuple[list[tuple[str, dict]], str | None, bool]:
+    url = f"https://trendlyne.com/research-reports/all/?page={page}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            html = resp.read().decode("utf-8", "ignore")
+        rows, oldest = parse_trendlyne_reports_html(html, cutoff_iso)
+        return rows, oldest, True
+    except Exception:
+        return [], None, False
+
+
+def fetch_trendlyne_recent_reports(
+    days: int = REPORT_WINDOW_DAYS,
+    max_pages: int = 200,
+    workers: int = 4,
+    timeout: int = 10,
+    allowed_symbols: set[str] | None = None,
+) -> dict[str, list[dict]]:
+    """Fetch public broker research report rows from Trendlyne within `days` lookback."""
+    cutoff_iso = (datetime.now(IST) - timedelta(days=days)).strftime("%Y-%m-%d")
+    by_symbol: dict[str, list[dict]] = {}
+    batch_size = max(1, workers)
+    consecutive_empty = 0
+
+    for start in range(1, max_pages + 1, batch_size):
+        pages = list(range(start, min(max_pages + 1, start + batch_size)))
+        batch_results: dict[int, tuple[list[tuple[str, dict]], str | None, bool]] = {}
+        with ThreadPoolExecutor(max_workers=len(pages)) as pool:
+            futs = {pool.submit(_fetch_trendlyne_page, pg, cutoff_iso, timeout): pg for pg in pages}
+            for fut in as_completed(futs):
+                batch_results[futs[fut]] = fut.result()
+
+        reached_cutoff = False
+        for pg in pages:
+            rows, oldest, ok = batch_results[pg]
+            if not ok or oldest is None:
+                consecutive_empty += 1
+                continue
+            consecutive_empty = 0
+            for sym, entry in rows:
+                if allowed_symbols is not None and sym not in allowed_symbols:
+                    continue
+                by_symbol.setdefault(sym, []).append(entry)
+            if oldest < cutoff_iso:
+                reached_cutoff = True
+
+        if reached_cutoff or consecutive_empty >= 3:
+            break
+
+    return {sym: merge_papers([], entries, window_days=days, limit=15) for sym, entries in by_symbol.items()}
+
+
+def _cached_trendlyne_latest(timeout: int = 3) -> dict[str, list[dict]]:
+    now = time.monotonic()
+    with _LOCK:
+        if now - float(_TRENDLYNE_CACHE["ts"]) < TRENDLYNE_TTL_SECONDS:
+            return _TRENDLYNE_CACHE["by_symbol"]  # type: ignore[return-value]
+    by_sym = fetch_trendlyne_recent_reports(days=14, max_pages=3, workers=3, timeout=timeout)
+    with _LOCK:
+        if by_sym or float(_TRENDLYNE_CACHE["ts"]) == 0.0:
+            _TRENDLYNE_CACHE["by_symbol"] = by_sym
+            _TRENDLYNE_CACHE["ts"] = time.monotonic() - (0 if by_sym else TRENDLYNE_TTL_SECONDS - FAIL_TTL_SECONDS)
+        return _TRENDLYNE_CACHE["by_symbol"]  # type: ignore[return-value]
 
 
 def compute_consensus(yahoo_cons: dict | None, papers: list[dict] | None) -> dict | None:
@@ -409,6 +637,19 @@ def cached_bundle(symbol: str) -> dict:
     return (_load_snapshot().get("companies") or {}).get(sym) or {}
 
 
+def _snapshot_is_fresh(snap: dict) -> bool:
+    upd = (snap or {}).get("updatedAt") or ""
+    if not upd:
+        return False
+    try:
+        dt = datetime.fromisoformat(upd)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=IST)
+        return (datetime.now(IST) - dt).total_seconds() < TTL_SECONDS
+    except Exception:
+        return False
+
+
 def get_live_bundle(symbol: str, company_name: str, ref_price: float | None = None) -> dict:
     sym = (symbol or "").upper()
     now = time.monotonic()
@@ -417,12 +658,13 @@ def get_live_bundle(symbol: str, company_name: str, ref_price: float | None = No
         if cached and now < cached.get("expires", 0.0):
             return cached
 
-    snap_entry = (_load_snapshot().get("companies") or {}).get(sym)
+    snapshot = _load_snapshot()
+    snap_entry = (snapshot.get("companies") or {}).get(sym)
     if os.environ.get("ARTHA_DISABLE_LIVE_MARKET") == "1":
         return snap_entry or {"consensus": None, "fundamentals": None, "reports": []}
 
     today = datetime.now(IST).date().isoformat()
-    if snap_entry and (snap_entry.get("consensus", {}) or {}).get("updatedAt") == today:
+    if snap_entry and (_snapshot_is_fresh(snapshot) or (snap_entry.get("consensus", {}) or {}).get("updatedAt") == today):
         entry = {**snap_entry, "expires": now + TTL_SECONDS}
         with _LOCK:
             _BUNDLE_CACHE[sym] = entry
@@ -432,12 +674,18 @@ def get_live_bundle(symbol: str, company_name: str, ref_price: float | None = No
         return snap_entry
 
     consensus, fundamentals = fetch_yahoo_summary(sym, timeout=4)
-    reports = fetch_broker_reports(sym, company_name, ref_price=ref_price, timeout=4)
-    if consensus or fundamentals or reports:
+    rss_reports = fetch_broker_reports(sym, company_name, ref_price=ref_price, timeout=4)
+    tl_reports = _cached_trendlyne_latest(timeout=3).get(sym, [])
+    combined_reports = merge_papers(
+        (snap_entry or {}).get("reports") or [],
+        tl_reports + rss_reports,
+        ref_price=ref_price,
+    )
+    if consensus or fundamentals or combined_reports:
         entry = {
             "consensus": consensus or (snap_entry or {}).get("consensus"),
             "fundamentals": fundamentals or (snap_entry or {}).get("fundamentals"),
-            "reports": reports or (snap_entry or {}).get("reports") or [],
+            "reports": combined_reports,
             "expires": now + TTL_SECONDS,
         }
     else:
@@ -450,28 +698,43 @@ def get_live_bundle(symbol: str, company_name: str, ref_price: float | None = No
     return entry
 
 
-def merge_papers(base_papers: list[dict], live_reports: list[dict], ref_price: float | None = None) -> list[dict]:
-    merged, seen = [], set()
-    cutoff = (datetime.now(IST) - timedelta(days=100)).strftime("%Y-%m-%d")
+def merge_papers(
+    base_papers: list[dict],
+    live_reports: list[dict],
+    ref_price: float | None = None,
+    window_days: int = REPORT_WINDOW_DAYS,
+    limit: int = 12,
+) -> list[dict]:
+    merged, seen_keys, seen_urls = [], set(), set()
+    cutoff = (datetime.now(IST) - timedelta(days=window_days)).strftime("%Y-%m-%d")
     for src in (live_reports or []) + (base_papers or []):
         pub = (src.get("publisher") or "").strip()
+        dt = _normalize_iso_date(src.get("date") or "")
+        if dt and dt < cutoff:
+            continue
+        if not dt and not (BROKER_RE.search(pub) or SEBI_RE.search(pub) or src.get("target")):
+            continue
         tp = src.get("target")
         if isinstance(tp, (int, float)) and ref_price and ref_price > 0 and (tp < ref_price * 0.25 or tp > ref_price * 4.0):
             tp = None
-        key = (pub.lower(), round(tp) if isinstance(tp, (int, float)) else (src.get("title") or "").lower()[:45])
-        if key in seen:
+        url = (src.get("url") or "").strip()
+        if url and url in seen_urls:
             continue
-        seen.add(key)
-        merged.append({**src, "target": tp})
+        key = (_pub_norm(pub), round(tp) if isinstance(tp, (int, float)) else (src.get("title") or "").lower()[:45])
+        if key in seen_keys:
+            continue
+        if url:
+            seen_urls.add(url)
+        seen_keys.add(key)
+        merged.append({**src, "date": dt or src.get("date") or "", "target": tp})
     merged.sort(
         key=lambda r: (
-            (r.get("date") or "") >= cutoff,
-            isinstance(r.get("target"), (int, float)) and r.get("target") > 0,
             r.get("date") or "",
+            isinstance(r.get("target"), (int, float)) and r.get("target") > 0,
         ),
         reverse=True,
     )
-    return merged
+    return merged[:limit]
 
 
 def _news_group(category: str) -> str | None:

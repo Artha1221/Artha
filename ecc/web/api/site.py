@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from site_pages import site_url
 import alerts_engine
 import site_services as accounts
-from site_services import BETA_USECASES, EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
+from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
 SESSION = '__Host-artha-session'
 LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
@@ -95,6 +95,8 @@ class handler(BaseHTTPRequestHandler):
             return self.contact(data)
         if route == 'beta':
             return self.beta_waitlist(data)
+        if route == 'feedback':
+            return self.feedback(data)
         if not accounts_ready():
             return self.reply(503, {'error': 'Accounts are not available yet.'})
         try:
@@ -356,4 +358,34 @@ class handler(BaseHTTPRequestHandler):
                           f'Name: {name}\nEmail: {email}\nOrg: {org or "-"}\nInterest: {usecase}\n\n{notes or "-"}', email)
             except Exception:
                 pass
+        return self.reply(200, {'ok': True})
+
+    def feedback(self, data):
+        if not accounts_ready():
+            return self.reply(503, {'error': 'Feedback is temporarily unavailable. Please email us instead.'})
+        if data.get('website', ''):
+            return self.reply(400, {'error': 'Invalid request.'})
+        message = data.get('message', '').strip()
+        name = data.get('name', '').strip()
+        email = data.get('email', '').strip().lower()
+        topic = data.get('topic', '').strip()
+        if not 10 <= len(message) <= 3000:
+            return self.reply(400, {'error': 'Please write 10 to 3000 characters of feedback.'})
+        if len(name) > 100 or (email and not (len(email) <= 254 and EMAIL.fullmatch(email))):
+            return self.reply(400, {'error': 'Please check your name and email address.'})
+        if topic not in FEEDBACK_TOPICS:
+            topic = FEEDBACK_TOPICS[0]
+        session = accounts.session_user(self.cookie(SESSION))
+        if not accounts.allowed('feedback:ip:' + self.ip(), 6, 3600):
+            return self.reply(429, {'error': 'Too much feedback sent. Please wait an hour and try again.'})
+        entry = {'topic': topic, 'message': message, 'name': name, 'email': email,
+                 'account': session[0] if session else '',
+                 'created': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+        accounts.redis(['LPUSH', 'feedback', json.dumps(entry)], ['LTRIM', 'feedback', 0, 4999])
+        if contact_ready():
+            try:
+                send_mail(os.environ['CONTACT_TO'], f'Artha feedback: {topic}',
+                          f'Name: {name or "-"}\nEmail: {email or "-"}\nAccount: {entry["account"] or "guest"}\n\n{message}', email or None)
+            except Exception:
+                pass  # feedback is already stored in Redis
         return self.reply(200, {'ok': True})

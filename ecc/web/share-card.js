@@ -144,7 +144,8 @@ export async function exportShareCard(company, model, fixedVal, quality) {
   ctx.fillStyle = '#2dd4bf';
   ctx.font = '600 17px ui-monospace, monospace';
   ctx.textAlign = 'right';
-  ctx.fillText(`artha-ruddy.vercel.app/companies/${company.symbol}`, W - 56, 540);
+  const host = (typeof location !== 'undefined' && location.host) ? location.host : 'arthaa.xyz';
+  ctx.fillText(`${host}/companies/${company.symbol}`, W - 56, 540);
   ctx.textAlign = 'left';
 
   const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));

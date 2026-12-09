@@ -33,6 +33,7 @@ BETA_USECASES = (
     'Investor / Mentor Feedback',
     'Other',
 )
+FEEDBACK_TOPICS = ('General feedback', 'Data issue', 'Feature request', 'Bug report', 'Investor / Mentor note')
 
 
 def redis(*commands):
@@ -340,6 +341,28 @@ def api_beta_page():
     return simple('Artha API & MCP (Beta) | NSE Filings, Sector KPIs & Excel Feeds',
                   'Request early access to the Artha Data API, MCP server for AI agents, Excel integration, and primary NSE shareholding/KPI datasets.',
                   '/api-beta', body)
+
+
+def feedback_page():
+    opts = ''.join(f'<option value="{escape(t, quote=True)}">{escape(t)}</option>' for t in FEEDBACK_TOPICS)
+    form_html = (
+        f'''<form method="post" class="auth__form beta-form" data-route="feedback" data-done="Thank you! Your feedback has reached the Artha team." novalidate>
+<div class="field"><div class="field__label"><label for="feedback-topic">Topic</label></div><div class="field__control"><select id="feedback-topic" name="topic">{opts}</select></div></div>
+<div class="field"><div class="field__label"><label for="feedback-message">Your feedback</label></div><div class="field__control"><textarea id="feedback-message" name="message" rows="5" required minlength="10" maxlength="3000" placeholder="What works, what is missing, which company data looks wrong..."></textarea></div></div>
+<div class="field"><div class="field__label"><label for="feedback-name">Name (optional)</label></div><div class="field__control"><input id="feedback-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="feedback-name-help"></div><p class="field__help" id="feedback-name-help"></p></div>
+<div class="field"><div class="field__label"><label for="feedback-email">Email (optional, if you want a reply)</label></div><div class="field__control"><input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="feedback-email-help"></div><p class="field__help" id="feedback-email-help"></p></div>
+<label class="honeypot" aria-hidden="true">Leave blank<input id="feedback-website" name="website" tabindex="-1" autocomplete="off" aria-describedby="feedback-website-help"></label><span id="feedback-website-help" hidden></span>
+<button class="btn btn--primary" type="submit">Send feedback</button>
+<p class="form-status" role="status" aria-live="polite"></p>
+</form>'''
+        if accounts_ready()
+        else f'<p class="auth__notice">The feedback form is temporarily offline. Please email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>.</p>'
+    )
+    body = f'''<h1>Share feedback on Artha</h1>
+<p>Investors, mentors, students and every visitor: tell us what helps, what is confusing, or which numbers look wrong. No account needed.</p>
+{form_html}
+<p class="beta-foot">Prefer email? Write to <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Please do not include passwords or sensitive financial information.</p>'''
+    return simple('Feedback | Artha Indian Stock Research Engine', 'Share feedback, report data issues, or request features for Artha, the Indian stock research engine.', '/feedback', body)
 
 
 def privacy_page():

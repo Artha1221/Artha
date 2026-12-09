@@ -60,6 +60,16 @@ class FakeRedis:
             return 1
         if op == 'SMEMBERS':
             return list(d.get(key, ()))
+        if op == 'LPUSH':
+            lst = d.setdefault(key, [])
+            for v in args:
+                lst.insert(0, v)
+            return len(lst)
+        if op == 'LTRIM':
+            start, stop = int(args[0]), int(args[1])
+            lst = d.get(key, [])
+            d[key] = lst[start:None if stop < 0 else stop + 1]
+            return 'OK'
         raise AssertionError(op)
 
 
@@ -120,10 +130,11 @@ class SiteTests(unittest.TestCase):
         tree = ET.fromstring(sitemap())
         reg = registry()
         sectors = {r[2] for r in reg}
-        self.assertEqual(len(tree), len(reg) + 7 + len(sectors))
+        self.assertEqual(len(tree), len(reg) + 8 + len(sectors))
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/screener', urls)
         self.assertIn(SITE + '/api-beta', urls)
+        self.assertIn(SITE + '/feedback', urls)
         self.assertIn(SITE + '/sectors', urls)
         self.assertIn(SITE + '/sectors/healthcare', urls)
         self.assertIn(SITE + '/companies/J%26KBANK', urls)
@@ -446,3 +457,19 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(saved['usecase'], 'Excel / Spreadsheet Add-in')
             self.assertIn('rohan@fund.in', store.data['beta_waitlist'])
             self.assertEqual([self.post('beta', {'name': 'R', 'email': f'r{i}@example.com'})[0] for i in range(8)][7], 429)
+
+    def test_feedback_page_open_to_guests_and_stored(self):
+        store = FakeRedis()
+        with patch.dict(os.environ, STORE), patch('site_services.redis', store):
+            st, _, body = self.call(Pages, 'GET', '/feedback')
+            self.assertEqual(st, 200)
+            self.assertIn('data-route="feedback"', body.decode('utf-8'))
+            self.assertEqual(self.post('feedback', {'message': 'short'})[0], 400)
+            self.assertEqual(self.post('feedback', {'message': 'Great research engine!', 'website': 'spam'})[0], 400)
+            self.assertEqual(self.post('feedback', {'message': 'Great research engine!', 'email': 'bad'})[0], 400)
+            ok, _, res = self.post('feedback', {'message': 'Centum report was missing', 'topic': 'Data issue'})
+            self.assertEqual(ok, 200)
+            self.assertTrue(res['ok'])
+            saved = json.loads(store.data['feedback'][0])
+            self.assertEqual((saved['topic'], saved['account'], saved['email']), ('Data issue', '', ''))
+            self.assertIn('/feedback', self.call(Pages, 'GET', '/sitemap.xml')[2].decode('utf-8'))

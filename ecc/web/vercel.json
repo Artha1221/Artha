@@ -46,7 +46,7 @@
       "dest": "/api/pages"
     },
     {
-      "src": "/(?:search|screener|compare|watchlist|support|api-beta)/?",
+      "src": "/(?:search|screener|compare|watchlist|support|api-beta|feedback)/?",
       "dest": "/api/pages"
     },
     {

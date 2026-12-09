@@ -44,26 +44,21 @@ def _ref_price(symbol: str) -> float | None:
         return None
 
 
-def _refresh_company(row: list, with_news: bool) -> tuple[str, dict, int]:
+def _refresh_company(row: list, with_news: bool, reports_only: bool, tl_reports: list[dict]) -> tuple[str, dict, int]:
     symbol, name = row[0], row[1]
     ref_price = _ref_price(symbol)
-    consensus, fundamentals = live_market.fetch_yahoo_summary(symbol, timeout=8)
-    reports = live_market.fetch_broker_reports(symbol, name, ref_price=ref_price, timeout=8)
-    # Trim reports to 10 compact items to keep bundle lean for serverless cold starts
-    compact_reports = [
-        {**r, "thesis": (r.get("thesis") or "")[:180]}
-        for r in reports[:10]
-    ]
+    consensus, fundamentals = (None, None) if reports_only else live_market.fetch_yahoo_summary(symbol, timeout=8)
+    rss_reports = live_market.fetch_broker_reports(symbol, name, ref_price=ref_price, timeout=8)
     bundle = {}
     if consensus:
         bundle["consensus"] = consensus
     if fundamentals:
         bundle["fundamentals"] = fundamentals
-    if compact_reports:
-        bundle["reports"] = compact_reports
+    if tl_reports or rss_reports:
+        bundle["reports"] = (tl_reports or []) + (rss_reports or [])
 
     news_updated = 0
-    if with_news:
+    if with_news and not reports_only:
         news_path = DATA / "news" / f"{symbol}.json"
         if True:
             try:
@@ -89,11 +84,17 @@ def _refresh_company(row: list, with_news: bool) -> tuple[str, dict, int]:
     return symbol, bundle, news_updated
 
 
+def _compact_reports(reports: list[dict]) -> list[dict]:
+    return [{**r, "thesis": (r.get("thesis") or "")[:180]} for r in reports[:12]]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--symbols", help="Optional comma-separated NSE symbols (defaults to all covered companies)")
     parser.add_argument("--with-news", action="store_true", help="Refresh NSE corporate announcements for covered stocks")
     parser.add_argument("--with-prices", action="store_true", help="Also run EOD Bhavcopy price snapshot updater")
+    parser.add_argument("--reports-only", action="store_true", help="Refresh broker research reports only (skip Yahoo summary & NSE news)")
+    parser.add_argument("--reports-days", type=int, default=14, help="Trendlyne lookback window in days (default: 14)")
     parser.add_argument("--workers", type=int, default=6, help="Worker thread count (default: 6)")
     args = parser.parse_args()
 
@@ -114,27 +115,67 @@ def main() -> int:
         except Exception:
             existing = {}
 
-    # Warm Yahoo cookie+crumb session once before parallel workers
-    try:
-        live_market._yahoo_opener(force_refresh=True)
-    except Exception as exc:
-        print(f"Warning: Yahoo session warmup failed ({exc}); continuing with fallbacks.")
+    if not args.reports_only:
+        # Warm Yahoo cookie+crumb session once before parallel workers
+        try:
+            live_market._yahoo_opener(force_refresh=True)
+        except Exception as exc:
+            print(f"Warning: Yahoo session warmup failed ({exc}); continuing with fallbacks.")
+
+    allowed_syms = {r[0].upper() for r in covered}
+    tl_pages = 220 if args.reports_days > 30 else 35
+    tl_by_sym = live_market.fetch_trendlyne_recent_reports(
+        days=args.reports_days,
+        max_pages=tl_pages,
+        workers=4,
+        timeout=10,
+        allowed_symbols=allowed_syms,
+    )
+    print(
+        f"Trendlyne fetched {sum(len(v) for v in tl_by_sym.values())} reports across {len(tl_by_sym)} symbols ({args.reports_days}d).",
+        flush=True,
+    )
 
     results = dict(existing)
-    stats = {"total": len(covered), "consensus": 0, "fundamentals": 0, "reports": 0, "news_updated": 0}
+    if not args.symbols:
+        for sym_k, prev_entry in list(results.items()):
+            if prev_entry.get("reports"):
+                cleaned = _compact_reports(
+                    live_market.merge_papers(prev_entry["reports"], [], ref_price=_ref_price(sym_k))
+                )
+                if cleaned:
+                    results[sym_k] = {**prev_entry, "reports": cleaned}
+                else:
+                    nxt = {k: v for k, v in prev_entry.items() if k != "reports"}
+                    if nxt:
+                        results[sym_k] = nxt
+                    else:
+                        results.pop(sym_k, None)
+
+    stats = {"total": len(covered), "consensus": 0, "fundamentals": 0, "reports": 0, "total_report_rows": 0, "news_updated": 0}
     started = time.monotonic()
 
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futs = {pool.submit(_refresh_company, row, args.with_news): row[0] for row in covered}
+        futs = {
+            pool.submit(_refresh_company, row, args.with_news, args.reports_only, tl_by_sym.get(row[0].upper(), [])): row[0]
+            for row in covered
+        }
         for i, fut in enumerate(as_completed(futs), 1):
             sym = futs[fut]
             try:
                 symbol, bundle, n_upd = fut.result()
                 prev = existing.get(symbol, {})
+                merged_reports = _compact_reports(
+                    live_market.merge_papers(
+                        prev.get("reports") or [],
+                        bundle.get("reports") or [],
+                        ref_price=_ref_price(symbol),
+                    )
+                )
                 merged = {
                     "consensus": bundle.get("consensus") or prev.get("consensus"),
                     "fundamentals": bundle.get("fundamentals") or prev.get("fundamentals"),
-                    "reports": bundle.get("reports") or prev.get("reports") or [],
+                    "reports": merged_reports,
                 }
                 merged = {k: v for k, v in merged.items() if v}
                 if merged:
@@ -145,6 +186,7 @@ def main() -> int:
                     stats["fundamentals"] += 1
                 if merged.get("reports"):
                     stats["reports"] += 1
+                    stats["total_report_rows"] += len(merged["reports"])
                 stats["news_updated"] += n_upd
             except Exception as exc:
                 print(f"Warning: {sym} failed ({exc})")

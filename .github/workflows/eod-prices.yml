@@ -37,7 +37,7 @@ jobs:
           fi
       - name: Refresh analyst consensus, TTM fundamentals, broker reports, and NSE filings
         run: |
-          python ecc/data_export/refresh_all_data.py --with-news --workers 6
+          python ecc/data_export/refresh_all_data.py --with-news --reports-days 14 --workers 6
           python ecc/data_export/fetch_indices.py || echo "Indices refresh skipped"
       - name: Rebuild screener index and signal feed
         run: |

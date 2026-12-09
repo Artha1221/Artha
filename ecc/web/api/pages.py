@@ -2,7 +2,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from site_pages import company_url, directory, not_found, registry, render_company, render_home, render_sector, robots, screener_page, sectors_index, sitemap, workspace_page
-from site_services import account_page, api_beta_page, contact_page, privacy_page, read_cookie, session_user
+from site_services import account_page, api_beta_page, contact_page, feedback_page, privacy_page, read_cookie, session_user
 
 
 class handler(BaseHTTPRequestHandler):
@@ -31,6 +31,7 @@ class handler(BaseHTTPRequestHandler):
                   '/search': lambda: workspace_page('/search', title='Search companies | Artha'),
                   '/screener': screener_page,
                   '/api-beta': api_beta_page,
+                  '/feedback': feedback_page,
                   '/compare': lambda: workspace_page('/compare'),
                   '/watchlist': lambda: workspace_page('/watchlist')}
         if path in ('/account', '/account/new', '/account/reset', '/account/verify'):
