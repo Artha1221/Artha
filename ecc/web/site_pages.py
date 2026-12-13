@@ -105,7 +105,7 @@ def enhance(html, title, description, path, noindex=False):
     html = re.sub(r'<title>.*?</title>', '', html, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>', '', html)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
-    html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=api1"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/site.js?v=api1"></script></head>')
+    html = html.replace('</head>', '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=fb1"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/site.js?v=fb1"></script></head>')
     nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
     if 'id="global-nav-search"' not in html:
         if 'href="/search"' in html:

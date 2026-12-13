@@ -66,10 +66,14 @@ class FakeRedis:
             for v in args:
                 lst.insert(0, v)
             return len(lst)
-        if op == 'LTRIM':
+        if op == 'LLEN':
+            return len(d.get(key, []))
+        if op in ('LRANGE', 'LTRIM'):
             start, stop = int(args[0]), int(args[1])
-            lst = d.get(key, [])
-            d[key] = lst[start:None if stop < 0 else stop + 1]
+            items = d.get(key, [])[start:None if stop == -1 else stop + 1]
+            if op == 'LRANGE':
+                return items
+            d[key] = items
             return 'OK'
         raise AssertionError(op)
 
@@ -513,6 +517,8 @@ class SiteTests(unittest.TestCase):
                 html = body.decode('utf-8')
                 self.assertIn(f'rel="canonical" href="{SITE}/api-docs"', html)
                 self.assertIn('id="api-key-manager"', html)
+                self.assertIn('data-open-feedback data-topic="API / Developer Docs">Send API feedback', html)
+                self.assertIn('href="/feedback?topic=API+%2F+Developer+Docs"', html)
                 self.assertIn('Authorization: Bearer artha_...', html)
                 self.assertIn('GET /api/v1/screener', html)
                 for dataset in ('fundamentals', 'shareholding', 'reports', 'valuation', 'prices', 'news', 'research', 'export.xlsx'):
@@ -547,13 +553,44 @@ class SiteTests(unittest.TestCase):
         with patch.dict(os.environ, STORE), patch('site_services.redis', store):
             st, _, body = self.call(Pages, 'GET', '/feedback')
             self.assertEqual(st, 200)
-            self.assertIn('data-route="feedback"', body.decode('utf-8'))
+            html = body.decode('utf-8')
+            self.assertIn('data-route="feedback"', html)
+            self.assertIn('name="rating"', html)
+            self.assertIn('id="feedback-page"', html)
+            self.assertNotIn('noindex', html)
+            topics = ['Website UX / Bug', 'API / Developer Docs', 'Excel Export',
+                      'Company Data Issue', 'Feature Request', 'Investor / Mentor Note']
+            self.assertEqual(json.loads(self.call(Services, 'GET', '/api/site/config')[2])['feedbackTopics'], topics)
+            for topic in topics:
+                self.assertIn(f'<option value="{topic}">{topic}</option>', html)
             self.assertEqual(self.post('feedback', {'message': 'short'})[0], 400)
             self.assertEqual(self.post('feedback', {'message': 'Great research engine!', 'website': 'spam'})[0], 400)
             self.assertEqual(self.post('feedback', {'message': 'Great research engine!', 'email': 'bad'})[0], 400)
-            ok, _, res = self.post('feedback', {'message': 'Centum report was missing', 'topic': 'Data issue'})
+            ok, _, res = self.post('feedback', {'message': 'Centum report was missing', 'topic': 'Company Data Issue'})
             self.assertEqual(ok, 200)
             self.assertTrue(res['ok'])
             saved = json.loads(store.data['feedback'][0])
-            self.assertEqual((saved['topic'], saved['account'], saved['email']), ('Data issue', '', ''))
+            self.assertEqual((saved['topic'], saved['account'], saved['email']), ('Company Data Issue', '', ''))
+            self.assertEqual((saved['page'], saved['rating']), ('', ''))
             self.assertIn('/feedback', self.call(Pages, 'GET', '/sitemap.xml')[2].decode('utf-8'))
+
+    def test_feedback_context_and_notification(self):
+        store = FakeRedis()
+        data = {'topic': 'API / Developer Docs', 'message': 'The curl example helped.'}
+        env = {**STORE, **{k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}}
+        with patch.dict(os.environ, env), patch('site_services.redis', store), patch('api.site.send_mail') as mail:
+            for page in ('https://evil.test', '//evil.test', 'javascript:alert(1)', '/' + 'x' * 200):
+                with self.subTest(page=page):
+                    self.assertEqual(self.post('feedback', {**data, 'page': page}), (400, '', {'error': 'Invalid page path.'}))
+            self.assertEqual(self.post('feedback', {**data, 'rating': '9'}), (400, '', {'error': 'Rating must be 1 to 5.'}))
+            self.assertEqual(self.post('feedback', {**data, 'rating': ''})[0], 200)
+            self.assertEqual(self.post('feedback', {**data, 'page': ' /api-docs ', 'rating': ' 5 '})[0], 200)
+            newest, previous = store.run('LRANGE', 'feedback', 0, -1)
+            saved = json.loads(newest)
+            self.assertTrue(saved['created'])
+            for key, value in {**data, 'page': '/api-docs', 'rating': '5'}.items():
+                self.assertEqual(saved[key], value)
+            self.assertEqual(json.loads(previous)['rating'], '')
+            self.assertIn('Page: /api-docs\nRating: 5\n', mail.call_args.args[2])
+            store.data['rl:feedback:ip:203.0.113.9'] = 6
+            self.assertEqual(self.post('feedback', data)[0], 429)

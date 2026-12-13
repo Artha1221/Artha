@@ -114,7 +114,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .api-key-box, .code-block { margin-top: var(--space-md); padding: clamp(16px, 3vw, 24px); color: var(--color-ink); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 .api-key-box h2 { margin: 0; }
 .api-key-box input::placeholder { color: var(--color-muted); }
-@media (scripting: none) { #api-key-status, .code-block button { display: none; } }
+@media (scripting: none) { #api-key-status, .code-block button, [data-open-feedback] { display: none; } }
 .api-key-box p:last-child, .api-key-box .table-wrap { margin-bottom: 0; }
 .api-key-box fieldset { min-width: 0; margin: var(--space-md) 0 0; padding: 0; border: 0; }
 .api-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
@@ -137,3 +137,55 @@ form.api-actions { align-items: end; }
 .beta-form textarea { border-radius: var(--radius-card); resize: vertical; }
 .beta-form select:focus-visible, .beta-form textarea:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
 .beta-foot { margin-top: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* Feedback sits outside the page layout, including the research workspace. */
+.artha-fb-fab, .artha-fb-dialog {
+  --fb-paper: var(--ar-surface, var(--surface, var(--aw-surface, var(--color-paper-2))));
+  --fb-ink: var(--ar-ink, var(--ink, var(--aw-ink, var(--color-ink))));
+  --fb-border: color-mix(in srgb, var(--fb-ink) 32%, transparent);
+  --fb-tint: color-mix(in srgb, var(--fb-ink) 6%, var(--fb-paper));
+  background: var(--fb-paper);
+  color: var(--fb-ink);
+  border: 1px solid var(--fb-border);
+  box-shadow: 0 6px 24px #0002;
+  font: inherit;
+}
+[data-research-theme="dark"] .artha-fb-dialog { color-scheme: dark; }
+#artha-fb-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 45;
+  padding: 9px 16px; min-height: 40px; border-radius: 24px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  background: color-mix(in srgb, var(--fb-paper) 94%, transparent);
+  border-color: var(--fb-border);
+}
+.artha-fb-dialog { width: min(29rem, calc(100% - 24px)); max-height: calc(100dvh - 32px); padding: 22px; border-radius: 16px; font-size: 14px; }
+.artha-fb-dialog::backdrop { background: rgb(4 10 20 / 58%); }
+.artha-fb-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#artha-fb-title { margin: 0; font: inherit; font-size: 20px; font-weight: 650; line-height: 1.25; }
+.artha-fb-page { display: inline-block; margin: 6px 0 16px; padding: 4px 9px; background: var(--fb-tint); border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.artha-fb-dialog form, .artha-fb-contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.artha-fb-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.artha-fb-dialog label, .artha-fb-dialog legend { color: inherit; font-size: 13px; font-weight: 550; }
+.artha-fb-dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.artha-fb-dialog legend { padding: 0; margin-bottom: 5px; }
+#artha-fb-dialog :is(input, select, textarea, button) {
+  margin: 0; padding: 8px 10px; min-height: 38px; border-radius: 8px;
+  font: inherit; color: var(--fb-ink); background: var(--fb-tint); border: 1px solid var(--fb-border);
+}
+#artha-fb-dialog :is(input, select, textarea) { width: 100%; margin-top: 5px; font-size: 14px; font-weight: 400; caret-color: currentColor; }
+.artha-fb-dialog textarea { display: block; resize: vertical; }
+#artha-fb-dialog button { min-width: 38px; cursor: pointer; font-weight: 600; }
+#artha-fb-dialog button:hover, #artha-fb-fab:hover { border-color: currentColor; }
+#artha-fb-dialog :is([aria-pressed="true"], [type="submit"]) { color: var(--fb-paper); background: var(--fb-ink); }
+#artha-fb-dialog [type="submit"] { min-height: 44px; }
+#artha-fb-dialog :focus-visible, #artha-fb-fab:focus-visible { outline: 2px solid var(--fb-ink); outline-offset: 2px; }
+.artha-fb-dialog .form-status { margin: 0; }
+.artha-fb-dialog .form-status:empty { margin-top: -14px; }
+.artha-fb-dialog .is-error { color: var(--ar-bad, var(--bad, var(--aw-error, var(--color-error)))); }
+@media (max-width: 48rem) {
+  #artha-fb-fab { right: 14px; bottom: 14px; }
+  .artha-fb-dialog { padding: 16px; }
+  #artha-fb-dialog :is(input, select, textarea) { font-size: 16px; }
+}
+@media (max-width: 26rem) { .artha-fb-contact { grid-template-columns: minmax(0, 1fr); } }
+@media print { .artha-fb-fab, .artha-fb-dialog { display: none; } }

@@ -33,7 +33,10 @@ BETA_USECASES = (
     'Investor / Mentor Feedback',
     'Other',
 )
-FEEDBACK_TOPICS = ('General feedback', 'Data issue', 'Feature request', 'Bug report', 'Investor / Mentor note')
+FEEDBACK_TOPICS = (
+    'Website UX / Bug', 'API / Developer Docs', 'Excel Export',
+    'Company Data Issue', 'Feature Request', 'Investor / Mentor Note',
+)
 
 
 def redis(*commands):
@@ -357,6 +360,8 @@ def api_docs_page():
 <h1>Artha REST API v1</h1>
 <p class="lead">Explore prices, filings and valuations for 760+ NSE equities. A free account gives you up to {MAX_KEYS_PER_USER} API keys with {DAILY_API_LIMIT} requests per day per key.</p>
 <p>You can also download {DAILY_EXPORT_LIMIT} Excel (.xlsx) workbooks per day from company pages. CORS is enabled on <code>/api/v1/*</code>.</p>
+<button type="button" class="btn" data-open-feedback data-topic="API / Developer Docs">Send API feedback</button>
+<noscript><a href="/feedback?topic=API+%2F+Developer+Docs">Send API feedback</a></noscript>
 <section class="api-key-box" id="api-key-manager" data-max-keys="{MAX_KEYS_PER_USER}">
 <h2>API keys</h2>
 <noscript>Enable JavaScript to create and manage keys.</noscript>
@@ -413,8 +418,10 @@ print(response.json()["data"])</code></pre></div>
 def feedback_page():
     opts = ''.join(f'<option value="{escape(t, quote=True)}">{escape(t)}</option>' for t in FEEDBACK_TOPICS)
     form_html = (
-        f'''<form method="post" class="auth__form beta-form" data-route="feedback" data-done="Thank you! Your feedback has reached the Artha team." novalidate>
+        f'''<form method="post" class="auth__form beta-form" data-route="feedback" data-done="Thank you! Your feedback has reached the Artha team.">
+<input type="hidden" name="page" id="feedback-page" value="">
 <div class="field"><div class="field__label"><label for="feedback-topic">Topic</label></div><div class="field__control"><select id="feedback-topic" name="topic">{opts}</select></div></div>
+<label class="field">Rating (optional)<select name="rating"><option value="">No rating</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <div class="field"><div class="field__label"><label for="feedback-message">Your feedback</label></div><div class="field__control"><textarea id="feedback-message" name="message" rows="5" required minlength="10" maxlength="3000" placeholder="What works, what is missing, which company data looks wrong..."></textarea></div></div>
 <div class="field"><div class="field__label"><label for="feedback-name">Name (optional)</label></div><div class="field__control"><input id="feedback-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="feedback-name-help"></div><p class="field__help" id="feedback-name-help"></p></div>
 <div class="field"><div class="field__label"><label for="feedback-email">Email (optional, if you want a reply)</label></div><div class="field__control"><input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="feedback-email-help"></div><p class="field__help" id="feedback-email-help"></p></div>

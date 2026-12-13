@@ -49,16 +49,41 @@ def parameters(query, allowed):
     return {k: v[0].strip() for k, v in values.items()}
 
 
-def page(rows, params, **metadata):
+def page_bounds(params, max_limit=500):
     try:
         limit, offset = int(params.get("limit", "50")), int(params.get("offset", "0"))
     except ValueError:
         fail("limit and offset must be integers.")
-    if not 1 <= limit <= 500 or offset < 0:
-        fail("limit must be 1 to 500; offset must be nonnegative.")
-    return {"data": rows[offset:offset + limit], "meta": {
-        **metadata, "total": len(rows), "limit": limit, "offset": offset,
-        "next_offset": offset + limit if offset + limit < len(rows) else None}}
+    if not 1 <= limit <= max_limit or offset < 0:
+        fail(f"limit must be 1 to {max_limit}; offset must be nonnegative.")
+    return limit, offset
+
+
+def page_result(items, total, limit, offset, **metadata):
+    return {"data": items, "meta": {
+        **metadata, "total": total, "limit": limit, "offset": offset,
+        "next_offset": offset + limit if offset + limit < total else None}}
+
+
+def page(rows, params, **metadata):
+    limit, offset = page_bounds(params)
+    return page_result(rows[offset:offset + limit], len(rows), limit, offset, **metadata)
+
+
+def feedback_inbox(query):
+    limit, offset = page_bounds(parameters(query, ("limit", "offset")), max_limit=100)
+    if not site_services.accounts_ready():
+        raise APIError(503, "storage_unavailable", "Feedback storage is not configured.")
+    entries, total = site_services.redis(["LRANGE", "feedback", offset, offset + limit - 1], ["LLEN", "feedback"])
+    items = []
+    for raw in entries:
+        try:
+            item = json.loads(raw)
+        except (ValueError, TypeError, RecursionError):
+            continue
+        if isinstance(item, dict):
+            items.append(item)
+    return page_result(items, int(total or 0), limit, offset, data_mode="live")
 
 
 def prices(bars, params, **metadata):
@@ -327,6 +352,10 @@ class Handler(BaseHTTPRequestHandler):
             url, route = parse_target(self.path)
             export = len(route) == 3 and route[0] == "companies" and route[2] == "export.xlsx"
             access = self.authorize(export, rate_headers)
+            if route == ["admin", "feedback"]:
+                if self.protected and access != "bearer_key":
+                    raise APIError(403, "forbidden", "Admin API key required.")
+                return self.reply(200, feedback_inbox(url.query), rate_headers)
             root = getattr(self.server, "data_root", DATA)
             if export:
                 parameters(url.query, ())

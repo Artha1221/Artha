@@ -51,6 +51,7 @@ class handler(BaseHTTPRequestHandler):
                 'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''),
                 'signedIn': bool(user),
                 'accountsReady': accounts_ready(),
+                'feedbackTopics': FEEDBACK_TOPICS,
                 'emailReady': contact_ready(),
                 'user': uinfo,
             }, [('__Host-artha-csrf', csrf, 3600)])
@@ -390,23 +391,31 @@ class handler(BaseHTTPRequestHandler):
         name = data.get('name', '').strip()
         email = data.get('email', '').strip().lower()
         topic = data.get('topic', '').strip()
+        page = data.get('page', '').strip()
+        rating = data.get('rating', '').strip()
         if not 10 <= len(message) <= 3000:
             return self.reply(400, {'error': 'Please write 10 to 3000 characters of feedback.'})
         if len(name) > 100 or (email and not (len(email) <= 254 and EMAIL.fullmatch(email))):
             return self.reply(400, {'error': 'Please check your name and email address.'})
+        if page and (len(page) > 200 or not page.startswith('/') or page.startswith('//')):
+            return self.reply(400, {'error': 'Invalid page path.'})
+        if rating not in ('', '1', '2', '3', '4', '5'):
+            return self.reply(400, {'error': 'Rating must be 1 to 5.'})
         if topic not in FEEDBACK_TOPICS:
             topic = FEEDBACK_TOPICS[0]
         session = accounts.session_user(self.cookie(SESSION))
         if not accounts.allowed('feedback:ip:' + self.ip(), 6, 3600):
             return self.reply(429, {'error': 'Too much feedback sent. Please wait an hour and try again.'})
         entry = {'topic': topic, 'message': message, 'name': name, 'email': email,
+                 'page': page, 'rating': rating,
                  'account': session[0] if session else '',
                  'created': datetime.now(timezone.utc).isoformat(timespec='seconds')}
         accounts.redis(['LPUSH', 'feedback', json.dumps(entry)], ['LTRIM', 'feedback', 0, 4999])
         if contact_ready():
             try:
                 send_mail(os.environ['CONTACT_TO'], f'Artha feedback: {topic}',
-                          f'Name: {name or "-"}\nEmail: {email or "-"}\nAccount: {entry["account"] or "guest"}\n\n{message}', email or None)
+                          f'Name: {name or "-"}\nEmail: {email or "-"}\nAccount: {entry["account"] or "guest"}\n'
+                          f'Page: {page or "-"}\nRating: {rating or "-"}\n\n{message}', email or None)
             except Exception:
                 pass  # feedback is already stored in Redis
         return self.reply(200, {'ok': True})

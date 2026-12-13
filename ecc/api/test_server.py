@@ -112,14 +112,49 @@ class APITest(unittest.TestCase):
             self.assertEqual(self.request("/screener")[0], 404)
             default.assert_not_called()
 
-    def test_user_api_key_and_cors(self):
-        self.assertEqual(self.request("/health", "OPTIONS")[0], 405)
+    def use_protected_server(self):
         self.server = make_server(0, self.root, ProtectedHandler)
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(thread.join)
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
+
+    def test_admin_feedback(self):
+        self.use_protected_server()
+        path = "/admin/feedback"
+        admin = {"Authorization": "Bearer admin"}
+        store = FakeRedis()
+        newest = {"topic": "API / Developer Docs", "page": "/api-docs", "rating": "5", "message": "Great examples!"}
+        older = {"message": "Please add a filter."}
+        store.run("LPUSH", "feedback", json.dumps(older), "broken", "[]", json.dumps(newest))
+        with patch.dict("os.environ", {**STORE, "ARTHA_API_KEY": "admin"}), patch("site_services.redis", wraps=store) as redis:
+            self.assertEqual(self.request(path)[0], 401)
+            raw, _ = api_keys.create_key("me")
+            status, _, body = self.request(path, headers={"Authorization": "Bearer " + raw})
+            self.assertEqual((status, body), (403, {"error": {"code": "forbidden", "message": "Admin API key required."}}))
+            redis.reset_mock()
+            status, _, body = self.request(path, headers=admin)
+            redis.assert_called_once_with(["LRANGE", "feedback", 0, 49], ["LLEN", "feedback"])
+            self.assertEqual(status, 200)
+            self.assertEqual(body, {"data": [newest, older], "meta": {
+                "total": 4, "limit": 50, "offset": 0, "next_offset": None, "data_mode": "live"}})
+            first = self.request(path + "?limit=1", headers=admin)[2]
+            self.assertEqual(first["data"], [newest])
+            self.assertEqual(first["meta"]["next_offset"], 1)
+            last = self.request(path + "?limit=1&offset=3", headers=admin)[2]
+            self.assertEqual(last, {"data": [older], "meta": {
+                "total": 4, "limit": 1, "offset": 3, "next_offset": None, "data_mode": "live"}})
+            for query in ("limit=101", "limit=0", "offset=-1", "limit=no", "extra=x"):
+                with self.subTest(query=query):
+                    self.assertEqual(self.request(path + "?" + query, headers=admin)[0], 400)
+            with patch.dict("os.environ", {"KV_REST_API_URL": ""}):
+                status, _, body = self.request(path, headers=admin)
+                self.assertEqual((status, body["error"]["code"]), (503, "storage_unavailable"))
+
+    def test_user_api_key_and_cors(self):
+        self.assertEqual(self.request("/health", "OPTIONS")[0], 405)
+        self.use_protected_server()
         store = FakeRedis()
         with patch.dict("os.environ", {**STORE, "ARTHA_API_KEY": ""}), patch("site_services.redis", store):
             raw, record = api_keys.create_key("me")

@@ -123,8 +123,83 @@ function check(input) {
   document.getElementById(input.getAttribute('aria-describedby')).textContent = message;
   return !message;
 }
+
+const feedbackPath = location.pathname.replace(/\/+$/, '');
+if (feedbackPath === '/feedback') {
+  const params = new URLSearchParams(location.search);
+  const topic = document.getElementById('feedback-topic');
+  const page = (params.get('page') || '').trim();
+  if (topic) {
+    const choice = [...topic.options].find(option => option.value === params.get('topic'));
+    if (choice) choice.defaultSelected = true;
+    if (page.startsWith('/') && !page.startsWith('//') && page.length <= 200) {
+      document.getElementById('feedback-page').value = page;
+    }
+  }
+} else {
+  const topics = config?.feedbackTopics || [];
+  const defaultTopic = ['/api-docs', '/api-beta'].includes(feedbackPath) ? 'API / Developer Docs' : topics[0];
+  document.body.insertAdjacentHTML('beforeend', `
+    <button type="button" id="artha-fb-fab" class="artha-fb-fab" data-open-feedback aria-haspopup="dialog">Feedback</button>
+    <dialog id="artha-fb-dialog" class="artha-fb-dialog" aria-labelledby="artha-fb-title">
+      <div class="artha-fb-head">
+        <h2 id="artha-fb-title">Send feedback to Artha</h2>
+        <button type="button" aria-label="Close feedback">✕</button>
+      </div>
+      <span class="artha-fb-page"></span>
+      <form method="post" data-route="feedback" data-done="Thank you! Your feedback has reached the Artha team.">
+        <input type="hidden" name="page">
+        <label>Topic<select name="topic">${topics.map(t => `<option${t === defaultTopic ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <fieldset><legend>Rating (optional)</legend>
+          <input type="hidden" name="rating">
+          ${[1, 2, 3, 4, 5].map(n => `<button type="button" value="${n}" aria-pressed="false">${n}</button>`).join('')}
+        </fieldset>
+        <label>Your feedback<textarea name="message" rows="4" required minlength="10" maxlength="3000" placeholder="What worked or could be better?"></textarea></label>
+        <div class="artha-fb-contact">
+          <label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+          <label>Name (optional)<input name="name" maxlength="100" autocomplete="name"></label>
+        </div>
+        <label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button type="submit">Send feedback</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>`);
+  const dialog = document.getElementById('artha-fb-dialog');
+  const form = dialog.querySelector('form'), fields = form.elements;
+  fields.email.defaultValue = config?.user?.email || '';
+  fields.name.defaultValue = config?.user?.name || '';
+  const ratings = dialog.querySelectorAll('fieldset button');
+  function setRating(value) {
+    fields.rating.value = value;
+    ratings.forEach(button => button.setAttribute('aria-pressed', String(button.value === value)));
+  }
+  ratings.forEach(button => button.addEventListener('click', () => {
+    setRating(fields.rating.value === button.value ? '' : button.value);
+  }));
+  form.addEventListener('reset', () => setRating(''));
+  dialog.querySelector('.artha-fb-head button').addEventListener('click', () => dialog.close());
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-open-feedback]');
+    if (!trigger) return;
+    // Password reset and verification URLs contain single-use tokens.
+    const search = new URLSearchParams(location.search).has('token') ? '' : location.search;
+    fields.page.value = (location.pathname + search).slice(0, 160);
+    dialog.querySelector('.artha-fb-page').textContent = 'Page: ' + fields.page.value;
+    fields.topic.value = topics.includes(trigger.dataset.topic) ? trigger.dataset.topic : defaultTopic;
+    dialog.querySelector('.form-status').textContent = '';
+    dialog.showModal();
+  });
+  const dock = document.getElementById('quick-compare-dock');
+  if (dock) {
+    const fab = document.getElementById('artha-fb-fab');
+    new ResizeObserver(() => {
+      fab.style.marginBottom = dock.hidden ? '' : `${dock.offsetHeight + 10}px`;
+    }).observe(dock);
+  }
+}
+
 document.querySelectorAll('form[data-route]').forEach(form => {
-  const inputs = [...form.querySelectorAll('input:not([type=hidden])')];
+  const inputs = form.noValidate ? [...form.querySelectorAll('input:not([type=hidden])')] : [];
   inputs.forEach(input => {
     input.addEventListener('blur', () => { if (input.value) check(input); });
     input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') check(input); });
