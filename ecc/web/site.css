@@ -107,10 +107,31 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 .honeypot { display: none; }
-.beta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-md); margin-block: var(--space-lg) var(--space-xl); }
-.beta-card { padding: var(--space-lg); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
-.beta-card h2 { font-size: var(--text-lg); margin: 0 0 var(--space-xs); }
-.beta-card p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* Developer docs */
+.api-docs .prose-page { max-width: 66rem; }
+.api-docs code { font: var(--text-sm)/1.6 var(--font-outlier); color: var(--color-ink); overflow-wrap: anywhere; }
+.api-key-box, .code-block { margin-top: var(--space-md); padding: clamp(16px, 3vw, 24px); color: var(--color-ink); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+.api-key-box h2 { margin: 0; }
+.api-key-box input::placeholder { color: var(--color-muted); }
+@media (scripting: none) { #api-key-status, .code-block button { display: none; } }
+.api-key-box p:last-child, .api-key-box .table-wrap { margin-bottom: 0; }
+.api-key-box fieldset { min-width: 0; margin: var(--space-md) 0 0; padding: 0; border: 0; }
+.api-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
+form.api-actions { align-items: end; }
+.api-actions .field { flex: 1 1 16rem; min-width: 0; font-size: var(--text-sm); }
+.api-actions .btn--primary[type=submit] { min-height: 48px; }
+.api-reveal { margin-top: var(--space-md); padding: var(--space-md); background: var(--color-accent-soft); border-left: 3px solid var(--color-accent); border-radius: var(--radius-pill); }
+.api-reveal .api-actions { margin-top: var(--space-xs); }
+.api-reveal code { user-select: all; }
+.api-table :is(th, td):first-child { position: static; }
+.api-table td:not(.num) { min-width: auto; vertical-align: middle; overflow-wrap: anywhere; }
+.api-table :is(th, code, td:nth-child(3)) { white-space: nowrap; }
+.api-table td:first-child { min-width: 9rem; }
+.api-table td:nth-child(2):last-child { min-width: 15rem; }
+.code-block .api-actions { justify-content: space-between; }
+.code-block pre { overflow-x: auto; margin: var(--space-sm) 0 0; padding: var(--space-md); background: var(--color-paper-3); border-radius: var(--radius-pill); }
+
 .beta-form { max-width: 34rem; gap: var(--space-sm); }
 .beta-form select, .beta-form textarea { width: 100%; padding: var(--space-sm) var(--space-md); background: var(--color-paper-3); color: var(--color-ink); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); font: inherit; outline: 2px solid transparent; outline-offset: -3px; }
 .beta-form textarea { border-radius: var(--radius-card); resize: vertical; }

@@ -1,13 +1,18 @@
 import http.client
 import json
+import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from server import make_server
 from api.index import handler as ProtectedHandler
+from test_site import FakeRedis, STORE
+import api_keys
+import site_services
 
 
 class APITest(unittest.TestCase):
@@ -24,7 +29,19 @@ class APITest(unittest.TestCase):
             "research/AAA.json": {"symbol": "AAA", "sections": [{"name": "Observations", "markdown": "Company context"}]},
             "indices.json": {"as_of": "2025-10-31", "series": {"NIFTY50": [[1761868800, 10, 12, 9, 11]],
                                                                   "GIFTNIFTY": [[1761868800, 11, 13, 10, 12]]}},
+            "screener.json": {"rows": [
+                {"symbol": "AAA", "sector": "Finance", "subtype": "BANK", "modelMethod": "RI", "coverage": True, "pe": 12},
+                {"symbol": "J&KBANK", "sector": "Finance", "subtype": "BANK", "coverage": False, "pe": 9},
+                {"symbol": "ZZZ", "sector": "Metals", "pe": 30}]},
+            "shareholding.json": {"AAA": {"quarters": [{"date": "2025-06", "fiis": 10}, {"date": "2025-09", "fiis": 11}],
+                                          "holders": [{"name": "Alpha Fund", "pct": 3}]}},
+            "live_market.json": {"companies": {"AAA": {"reports": [{"title": "A"}, {"title": "B"}],
+                                                       "consensus": {"mean": 20}}}},
+            "valuation.json": {"AAA": {"model": {"kind": "RI", "referenceDates": {"quote": "2025-10-31"}},
+                                       "valuation_bands": {"available": ["pb"]}, "as_of": "2025-10-31"}},
         }
+        fixtures["research/AAA.json"]["sections"].append(
+            {"name": "Annual", "title": "Annual results", "markdown": "| Metric | FY25 |\n|---|---|\n| Sales | 123 |"})
         for name, value in fixtures.items():
             path = cls.root / name
             path.parent.mkdir(exist_ok=True)
@@ -49,6 +66,90 @@ class APITest(unittest.TestCase):
             return response.status, dict(response.getheaders()), json.loads(body) if body else None
         finally:
             connection.close()
+
+    def test_screener(self):
+        status, _, body = self.request("/screener?min_pe=9&max_pe=12&sort=pe&dir=asc&limit=1")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["data"][0]["symbol"], "J&KBANK")
+        self.assertEqual(body["meta"]["total"], 2)
+        self.assertEqual(body["meta"]["next_offset"], 1)
+        self.assertEqual(self.request("/screener?sort=pe&dir=asc&offset=1&limit=1")[2]["data"][0]["symbol"], "AAA")
+        path = "/screener?q=aa&sector=Finance&subtype=BANK&method=RI&coverage=full"
+        self.assertEqual([r["symbol"] for r in self.request(path)[2]["data"]], ["AAA"])
+        for query in ("extra=x", "coverage=bad", "sort=x", "dir=up", "min_pe=no", "min_pe=inf", "limit=0"):
+            with self.subTest(query=query):
+                self.assertEqual(self.request("/screener?" + query)[0], 400)
+
+    def test_company_snapshots(self):
+        base = "/companies/AAA/"
+        fundamentals = self.request(base + "fundamentals")[2]
+        self.assertEqual(fundamentals["meta"], {"data_mode": "snapshot", "currency": "INR"})
+        self.assertEqual(fundamentals["data"]["annual"]["2025-03"]["Sales"], "123")
+        self.assertEqual(fundamentals["data"]["statements"][0]["title"], "Annual results")
+        ownership = self.request(base + "shareholding")[2]["data"]
+        self.assertEqual(ownership["holders"][0]["name"], "Alpha Fund")
+        self.assertEqual(ownership["holdersDate"], "2025-09")
+        self.assertEqual(ownership["deltas"]["fiis"], 1)
+        reports = self.request(base + "reports?limit=1&offset=1")[2]
+        self.assertEqual(reports["data"], [{"title": "B"}])
+        self.assertEqual(reports["meta"]["total"], 2)
+        self.assertEqual(reports["meta"]["consensus"]["mean"], 20)
+        self.assertEqual(reports["meta"]["freshness_window_days"], 100)
+        valuation = self.request(base + "valuation")[2]["data"]
+        self.assertEqual(valuation["model"]["kind"], "RI")
+        self.assertEqual(valuation["reference_dates"]["quote"], valuation["as_of"])
+        self.assertEqual(valuation["valuation_bands"]["available"], ["pb"])
+        for dataset in ("fundamentals", "shareholding", "reports", "valuation"):
+            with self.subTest(dataset=dataset):
+                status, _, body = self.request("/companies/UNKNOWN/" + dataset)
+                self.assertEqual((status, body["error"]["code"]), (404, "unknown_company"))
+                status, _, body = self.request("/companies/J%26KBANK/" + dataset)
+                self.assertEqual((status, body["error"]["code"]), (404, "data_unavailable"))
+                self.assertEqual(self.request(base + dataset + "?limit=0")[0], 400)
+
+    def test_empty_custom_screener_never_reads_default_rows(self):
+        with patch("artha_api.read_json", return_value=None), patch("research_data._screener_snapshot") as default:
+            self.assertEqual(self.request("/screener")[0], 404)
+            default.assert_not_called()
+
+    def test_user_api_key_and_cors(self):
+        self.assertEqual(self.request("/health", "OPTIONS")[0], 405)
+        self.server = make_server(0, self.root, ProtectedHandler)
+        thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        store = FakeRedis()
+        with patch.dict("os.environ", {**STORE, "ARTHA_API_KEY": ""}), patch("site_services.redis", store):
+            raw, record = api_keys.create_key("me")
+            bearer = {"Authorization": "Bearer " + raw}
+            status, headers, body = self.request("/health", "OPTIONS")
+            self.assertEqual((status, body), (204, None))
+            self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
+            self.assertEqual(headers["Access-Control-Allow-Headers"], "Authorization, Content-Type")
+            self.assertEqual(headers["Access-Control-Allow-Methods"], "GET, HEAD, OPTIONS")
+            self.assertEqual(self.request("/health", headers={"Authorization": "Bearer artha_bad"})[0], 401)
+            self.assertFalse(any(k.startswith("rl:") for k in store.data))
+            status, headers, body = self.request("/health", headers=bearer)
+            self.assertEqual(status, 200)
+            self.assertEqual(body["data"]["access"], "user_api_key")
+            self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
+            self.assertEqual(headers["X-RateLimit-Limit"], "500")
+            self.assertEqual(headers["X-RateLimit-Remaining"], "499")
+            self.assertEqual(int(headers["X-RateLimit-Reset"]) % 86400, 0)
+            counter = f"rl:api:{site_services.digest(raw)}:{api_keys._utc_day_ttl()[0]}"
+            self.assertEqual(store.data[counter], 1)
+            store.data[counter] = 499
+            with patch.dict("os.environ", {"ARTHA_API_KEY": "admin"}):
+                self.assertEqual(self.request("/screener?path=screener", "HEAD", bearer)[0], 200)
+                self.assertEqual(self.request("/health", headers={"Authorization": "Bearer admin"})[0], 200)
+            status, headers, body = self.request("/health", headers=bearer)
+            self.assertEqual((status, body["error"]["code"]), (429, "rate_limit_exceeded"))
+            self.assertEqual(headers["X-RateLimit-Remaining"], "0")
+            api_keys.revoke_key("me", record["id"])
+            self.assertEqual(self.request("/health", headers=bearer)[0], 401)
+            self.assertEqual(store.data[counter], 501)
 
     def test_filters_and_pagination(self):
         status, headers, body = self.request("/companies?sector=financial%20services&limit=1")

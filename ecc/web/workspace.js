@@ -21,7 +21,19 @@ function stored(k, fallback){try{const x=JSON.parse(localStorage.getItem(keys[k]
 function save(k,x){try{localStorage.setItem(keys[k],JSON.stringify(x));if(k==='watch')pushWatchlist(x);}catch{toast('Browser storage is unavailable. This change could not be saved.');return false;}return true;}
 const selection=()=>stored('compare',[]).filter(s=>registry.some(c=>c.symbol===s));
 const watched=()=>stored('watch',[]).filter(s=>registry.some(c=>c.symbol===s));
-function toast(text){const t=$('#toast');t.textContent=text;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,4500);}
+function toast(text, signIn = false) {
+  const t = $('#toast');
+  t.textContent = text;
+  if (signIn) {
+    const link = document.createElement('a');
+    link.href = '/account';
+    link.textContent = 'Sign in free';
+    t.append(' ', link);
+  }
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.hidden = true, signIn ? 12000 : 4500);
+}
 function updateComparisonButtons(){ $$('[data-compare]').forEach(b=>{const on=selection().includes(b.dataset.compare);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',`Compare ${b.dataset.compare}; ${on?'remove from':'add to'} comparison`);if(b.querySelector('.compare-label'))b.querySelector('span').textContent=on?'\u2713':'+';else b.textContent=on?'\u2713 In comparison':'+ Compare';}); }
 function renderQuickCompareDock() {
   const dock = $('#quick-compare-dock');
@@ -324,6 +336,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
           <button type="button" data-watch="${esc(company.symbol)}">Add to Watchlist</button>
           <button type="button" id="open-cmp">Quick Compare</button>
           <button type="button" id="share-card-btn" title="Download branded PNG valuation card">Share Card</button>
+          <button type="button" id="export-excel-btn" data-export-excel="${esc(company.symbol)}" title="Download 7-sheet formatted Excel workbook (.xlsx)">Export Excel</button>
           <button type="button" id="print-report" title="Print or save PDF tear-sheet">Print / PDF</button>
           ${verdictPill}
           <div class="ar-price-stack">${quote}</div>
@@ -482,6 +495,31 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
       toast(res.copied ? 'Share card downloaded & copied to clipboard.' : 'Share card downloaded as PNG.');
     } catch {
       toast('Could not generate share card in this browser.');
+    }
+  });
+  $('[data-export-excel]').addEventListener('click', async ({currentTarget: button}) => {
+    const sym = button.dataset.exportExcel;
+    button.disabled = true;
+    button.textContent = 'Exporting…';
+    try {
+      const res = await fetch('/api/v1/companies/' + encodeURIComponent(sym) + '/export.xlsx', {credentials: 'same-origin'});
+      if (res.status === 401) return toast('Sign in to download Excel workbooks.', true);
+      if (res.status === 429) {
+        const error = await res.json().catch(() => null);
+        return toast(error?.error?.message || 'Daily Excel export limit reached. Try again tomorrow.');
+      }
+      if (!res.ok) throw new Error();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await res.blob());
+      link.download = sym + '-artha.xlsx';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      toast('Downloaded ' + link.download);
+    } catch {
+      toast('Could not download the Excel workbook. Please try again.');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Export Excel';
     }
   });
   $('#print-report')?.addEventListener('click', () => window.print());

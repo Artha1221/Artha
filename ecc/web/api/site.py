@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from site_pages import site_url
 import alerts_engine
+import api_keys
 import site_services as accounts
 from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
@@ -53,13 +54,15 @@ class handler(BaseHTTPRequestHandler):
                 'emailReady': contact_ready(),
                 'user': uinfo,
             }, [('__Host-artha-csrf', csrf, 3600)])
-        if route in ('/api/site/watchlist', '/api/site/alerts'):
+        if route in ('/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
             if not accounts_ready():
                 return self.reply(503, {'error': 'Accounts are not available yet.'})
             session = accounts.session_user(self.cookie(SESSION))
             if not session:
-                return self.reply(401, {'error': 'Sign in to access synced watchlist and alerts.'})
+                return self.reply(401, {'error': 'Please sign in to access your account.'})
             uid, user = session
+            if route == '/api/site/api-keys':
+                return self.reply(200, {'ok': True, 'limit': api_keys.DAILY_API_LIMIT, 'keys': api_keys.list_keys(uid)})
             if route == '/api/site/watchlist':
                 return self.reply(200, {'ok': True, 'synced': True, 'symbols': accounts.get_watchlist(uid)})
             al = accounts.get_alerts(uid)
@@ -167,6 +170,23 @@ class handler(BaseHTTPRequestHandler):
         if not session:
             return self.reply(401, {'error': 'Your session has ended. Please sign in again.'})
         uid, user = session
+        if route == 'api-keys':
+            if not accounts.allowed('apikey_mut:' + uid, 20, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action')
+            result = {'ok': True}
+            with api_keys.key_mutation(uid, token):
+                if action == 'create':
+                    try:
+                        result['key'], result['record'] = api_keys.create_key(uid, data.get('label', 'Default'))
+                    except ValueError as exc:
+                        return self.reply(400, {'error': str(exc)})
+                elif action == 'revoke':
+                    if not api_keys.revoke_key(uid, data.get('id', '')):
+                        return self.reply(404, {'error': 'API key not found.'})
+                else:
+                    return self.reply(400, {'error': 'Unknown API key action.'})
+            return self.reply(200, {**result, 'keys': api_keys.list_keys(uid)})
         if route == 'watchlist':
             if not accounts.allowed('sync:' + uid, 60, 900):
                 return self.reply(429, {'error': LIMITED})
@@ -274,8 +294,9 @@ class handler(BaseHTTPRequestHandler):
                 return self.reply(400, {'error': 'Type the email address on this account to confirm.'})
             if 'password' in user and not accounts.check_password(password, user['password']):
                 return self.reply(401, {'error': 'Your password is not correct.'})
-            accounts.end_sessions(uid)
-            accounts.delete_user_data(uid)
+            with api_keys.key_mutation(uid, token):
+                accounts.end_sessions(uid)
+                accounts.delete_user_data(uid)
             return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
         return self.reply(404, {'error': 'Not found'})
 

@@ -81,7 +81,7 @@ class PublicResearchTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(request(path)[0], 404)
 
-    def test_cors_stays_off_existing_routes_and_private_auth_is_preserved(self):
+    def test_company_cors_stays_off_and_v1_requires_auth_with_cors(self):
         from api.index import handler as PrivateHandler
         self.assertNotIn('Access-Control-Allow-Origin', request('/api/research/company/HDFCBANK')[1])
         with patch.dict(os.environ, {}, clear=True):
@@ -94,7 +94,7 @@ class PublicResearchTests(unittest.TestCase):
                                           headers={'Authorization':'Bearer unit-test-key'})
             self.assertEqual(status, 200)
             self.assertEqual(json.loads(raw)['data']['access'], 'bearer_key')
-            self.assertNotIn('Access-Control-Allow-Origin', headers)
+            self.assertEqual(headers['Access-Control-Allow-Origin'], '*')
 
     def test_missing_quote_is_explicit(self):
         from research_data import company

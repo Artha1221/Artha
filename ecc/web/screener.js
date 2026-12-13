@@ -144,6 +144,26 @@ const VIEW_COLS = {
 
 const PAGE_SIZE = 25;
 
+export const SCREENER_CSV_COLS = [
+  'symbol', 'name', 'sector', 'price', 'marketCapCr', 'arthaFv', 'arthaUpside',
+  'analystTarget', 'analystUpside', 'pe', 'pb', 'roe', 'roce', 'opm', 'de',
+  'cfoPat', 'revGrowth', 'patGrowth', 'profScore', 'solvScore',
+];
+
+export function csvCell(value) {
+  if (value == null) return '';
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+  let s = String(value);
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[,"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function buildScreenerCsv(rows, cols = SCREENER_CSV_COLS) {
+  const lines = [cols.map(csvCell).join(',')];
+  for (const row of rows) lines.push(cols.map((col) => csvCell(row[col])).join(','));
+  return lines.join('\r\n');
+}
+
 function applyFilters(rows, state) {
   const q = (state.q || '').trim().toLowerCase();
   const cov = state.coverage || 'all';
@@ -555,15 +575,13 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
   };
 
   q('#sc-export-csv').onclick = () => {
-    const cols = ['symbol', 'name', 'sector', 'price', 'marketCapCr', 'arthaFv', 'arthaUpside', 'analystTarget', 'analystUpside', 'pe', 'pb', 'roe', 'roce', 'opm', 'de', 'cfoPat', 'revGrowth', 'patGrowth', 'profScore', 'solvScore'];
-    const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = [cols.join(','), ...currentMatched.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n');
+    const csv = buildScreenerCsv(currentMatched);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `artha-screener-${state.preset || 'custom'}.csv`;
+    a.download = 'artha-screener.csv';
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast(`Exported ${currentMatched.length} rows to CSV.`);
   };
 

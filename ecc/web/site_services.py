@@ -1,4 +1,4 @@
-"""Accounts, sessions and contact delivery; no research API privileges.
+"""Accounts, sessions and contact delivery.
 
 Accounts live in Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN):
   user:<uid>        JSON {name, email, created, verified, password?}  uid is e:<email> or g:<google sub>
@@ -183,6 +183,8 @@ def set_alerts(uid, data):
 
 
 def delete_user_data(uid):
+    import api_keys
+    api_keys.revoke_all_keys(uid)
     redis(['DEL', 'user:' + uid, 'sessions:' + uid, 'watchlist:' + uid, 'alerts:' + uid],
           ['SREM', 'alert_subscribers', uid])
 
@@ -264,6 +266,7 @@ def dashboard(uid, user):
 <section class="account__part" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2><dl class="account__facts"><dt>Name</dt><dd>{name}</dd><dt>Email</dt><dd>{email} <span class="chip chip--{'ok' if verified else 'pending'}">{'Confirmed' if verified else 'Not confirmed'}</span></dd><dt>Sign-in method</dt><dd>{'Google' if google else 'Email and password'}</dd><dt>Member since</dt><dd class="measured">{escape(user.get('created', ''))}</dd></dl>
 {confirm_email}<p class="account__private">Only you can see these details. Artha has no public profiles and does not share your email.</p></section>
 <section class="account__part" aria-labelledby="sync-title"><h2 id="sync-title">Watchlist &amp; Alerts</h2><p>Your followed NSE stocks and alert rules sync automatically when signed in.</p><a class="btn" href="/watchlist">Open Watchlist &amp; Alerts</a></section>
+<section class="account__part" aria-labelledby="api-title"><h2 id="api-title">Developer API Keys</h2><a href="/api-docs">Manage keys and view REST endpoint docs (500 req/day free)</a></section>
 {password}
 <section class="account__part" aria-labelledby="devices-title"><h2 id="devices-title">Devices</h2><p>Sign out of Artha everywhere, including this browser, if you used a shared or lost device.</p>
 <form method="post" data-route="logout" data-everywhere novalidate><button class="btn" type="submit">Sign out everywhere</button><p class="form-status" role="status" aria-live="polite"></p></form></section>
@@ -312,7 +315,28 @@ def contact_page():
     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
 
 
-def api_beta_page():
+def api_docs_page():
+    from api_keys import DAILY_API_LIMIT, DAILY_EXPORT_LIMIT, MAX_KEYS_PER_USER
+
+    endpoints = (
+        ('health', 'Check API status, version and access.'),
+        ('sectors', 'List sectors, company counts and subtypes.'),
+        ('indices', 'List index symbols and available history.'),
+        ('indices/{symbol}', 'Weekly index prices. Use start, end, limit and offset.'),
+        ('companies', 'Search by q, sector, subtype or has_research (true or false). Page with limit and offset.'),
+        ('companies/{symbol}', 'Look up a company, its sector and research coverage.'),
+        ('companies/{symbol}/fundamentals', 'Financial statements, annual figures, ratios and metrics.'),
+        ('companies/{symbol}/shareholding', 'Official NSE XBRL shareholding, named major holders and pledges.'),
+        ('companies/{symbol}/reports', 'Brokerage reports from the last 100 days and analyst consensus. Use limit and offset.'),
+        ('companies/{symbol}/valuation', 'Archetype model, five-year valuation bands and guardrails.'),
+        ('companies/{symbol}/prices', 'Daily prices and volume. Use start and end (YYYY-MM-DD), limit and offset.'),
+        ('companies/{symbol}/news', 'News and filings, newest first. Use limit and offset.'),
+        ('companies/{symbol}/research', 'Full company research snapshot.'),
+        ('companies/{symbol}/export.xlsx', 'Download a formatted 7-sheet Excel workbook.'),
+        ('screener', 'Combine filters such as sector, min_roe and max_pe. Order with sort and dir (asc or desc). Page with limit and offset.'),
+    )
+    rows = ''.join(f'<tr><td><code>GET /api/v1/{path}</code></td><td>{description}</td></tr>' for path, description in endpoints)
+    base = escape(site_url()) + '/api/v1'
     opts = ''.join(f'<option value="{escape(opt, quote=True)}">{escape(opt)}</option>' for opt in BETA_USECASES)
     form_html = (
         f'''<form method="post" class="auth__form beta-form" data-route="beta" data-done="You are on the Artha API &amp; MCP Beta waitlist. We will reach out with early access details." novalidate>
@@ -328,19 +352,62 @@ def api_beta_page():
         if accounts_ready()
         else '<p class="auth__notice">Waitlist signup is temporarily offline while storage is configured. Please write directly below.</p>'
     )
-    body = f'''<h1>Artha API &amp; MCP (Beta)</h1>
-<p>Programmatic access to primary NSE/BSE XBRL filings, sector KPIs, archetype valuations, and Excel/AI integrations across 748+ Indian equities.</p>
-<div class="beta-grid">
-  <section class="beta-card"><h2>Verified Filings &amp; MCP</h2><p>Structured XBRL financial facts, quarterly shareholding with named holders, and provenance designed for AI agents.</p></section>
-  <section class="beta-card"><h2>Excel &amp; Quant Feeds</h2><p>Pull live EOD prices, fundamentals, Artha Fair Value bands, and ownership snapshots directly into spreadsheets or Python.</p></section>
-  <section class="beta-card"><h2>Built for Investors &amp; Builders</h2><p>Join early to shape endpoints, rate limits, MCP schemas, and institutional research workflows before general launch.</p></section>
+    body = f'''<script src="/research-theme.js"></script>
+<script>document.body.classList.toggle('dark', document.documentElement.dataset.researchTheme === 'dark')</script>
+<h1>Artha REST API v1</h1>
+<p class="lead">Explore prices, filings and valuations for 760+ NSE equities. A free account gives you up to {MAX_KEYS_PER_USER} API keys with {DAILY_API_LIMIT} requests per day per key.</p>
+<p>You can also download {DAILY_EXPORT_LIMIT} Excel (.xlsx) workbooks per day from company pages. CORS is enabled on <code>/api/v1/*</code>.</p>
+<section class="api-key-box" id="api-key-manager" data-max-keys="{MAX_KEYS_PER_USER}">
+<h2>API keys</h2>
+<noscript>Enable JavaScript to create and manage keys.</noscript>
+<p id="api-key-status" role="status">Checking account access…</p>
+<div id="api-key-login" class="api-actions" hidden><a class="btn btn--primary" href="/account">Sign in</a><a class="btn" href="/account/new">Create free account</a></div>
+<fieldset id="api-key-controls" hidden>
+<form class="api-actions" method="post">
+<label class="field">Key label<input name="label" required maxlength="40" placeholder="Research notebook" autocomplete="off"></label>
+<button class="btn btn--primary" type="submit">Generate API Key</button>
+</form>
+<div class="api-reveal" id="api-key-reveal" role="status" hidden>
+<strong>Save this key now — it is hashed at rest and will not be shown again.</strong>
+<div class="api-actions"><code id="api-key-value"></code><button class="btn" type="button" data-copy-target="api-key-value">Copy</button></div>
 </div>
-<h2>Join the early-access waitlist</h2>
+<p><strong>Active keys</strong> · <span id="api-key-slots"></span></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Active API keys"><table class="api-table">
+<thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th>Used Today / {DAILY_API_LIMIT}</th><th>Action</th></tr></thead>
+<tbody></tbody></table></div>
+</fieldset></section>
+<h2>Quickstart</h2>
+<div class="api-key-box">
+<h3>Authentication and rate limits</h3>
+<p>Send <code>Authorization: Bearer artha_...</code> with each request. Keep your key private and set it as <code>ARTHA_API_KEY</code> in your environment for these examples.</p>
+<p>Check <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> for your daily quota and remaining requests. After HTTP 429, retry at <code>X-RateLimit-Reset</code>, the Unix timestamp for midnight UTC.</p>
+</div>
+<div class="code-block"><div class="api-actions"><strong>curl</strong><button type="button" class="btn btn--quiet" data-copy-target="api-curl">Copy</button></div>
+<pre tabindex="0"><code id="api-curl">curl -H "Authorization: Bearer $ARTHA_API_KEY" \\
+  "{base}/companies/HDFCBANK/fundamentals"</code></pre></div>
+<div class="code-block"><div class="api-actions"><strong>Python · requests</strong><button type="button" class="btn btn--quiet" data-copy-target="api-python">Copy</button></div>
+<pre tabindex="0"><code id="api-python">import os
+import requests
+
+response = requests.get(
+    "{base}/screener",
+    headers={{"Authorization": "Bearer " + os.environ["ARTHA_API_KEY"]}},
+    params={{"min_roe": 15, "sort": "roe", "dir": "desc", "limit": 10}},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])</code></pre></div>
+<h2>Endpoint reference</h2>
+<p>Replace <code>{{symbol}}</code> with a URL-encoded symbol. Paginated lists default to 50 results. Set <code>limit</code> from 1 to 500 and use <code>meta.next_offset</code> as the next <code>offset</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="REST endpoints"><table class="api-table">
+<thead><tr><th>Endpoint</th><th>Data and query parameters</th></tr></thead><tbody>{rows}</tbody></table></div>
+<h2>Higher limits and MCP access</h2>
+<p>Join the Artha API &amp; MCP (Beta) waitlist for enterprise quotas or early access to the MCP server.</p>
 {form_html}
 <p class="beta-foot">Investor, institutional, or technical questions? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>'''
-    return simple('Artha API & MCP (Beta) | NSE Filings, Sector KPIs & Excel Feeds',
-                  'Request early access to the Artha Data API, MCP server for AI agents, Excel integration, and primary NSE shareholding/KPI datasets.',
-                  '/api-beta', body)
+    return simple('Artha REST API v1 | API keys and documentation',
+                  'Generate API keys and query NSE company fundamentals, ownership, prices, valuations and Excel exports.',
+                  '/api-docs', body, page='api-docs')
 
 
 def feedback_page():

@@ -326,7 +326,10 @@ _HOLDER_GROUPS = {"promoter", "founder", "dii", "fii", "govt", "public"}
 
 def get_shareholding(symbol: str) -> dict | None:
     """Return normalized quarterly shareholding pattern, QoQ deltas, takeaway, and named holders."""
-    raw = _load_cached_json("shareholding.json").get((symbol or "").upper())
+    return normalize_shareholding(_load_cached_json("shareholding.json").get((symbol or "").upper()))
+
+
+def normalize_shareholding(raw) -> dict | None:
     if not isinstance(raw, dict):
         return None
     quarters_in = raw.get("quarters") or []

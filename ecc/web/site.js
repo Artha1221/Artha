@@ -1,5 +1,6 @@
 const configPromise = (window.__arthaConfigPromise ||= fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null));
 const config = await configPromise;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const post = async (route, data) => {
   const r = await fetch(`/api/site/${route}`, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf}, body: JSON.stringify(data)});
   const result = await r.json().catch(() => ({}));
@@ -9,6 +10,92 @@ const post = async (route, data) => {
 if (config?.signedIn) {
   document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
 }
+const manager = document.getElementById('api-key-manager');
+if (manager) {
+  document.querySelectorAll('[data-copy-target]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const target = document.getElementById(button.dataset.copyTarget);
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        button.textContent = 'Copied!';
+      } catch {
+        window.getSelection().selectAllChildren(target);
+        button.textContent = 'Copy manually';
+      }
+      setTimeout(() => button.textContent = 'Copy', 2000);
+    });
+  });
+  initKeyManager(manager);
+}
+
+async function initKeyManager(box) {
+  const status = box.querySelector('#api-key-status');
+  if (!config?.accountsReady) {
+    status.textContent = 'Account services are unavailable. Please reload the page and try again later.';
+    return;
+  }
+  if (!config.signedIn) {
+    status.textContent = 'Sign in or create a free account to generate an artha_... API key instantly.';
+    box.querySelector('#api-key-login').hidden = false;
+    return;
+  }
+  const controls = box.querySelector('fieldset'), form = box.querySelector('form');
+  const reveal = box.querySelector('#api-key-reveal'), value = box.querySelector('#api-key-value');
+  const table = box.querySelector('tbody'), max = Number(box.dataset.maxKeys);
+  function render(keys) {
+    box.querySelector('#api-key-slots').textContent = `${max - keys.length} of ${max} slots remaining`;
+    form.querySelector('button').disabled = keys.length >= max;
+    table.innerHTML = keys.map(k => `<tr><td>${esc(k.label)}</td><td><code>${esc(k.prefix)}</code></td>
+      <td>${esc(k.created)}</td><td>${esc(k.usedToday)}</td>
+      <td><button class="btn btn--danger" type="button" data-revoke="${esc(k.id)}" aria-label="Revoke ${esc(k.label)}">Revoke</button></td></tr>`).join('')
+      || '<tr><td colspan="5">No active keys yet.</td></tr>';
+  }
+  function clearKey() {
+    value.textContent = '';
+    reveal.hidden = true;
+  }
+  async function change(data) {
+    controls.disabled = true;
+    status.textContent = '';
+    try {
+      const result = await post('api-keys', data);
+      if (result.key) {
+        value.textContent = result.key;
+        reveal.querySelector('button').textContent = 'Copy';
+        reveal.dataset.id = result.record.id;
+        reveal.hidden = false;
+        form.reset();
+      } else {
+        if (data.id === reveal.dataset.id) clearKey();
+        status.textContent = 'API key revoked.';
+      }
+      render(result.keys);
+    } catch (error) { status.textContent = error.message; }
+    finally { controls.disabled = false; }
+  }
+  try {
+    const response = await fetch('/api/site/api-keys');
+    if (!response.ok) throw new Error();
+    render((await response.json()).keys);
+  } catch {
+    status.textContent = 'Could not load API keys. Refresh the page to try again.';
+    return;
+  }
+  status.textContent = '';
+  controls.hidden = false;
+  window.addEventListener('pagehide', clearKey);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    change({action: 'create', label: form.elements.label.value.trim()});
+  });
+  table.addEventListener('click', event => {
+    const button = event.target.closest('[data-revoke]');
+    if (button && confirm('Revoke this API key? Applications using it will lose access immediately.')) {
+      change({action: 'revoke', id: button.dataset.revoke});
+    }
+  });
+}
+
 const account = document.getElementById('account-status');
 const googleSlot = document.getElementById('google-signin');
 if (googleSlot && config?.googleClientId) {
@@ -109,7 +196,6 @@ if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else i
   const dd = input?.closest('.nav-search')?.querySelector('.nav-search-dd');
   if (!input || !dd) return;
   let dir = null, hits = [], activeIdx = -1, fetching = false;
-  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   async function ensureDirectory() {
     if (dir || fetching) return dir;
@@ -171,7 +257,7 @@ if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else i
     { name: 'Sector Benchmarks & Valuation Hub', meta: 'Directory', url: '/sectors', kind: 'Page' },
     { name: 'My Watchlist & Portfolio X-Ray', meta: 'Portfolio', url: '/watchlist', kind: 'Page' },
     { name: 'Peer Side-by-Side Comparison', meta: 'Tool', url: '/compare', kind: 'Page' },
-    { name: 'Artha API & MCP (Beta)', meta: 'Early access · Filings API, MCP & Excel', url: '/api-beta', kind: 'Beta' },
+    { name: 'Artha REST API', meta: 'API keys, documentation, Excel & MCP', url: '/api-docs', kind: 'Page' },
   ];
   let dlg = null, cmdHits = [], cmdIdx = 0;
   const openCmdK = async () => {

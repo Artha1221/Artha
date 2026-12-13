@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
 from api.pages import handler as Pages
 from api.site import handler as Services
 from site_pages import SITE, registry, render_company, render_home, sitemap
+import api_keys
 import site_services
 
 
@@ -133,7 +134,8 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(tree), len(reg) + 8 + len(sectors))
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/screener', urls)
-        self.assertIn(SITE + '/api-beta', urls)
+        self.assertIn(SITE + '/api-docs', urls)
+        self.assertNotIn(SITE + '/api-beta', urls)
         self.assertIn(SITE + '/feedback', urls)
         self.assertIn(SITE + '/sectors', urls)
         self.assertIn(SITE + '/sectors/healthcare', urls)
@@ -304,6 +306,73 @@ class SiteTests(unittest.TestCase):
             smtp.side_effect = OSError('offline')
             self.assertEqual(self.call(Services, 'POST', '/api/site/contact', body, headers)[0], 503)
 
+    def test_api_key_lifecycle(self):
+        store = FakeRedis()
+        route = '/api/site/api-keys'
+        create = {'action': 'create'}
+        uid = 'e:keys@example.com'
+        with patch.dict(os.environ, {'KV_REST_API_URL': ''}):
+            self.assertEqual(self.call(Services, 'GET', route)[0], 503)
+        with patch.dict(os.environ, STORE), patch('site_services.redis', store):
+            self.assertEqual(self.call(Services, 'GET', route)[0], 401)
+            self.assertEqual(self.post('api-keys', create)[0], 401)
+            account = {'name': 'Dev', 'email': uid[2:], 'password': 'long valid password'}
+            _, me, _ = self.post('register', account)
+            self.assertEqual(self.call(Services, 'POST', route, '{}', {'Cookie': me, 'Origin': SITE})[0], 403)
+            with api_keys.key_mutation(uid, me.split('=', 1)[1]):
+                self.assertEqual(self.post('api-keys', create, me)[0], 503)
+                self.assertEqual(api_keys.list_keys(uid), [])
+            self.assertEqual(self.post('api-keys', {'action': 'other'}, me)[0], 400)
+            for label in ('  ', 'x' * 41, 'two\nlines'):
+                self.assertEqual(self.post('api-keys', {**create, 'label': label}, me)[0], 400)
+            status, _, body = self.post('api-keys', {**create, 'label': '  Script  '}, me)
+            self.assertEqual(status, 200)
+            raw, record = body['key'], body['record']
+            self.assertTrue(raw.startswith('artha_'))
+            self.assertEqual(record['label'], 'Script')
+            self.assertEqual(record['prefix'], raw[:12] + '...')
+            digest = site_services.digest(raw)
+            self.assertNotIn(raw, repr(store.data))
+            self.assertNotIn(digest, json.dumps(body))
+            self.assertEqual(json.loads(store.data['apikey:' + digest]), {'uid': uid, **record})
+            self.assertEqual(json.loads(store.data['user_apikeys:' + uid]), [{**record, 'hash': digest}])
+            self.assertTrue(api_keys.authenticate_key(raw)[0])
+            status, _, listing = self.call(Services, 'GET', route, headers={'Cookie': me})
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(listing), {'ok': True, 'limit': 500,
+                             'keys': [{**record, 'usedToday': 1, 'limit': 500}]})
+            for _ in range(2):
+                self.assertEqual(self.post('api-keys', create, me)[2]['record']['label'], 'Default')
+            self.assertEqual(self.post('api-keys', create, me)[0], 400)
+            revoke = {'action': 'revoke', 'id': record['id']}
+            self.assertFalse(api_keys.revoke_key('g:other', record['id']))
+            status, _, body = self.post('api-keys', revoke, me)
+            self.assertEqual(status, 200)
+            self.assertEqual(len(body['keys']), 2)
+            self.assertEqual(api_keys.authenticate_key(raw)[:2], (False, 'unauthorized'))
+            self.assertEqual(self.post('api-keys', revoke, me)[0], 404)
+            store.data['rl:apikey_mut:' + uid] = 20
+            self.assertEqual(self.post('api-keys', create, me)[0], 429)
+            self.assertEqual(self.post('delete', {'confirm': account['email'], 'password': account['password']}, me)[0], 200)
+            self.assertNotIn('user_apikeys:' + uid, store.data)
+            self.assertFalse(any(k.startswith('apikey:') for k in store.data))
+
+    def test_session_export_quota_resets_at_utc_midnight(self):
+        from datetime import datetime, timezone
+        store = FakeRedis()
+        with patch('site_services.redis', wraps=store) as redis, patch('api_keys.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+            store.data['rl:export:me:2026-12-31'] = 24
+            allowed, headers = api_keys.consume_session_export('me')
+            redis.assert_called_with(['INCR', 'rl:export:me:2026-12-31'], ['EXPIRE', 'rl:export:me:2026-12-31', 3601, 'NX'])
+            self.assertTrue(allowed)
+            midnight = datetime(2027, 1, 1, tzinfo=timezone.utc)
+            self.assertEqual(headers, {'X-RateLimit-Limit': '25', 'X-RateLimit-Remaining': '0',
+                                       'X-RateLimit-Reset': str(int(midnight.timestamp()))})
+            self.assertFalse(api_keys.consume_session_export('me')[0])
+            clock.now.return_value = midnight
+            self.assertEqual(api_keys.consume_session_export('me')[1]['X-RateLimit-Remaining'], '24')
+
     def test_watchlist_sync_merge_and_delete_cleanup(self):
         store = FakeRedis()
         with patch.dict(os.environ, STORE), patch('site_services.redis', store):
@@ -435,6 +504,21 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(st_sec, 200)
         self.assertIn('/screener?sector=Healthcare', sec_body.decode('utf-8'))
         self.assertEqual(self.call(Pages, 'GET', '/sectors/not-a-sector')[0], 404)
+
+    def test_api_docs_and_dashboard_link(self):
+        for path in ('/api-docs', '/api-beta'):
+            with self.subTest(path=path):
+                status, _, body = self.call(Pages, 'GET', path)
+                self.assertEqual(status, 200)
+                html = body.decode('utf-8')
+                self.assertIn(f'rel="canonical" href="{SITE}/api-docs"', html)
+                self.assertIn('id="api-key-manager"', html)
+                self.assertIn('Authorization: Bearer artha_...', html)
+                self.assertIn('GET /api/v1/screener', html)
+                for dataset in ('fundamentals', 'shareholding', 'reports', 'valuation', 'prices', 'news', 'research', 'export.xlsx'):
+                    self.assertIn('GET /api/v1/companies/{symbol}/' + dataset, html)
+        html = site_services.account_page('', ('e:dev@example.com', {'email': 'dev@example.com'}))
+        self.assertIn('href="/api-docs"', html.split('<main', 1)[1].split('</main>', 1)[0])
 
     def test_api_beta_page_and_waitlist_submission(self):
         with patch.dict(os.environ, {'KV_REST_API_URL': '', 'KV_REST_API_TOKEN': ''}):

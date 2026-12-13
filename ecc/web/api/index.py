@@ -1,4 +1,4 @@
-"""Vercel entry point: every API request requires the server-side bearer key."""
+"""Vercel entry point for bearer-authenticated API reads."""
 
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 

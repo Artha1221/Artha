@@ -3,7 +3,7 @@
   "regions": ["bom1"],
   "functions": {
     "api/index.py": {
-      "includeFiles": "data/**"
+      "includeFiles": "{data/**,research_models/**}"
     },
     "api/pages.py": {
       "includeFiles": "{data/**,*.html}"
@@ -46,7 +46,7 @@
       "dest": "/api/pages"
     },
     {
-      "src": "/(?:search|screener|compare|watchlist|support|api-beta|feedback)/?",
+      "src": "/(?:search|screener|compare|watchlist|support|api-beta|api-docs|feedback)/?",
       "dest": "/api/pages"
     },
     {
