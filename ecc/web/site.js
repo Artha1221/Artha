@@ -124,6 +124,20 @@ function check(input) {
   return !message;
 }
 
+// Sync Light Ribbon Glass / Obsidian Chrome toggle on artha-chrome pages
+(() => {
+  const bar = document.querySelector('body.artha-chrome .research-theme-bar');
+  if (!bar) return;
+  const btns = [...bar.querySelectorAll('[data-theme-opt]')];
+  const sync = theme => {
+    document.documentElement.dataset.researchTheme = theme;
+    try { localStorage.setItem('artha-research-theme', theme); } catch {}
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === theme)));
+  };
+  sync(document.documentElement.dataset.researchTheme === 'light' ? 'light' : 'dark');
+  btns.forEach(b => b.addEventListener('click', () => sync(b.dataset.themeOpt === 'light' ? 'light' : 'dark')));
+})();
+
 const feedbackPath = location.pathname.replace(/\/+$/, '');
 if (feedbackPath === '/feedback') {
   const params = new URLSearchParams(location.search);
@@ -136,15 +150,25 @@ if (feedbackPath === '/feedback') {
       document.getElementById('feedback-page').value = page;
     }
   }
+  const rateInp = document.getElementById('feedback-rating');
+  const rateBtns = [...document.querySelectorAll('.fb-rating-pills button')];
+  const setPageRate = val => {
+    if (rateInp) rateInp.value = val;
+    rateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.value === val)));
+  };
+  rateBtns.forEach(b => b.addEventListener('click', () => setPageRate(rateInp?.value === b.value ? '' : b.value)));
+  document.querySelector('form[data-route="feedback"]')?.addEventListener('reset', () => setPageRate(''));
 } else {
   const topics = config?.feedbackTopics || [];
   const defaultTopic = ['/api-docs', '/api-beta'].includes(feedbackPath) ? 'API / Developer Docs' : topics[0];
+  const msgSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const closeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   document.body.insertAdjacentHTML('beforeend', `
-    <button type="button" id="artha-fb-fab" class="artha-fb-fab" data-open-feedback aria-haspopup="dialog">Feedback</button>
+    <button type="button" id="artha-fb-fab" class="artha-fb-fab" data-open-feedback aria-haspopup="dialog">${msgSvg}<span>Feedback</span></button>
     <dialog id="artha-fb-dialog" class="artha-fb-dialog" aria-labelledby="artha-fb-title">
       <div class="artha-fb-head">
         <h2 id="artha-fb-title">Send feedback to Artha</h2>
-        <button type="button" aria-label="Close feedback">✕</button>
+        <button type="button" class="artha-fb-close" aria-label="Close feedback">${closeSvg}</button>
       </div>
       <span class="artha-fb-page"></span>
       <form method="post" data-route="feedback" data-done="Thank you! Your feedback has reached the Artha team.">
@@ -152,15 +176,15 @@ if (feedbackPath === '/feedback') {
         <label>Topic<select name="topic">${topics.map(t => `<option${t === defaultTopic ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <fieldset><legend>Rating (optional)</legend>
           <input type="hidden" name="rating">
-          ${[1, 2, 3, 4, 5].map(n => `<button type="button" value="${n}" aria-pressed="false">${n}</button>`).join('')}
+          <div class="artha-fb-ratings">${[1, 2, 3, 4, 5].map(n => `<button type="button" value="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
         </fieldset>
-        <label>Your feedback<textarea name="message" rows="4" required minlength="10" maxlength="3000" placeholder="What worked or could be better?"></textarea></label>
+        <label>Your feedback<textarea name="message" rows="4" required minlength="10" maxlength="3000" placeholder="What worked well or could be sharper?"></textarea></label>
         <div class="artha-fb-contact">
           <label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
           <label>Name (optional)<input name="name" maxlength="100" autocomplete="name"></label>
         </div>
         <label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button type="submit">Send feedback</button>
+        <button type="submit" class="artha-fb-submit">Send feedback</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
     </dialog>`);
@@ -168,7 +192,7 @@ if (feedbackPath === '/feedback') {
   const form = dialog.querySelector('form'), fields = form.elements;
   fields.email.defaultValue = config?.user?.email || '';
   fields.name.defaultValue = config?.user?.name || '';
-  const ratings = dialog.querySelectorAll('fieldset button');
+  const ratings = dialog.querySelectorAll('.artha-fb-ratings button');
   function setRating(value) {
     fields.rating.value = value;
     ratings.forEach(button => button.setAttribute('aria-pressed', String(button.value === value)));
@@ -178,6 +202,7 @@ if (feedbackPath === '/feedback') {
   }));
   form.addEventListener('reset', () => setRating(''));
   dialog.querySelector('.artha-fb-head button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-open-feedback]');
     if (!trigger) return;

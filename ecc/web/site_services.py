@@ -349,48 +349,34 @@ def api_docs_page():
 <div class="field"><div class="field__label"><label for="beta-usecase">Primary interest</label></div><div class="field__control"><select id="beta-usecase" name="usecase">{opts}</select></div></div>
 <div class="field"><div class="field__label"><label for="beta-notes">What are you building or reviewing? (optional)</label></div><div class="field__control"><textarea id="beta-notes" name="notes" rows="3" maxlength="1000" placeholder="e.g. Excel DCF templates, MCP tools for Claude/Gemini, research feedback..."></textarea></div></div>
 <label class="honeypot" aria-hidden="true">Leave blank<input id="beta-website" name="website" tabindex="-1" autocomplete="off" aria-describedby="beta-website-help"></label><span id="beta-website-help" hidden></span>
-<button class="btn btn--primary" type="submit">Request Beta Access</button>
+<button class="btn btn--primary btn--block" type="submit">Request Beta Access</button>
 <p class="form-status" role="status" aria-live="polite"></p>
 </form>'''
         if accounts_ready()
         else '<p class="auth__notice">Waitlist signup is temporarily offline while storage is configured. Please write directly below.</p>'
     )
-    body = f'''<script src="/research-theme.js"></script>
-<script>document.body.classList.toggle('dark', document.documentElement.dataset.researchTheme === 'dark')</script>
+    fb_icon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+    body = f'''<section class="api-hero">
+<div>
 <h1>Artha REST API v1</h1>
-<p class="lead">Explore prices, filings and valuations for 760+ NSE equities. A free account gives you up to {MAX_KEYS_PER_USER} API keys with {DAILY_API_LIMIT} requests per day per key.</p>
-<p>You can also download {DAILY_EXPORT_LIMIT} Excel (.xlsx) workbooks per day from company pages. CORS is enabled on <code>/api/v1/*</code>.</p>
-<button type="button" class="btn" data-open-feedback data-topic="API / Developer Docs">Send API feedback</button>
-<noscript><a href="/feedback?topic=API+%2F+Developer+Docs">Send API feedback</a></noscript>
-<section class="api-key-box" id="api-key-manager" data-max-keys="{MAX_KEYS_PER_USER}">
-<h2>API keys</h2>
-<noscript>Enable JavaScript to create and manage keys.</noscript>
-<p id="api-key-status" role="status">Checking account access…</p>
-<div id="api-key-login" class="api-actions" hidden><a class="btn btn--primary" href="/account">Sign in</a><a class="btn" href="/account/new">Create free account</a></div>
-<fieldset id="api-key-controls" hidden>
-<form class="api-actions" method="post">
-<label class="field">Key label<input name="label" required maxlength="40" placeholder="Research notebook" autocomplete="off"></label>
-<button class="btn btn--primary" type="submit">Generate API Key</button>
-</form>
-<div class="api-reveal" id="api-key-reveal" role="status" hidden>
-<strong>Save this key now — it is hashed at rest and will not be shown again.</strong>
-<div class="api-actions"><code id="api-key-value"></code><button class="btn" type="button" data-copy-target="api-key-value">Copy</button></div>
+<p class="lead">Programmatic Indian equity research across 760+ NSE companies: fundamentals, official XBRL shareholding, curated brokerage reports, valuations, and formatted Excel workbooks.</p>
+<div class="api-meta-pills">
+<span class="api-pill">{DAILY_API_LIMIT} req/day free</span>
+<span class="api-pill">{MAX_KEYS_PER_USER} keys/account</span>
+<span class="api-pill">{DAILY_EXPORT_LIMIT} .xlsx exports/day</span>
+<span class="api-pill">CORS on /api/v1/*</span>
 </div>
-<p><strong>Active keys</strong> · <span id="api-key-slots"></span></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Active API keys"><table class="api-table">
-<thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th>Used Today / {DAILY_API_LIMIT}</th><th>Action</th></tr></thead>
-<tbody></tbody></table></div>
-</fieldset></section>
-<h2>Quickstart</h2>
-<div class="api-key-box">
-<h3>Authentication and rate limits</h3>
-<p>Send <code>Authorization: Bearer artha_...</code> with each request. Keep your key private and set it as <code>ARTHA_API_KEY</code> in your environment for these examples.</p>
-<p>Check <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> for your daily quota and remaining requests. After HTTP 429, retry at <code>X-RateLimit-Reset</code>, the Unix timestamp for midnight UTC.</p>
+<div class="api-actions">
+<a class="btn btn--primary" href="#api-key-manager">Generate API key</a>
+<button type="button" class="btn btn--ghost" data-open-feedback data-topic="API / Developer Docs">Send API feedback {fb_icon}</button>
+<noscript><a class="btn btn--ghost" href="/feedback?topic=API+%2F+Developer+Docs">Send API feedback</a></noscript>
 </div>
-<div class="code-block"><div class="api-actions"><strong>curl</strong><button type="button" class="btn btn--quiet" data-copy-target="api-curl">Copy</button></div>
+</div>
+<div class="api-console">
+<div class="code-block"><div class="code-head"><span>curl</span><button type="button" class="btn btn--quiet" data-copy-target="api-curl">Copy</button></div>
 <pre tabindex="0"><code id="api-curl">curl -H "Authorization: Bearer $ARTHA_API_KEY" \\
   "{base}/companies/HDFCBANK/fundamentals"</code></pre></div>
-<div class="code-block"><div class="api-actions"><strong>Python · requests</strong><button type="button" class="btn btn--quiet" data-copy-target="api-python">Copy</button></div>
+<div class="code-block"><div class="code-head"><span>Python · requests</span><button type="button" class="btn btn--quiet" data-copy-target="api-python">Copy</button></div>
 <pre tabindex="0"><code id="api-python">import os
 import requests
 
@@ -402,41 +388,102 @@ response = requests.get(
 )
 response.raise_for_status()
 print(response.json()["data"])</code></pre></div>
+</div>
+</section>
+
+<section class="ac-card api-key-box" id="api-key-manager" data-max-keys="{MAX_KEYS_PER_USER}">
+<div class="api-key-top">
+<h2>API keys</h2>
+<span class="ac-muted">SHA-256 hashed at rest · instant create &amp; revoke</span>
+</div>
+<noscript><p class="auth__notice">Enable JavaScript to create and manage keys.</p></noscript>
+<p id="api-key-status" class="ac-muted" role="status">Checking account access…</p>
+<div id="api-key-login" class="api-actions" hidden><a class="btn btn--primary" href="/account">Sign in</a><a class="btn" href="/account/new">Create free account</a></div>
+<fieldset id="api-key-controls" hidden>
+<form class="api-key-create" method="post">
+<label class="field">Key label<input name="label" required maxlength="40" placeholder="Research notebook" autocomplete="off"></label>
+<button class="btn btn--primary" type="submit">Generate API Key</button>
+</form>
+<div class="api-reveal" id="api-key-reveal" role="status" hidden>
+<strong>Save this key now — it is hashed at rest and will not be shown again.</strong>
+<div class="api-actions"><code id="api-key-value"></code><button class="btn btn--quiet" type="button" data-copy-target="api-key-value">Copy</button></div>
+</div>
+<p><strong>Active keys</strong> · <span id="api-key-slots" class="mono"></span></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Active API keys"><table class="api-table">
+<thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th>Used Today / {DAILY_API_LIMIT}</th><th>Action</th></tr></thead>
+<tbody></tbody></table></div>
+</fieldset></section>
+
+<section class="ac-section">
+<div class="ac-section-head">
 <h2>Endpoint reference</h2>
-<p>Replace <code>{{symbol}}</code> with a URL-encoded symbol. Paginated lists default to 50 results. Set <code>limit</code> from 1 to 500 and use <code>meta.next_offset</code> as the next <code>offset</code>.</p>
+<span class="ac-muted">Replace <code>{{symbol}}</code> with a URL-encoded NSE ticker · paginate with <code>limit</code> (1–500) &amp; <code>meta.next_offset</code></span>
+</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="REST endpoints"><table class="api-table">
 <thead><tr><th>Endpoint</th><th>Data and query parameters</th></tr></thead><tbody>{rows}</tbody></table></div>
-<h2>Higher limits and MCP access</h2>
-<p>Join the Artha API &amp; MCP (Beta) waitlist for enterprise quotas or early access to the MCP server.</p>
+</section>
+
+<section class="api-lower-grid">
+<div class="ac-card">
+<h2>Authentication &amp; rate limits</h2>
+<p class="ac-muted">Every endpoint returns JSON (except <code>export.xlsx</code>) and respects standard Bearer authentication.</p>
+<ul class="api-spec-list">
+<li><strong>Authorization header</strong>Send <code>Authorization: Bearer artha_...</code> with each request. Store keys only in <code>ARTHA_API_KEY</code> environment variables, never client code.</li>
+<li><strong>Daily quota headers</strong>Inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> on responses. When HTTP <code>429</code> occurs, wait until <code>X-RateLimit-Reset</code> (midnight UTC Unix timestamp).</li>
+<li><strong>Browser Excel export</strong>Signed-in web sessions may also download up to {DAILY_EXPORT_LIMIT} formatted 7-sheet workbooks/day directly from company pages.</li>
+</ul>
+<p class="beta-foot">Questions or institutional requests? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>
+</div>
+<div class="ac-card">
+<h2>Artha API &amp; MCP (Beta)</h2>
+<p class="ac-muted">Need higher limits, bulk snapshots, or early access to Artha’s AI-agent MCP server? Join the waitlist below.</p>
 {form_html}
-<p class="beta-foot">Investor, institutional, or technical questions? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>'''
+</div>
+</section>'''
     return simple('Artha REST API v1 | API keys and documentation',
                   'Generate API keys and query NSE company fundamentals, ownership, prices, valuations and Excel exports.',
-                  '/api-docs', body, page='api-docs')
+                  '/api-docs', body, page='artha-chrome api-docs')
 
 
 def feedback_page():
     opts = ''.join(f'<option value="{escape(t, quote=True)}">{escape(t)}</option>' for t in FEEDBACK_TOPICS)
+    pills = ''.join(f'<button type="button" value="{n}" aria-pressed="false">{n}</button>' for n in range(1, 6))
     form_html = (
         f'''<form method="post" class="auth__form beta-form" data-route="feedback" data-done="Thank you! Your feedback has reached the Artha team.">
 <input type="hidden" name="page" id="feedback-page" value="">
 <div class="field"><div class="field__label"><label for="feedback-topic">Topic</label></div><div class="field__control"><select id="feedback-topic" name="topic">{opts}</select></div></div>
-<label class="field">Rating (optional)<select name="rating"><option value="">No rating</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-<div class="field"><div class="field__label"><label for="feedback-message">Your feedback</label></div><div class="field__control"><textarea id="feedback-message" name="message" rows="5" required minlength="10" maxlength="3000" placeholder="What works, what is missing, which company data looks wrong..."></textarea></div></div>
+<fieldset class="fb-rating-group"><legend>Rating (optional)</legend>
+<input type="hidden" name="rating" id="feedback-rating" value="">
+<div class="fb-rating-pills">{pills}</div>
+</fieldset>
+<div class="field"><div class="field__label"><label for="feedback-message">Your feedback</label></div><div class="field__control"><textarea id="feedback-message" name="message" rows="5" required minlength="10" maxlength="3000" placeholder="What works well, what looks inconsistent, or which API/company metric needs fixing..."></textarea></div></div>
+<div class="fb-two-col">
 <div class="field"><div class="field__label"><label for="feedback-name">Name (optional)</label></div><div class="field__control"><input id="feedback-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="feedback-name-help"></div><p class="field__help" id="feedback-name-help"></p></div>
-<div class="field"><div class="field__label"><label for="feedback-email">Email (optional, if you want a reply)</label></div><div class="field__control"><input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="feedback-email-help"></div><p class="field__help" id="feedback-email-help"></p></div>
+<div class="field"><div class="field__label"><label for="feedback-email">Email (optional)</label></div><div class="field__control"><input id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="feedback-email-help"></div><p class="field__help" id="feedback-email-help"></p></div>
+</div>
 <label class="honeypot" aria-hidden="true">Leave blank<input id="feedback-website" name="website" tabindex="-1" autocomplete="off" aria-describedby="feedback-website-help"></label><span id="feedback-website-help" hidden></span>
-<button class="btn btn--primary" type="submit">Send feedback</button>
+<button class="btn btn--primary btn--block" type="submit">Send feedback</button>
 <p class="form-status" role="status" aria-live="polite"></p>
 </form>'''
         if accounts_ready()
         else f'<p class="auth__notice">The feedback form is temporarily offline. Please email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>.</p>'
     )
-    body = f'''<h1>Share feedback on Artha</h1>
-<p>Investors, mentors, students and every visitor: tell us what helps, what is confusing, or which numbers look wrong. No account needed.</p>
+    body = f'''<div class="fb-workspace">
+<aside>
+<h1>Share feedback on Artha</h1>
+<p class="lead">Built in direct conversation with investors, API builders, and mentors. Report a data discrepancy, API issue, or UI rough edge—no account needed.</p>
+<ul class="fb-points">
+<li><strong>Website UI &amp; Speed</strong><span>Flag cramped layouts, chart glitches, or confusing labels on any ticker or screener view.</span></li>
+<li><strong>REST API &amp; Excel Workbooks</strong><span>Request new fields, query filters, or sheet additions for programmatic and analyst workflows.</span></li>
+<li><strong>Primary Filings &amp; Coverage</strong><span>Tell us if an XBRL shareholding table, consensus target, or Reg 30 note needs attention.</span></li>
+</ul>
+<p class="fb-foot-note">Prefer direct email? Write to <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Never include passwords or sensitive personal information.</p>
+</aside>
+<section class="ac-card" aria-label="Feedback submission form">
 {form_html}
-<p class="beta-foot">Prefer email? Write to <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Please do not include passwords or sensitive financial information.</p>'''
-    return simple('Feedback | Artha Indian Stock Research Engine', 'Share feedback, report data issues, or request features for Artha, the Indian stock research engine.', '/feedback', body)
+</section>
+</div>'''
+    return simple('Feedback | Artha Indian Stock Research Engine', 'Share feedback, report data issues, or request features for Artha, the Indian stock research engine.', '/feedback', body, page='artha-chrome feedback-page')
 
 
 def privacy_page():

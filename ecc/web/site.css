@@ -121,7 +121,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 form.api-actions { align-items: end; }
 .api-actions .field { flex: 1 1 16rem; min-width: 0; font-size: var(--text-sm); }
 .api-actions .btn--primary[type=submit] { min-height: 48px; }
-.api-reveal { margin-top: var(--space-md); padding: var(--space-md); background: var(--color-accent-soft); border-left: 3px solid var(--color-accent); border-radius: var(--radius-pill); }
+.api-reveal { margin-top: var(--space-md); padding: var(--space-md); background: var(--color-accent-soft); border: 1px solid var(--color-rule-2); border-radius: var(--radius-pill); }
 .api-reveal .api-actions { margin-top: var(--space-xs); }
 .api-reveal code { user-select: all; }
 .api-table :is(th, td):first-child { position: static; }
@@ -140,51 +140,121 @@ form.api-actions { align-items: end; }
 
 /* Feedback sits outside the page layout, including the research workspace. */
 .artha-fb-fab, .artha-fb-dialog {
-  --fb-paper: var(--ar-surface, var(--surface, var(--aw-surface, var(--color-paper-2))));
-  --fb-ink: var(--ar-ink, var(--ink, var(--aw-ink, var(--color-ink))));
-  --fb-border: color-mix(in srgb, var(--fb-ink) 32%, transparent);
-  --fb-tint: color-mix(in srgb, var(--fb-ink) 6%, var(--fb-paper));
+  --fb-bg: var(--ar-bg, var(--bg, var(--aw-bg, #060709)));
+  --fb-paper: var(--ar-surface, var(--surface, var(--aw-surface, var(--ac-surface, #0D0F14))));
+  --fb-paper-2: var(--ar-surface-2, var(--surface-2, var(--aw-surface-2, var(--ac-surface-2, #14171F))));
+  --fb-ink: var(--ar-ink, var(--ink, var(--aw-ink, var(--ac-ink, #F8FAFC))));
+  --fb-ink-2: var(--ar-ink-2, var(--ink-2, var(--aw-ink-2, var(--ac-ink-2, #CBD5E1))));
+  --fb-muted: var(--ar-muted, var(--muted, var(--aw-muted, var(--ac-muted, #8A95A8))));
+  --fb-border: var(--ar-border-strong, var(--border-strong, var(--aw-border-strong, var(--ac-border-strong, rgba(226, 232, 240, 0.24)))));
+  --fb-accent: var(--ar-accent, var(--accent, var(--aw-accent, var(--ac-accent, #E2E8F0))));
+  --fb-accent-ink: var(--ar-accent-ink, var(--accent-ink, var(--aw-accent-ink, var(--ac-accent-ink, #07080B))));
+  --fb-signal: var(--ar-good, var(--good, var(--aw-signal, var(--ac-good, #34D399))));
+  --fb-glass: var(--ar-glass, var(--glass, var(--aw-glass, var(--ac-glass, rgba(13, 15, 20, 0.88)))));
   background: var(--fb-paper);
   color: var(--fb-ink);
   border: 1px solid var(--fb-border);
-  box-shadow: 0 6px 24px #0002;
-  font: inherit;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
+  font-family: var(--font-ui, "Inter", system-ui, sans-serif);
 }
-[data-research-theme="dark"] .artha-fb-dialog { color-scheme: dark; }
+[data-research-theme="dark"] .artha-fb-dialog,
+[data-research-theme="dark"] .artha-fb-fab { color-scheme: dark; }
+[data-research-theme="light"] .artha-fb-fab,
+[data-research-theme="light"] .artha-fb-dialog {
+  --fb-paper: #FFFFFF;
+  --fb-paper-2: #F2F4F8;
+  --fb-ink: #101828;
+  --fb-ink-2: #344054;
+  --fb-muted: #475467;
+  --fb-border: #CBD5E1;
+  --fb-accent: #0F766E;
+  --fb-accent-ink: #FFFFFF;
+  --fb-signal: #0F766E;
+  --fb-glass: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 36px -10px rgba(16, 24, 40, 0.22);
+  color-scheme: light;
+}
 #artha-fb-fab {
   position: fixed; right: 20px; bottom: 20px; z-index: 45;
-  padding: 9px 16px; min-height: 40px; border-radius: 24px;
-  font-size: 13px; font-weight: 600; cursor: pointer;
-  background: color-mix(in srgb, var(--fb-paper) 94%, transparent);
-  border-color: var(--fb-border);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; min-height: 44px; border-radius: 999px;
+  font-size: 13px; font-weight: 620; cursor: pointer;
+  background: var(--fb-glass); backdrop-filter: blur(12px);
+  color: var(--fb-ink); border: 1px solid var(--fb-border);
+  transition: border-color 140ms ease, transform 140ms ease, background-color 140ms ease;
 }
-.artha-fb-dialog { width: min(29rem, calc(100% - 24px)); max-height: calc(100dvh - 32px); padding: 22px; border-radius: 16px; font-size: 14px; }
-.artha-fb-dialog::backdrop { background: rgb(4 10 20 / 58%); }
+#artha-fb-fab svg { color: var(--fb-signal); flex-shrink: 0; }
+#artha-fb-fab:hover { border-color: var(--fb-ink); transform: translateY(-1px); }
+.artha-fb-dialog {
+  width: min(30rem, calc(100% - 24px)); max-height: calc(100dvh - 32px);
+  padding: 24px; border-radius: 16px; font-size: 14px; line-height: 1.5;
+}
+[data-research-theme="dark"] .artha-fb-dialog {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(13, 15, 20, 0.99) 24%, #0B0D12 100%);
+}
+.artha-fb-dialog::backdrop { background: rgba(6, 7, 9, 0.68); backdrop-filter: blur(4px); }
 .artha-fb-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-#artha-fb-title { margin: 0; font: inherit; font-size: 20px; font-weight: 650; line-height: 1.25; }
-.artha-fb-page { display: inline-block; margin: 6px 0 16px; padding: 4px 9px; background: var(--fb-tint); border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; }
-.artha-fb-dialog form, .artha-fb-contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.artha-fb-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.artha-fb-dialog label, .artha-fb-dialog legend { color: inherit; font-size: 13px; font-weight: 550; }
-.artha-fb-dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.artha-fb-dialog legend { padding: 0; margin-bottom: 5px; }
-#artha-fb-dialog :is(input, select, textarea, button) {
-  margin: 0; padding: 8px 10px; min-height: 38px; border-radius: 8px;
-  font: inherit; color: var(--fb-ink); background: var(--fb-tint); border: 1px solid var(--fb-border);
+#artha-fb-title {
+  margin: 0; font-family: "Host Grotesk", var(--font-ui, "Inter", sans-serif);
+  font-size: 21px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; color: var(--fb-ink);
 }
-#artha-fb-dialog :is(input, select, textarea) { width: 100%; margin-top: 5px; font-size: 14px; font-weight: 400; caret-color: currentColor; }
-.artha-fb-dialog textarea { display: block; resize: vertical; }
-#artha-fb-dialog button { min-width: 38px; cursor: pointer; font-weight: 600; }
-#artha-fb-dialog button:hover, #artha-fb-fab:hover { border-color: currentColor; }
-#artha-fb-dialog :is([aria-pressed="true"], [type="submit"]) { color: var(--fb-paper); background: var(--fb-ink); }
-#artha-fb-dialog [type="submit"] { min-height: 44px; }
-#artha-fb-dialog :focus-visible, #artha-fb-fab:focus-visible { outline: 2px solid var(--fb-ink); outline-offset: 2px; }
-.artha-fb-dialog .form-status { margin: 0; }
-.artha-fb-dialog .form-status:empty { margin-top: -14px; }
-.artha-fb-dialog .is-error { color: var(--ar-bad, var(--bad, var(--aw-error, var(--color-error)))); }
+.artha-fb-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 8px;
+  border: 1px solid var(--fb-border); background: var(--fb-paper-2); color: var(--fb-muted); cursor: pointer;
+}
+.artha-fb-close:hover { color: var(--fb-ink); border-color: var(--fb-ink); }
+.artha-fb-page {
+  display: inline-block; margin: 8px 0 16px; padding: 4px 10px;
+  background: var(--fb-paper-2); border: 1px solid var(--fb-border); border-radius: 6px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--fb-ink-2); overflow-wrap: anywhere;
+}
+.artha-fb-dialog form, .artha-fb-contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+.artha-fb-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.artha-fb-dialog label, .artha-fb-dialog legend { color: var(--fb-ink-2); font-size: 13px; font-weight: 560; }
+.artha-fb-dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.artha-fb-dialog legend { padding: 0; margin-bottom: 6px; }
+.artha-fb-ratings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#artha-fb-dialog :is(input, select, textarea) {
+  width: 100%; margin: 5px 0 0; padding: 9px 12px; min-height: 40px; border-radius: 9px;
+  font: 400 14px/1.45 var(--font-ui, "Inter", sans-serif);
+  color: var(--fb-ink); background: var(--fb-paper-2); border: 1px solid var(--fb-border); caret-color: currentColor;
+}
+.artha-fb-dialog textarea { display: block; resize: vertical; min-height: 98px; }
+.artha-fb-ratings button {
+  min-height: 36px; padding: 6px 0; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--fb-border); background: var(--fb-paper-2); color: var(--fb-ink-2);
+  font: 600 13px/1 "IBM Plex Mono", ui-monospace, monospace;
+}
+.artha-fb-ratings button:hover { border-color: var(--fb-ink); color: var(--fb-ink); }
+.artha-fb-ratings button[aria-pressed="true"] {
+  background: var(--fb-accent); border-color: var(--fb-accent); color: var(--fb-accent-ink);
+}
+.artha-fb-submit {
+  width: 100%; min-height: 44px; padding: 0 16px; border-radius: 9px; cursor: pointer;
+  font: 620 14px/1 var(--font-ui, "Inter", sans-serif);
+  background: var(--fb-accent); color: var(--fb-accent-ink); border: 1px solid var(--fb-accent);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.artha-fb-submit:hover { background: #115E59; border-color: #115E59; }
+[data-research-theme="dark"] .artha-fb-submit {
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 56%, #E2E8F0 100%);
+  color: #07080B; border-color: rgba(255, 255, 255, 0.72);
+}
+[data-research-theme="dark"] .artha-fb-submit:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 60%, #F1F5F9 100%);
+  border-color: #FFFFFF;
+}
+#artha-fb-dialog :focus-visible, #artha-fb-fab:focus-visible { outline: 2px solid var(--fb-signal); outline-offset: 2px; }
+.artha-fb-dialog .form-status { margin: 0; font-size: 13px; color: var(--fb-signal); }
+.artha-fb-dialog .form-status:empty { margin-top: -12px; }
+.artha-fb-dialog .is-error { color: #FB7185; }
+[data-research-theme="light"] .artha-fb-dialog .is-error { color: #B91C1C; }
 @media (max-width: 48rem) {
   #artha-fb-fab { right: 14px; bottom: 14px; }
-  .artha-fb-dialog { padding: 16px; }
+  .artha-fb-dialog { padding: 18px; }
+  .artha-fb-close { width: 44px; height: 44px; min-width: 44px; }
+  .artha-fb-ratings button { min-height: 44px; }
   #artha-fb-dialog :is(input, select, textarea) { font-size: 16px; }
 }
 @media (max-width: 26rem) { .artha-fb-contact { grid-template-columns: minmax(0, 1fr); } }
