@@ -172,6 +172,45 @@ function periodKind(text) {
   return 'mixed';
 }
 
+function periodSortKey(text) {
+  const s = String(text || '').trim();
+  let m = s.match(/^Q([1-4])\s*FY\s*(\d{2,4})$/i);
+  if (m) {
+    const q = Number(m[1]), fy = m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2]);
+    // Indian FY runs Apr..Mar: Q1=Jun(6), Q2=Sep(9), Q3=Dec(12), Q4=Mar(3 of next cal year)
+    return q === 4 ? (fy * 100 + 3) : ((fy - 1) * 100 + q * 3 + 3);
+  }
+  m = s.match(/^H([12])\s*FY\s*(\d{2,4})$/i);
+  if (m) {
+    const h = Number(m[1]), fy = m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2]);
+    return h === 1 ? ((fy - 1) * 100 + 9) : (fy * 100 + 3);
+  }
+  m = s.match(/^FY\s*(\d{2,4})$/i);
+  if (m) {
+    const fy = m[1].length === 2 ? 2000 + Number(m[1]) : Number(m[1]);
+    return fy * 100 + 3;
+  }
+  m = s.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})$/i);
+  if (m) {
+    const mon = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }[m[1].toLowerCase()];
+    return Number(m[2]) * 100 + mon;
+  }
+  return null;
+}
+
+function measureUnitKind(raw) {
+  const s = String(raw || '').replace(/,/g, '').trim().toLowerCase();
+  if (!s) return null;
+  if (/%/.test(s)) return 'pct';
+  if (/bps\b/.test(s)) return 'bps';
+  if (/(?:₹|inr\b).*(?:cr|crore)/.test(s)) return 'inr_cr';
+  if (/(?:₹|inr\b).*bn/.test(s)) return 'inr_bn';
+  if (/\$|usd\b/.test(s)) return 'usd';
+  if (/\bdays?\b/.test(s)) return 'days';
+  if (/\bx\b/.test(s)) return 'x';
+  return 'num';
+}
+
 function renderInlineMarkdown(text) {
   let out = '';
   let last = 0;
@@ -235,8 +274,16 @@ function renderSubsectorVisuals(selected) {
 
     // Case A: Multi-period series (>=2 numeric columns with mostly period headers or >=3 columns)
     if (periodCols.length >= 2 || (numCols.length >= 3 && ctxIdx.length <= 1)) {
-      const cols = periodCols.length >= 2 ? periodCols : numCols;
+      let cols = (periodCols.length >= 2 ? periodCols : numCols).slice();
+      if (uniformPeriods && cols.length >= 2) {
+        const firstKey = periodSortKey(hdr[cols[0]]);
+        const lastKey = periodSortKey(hdr[cols.at(-1)]);
+        if (firstKey !== null && lastKey !== null && firstKey > lastKey) {
+          cols = [...cols].sort((a, b) => (periodSortKey(hdr[a]) ?? 0) - (periodSortKey(hdr[b]) ?? 0));
+        }
+      }
       const chartSeries = [];
+      let chartUnit = null;
       const cards = bodyRows.slice(0, 12).map(row => {
         const label = plain(row[0]);
         const ctx = ctxIdx.map(ci => plain(row[ci])).filter(Boolean).join(' · ');
@@ -252,15 +299,21 @@ function renderSubsectorVisuals(selected) {
         if (uniformPeriods && numPts.length >= 2 && first && latest && Number.isFinite(first.num) && Number.isFinite(latest.num) && first.num !== 0) {
           const pct = ((latest.num - first.num) / Math.abs(first.num)) * 100;
           if (Math.abs(pct) < 500) {
-            deltaPill = `<span class="pill ${pct >= 0 ? 'good' : 'bad'} mono" style="font-size:10.5px">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span>`;
+            const adverseUp = /attrition|gnpa|nnpa|npa|slippage|credit cost|cost of fund|leverage|pledge|debt|churn/i.test(label);
+            const cls = (pct >= 0) ? (adverseUp ? 'bad' : 'good') : (adverseUp ? 'good' : 'bad');
+            deltaPill = `<span class="pill ${cls} mono" style="font-size:10.5px">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span>`;
           }
         }
+        const rowUnit = measureUnitKind(latest?.raw);
         if (uniformPeriods && cols.length >= 3 && numPts.length === cols.length && chartSeries.length < 3) {
-          const palette = ['revenue', 'profit', 'cash'];
-          chartSeries.push({ key: palette[chartSeries.length], label, values: numPts.map(x => x.num) });
+          if (!chartUnit && rowUnit) chartUnit = rowUnit;
+          if (rowUnit && rowUnit === chartUnit) {
+            const palette = ['revenue', 'profit', 'cash'];
+            chartSeries.push({ key: palette[chartSeries.length], label, values: numPts.map(x => x.num) });
+          }
         }
         const mx = Math.max(1, ...numPts.map(x => Math.abs(x.num)));
-        const bars = numPts.length ? `<div class="as-spark-bars">${numPts.map(x => `<div class="as-spark-col" title="${escape(x.p)}: ${escape(x.raw)}" style="height:${Math.max(12, Math.round((Math.abs(x.num) / mx) * 100))}%;background:var(--ar-${x.num >= 0 ? 'good' : 'bad'})"></div>`).join('')}</div>` : '';
+        const bars = numPts.length ? `<div class="as-spark-bars">${numPts.map(x => `<div class="as-spark-col" title="${escape(x.p)}: ${escape(x.raw)}" style="height:${x.num === 0 ? 4 : Math.max(8, Math.round((Math.abs(x.num) / mx) * 100))}%;background:var(--ar-${x.num >= 0 ? 'accent' : 'bad'})"></div>`).join('')}</div>` : '';
         const periodFooter = uniformPeriods && pts.length > 1
           ? `<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ar-muted)"><span>${escape(pts[0].p)}</span><span>${escape(pts.at(-1).p)}</span></div>`
           : `<div class="sub-period-chips">${pts.map(x => `<span><small>${escape(x.p)}</small><b class="mono">${escape(x.raw)}</b></span>`).join('')}</div>`;
@@ -270,12 +323,14 @@ function renderSubsectorVisuals(selected) {
           ${bars}
           ${periodFooter}
         </div>`;
-      }).filter(Boolean).join('');
+      }).filter(Boolean);
 
       const multiChart = uniformPeriods && chartSeries.length >= 2
         ? `<div style="margin-bottom:12px">${groupedChart(cols.map(ci => hdr[ci]), chartSeries, `${selected.name} trend`, '')}</div>`
         : '';
-      return multiChart + (cards ? `<div class="as-spark-grid sub-kpi-grid">${cards}</div>` : '');
+      const headCards = cards.slice(0, 6).join('');
+      const extraCards = cards.length > 6 ? `<details class="ar-snap-details" style="margin-top:12px;margin-bottom:0"><summary>View ${cards.length - 6} more operating indicators</summary><div class="as-spark-grid sub-kpi-grid" style="margin-top:10px">${cards.slice(6).join('')}</div></details>` : '';
+      return multiChart + (headCards ? `<div class="as-spark-grid sub-kpi-grid">${headCards}</div>` : '') + extraCards;
     }
 
     // Case B: Key-value numeric KPIs (with optional YoY / % share / (i) context column)
@@ -296,16 +351,19 @@ function renderSubsectorVisuals(selected) {
         const badgeTxt = badgeCol !== undefined ? plain(row[badgeCol]) : '';
         const badgeCls = /^-|decline|down|weak|con\b/i.test(badgeTxt) ? 'bad' : /^\+|grow|up|gain|pro\b/i.test(badgeTxt) ? 'good' : '';
         const nVal = parseSubsectorNumber(valRaw);
-        const barPct = Number.isFinite(nVal) ? Math.max(8, Math.round((allPct ? Math.min(100, Math.abs(nVal)) : (Math.abs(nVal) / maxAbs) * 100))) : 0;
+        const showTrack = allPct && Number.isFinite(nVal) && nVal >= 0 && nVal <= 100;
+        const barPct = showTrack ? Math.round(nVal) : 0;
         if (!label || !valRaw) return '';
         return `<div class="as-spark-card sub-kpi-card">
           <div class="as-spark-head"><small style="color:var(--ar-muted);font-weight:600">${labelWithContextTip(label, ctxParts.join(' · '))}</small>${badgeTxt ? `<span class="pill ${badgeCls} mono" style="font-size:10.5px">${escape(badgeTxt)}</span>` : ''}</div>
           <strong class="mono" style="font-size:16px">${escape(valRaw)}</strong>
           ${hdr[mainIdx] && hdr[mainIdx].toLowerCase() !== 'value' && hdr[mainIdx].toLowerCase() !== 'measure' ? `<span style="font-size:11px;color:var(--ar-muted)">${escape(hdr[mainIdx])}</span>` : ''}
-          ${barPct ? `<div class="shp-holder-track" style="margin-top:auto"><span style="width:${barPct}%;background:var(--ar-${(nVal ?? 0) >= 0 ? 'accent' : 'bad'})"></span></div>` : ''}
+          ${showTrack ? `<div class="shp-holder-track" style="margin-top:auto"><span style="width:${barPct}%;background:var(--ar-accent)"></span></div>` : ''}
         </div>`;
-      }).filter(Boolean).join('');
-      if (cards) return `<div class="as-spark-grid sub-kpi-grid">${cards}</div>`;
+      }).filter(Boolean);
+      const headCards = cards.slice(0, 6).join('');
+      const extraCards = cards.length > 6 ? `<details class="ar-snap-details" style="margin-top:12px;margin-bottom:0"><summary>View ${cards.length - 6} more operating indicators</summary><div class="as-spark-grid sub-kpi-grid" style="margin-top:10px">${cards.slice(6).join('')}</div></details>` : '';
+      if (headCards) return `<div class="as-spark-grid sub-kpi-grid">${headCards}</div>${extraCards}`;
     }
 
     // Case C: Qualitative / pipeline / strategy cards
@@ -322,34 +380,52 @@ function renderSubsectorVisuals(selected) {
         <div class="sub-narr-head"><strong>${labelWithContextTip(title, ctx)}</strong>${badge ? `<span class="pill">${escape(badge)}</span>` : ''}</div>
         ${rest ? `<div class="sub-narr-body">${rest}</div>` : ''}
       </article>`;
-    }).filter(Boolean).join('');
-    return narrCards ? `<div class="sub-narr-grid">${narrCards}</div>` : '';
+    }).filter(Boolean);
+    const headNarr = narrCards.slice(0, 4).join('');
+    const extraNarr = narrCards.length > 4 ? `<details class="ar-snap-details" style="margin-top:12px;margin-bottom:0"><summary>View ${narrCards.length - 4} more disclosure notes</summary><div class="sub-narr-grid" style="margin-top:10px">${narrCards.slice(4).join('')}</div></details>` : '';
+    return headNarr ? `<div class="sub-narr-grid">${headNarr}</div>${extraNarr}` : '';
   }).filter(Boolean).join('');
 
-  return visualBlocks + (proseHtml ? `<div style="margin-top:12px">${proseHtml}</div>` : '');
+  return visualBlocks + (proseHtml ? `<details class="ar-snap-details" style="margin-top:14px;margin-bottom:0"><summary>Filing commentary &amp; sector context</summary><div style="margin-top:8px">${proseHtml}</div></details>` : '');
 }
 
 export function renderSubsectorLens(company, index = 0) {
   if (!company.coverage || !subsectorDriverTitles[company.subtype]) return '';
   const evidence = subsectorEvidence(company), selected = evidence[index] || evidence[0];
-  if (!selected) return `<div class="cr-panel ar-card cr-subsector"><h3>${escape(subsectorDriverTitles[company.subtype])}</h3>
-    <p class="cr-note" style="margin:6px 0 0">Subsector operating disclosures are not captured in this research snapshot.</p></div>`;
+  const nuance = SECTOR_NUANCES[company.subtype];
+  const highlights = extractNuanceHighlights(company, evidence);
+  const watches = (nuance?.watchTerms || []).map(t => GLOSSARY[t] ? `<span class="chip">${escape(GLOSSARY[t].title.split(' · ')[0])} ${infoTip(t)}</span>` : '').filter(Boolean).join('');
+  const sectorBrief = (nuance?.whyDifferent || watches) ? `<details class="ar-snap-details" style="margin-top:12px;margin-bottom:0">
+    <summary>Why these sector drivers matter &amp; glossary</summary>
+    ${nuance?.whyDifferent ? `<p class="ar-nuance-why" style="margin:8px 0 10px">${escape(nuance.whyDifferent)}</p>` : ''}
+    ${watches ? `<div class="sr-watch-terms">${watches}</div>` : ''}
+  </details>` : '';
+  const hlGrid = highlights.length ? `<div class="ar-grid-4" style="margin-bottom:14px">${highlights.map(item => `<div class="stat-tile ar-nuance-item"><small>${labelWithTip(item.label)}</small><strong class="mono" style="font-size:16px">${escape(item.value)}</strong><span>${escape([item.period, item.sourceSection].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : '';
+  if (!selected) return `<div class="cr-panel ar-card cr-subsector ar-nuance-box">
+    <div class="cr-panel-head"><div><span class="cr-eyebrow sr-only">SUBSECTOR OPERATING DRIVERS</span>
+      <h2>Sector-Specific Operating Drivers</h2>
+      <p style="margin:3px 0 0;font-size:13px;color:var(--ar-muted)">${escape(subsectorDriverTitles[company.subtype])}</p></div>
+      <span class="pill good">${escape(company.sector || company.subtype)}</span></div>
+    ${hlGrid}
+    ${sectorBrief}
+    <p class="cr-note" style="margin:10px 0 0">Subsector operating disclosures are not captured in this research snapshot.</p></div>`;
   const status = { captured_numeric: 'Visual & contextual', partial_numeric: 'Partial numerical disclosure', source_narrative: 'Source narrative' }[selected.status];
   const plain = text => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
-  const nuance = SECTOR_NUANCES[company.subtype];
   const pills = evidence.length > 1 ? `<div class="ar-nuance-pills" role="group" aria-label="Operating disclosures">${evidence.map((item, i) =>
     `<button type="button" class="ar-chip" data-cr-subsector-pill="${i}" aria-pressed="${item === selected}">${escape(item.title || item.name)}</button>`).join('')}</div>` : '';
-  return `<div class="cr-panel ar-card cr-subsector" data-subsector-status="${selected.status}" style="margin-top:16px">
-    <div class="cr-panel-head"><div><span class="cr-eyebrow">SUBSECTOR OPERATING DRIVERS</span>
-      <h3>${escape(subsectorDriverTitles[company.subtype])}</h3></div>
-      <span class="cr-disclosure-status">${status}</span></div>
-    ${nuance ? `<p class="ar-nuance-why">${escape(nuance.whyDifferent)}</p>` : ''}
+  const selector = evidence.length > 1 ? `<label class="cr-subsector-select">Operating driver view<select data-cr-subsector>${evidence.map((item, i) =>
+    `<option value="${i}" ${item === selected ? 'selected' : ''}>${escape(item.title || item.name)}</option>`).join('')}</select></label>` : '';
+  return `<div class="cr-panel ar-card cr-subsector ar-nuance-box" data-subsector-status="${selected.status}">
+    <div class="cr-panel-head"><div><span class="cr-eyebrow sr-only">SUBSECTOR OPERATING DRIVERS</span>
+      <h2>Sector-Specific Operating Drivers</h2>
+      <p style="margin:3px 0 0;font-size:13px;color:var(--ar-muted)">${escape(subsectorDriverTitles[company.subtype])}</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="pill good">${escape(company.sector || company.subtype)}</span><span class="cr-disclosure-status">${status}</span></div></div>
+    ${hlGrid}
     ${pills}
-    <label class="cr-subsector-select">Operating driver view<select data-cr-subsector>${evidence.map((item, i) =>
-      `<option value="${i}" ${item === selected ? 'selected' : ''}>${escape(item.title || item.name)}</option>`).join('')}</select></label>
-    <p class="cr-note">Tap any <span class="mono">(i)</span> icon for metric definitions and filing context. Periods keep their original disclosure scope.</p>
+    ${selector}
     ${selected.gaps.length ? `<details class="cr-source-gaps"><summary>Inputs not captured in this disclosure</summary>${selected.gaps.map(gap => `<p>${escape(plain(gap))}</p>`).join('')}</details>` : ''}
     <div class="cr-subsector-copy">${renderSubsectorVisuals(selected)}</div>
+    ${sectorBrief}
   </div>`;
 }
 
@@ -1340,15 +1416,20 @@ export function renderShareholdingCard(company) {
     ['Public', 'public', 'var(--shp-pub)'],
   ];
 
+  const shpScale = q => {
+    const sum = Number(q?.promoters || 0) + Number(q?.fiis || 0) + Number(q?.diis || 0) + Number(q?.govt || 0) + Number(q?.public || 0);
+    return sum > 500 && sum <= 10500 ? 0.01 : 1;
+  };
   const barsHtml = quarters.map(q => {
+    const sc = shpScale(q);
     const segs = cats.map(([lbl, key, col]) => {
-      const val = Number(q[key] || 0);
+      const val = Number(q[key] || 0) * sc;
       return val > 0 ? `<div class="shp-seg" style="width:${Math.min(100, val).toFixed(2)}%;background:${col}" title="${escape(q.label)} · ${lbl}: ${val.toFixed(2)}%"></div>` : '';
     }).join('');
     return `<div class="shp-qrow">
       <span class="mono shp-qlabel">${escape(q.label)}</span>
       <div class="shp-bar" role="img" aria-label="${escape(q.label)} ownership mix">${segs}</div>
-      <span class="mono shp-qmeta">${Number(q.promoters || 0).toFixed(1)}% / ${(Number(q.fiis || 0) + Number(q.diis || 0)).toFixed(1)}%</span>
+      <span class="mono shp-qmeta">${(Number(q.promoters || 0) * sc).toFixed(1)}% / ${((Number(q.fiis || 0) + Number(q.diis || 0)) * sc).toFixed(1)}%</span>
     </div>`;
   }).join('');
 
@@ -1358,9 +1439,10 @@ export function renderShareholdingCard(company) {
     return `<span class="${cls ? `pill ${cls} ` : ''}mono">${val > 0 ? '+' : ''}${val.toFixed(2)} pp</span>`;
   };
 
+  const curSc = shpScale(latest), prevSc = shpScale(prev);
   const rowsHtml = cats.map(([lbl, key, col]) => {
-    const curVal = Number(latest[key] ?? 0);
-    const prevVal = prev ? Number(prev[key] ?? 0) : null;
+    const curVal = Number(latest[key] ?? 0) * curSc;
+    const prevVal = prev ? Number(prev[key] ?? 0) * prevSc : null;
     const dVal = Number.isFinite(deltas[key]) ? deltas[key] : (prevVal !== null ? +(curVal - prevVal).toFixed(2) : null);
     return `<tr>
       <td><span class="shp-dot" style="background:${col}"></span>${escape(lbl)}</td>
@@ -1607,7 +1689,7 @@ export function renderCompanyResearch(company, config, priceTools) {
     : config;
   const subItems = subsectorEvidence(company);
   const subsectorHtml = renderSubsectorLens(company);
-  const nuanceCard = renderNuanceCard(company, subItems);
+  const nuanceFallback = subsectorHtml ? '' : renderNuanceCard(company, subItems);
   const contractAlert = (!model.available || config?.currentComparisonAvailable === false || isSensitivity(config))
     ? `<div class="cr-panel ar-card" style="margin-top:12px">${heading(config?.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model diagnostics')}${valuationFallback(company, config)}</div>` : '';
   const pricesHtml = renderPricesSection(company, model, baseVal?.blended, 'targets');
@@ -1644,19 +1726,34 @@ export function renderCompanyResearch(company, config, priceTools) {
 
     <section id="papers-overview" class="cr-section cr-reveal" data-wb-papers-host>${pricesHtml}</section>
 
-    ${(nuanceCard || subsectorHtml) ? `<section id="sector-overview" class="cr-section cr-reveal">
-      <div class="cr-panel ar-card">${heading('Sector-Specific Operating Drivers', `${company.sector || ''} · Industry-specific operational indicators`)}</div>
-      ${nuanceCard}
-      ${subsectorHtml}
+    ${(subsectorHtml || nuanceFallback) ? `<section id="sector-overview" class="cr-section cr-reveal">
+      ${subsectorHtml || nuanceFallback}
     </section>` : ''}
-
-    ${renderNewsSection(company)}
-
-    <section id="business-overview" class="cr-section cr-reveal">
+  </div>
+  <div id="ar-fin-window" class="cr-content" hidden></div>
+  <div id="ar-news-window" class="cr-content subview-window" hidden>
+    <div class="fs-topbar subview-topbar">
+      <button type="button" class="chip" data-close-subview>← Back to Research Overview</button>
+      <div class="subview-actions">
+        <button type="button" class="chip" data-open-subview="business">Business &amp; Shareholding</button>
+        <button type="button" class="chip" data-open-subview="financials">Financial Statements</button>
+      </div>
+    </div>
+    <section id="news-overview" class="cr-section cr-seen">${renderNewsPanelHtml(company)}</section>
+  </div>
+  <div id="ar-biz-window" class="cr-content subview-window" hidden>
+    <div class="fs-topbar subview-topbar">
+      <button type="button" class="chip" data-close-subview>← Back to Research Overview</button>
+      <div class="subview-actions">
+        <button type="button" class="chip" data-open-subview="news">News &amp; Filings</button>
+        <button type="button" class="chip" data-open-subview="financials">Financial Statements</button>
+      </div>
+    </div>
+    <section id="business-overview" class="cr-section cr-seen">
       ${renderBusinessOverviewCard(company, fin)}
       <div data-ar-shareholding-host>${renderShareholdingCard(company)}</div>
     </section>
-  </div><div id="ar-fin-window" class="cr-content" hidden></div>`;
+  </div>`;
 }
 
 export function mountResearchMotion(root, preference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')) {
@@ -1720,19 +1817,38 @@ export function mountCompanyResearch(root, company, config) {
   const fsState = { open: false, tab: 'income', freq: 'annual', mode: 'val', expandedRow: null, sankeyIdx: -1 };
   const overviewWrap = root.querySelector('[data-cr-overview]');
   const finWin = root.querySelector('#ar-fin-window');
+  const newsWin = root.querySelector('#ar-news-window');
+  const bizWin = root.querySelector('#ar-biz-window');
+  let activeSubview = 'overview';
 
-  function setFinWindow(open, tab = null) {
-    if (!overviewWrap || !finWin) return;
-    if (tab) { fsState.tab = tab; fsState.expandedRow = null; }
-    fsState.open = Boolean(open);
-    overviewWrap.hidden = fsState.open;
-    finWin.hidden = !fsState.open;
-    if (fsState.open) {
-      finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
-      mountInfoTips(finWin);
+  function setSubview(view = 'overview', opts = {}) {
+    if (!overviewWrap) return;
+    const target = (view === 'financials' && finWin) ? 'financials'
+      : (view === 'news' && newsWin) ? 'news'
+      : (view === 'business' && bizWin) ? 'business'
+      : 'overview';
+    activeSubview = target;
+    if (opts.tab) { fsState.tab = opts.tab; fsState.expandedRow = null; }
+    fsState.open = target === 'financials';
+    overviewWrap.hidden = target !== 'overview';
+    if (finWin) {
+      finWin.hidden = target !== 'financials';
+      if (target === 'financials') {
+        finWin.innerHTML = renderFinancialStatementsView(company, fin, alpha, fsState);
+        mountInfoTips(finWin);
+      }
+    }
+    if (newsWin) newsWin.hidden = target !== 'news';
+    if (bizWin) bizWin.hidden = target !== 'business';
+    if (target !== 'overview' || opts.scrollTop) {
       globalThis.scrollTo?.({ top: 0, behavior: 'smooth' });
     }
     root.dispatchEvent(new CustomEvent('artha:fin-state', { detail: { open: fsState.open, tab: fsState.tab } }));
+    root.dispatchEvent(new CustomEvent('artha:subview-state', { detail: { view: target, skipHistory: Boolean(opts.skipHistory) } }));
+  }
+
+  function setFinWindow(open, tab = null) {
+    setSubview(open ? 'financials' : 'overview', { tab, scrollTop: !open });
   }
 
   function syncWorkbench() {
@@ -1888,6 +2004,15 @@ export function mountCompanyResearch(root, company, config) {
       }
       return;
     }
+    const openSubBtn = event.target.closest?.('[data-open-subview]');
+    if (openSubBtn) {
+      setSubview(openSubBtn.dataset.openSubview || 'overview');
+      return;
+    }
+    if (event.target.closest?.('[data-close-subview]')) {
+      setSubview('overview', { scrollTop: true });
+      return;
+    }
     const openWinBtn = event.target.closest?.('[data-open-fin-window]');
     if (openWinBtn) {
       setFinWindow(true, openWinBtn.dataset.openFinWindow || 'income');
@@ -1991,6 +2116,11 @@ export function mountCompanyResearch(root, company, config) {
     setFinWindow(Boolean(open), tab || null);
   });
 
+  root.addEventListener('artha:subview', event => {
+    const { view, skipHistory } = event.detail || {};
+    setSubview(view || 'overview', { skipHistory });
+  });
+
   root.addEventListener('artha:prices-view', event => {
     pricesView = event.detail?.view === 'reports' ? 'reports' : 'targets';
     const curFv = activeParams ? calcValuation(model, 'Custom', activeParams).blended : null;
@@ -2063,6 +2193,10 @@ export function mountCompanyResearch(root, company, config) {
     }
   });
 
+  const initialSub = root.dataset.initialSubview || globalThis.document?.body?.dataset?.initialSubview || '';
+  if (initialSub === 'news' || initialSub === 'business') {
+    setSubview(initialSub, { skipHistory: true });
+  }
   mountCandlestickChart(root, company, chartConfig);
   mountPriceEpsChart(root, company);
   mountValuationBands(root, company);

@@ -302,13 +302,23 @@ if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else i
     fetching = true;
     try {
       const pageData = JSON.parse(document.getElementById('page-data')?.textContent || '{}');
-      if (Array.isArray(pageData.registry) && pageData.registry.length) {
+      if (!pageData.registryPartial && Array.isArray(pageData.registry) && pageData.registry.length) {
         dir = pageData.registry.map(r => Array.isArray(r)
           ? { symbol: r[0], name: r[1], sector: r[2], subtype: r[3], coverage: Boolean(r[4]) }
           : r);
       } else {
-        const res = await fetch('/api/research/directory');
-        if (res.ok) dir = await res.json();
+        const cached = (() => {
+          try {
+            const raw = sessionStorage.getItem('artha-dir-v1');
+            return raw ? JSON.parse(raw)?.v : null;
+          } catch { return null; }
+        })();
+        if (Array.isArray(cached) && cached.length) {
+          dir = cached;
+        } else {
+          const res = await fetch('/api/research/directory');
+          if (res.ok) dir = await res.json();
+        }
       }
     } catch {}
     fetching = false;

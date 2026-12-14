@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import api_keys
+import data_store
 import live_market
 import research_data
 import site_services
@@ -32,8 +33,10 @@ def fail(message):
 
 def read_json(root, name):
     try:
-        return json.loads((root / name).read_text(encoding="utf-8"))
-    except FileNotFoundError:
+        return data_store.load_json(name, data_root=root, raise_on_missing=True)
+    except json.JSONDecodeError:
+        raise
+    except (FileNotFoundError, ValueError):
         raise APIError(404, "data_unavailable", "This dataset is not available in the current export.") from None
 
 
@@ -206,6 +209,16 @@ def parse_target(target):
 def dispatch(root, url, route, access):
     if route == ["screener"]:
         return screener(root, url.query)
+    if route == ["ipos"]:
+        params = parameters(url.query, ("status", "limit", "offset"))
+        payload = read_json(root, "ipos.json")
+        rows = payload.get("ipos", [])
+        if "status" in params:
+            st = params["status"].lower()
+            if st not in ("open", "upcoming", "listed"):
+                fail("status must be open, upcoming or listed.")
+            rows = [r for r in rows if r.get("status") == st]
+        return page(rows, params, updatedAt=payload.get("updatedAt"), source=payload.get("source"), data_mode="snapshot")
     if route == ["health"]:
         parameters(url.query, ())
         return {"data": {"status": "ok", "version": "v1", "access": access, "data_mode": "snapshot"}}

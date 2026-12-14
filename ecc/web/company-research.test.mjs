@@ -507,4 +507,19 @@ test('Prices section supports Target Price vs Research Reports views, empty cons
   assert.match(noConsHtml, /By Source/);
   assert.match(noConsHtml, /By Topic/);
   assert.match(noConsHtml, /All filings incl\. routine \(\+1\)/);
+  assert.match(defHtml, /id="ar-news-window"[^>]*hidden/);
+  assert.match(defHtml, /id="ar-biz-window"[^>]*hidden/);
+  const descCo = {
+    ...bank(),
+    coverage: true,
+    subtype: 'IT_SERVICES',
+    sections: [{
+      name: 'Talent and delivery',
+      markdown: '| Metric | Q2 FY27 | Q1 FY27 | Q2 FY26 |\n|---|---|---|---|\n| Headcount | 11,142 | 11,057 | 11,892 |',
+      html: '',
+    }],
+  };
+  const lensDesc = renderSubsectorLens(descCo);
+  assert.match(lensDesc, /<strong[^>]*>11,142<\/strong>/);
+  assert.match(lensDesc, /<span>Q2 FY26<\/span><span>Q2 FY27<\/span>/);
 });

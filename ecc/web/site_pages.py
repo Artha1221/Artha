@@ -8,8 +8,9 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from research_data import safe_html
+import data_store
 import live_eod
+from research_data import safe_html
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SITE = "https://artha-ruddy.vercel.app"
@@ -47,8 +48,10 @@ def company_url(symbol):
 
 def load(name, default=None):
     """A data file the server reads; /data itself is not served to browsers."""
-    path = ROOT / "data" / name
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+    try:
+        return data_store.load_json(name, default, data_root=ROOT / "data")
+    except ValueError:
+        return default
 
 
 def embed(value):
@@ -109,14 +112,14 @@ def enhance(html, title, description, path, noindex=False):
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
         html = html.replace('<a class="logo" href="/">Artha<span>.</span></a>', '<a class="logo" href="/"><span class="brand-pip" aria-hidden="true"></span>Artha<span>.</span></a>', 1)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
-    extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=ui3">' if is_chrome else ''
-    html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=ui3"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=ui3"></script></head>')
+    extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=sub3">' if is_chrome else ''
+    html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=ui3"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=sub2"></script></head>')
     nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
     if 'id="global-nav-search"' not in html:
         if 'href="/search"' in html:
             html = re.sub(r'<a\b[^>]*href="/search"[^>]*>.*?</a>', nav_search_html, html, count=1, flags=re.S)
         else:
-            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a><a href="/api-docs">API Docs</a>', 1)
+            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a><a href="/ipos">IPOs</a><a href="/api-docs">API Docs</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css?v=p4"></head>')
     theme_bar = '<div class="research-theme-bar" role="group" aria-label="Theme"><button type="button" data-theme-opt="light" aria-pressed="false">Light · Ribbon Glass</button><button type="button" data-theme-opt="dark" aria-pressed="true">Obsidian &amp; Chrome</button></div>' if is_chrome else ''
@@ -124,7 +127,7 @@ def enhance(html, title, description, path, noindex=False):
     span = _links_span(html)
     if span:
         html = html[:span[1]] + actions + html[span[1]:]
-    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/api-docs">API Docs</a><a href="/feedback">Feedback</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
+    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/ipos">IPOs</a><a href="/api-docs">API Docs</a><a href="/feedback">Feedback</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
 
 
@@ -153,6 +156,9 @@ def _company_skeleton():
 def workspace_page(path, fallback='', title='Artha research workspace', description='Search, compare and explore Indian company research.'):
     html = _tpl('workspace.html')
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
+    subview_match = re.search(r'data-initial-subview="(news|business)"', fallback or '')
+    if subview_match:
+        html = html.replace('<body class="research-workspace">', f'<body class="research-workspace" data-initial-subview="{subview_match.group(1)}">', 1)
     if '<main' in fallback:
         data = re.search(r'<script type="application/json" id="page-data">.*?</script>', fallback, re.S)
         if data:
@@ -173,17 +179,30 @@ def research_html(section):
     return safe_html(md)
 
 
-def render_company(symbol):
+def render_company(symbol, subview=None):
     row = next((r for r in registry() if r[0] == symbol), None)
     if not row:
         return None
+    if subview not in (None, "news", "business"):
+        return None
     _, name, sector, subtype, covered = row
-    path = company_url(symbol)
-    title = f"{name} ({symbol}) Research, Financials & Charts | Artha"
-    description = f"Explore {name} ({symbol}) on Artha: {'company research, financials, valuation and' if covered else ''} price charts and exchange announcements. {sector} research for Indian investors."
+    base_path = company_url(symbol)
+    if subview == "news":
+        path = f"{base_path}/news"
+        title = f"{name} ({symbol}) Signal News & Exchange Filings | Artha"
+        description = f"Latest curated NSE exchange filings, Reg 30 disclosures, and news signals for {name} ({symbol}) on Artha."
+    elif subview == "business":
+        path = f"{base_path}/business"
+        title = f"{name} ({symbol}) Business Overview, Thesis & Shareholding | Artha"
+        description = f"Business model summary, key investment merits and risks, and official NSE XBRL shareholding for {name} ({symbol})."
+    else:
+        path = base_path
+        title = f"{name} ({symbol}) Research, Financials & Charts | Artha"
+        description = f"Explore {name} ({symbol}) on Artha: {'company research, financials, valuation and' if covered else ''} price charts and exchange announcements. {sector} research for Indian investors."
     html = _tpl("company.html")
     html = re.sub(r'<h1 id="name">.*?</h1>', f'<h1 id="name">{escape(name)}</h1>', html)
-    html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}">')
+    sub_attr = f' data-initial-subview="{subview}"' if subview else ''
+    html = html.replace('<body class="company-page">', f'<body class="company-page" data-symbol="{escape(symbol, quote=True)}"{sub_attr}>')
     html = html.replace('<div class="sub" id="sub"></div>', f'<div class="sub" id="sub">NSE: {escape(symbol)} · {escape(sector)} · {escape(subtype.replace("_", " ").lower())}</div>')
     bars = load(f'prices/{symbol}.json', []) or []
     if bars:
@@ -200,7 +219,7 @@ def render_company(symbol):
     peers = [r for r in registry() if r[3] == subtype and r[0] != symbol][:8]
     links = '<aside class="related"><h2>Explore related companies</h2><ul>' + ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in peers) + '</ul></aside>' if peers else ''
     html = html.replace('<footer>', links + '<footer>', 1)
-    html = html.replace('</body>', embed({"registry": registry(), "research": research, "bars": bars, "news": load(f"news/{symbol}.json")}) + '</body>')
+    html = html.replace('</body>', embed({"registry": [row, *peers], "registryPartial": True, "research": research, "bars": bars, "news": load(f"news/{symbol}.json")}) + '</body>')
     page = workspace_page(path, html, title, description)
     return page.replace('</head>', structured({"@context": "https://schema.org", "@type": "Corporation", "name": name, "tickerSymbol": f"NSE:{symbol}", "url": site_url() + path}) + '</head>', 1)
 
@@ -315,7 +334,8 @@ def sitemap():
     # Vercel resets file mtimes on build, so the registry mtime reads as 2018; use the build day instead.
     lastmod = datetime.now(timezone.utc).date().isoformat()
     sec_paths = [f"/sectors/{sector_slug(s)}" for s in sorted({r[2] for r in rows})]
-    paths = ["/", "/screener", "/companies", "/sectors", "/api-docs", "/feedback", "/privacy", "/contact"] + sec_paths + [company_url(r[0]) for r in rows]
+    ipo_paths = [f"/ipos/{r['slug']}" for r in (load("ipos.json", {}) or {}).get("ipos", []) if r.get("slug")]
+    paths = ["/", "/screener", "/companies", "/sectors", "/ipos", "/api-docs", "/feedback", "/privacy", "/contact"] + sec_paths + ipo_paths + [company_url(r[0]) for r in rows]
     return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc><lastmod>{lastmod}</lastmod></url>' for path in paths) + '</urlset>'
 
 

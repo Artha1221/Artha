@@ -1,4 +1,4 @@
-import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js?v=ntm';
+import { renderCompanyResearch, mountCompanyResearch, renderSnapshotEvidence, renderModelReconciliation, renderScenarioPolicy, renderScenarioComparison, clearEditedScenario, computeCompanyQuality } from './company-research.js?v=sub2';
 import { buildValuationModel, calcValuation } from './research-engine.js';
 import { metricValue } from './visual-research.js';
 import { SECTOR_NUANCES, GLOSSARY, infoTip, labelWithTip, mountInfoTips } from './glossary-nuances.js';
@@ -419,14 +419,29 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
   };
   requestAnimationFrame(moveTabIndicator);
   addEventListener('resize', () => { closeFinMenu(); closePricesMenu(); moveTabIndicator(); });
+  const routeSubview = () => {
+    const seg = decodeURIComponent(location.pathname).replace(/\/+$/, '').split('/')[3];
+    return seg === 'news' ? 'news' : seg === 'business' ? 'business' : 'overview';
+  };
+  const initialSubview = routeSubview();
+  main.dataset.initialSubview = initialSubview;
+  const subviewTab = (view) => main.querySelector(`.top-tabs a[href$="#${view === 'news' ? 'news-overview' : view === 'business' ? 'business-overview' : 'market-overview'}"]`);
   main.querySelector('.top-tabs')?.addEventListener('click', (ev) => {
     const a = ev.target.closest('a.tab-btn');
-    if (a) {
-      closeFinMenu();
-      closePricesMenu();
-      main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: false } }));
+    if (!a) return;
+    closeFinMenu();
+    closePricesMenu();
+    const hashId = a.getAttribute('href')?.split('#')[1] || '';
+    if (hashId === 'news-overview' || hashId === 'business-overview') {
+      ev.preventDefault();
+      const view = hashId === 'news-overview' ? 'news' : 'business';
+      main.dispatchEvent(new CustomEvent('artha:subview', { detail: { view } }));
       setCurrentTab(a);
+      return;
     }
+    main.dispatchEvent(new CustomEvent('artha:subview', { detail: { view: 'overview', skipHistory: true } }));
+    if (location.pathname !== companyPath) history.pushState({ view: 'overview' }, '', companyPath + (hashId ? '#' + hashId : ''));
+    setCurrentTab(a);
   });
   finTrigger?.addEventListener('click', (ev) => {
     ev.stopPropagation();
@@ -451,7 +466,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     setCurrentTab(finTrigger);
     if (btn.dataset.finAction === 'overview') {
       main.dispatchEvent(new CustomEvent('artha:fin-window', { detail: { open: false } }));
-      if (location.hash === '#financial-statements') history.replaceState(null, '', companyPath + '#financial-overview');
+      if (location.pathname !== companyPath || location.hash === '#financial-statements') history.replaceState(null, '', companyPath + '#financial-overview');
       document.getElementById('financial-overview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       history.replaceState(null, '', companyPath + '#financial-statements');
@@ -476,6 +491,23 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
     } else if (location.hash === '#financial-statements') {
       history.replaceState(null, '', companyPath);
     }
+  });
+  main.addEventListener('artha:subview-state', (ev) => {
+    const view = ev.detail?.view || 'overview';
+    if (view === 'news' || view === 'business') {
+      setCurrentTab(subviewTab(view));
+      const targetUrl = companyPath + '/' + view;
+      if (!ev.detail?.skipHistory && location.pathname !== targetUrl) history.pushState({ view }, '', targetUrl);
+    } else if (view === 'overview') {
+      setCurrentTab(subviewTab('overview'));
+      if (!ev.detail?.skipHistory && (location.pathname === companyPath + '/news' || location.pathname === companyPath + '/business')) {
+        history.pushState({ view: 'overview' }, '', companyPath);
+      }
+    }
+  });
+  addEventListener('popstate', () => {
+    const nextView = routeSubview();
+    main.dispatchEvent(new CustomEvent('artha:subview', { detail: { view: nextView, skipHistory: true } }));
   });
   document.addEventListener('click', (ev) => {
     if (finMenu && !finMenu.hidden && !ev.target.closest('#ar-fin-menu, [data-fin-trigger]')) closeFinMenu();
@@ -532,7 +564,7 @@ async function companyView(symbol, prefetchedCompany = null, prefetchedConfig = 
   if (Date.now() - lastLive > 300000) {
     try { sessionStorage.setItem(liveKey, String(Date.now())); } catch {}
     api('/api/research/company/' + encodeURIComponent(symbol)).then((fresh) => {
-      if (!fresh || decodeURIComponent(location.pathname).replace(/\/+$/, '') !== companyPath) return;
+      if (!fresh || !decodeURIComponent(location.pathname).replace(/\/+$/, '').startsWith(companyPath)) return;
       const fLast = fresh.bars?.at(-1);
       const fPrev = fresh.bars?.at(-2);
       const barsChanged = Boolean(fLast && (!last || fLast[0] !== last[0] || fLast[4] !== last[4] || (fresh.bars?.length || 0) !== (company.bars?.length || 0)));

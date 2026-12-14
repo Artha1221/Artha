@@ -14,7 +14,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'web'))
 from api.pages import handler as Pages
 from api.site import handler as Services
-from site_pages import SITE, registry, render_company, render_home, sitemap
+from site_pages import SITE, load, registry, render_company, render_home, sitemap
 import api_keys
 import site_services
 
@@ -135,9 +135,11 @@ class SiteTests(unittest.TestCase):
         tree = ET.fromstring(sitemap())
         reg = registry()
         sectors = {r[2] for r in reg}
-        self.assertEqual(len(tree), len(reg) + 8 + len(sectors))
+        ipos = (load('ipos.json', {}) or {}).get('ipos', [])
+        self.assertEqual(len(tree), len(reg) + 9 + len(sectors) + len(ipos))
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/screener', urls)
+        self.assertIn(SITE + '/ipos', urls)
         self.assertIn(SITE + '/api-docs', urls)
         self.assertNotIn(SITE + '/api-beta', urls)
         self.assertIn(SITE + '/feedback', urls)
@@ -594,3 +596,28 @@ class SiteTests(unittest.TestCase):
             self.assertIn('Page: /api-docs\nRating: 5\n', mail.call_args.args[2])
             store.data['rl:feedback:ip:203.0.113.9'] = 6
             self.assertEqual(self.post('feedback', data)[0], 429)
+
+    def test_ipos_and_company_subview_routes(self):
+        st_idx, _, body_idx = self.call(Pages, 'GET', '/ipos')
+        self.assertEqual(st_idx, 200)
+        idx_html = body_idx.decode('utf-8')
+        self.assertIn('class="artha-chrome ipos-page"', idx_html)
+        slug = load('ipos.json', {})['ipos'][0]['slug']
+        st_det, _, body_det = self.call(Pages, 'GET', f'/ipos/{slug}')
+        self.assertEqual(st_det, 200)
+        self.assertIn('What the company builds &amp; sells', body_det.decode('utf-8'))
+        self.assertEqual(self.call(Pages, 'GET', '/ipos/does-not-exist')[0], 404)
+
+        for subview, marker in (('news', 'Signal News'), ('business', 'Business Overview')):
+            st_sub, _, body_sub = self.call(Pages, 'GET', f'/companies/HDFCBANK/{subview}')
+            self.assertEqual(st_sub, 200)
+            sub_html = body_sub.decode('utf-8')
+            self.assertIn(f'data-initial-subview="{subview}"', sub_html)
+            self.assertIn(marker, sub_html)
+        st_redir, hdr_redir, _ = self.call(Pages, 'GET', '/companies/hdfcbank/news')
+        self.assertEqual(st_redir, 301)
+        self.assertEqual(hdr_redir.get('Location'), '/companies/HDFCBANK/news')
+        self.assertEqual(self.call(Pages, 'GET', '/companies/HDFCBANK/invalid')[0], 404)
+        co_data = json.loads(re.search(r'<script type="application/json" id="page-data">(.*?)</script>', render_company('HDFCBANK')).group(1))
+        self.assertTrue(co_data.get('registryPartial'))
+        self.assertLessEqual(len(co_data['registry']), 9)

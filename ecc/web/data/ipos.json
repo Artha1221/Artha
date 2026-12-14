@@ -1,0 +1,144 @@
+{
+  "updatedAt": "2026-12-14",
+  "source": "SEBI filings, issuer disclosures, NSE circulars and Moneycontrol",
+  "dataNote": "NSE live data unavailable. Selected offers as of 14 Dec 2026. Listing dates for open and upcoming offers are tentative.",
+  "ipos": [
+    {
+      "slug": "lalbaba-engineering-limited",
+      "exchange": "NSE / BSE",
+      "issueType": "Book-built IPO",
+      "sector": "Industrial engineering",
+      "summary": "Makes steel tubes and forged parts for trains, vehicles and factories.",
+      "whatTheyBuild": "Lalbaba draws seamless steel tubes to precise dimensions for parts such as steering columns and railway brake pipes. It also forges components and assembles railway systems.",
+      "products": [
+        "Seamless tubes",
+        "Precision forgings",
+        "Railway systems",
+        "Automotive components"
+      ],
+      "preIpoInvestors": [],
+      "anchorInvestors": [
+        "SBI Infrastructure Fund",
+        "HDFC Manufacturing Fund"
+      ],
+      "peerSymbols": [
+        "TIINDIA",
+        "RKFORGE"
+      ],
+      "drhpUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/lalbaba-engineering-limited-drhp_97160.html",
+      "subscriptionTimes": null,
+      "name": "Lalbaba Engineering Limited",
+      "symbol": "LALBABA",
+      "status": "open",
+      "priceBand": "₹400–₹422",
+      "issueSizeCr": 967,
+      "lotSize": 35,
+      "openDate": "2026-12-10",
+      "closeDate": "2026-12-14",
+      "listingDate": "2026-12-17"
+    },
+    {
+      "slug": "atomberg-technologies-limited",
+      "exchange": "NSE / BSE",
+      "issueType": "Book-built IPO",
+      "sector": "Consumer appliances",
+      "summary": "Makes energy-efficient fans, kitchen appliances and smart locks.",
+      "whatTheyBuild": "Atomberg uses brushless motors in ceiling fans to reduce power consumption. Its kitchen range includes mixer grinders, water purifiers and cold-press juicers.",
+      "products": [
+        "Ceiling fans",
+        "Mixer grinders",
+        "Water purifiers",
+        "Smart locks"
+      ],
+      "preIpoInvestors": [
+        "A91 Emerging Fund I LLP",
+        "Inflexor Technology Fund"
+      ],
+      "anchorInvestors": [
+        "Fidelity Funds – India Focus Fund",
+        "SBI Consumption Opportunities Fund"
+      ],
+      "peerSymbols": [
+        "CROMPTON",
+        "HAVELLS"
+      ],
+      "drhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/atomberg-technologies-limited-rhp_91873.html",
+      "subscriptionTimes": null,
+      "name": "Atomberg Technologies Limited",
+      "symbol": "ATOMBERG",
+      "status": "open",
+      "priceBand": "₹120–₹127",
+      "issueSizeCr": 1329.57,
+      "lotSize": 118,
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "listingDate": "2026-12-18"
+    },
+    {
+      "slug": "svatantra-microfin-limited",
+      "exchange": "NSE / BSE",
+      "issueType": "Book-built IPO",
+      "sector": "Microfinance",
+      "summary": "Provides small loans to households and entrepreneurs in rural and semi-urban India.",
+      "whatTheyBuild": "Svatantra lends to women who run small businesses. Its housing finance subsidiary also offers home loans and loans secured against property.",
+      "products": [
+        "Microfinance loans",
+        "Housing finance",
+        "Loans against property"
+      ],
+      "preIpoInvestors": [
+        "Multiples Private Equity Fund III",
+        "Multiples Private Equity Fund IV"
+      ],
+      "anchorInvestors": [],
+      "peerSymbols": [
+        "CREDITACC",
+        "UJJIVANSFB"
+      ],
+      "drhpUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1796980663611.pdf",
+      "subscriptionTimes": null,
+      "name": "Svatantra Microfin Limited",
+      "symbol": "",
+      "status": "upcoming",
+      "priceBand": "₹104–₹110",
+      "issueSizeCr": 2115,
+      "lotSize": 136,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "listingDate": "2026-12-23"
+    },
+    {
+      "slug": "tmc-transformers-india-limited",
+      "exchange": "NSE / BSE",
+      "issueType": "Book-built IPO",
+      "sector": "Electrical equipment",
+      "summary": "Builds transformers and compact substations for power distribution.",
+      "whatTheyBuild": "TMC designs transformers to match the voltage and capacity each customer needs. It builds both oil-filled and dry-type units, as well as compact substations that combine equipment in a single enclosure.",
+      "products": [
+        "Oil-filled transformers",
+        "Dry-type transformers",
+        "Compact substations"
+      ],
+      "preIpoInvestors": [],
+      "anchorInvestors": [
+        "Carnelian Small Cap Fund",
+        "Mirae Asset Infrastructure Fund"
+      ],
+      "peerSymbols": [
+        "VOLTAMP",
+        "TARIL"
+      ],
+      "drhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/tmc-transformers-india-limited-rhp_103902.html",
+      "subscriptionTimes": null,
+      "name": "TMC Transformers (India) Limited",
+      "symbol": "TMCINDIA",
+      "status": "listed",
+      "priceBand": "₹611–₹642",
+      "issueSizeCr": 550,
+      "lotSize": 23,
+      "openDate": "2026-12-04",
+      "closeDate": "2026-12-08",
+      "listingDate": "2026-12-11"
+    }
+  ]
+}

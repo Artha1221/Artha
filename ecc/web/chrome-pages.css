@@ -180,7 +180,7 @@ body.artha-chrome .btn {
   min-height: 40px; padding: 0 15px; border-radius: 9px;
   border: 1px solid var(--ac-border); background: var(--ac-surface-2); color: var(--ac-ink);
   font: 600 13.5px/1 var(--font-ui); text-decoration: none; cursor: pointer; white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+  transition: border-color 140ms ease, transform 120ms ease;
 }
 body.artha-chrome .btn:hover { border-color: var(--ac-border-strong); background: var(--ac-surface); }
 body.artha-chrome .btn:active { transform: translateY(1px); }
