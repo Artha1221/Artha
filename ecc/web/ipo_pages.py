@@ -5,7 +5,7 @@ from urllib.parse import quote, urlsplit
 
 import site_pages as pages
 
-STATUS = {"open": "Open Now", "upcoming": "Upcoming", "listed": "Listed"}
+STATUS = {"open": "Open Now", "upcoming": "Upcoming", "closed": "Closed", "listed": "Listed"}
 INVESTORS = (("preIpoInvestors", "Pre-IPO"), ("anchorInvestors", "Anchor"))
 STYLE = """<style>
 .ipos-page main { overflow-wrap:anywhere }
@@ -23,6 +23,7 @@ STYLE = """<style>
 .ipos-page .ipo-filters label:has(:focus-visible) { outline:2px solid var(--ac-accent); outline-offset:3px }
 .ipos-page .ipo-filters:has([value=open]:checked) + .ipo-grid > :not([data-status=open]),
 .ipos-page .ipo-filters:has([value=upcoming]:checked) + .ipo-grid > :not([data-status=upcoming]),
+.ipos-page .ipo-filters:has([value=closed]:checked) + .ipo-grid > :not([data-status=closed]),
 .ipos-page .ipo-filters:has([value=listed]:checked) + .ipo-grid > :not([data-status=listed]) { display:none }
 .ipos-page article, .ipos-page .ac-card, .ipos-page .table-wrap { min-width:0; max-width:100% }
 .ipos-page article { display:flex; flex-direction:column; align-items:stretch }
@@ -105,17 +106,23 @@ def _pills(values):
 
 def _card(row):
     tags = [f"{label} · {v}" for key, label in INVESTORS for v in (row.get(key) or [])[:1]]
+    if isinstance(row.get("subscriptionTimes"), (int, float)) and row["subscriptionTimes"] > 0:
+        tags.insert(0, f"{row['subscriptionTimes']}× subscribed")
+    if row.get("exchange") == "NSE SME":
+        tags.append("SME")
     listing = "Listed" if row["status"] == "listed" else "Expected listing"
+    summary = f"<p>{_text(row['summary'])}</p>" if row.get("summary") else ""
+    tags_html = f'<div class="ipo-row ipo-tags">{_pills(tags)}</div>' if tags else ""
     return f"""<article class="ac-card" data-status="{escape(row['status'])}">
 {_heading(row, 'h2')}
-<p>{_text(row.get('summary') or row.get('sector') or 'Company profile pending.')}</p>
+{summary}
 <dl class="ipo-facts">
 <div><dt class="ac-muted">Price band</dt><dd>{_text(row.get('priceBand'))}</dd></div>
 <div><dt class="ac-muted">Issue size</dt><dd>{_size(row)}</dd></div>
 </dl>
 <p>Offer window <span class="mono">{_date(row.get('openDate'))} – {_date(row.get('closeDate'))}</span><br>
 {listing} <span class="mono">{_date(row.get('listingDate'))}</span></p>
-<div class="ipo-row ipo-tags">{_pills(tags)}</div>
+{tags_html}
 <a class="btn ipo-action" href="{_path(row)}">View IPO<span class="visually-hidden"> for {_text(row['name'])}</span></a>
 </article>"""
 
@@ -129,13 +136,12 @@ def ipos_index_page(data_loader=None):
         state = " checked" if key == "all" else " disabled" if not count else ""
         filters.append(f'<label class="btn"><input class="visually-hidden" type="radio" name="ipo-status" '
                        f'value="{key}"{state}>{label} <span class="mono">{count}</span></label>')
-    title = "Indian IPOs & Upcoming Listings"
-    intro = "Compare offer prices and dates, see what each company sells and find out who invested before listing."
-    cards = "".join(_card(r) for r in rows) or "<p>No IPOs are available yet.</p>"
-    body = f"""{STYLE}<h1>{escape(title)}</h1><p class="lead">{intro}</p>{_note(data)}
+    title = "Indian IPOs"
+    cards = "".join(_card(r) for r in rows) or "<p>No IPOs in current export.</p>"
+    body = f"""{STYLE}<h1>{escape(title)}</h1>
 <fieldset class="ipo-row ipo-filters"><legend class="visually-hidden">Filter by IPO status</legend>
 {''.join(filters)}</fieldset><div class="ipo-grid">{cards}</div>"""
-    return pages.simple(title + " | Artha", intro, "/ipos", body, page="artha-chrome ipos-page")
+    return pages.simple(f"{title} | Artha", "Indian Mainboard & SME IPO terms, dates, business summaries, investors, and peers.", "/ipos", body, page="artha-chrome ipos-page")
 
 
 def _terms(row):
@@ -170,25 +176,27 @@ def ipo_detail_page(slug, data_loader=None):
     name, path = row["name"], _path(row)
     crumbs = pages.breadcrumbs([("Home", "/"), ("IPOs", "/ipos"), (name, path)])
     identity = " · ".join(_text(row[k]) for k in ("symbol", "exchange", "issueType", "sector") if row.get(k))
+    identity_html = f'<p class="mono">{identity}</p>' if identity else ""
     investors = ""
     for key, label in INVESTORS:
-        pills = _pills(row.get(key) or []) or '<span class="ac-muted">No names recorded</span>'
-        investors += f'<h3>{label} investors</h3><div class="ipo-row ipo-tags">{pills}</div>'
+        if row.get(key):
+            investors += f'<h3>{label} investors</h3><div class="ipo-row ipo-tags">{_pills(row[key])}</div>'
     names = {r[0]: r[1] for r in pages.registry()}
     peers = "".join(f'<a href="{pages.company_url(s)}">{_text(names[s])} ({_text(s)})</a>'
                     for s in row.get("peerSymbols") or [] if s in names)
-    description = row.get("summary") or f"Offer terms, business and listed peers for {name}."
-    body = f"""{STYLE}{crumbs}{_heading(row, 'h1')}<p class="mono">{identity}</p>
-{_note(data)}
+    about_text = row.get("whatTheyBuild") or row.get("summary")
+    about_products = f'<div class="ipo-row">{_pills(row["products"])}</div>' if row.get("products") else ""
+    about_card = (f'<section class="ac-card"><h2>What the company builds &amp; sells</h2>'
+                  f'{"<p>" + _text(about_text) + "</p>" if about_text else ""}{about_products}</section>'
+                  if (about_text or about_products) else "")
+    inv_card = f'<section class="ac-card"><h2>Pre-IPO &amp; Anchor Investors</h2>{investors}</section>' if investors else ""
+    peer_card = f'<section class="ac-card"><h2>Artha Peer Comparisons</h2><div class="api-console">{peers}</div></section>' if peers else ""
+    description = row.get("summary") or f"Offer terms and dates for {name}."
+    body = f"""{STYLE}{crumbs}{_heading(row, 'h1')}{identity_html}
 <div class="ipo-grid">
 <section class="ac-card"><h2>Issue details</h2>
 <div class="table-wrap"><table class="api-table" aria-label="Issue details"><tbody>{_terms(row)}</tbody></table></div>
 {_source(row.get('drhpUrl'))}</section>
-<section class="ac-card"><h2>What the company builds &amp; sells</h2>
-<p>{_text(row.get('whatTheyBuild') or row.get('summary') or 'Company profile pending.')}</p>
-<div class="ipo-row">{_pills(row.get('products') or [])}</div></section>
-<section class="ac-card"><h2>Pre-IPO &amp; Anchor Investors</h2>{investors}</section>
-<section class="ac-card"><h2>Artha Peer Comparisons</h2>
-<div class="api-console">{peers or 'No listed peers recorded.'}</div></section>
+{about_card}{inv_card}{peer_card}
 </div>"""
     return pages.simple(f"{name} IPO | Artha", description, path, body, page="artha-chrome ipos-page")

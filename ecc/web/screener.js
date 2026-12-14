@@ -255,9 +255,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
     <div class="cr-page sc-page">
       <header class="sc-head">
         <div>
-          <span class="cr-eyebrow">EQUITY SCREENER · ${data.covered} FULL RESEARCH · ${data.total} NSE COMPANIES</span>
           <h1>Indian Stock Screener</h1>
-          <p class="sc-sub">Filter NSE companies by Artha Fair Value upside, profitability &amp; solvency scores, analyst targets, and audited fundamentals.</p>
         </div>
         <div class="sc-meta">
           <strong>${data.updatedAt || 'Latest'}</strong>

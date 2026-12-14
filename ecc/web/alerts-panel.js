@@ -78,7 +78,6 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
     host.innerHTML = `<div class="al-panel">
       <div class="al-head">
         <div>
-          <span class="cr-eyebrow">IN-APP &amp; POST-CLOSE ALERTS · 3:45 PM IST</span>
           <h2>Watchlist Sync &amp; Price / Filing Alerts</h2>
         </div>
         <span class="al-count">${state.rules.length} active rule${state.rules.length === 1 ? '' : 's'}</span>

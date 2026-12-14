@@ -336,6 +336,7 @@ def api_docs_page():
         ('companies/{symbol}/news', 'News and filings, newest first. Use limit and offset.'),
         ('companies/{symbol}/research', 'Full company research snapshot.'),
         ('companies/{symbol}/export.xlsx', 'Download a formatted 7-sheet Excel workbook.'),
+        ('ipos', 'List open, upcoming, closed and listed Indian IPOs.'),
         ('screener', 'Combine filters such as sector, min_roe and max_pe. Order with sort and dir (asc or desc). Page with limit and offset.'),
     )
     rows = ''.join(f'<tr><td><code>GET /api/v1/{path}</code></td><td>{description}</td></tr>' for path, description in endpoints)
@@ -359,7 +360,6 @@ def api_docs_page():
     body = f'''<section class="api-hero">
 <div>
 <h1>Artha REST API v1</h1>
-<p class="lead">Programmatic Indian equity research across 760+ NSE companies: fundamentals, official XBRL shareholding, curated brokerage reports, valuations, and formatted Excel workbooks.</p>
 <div class="api-meta-pills">
 <span class="api-pill">{DAILY_API_LIMIT} req/day free</span>
 <span class="api-pill">{MAX_KEYS_PER_USER} keys/account</span>
@@ -394,7 +394,6 @@ print(response.json()["data"])</code></pre></div>
 <section class="ac-card api-key-box" id="api-key-manager" data-max-keys="{MAX_KEYS_PER_USER}">
 <div class="api-key-top">
 <h2>API keys</h2>
-<span class="ac-muted">SHA-256 hashed at rest · instant create &amp; revoke</span>
 </div>
 <noscript><p class="auth__notice">Enable JavaScript to create and manage keys.</p></noscript>
 <p id="api-key-status" class="ac-muted" role="status">Checking account access…</p>
@@ -426,7 +425,6 @@ print(response.json()["data"])</code></pre></div>
 <section class="api-lower-grid">
 <div class="ac-card">
 <h2>Authentication &amp; rate limits</h2>
-<p class="ac-muted">Every endpoint returns JSON (except <code>export.xlsx</code>) and respects standard Bearer authentication.</p>
 <ul class="api-spec-list">
 <li><strong>Authorization header</strong>Send <code>Authorization: Bearer artha_...</code> with each request. Store keys only in <code>ARTHA_API_KEY</code> environment variables, never client code.</li>
 <li><strong>Daily quota headers</strong>Inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> on responses. When HTTP <code>429</code> occurs, wait until <code>X-RateLimit-Reset</code> (midnight UTC Unix timestamp).</li>
@@ -436,7 +434,6 @@ print(response.json()["data"])</code></pre></div>
 </div>
 <div class="ac-card">
 <h2>Artha API &amp; MCP (Beta)</h2>
-<p class="ac-muted">Need higher limits, bulk snapshots, or early access to Artha’s AI-agent MCP server? Join the waitlist below.</p>
 {form_html}
 </div>
 </section>'''
@@ -470,14 +467,8 @@ def feedback_page():
     )
     body = f'''<div class="fb-workspace">
 <aside>
-<h1>Share feedback on Artha</h1>
-<p class="lead">Built in direct conversation with investors, API builders, and mentors. Report a data discrepancy, API issue, or UI rough edge—no account needed.</p>
-<ul class="fb-points">
-<li><strong>Website UI &amp; Speed</strong><span>Flag cramped layouts, chart glitches, or confusing labels on any ticker or screener view.</span></li>
-<li><strong>REST API &amp; Excel Workbooks</strong><span>Request new fields, query filters, or sheet additions for programmatic and analyst workflows.</span></li>
-<li><strong>Primary Filings &amp; Coverage</strong><span>Tell us if an XBRL shareholding table, consensus target, or Reg 30 note needs attention.</span></li>
-</ul>
-<p class="fb-foot-note">Prefer direct email? Write to <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Never include passwords or sensitive personal information.</p>
+<h1>Feedback</h1>
+<p class="fb-foot-note">Direct email: <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Never include passwords or sensitive personal information.</p>
 </aside>
 <section class="ac-card" aria-label="Feedback submission form">
 {form_html}

@@ -181,7 +181,7 @@ form.api-actions { align-items: end; }
   font-size: 13px; font-weight: 620; cursor: pointer;
   background: var(--fb-glass); backdrop-filter: blur(12px);
   color: var(--fb-ink); border: 1px solid var(--fb-border);
-  transition: border-color 140ms ease, transform 140ms ease, background-color 140ms ease;
+  transition: border-color 140ms ease, transform 120ms ease;
 }
 #artha-fb-fab svg { color: var(--fb-signal); flex-shrink: 0; }
 #artha-fb-fab:hover { border-color: var(--fb-ink); transform: translateY(-1px); }

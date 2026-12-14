@@ -192,7 +192,7 @@ test('all published companies across covered subtypes retain specialized evidenc
     const company = {coverage: true, subtype: row[3], sections: research.sections};
     assert.ok(subsectorDriverTitles[row[3]], `${row[0]} subtype mapping`);
     assert.ok(subsectorEvidence(company).length > 0, `${row[0]} actual specialized sections`);
-    assert.match(renderSubsectorLens(company), /SUBSECTOR OPERATING DRIVERS/);
+    assert.match(renderSubsectorLens(company), /Sector-Specific Operating Drivers/);
     subtypes.add(row[3]); companies++;
   }
   assert.ok(companies >= 300, `Expected >= 300 covered companies, got ${companies}`);

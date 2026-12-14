@@ -46,8 +46,9 @@ Fonts live locally under `ecc/web/fonts/` (never load third-party CDNs):
    - Sticky frosted nav (`1px solid var(--ar-border)` bottom border) with the `Artha.` wordmark + emerald/chrome pip, `#global-nav-search`, main links (`Screener`, `Watchlist`, `API Docs`, `Feedback`), the compact `Light · Ribbon Glass | Obsidian & Chrome` toggle bar (`.research-theme-bar`), and `Sign in` / `My account`.
 3. **Single Elevation Discipline:**
    - Use **1px chrome borders** on cards/panels (`border-radius: 14px`) and crisp subtle shadows (`--shadow`). Do NOT combine heavy blur shadows with harsh outline rings, and do NOT put `>1px` colored left/right accent stripes on cards or callouts.
-4. **No AI Boilerplate:**
-   - Do **not** put uppercase kicker/eyebrow labels above `<h1>` or section headings — let strong `Host Grotesk` typography carry hierarchy directly.
+4. **Zero Filler Copy & Zero Filler Labels:**
+   - Do **not** put decorative uppercase kicker/eyebrow labels (`.cr-eyebrow`, `.eyebrow`), stacked explanatory subheadings/blurbs directly beneath `<h1>`/`<h2>`/`<h3>`, boilerplate placeholder copy (`"pending"`, `"coming soon"`), or redundant sector/status pills anywhere on the site — let strong `Host Grotesk` headings carry hierarchy cleanly.
+   - Sub-lines, badges, and labels are allowed **only** when they carry specific, non-redundant factual data (ticker, exchange, ISO/display date, numeric count, unit) or an interactive control.
    - Use crisp `16px–18px` `stroke="currentColor"` inline SVGs for UI icons (close, copy, feedback, external link), never raw unicode emoji/glyphs as UI icons.
 5. **Forms, Tables & Modals:**
    - Inputs/selects/buttons use `8px–9px` radius, `min-height: 40–44px` (`44px+` on mobile touch targets), subtle `--ar-surface-2` background, clear `:focus-visible` ring, and `16px` font-size on narrow screens (`<=48rem`) to prevent iOS auto-zoom.

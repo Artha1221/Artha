@@ -83,7 +83,6 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
       <section class="ar-card wl-xray">
         <div class="wl-xray-head">
           <div>
-            <span class="cr-eyebrow">PORTFOLIO X-RAY</span>
             <h2>${hasQty ? 'Holdings Valuation & Exposure' : 'Watchlist Equal-Weight X-Ray'}</h2>
           </div>
           ${concentrated ? `<span class="pill warn">High ${esc(topSec[0])} concentration (${topSec[1].toFixed(0)}%)</span>` : `<span class="pill good">${rows.length} holdings analyzed</span>`}

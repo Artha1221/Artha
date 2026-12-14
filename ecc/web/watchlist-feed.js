@@ -31,7 +31,6 @@ export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd 
     <div class="wf-panel" data-wf-root>
       <div class="wf-head">
         <div>
-          <span class="cr-eyebrow">DAILY SIGNAL FEED · DEDUPLICATED &amp; TAGGED</span>
           <h2>Signal News &amp; Filings Feed</h2>
           <p class="wf-sub" id="wf-sub"></p>
         </div>
