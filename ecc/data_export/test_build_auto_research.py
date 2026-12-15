@@ -67,6 +67,26 @@ class BuildAutoResearchTests(unittest.TestCase):
         ann_md = next(s["markdown"] for s in dec_doc["sections"] if s["name"] == "Annual")
         self.assertIn("Dec 2026", ann_md)
 
+    def test_build_company_doc_yahoo_fallbacks_and_mixed_fiscal_dates(self):
+        row = ["DEMO", "Demo Industries Ltd.", "Chemicals", "SPECIALTY_CHEMICALS", False]
+        ann = {
+            "annualOperatingRevenue": {"2021-12-31": 100e7, "2022-12-31": 120e7, "2025-03-31": 150e7},
+            "annualNetIncome": {"2021-12-31": 10e7, "2022-12-31": 14e7, "2025-03-31": 18e7},
+            "annualStockholdersEquity": {"2021-12-31": 50e7, "2022-12-31": 60e7, "2025-03-31": 80e7},
+            "annualOrdinarySharesNumber": {"2021-12-31": 2e7, "2022-12-31": 2e7, "2025-03-31": 2e7},
+        }
+        qtr = {
+            "quarterlyOperatingRevenue": {"2024-12-31": 40e7, "2025-03-31": 50e7},
+            "quarterlyNormalizedEBITDA": {"2024-12-31": 10e7, "2025-03-31": 12e7},
+        }
+        doc = bar.build_company_doc(row, ann, qtr, [], {}, "2026-12-04")
+        self.assertIsNotNone(doc)
+        sections = {s["name"]: s["markdown"] for s in doc["sections"]}
+        self.assertIn("| Dec 2021 | Dec 2022 | Mar 2025 |", sections["Annual"])
+        self.assertIn("| EPS in Rs | 5.00 | 7.00 | 9.00 |", sections["Annual"])
+        self.assertIn("| Sales | 40 | 50 |", sections["Quarterly"])
+        self.assertIn("| Operating Profit | 10 | 12 |", sections["Quarterly"])
+
 
 if __name__ == "__main__":
     unittest.main()

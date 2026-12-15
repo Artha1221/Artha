@@ -31,6 +31,7 @@ import fetch_shareholding as fsh  # noqa: E402
 
 ANNUAL_TYPES = (
     "annualTotalRevenue",
+    "annualOperatingRevenue",
     "annualOperatingIncome",
     "annualEBITDA",
     "annualNormalizedEBITDA",
@@ -39,6 +40,8 @@ ANNUAL_TYPES = (
     "annualDilutedEPS",
     "annualBasicEPS",
     "annualBasicAverageShares",
+    "annualOrdinarySharesNumber",
+    "annualShareIssued",
     "annualInterestExpense",
     "annualTaxProvision",
     "annualPretaxIncome",
@@ -60,8 +63,10 @@ ANNUAL_TYPES = (
 
 QUARTERLY_TYPES = (
     "quarterlyTotalRevenue",
+    "quarterlyOperatingRevenue",
     "quarterlyOperatingIncome",
     "quarterlyEBITDA",
+    "quarterlyNormalizedEBITDA",
     "quarterlyNetIncome",
     "quarterlyInterestExpense",
     "quarterlyPretaxIncome",
@@ -152,7 +157,10 @@ def _pick(ts: dict[str, dict[str, float]], dt: str, *keys: str, scale: float = 1
 
 
 def _select_fiscal_dates(ann_ts: dict[str, dict[str, float]]) -> list[str]:
-    valid = [d for d in sorted((ann_ts.get("annualTotalRevenue") or {}).keys()) if (ann_ts["annualTotalRevenue"].get(d) or 0) > 0]
+    valid = sorted({
+        d for key in ("annualTotalRevenue", "annualOperatingRevenue")
+        for d, value in (ann_ts.get(key) or {}).items() if (value or 0) > 0
+    })
     mar_dates = [d for d in valid if d[5:7] == "03"][-5:]
     if len(mar_dates) >= 3:
         return mar_dates
@@ -162,7 +170,9 @@ def _select_fiscal_dates(ann_ts: dict[str, dict[str, float]]) -> list[str]:
     if not by_mon:
         return []
     best_mon = max(by_mon, key=lambda m: (len(by_mon[m]), by_mon[m][-1]))
-    return by_mon[best_mon][-5:] if len(by_mon[best_mon]) >= 3 else []
+    if len(by_mon[best_mon]) >= 3:
+        return by_mon[best_mon][-5:]
+    return valid[-5:] if len(valid) >= 3 else []
 
 
 def build_company_doc(
@@ -180,7 +190,7 @@ def build_company_doc(
 
     ann_records = []
     for d in mar_dates:
-        sales = _pick(ann_ts, d, "annualTotalRevenue")
+        sales = _pick(ann_ts, d, "annualTotalRevenue", "annualOperatingRevenue")
         ebitda = _pick(ann_ts, d, "annualEBITDA", "annualNormalizedEBITDA")
         op_inc = _pick(ann_ts, d, "annualOperatingIncome")
         dep = _pick(ann_ts, d, "annualReconciledDepreciation")
@@ -204,7 +214,7 @@ def build_company_doc(
             fcf = cfo - ppe
         cfi = _pick(ann_ts, d, "annualInvestingCashFlow")
         cff = _pick(ann_ts, d, "annualFinancingCashFlow")
-        shares_cr = _pick(ann_ts, d, "annualBasicAverageShares")
+        shares_cr = _pick(ann_ts, d, "annualBasicAverageShares", "annualOrdinarySharesNumber", "annualShareIssued")
         eps = _pick(ann_ts, d, "annualDilutedEPS", "annualBasicEPS", scale=1.0)
         if eps is None and pat is not None and shares_cr and shares_cr > 0:
             eps = round(pat / shares_cr, 2)
@@ -379,14 +389,17 @@ def build_company_doc(
     ann_md = _md_table(["₹ crore", *cols], ann_rows) + "\n\nOperating profit reflects EBITDA (operating revenue less operating expenses before interest, tax and depreciation)."
 
     # Quarterly table
-    q_dates = [d for d in sorted((qtr_ts.get("quarterlyTotalRevenue") or {}).keys()) if (qtr_ts["quarterlyTotalRevenue"].get(d) or 0) > 0][-5:]
+    q_dates = sorted({
+        d for key in ("quarterlyTotalRevenue", "quarterlyOperatingRevenue")
+        for d, value in (qtr_ts.get(key) or {}).items() if (value or 0) > 0
+    })[-5:]
     q_md = ""
     if len(q_dates) >= 2:
         q_cols = [_col_hdr(d) for d in q_dates]
         q_recs = []
         for d in q_dates:
-            qs = _pick(qtr_ts, d, "quarterlyTotalRevenue")
-            qe = _pick(qtr_ts, d, "quarterlyEBITDA")
+            qs = _pick(qtr_ts, d, "quarterlyTotalRevenue", "quarterlyOperatingRevenue")
+            qe = _pick(qtr_ts, d, "quarterlyEBITDA", "quarterlyNormalizedEBITDA")
             qo = _pick(qtr_ts, d, "quarterlyOperatingIncome")
             qd = _pick(qtr_ts, d, "quarterlyReconciledDepreciation")
             if qe is None and qo is not None:
