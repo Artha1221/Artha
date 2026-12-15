@@ -106,7 +106,7 @@ if (googleSlot && config?.googleClientId) {
     google.accounts.id.initialize({client_id: config.googleClientId, nonce: config.csrf, callback: async response => {
       try { await post('login', {credential: response.credential}); location.assign('/account'); } catch (e) { account.textContent = e.message; }
     }});
-    google.accounts.id.renderButton(googleSlot, {theme: 'filled_black', size: 'large', text: 'continue_with', width: googleSlot.clientWidth});
+    google.accounts.id.renderButton(googleSlot, {theme: 'filled_black', size: 'large', text: 'continue_with', width: Math.min(400, Math.max(240, Math.floor(googleSlot.getBoundingClientRect().width || googleSlot.clientWidth || 320)))});
   };
   script.onerror = () => { account.textContent = 'Google sign-in could not load. Use your email and password instead.'; };
   document.head.appendChild(script);

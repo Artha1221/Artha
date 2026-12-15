@@ -113,7 +113,7 @@ def enhance(html, title, description, path, noindex=False):
         html = html.replace('<a class="logo" href="/">Artha<span>.</span></a>', '<a class="logo" href="/"><span class="brand-pip" aria-hidden="true"></span>Artha<span>.</span></a>', 1)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
     extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=sub5">' if is_chrome else ''
-    html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=sub5"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=sub5"></script></head>')
+    html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=sub5"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=sub6"></script></head>')
     nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
     if 'id="global-nav-search"' not in html:
         if 'href="/search"' in html:

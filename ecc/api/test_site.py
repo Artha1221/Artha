@@ -634,3 +634,8 @@ class SiteTests(unittest.TestCase):
                          '/account/new', '/api-docs#beta-waitlist'):
             self.assertIn(expected, html)
         self.assertIn(SITE + '/pricing', sitemap())
+        for path in ('/', '/companies/HDFCBANK'):
+            status, _, body = self.call(Pages, 'GET', path)
+            self.assertEqual(status, 200)
+            header = body.split(b'<header', 1)[1].split(b'</header>', 1)[0]
+            self.assertIn(b'href="/pricing"', header, path)
