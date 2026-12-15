@@ -11,6 +11,40 @@ DAILY_API_LIMIT = 500
 DAILY_EXPORT_LIMIT = 25
 MAX_KEYS_PER_USER = 3
 
+PLANS = {
+    'free': {'id': 'free', 'name': 'Free', 'price_inr_monthly': 0,
+             'api_daily_limit': DAILY_API_LIMIT, 'export_daily_limit': DAILY_EXPORT_LIMIT,
+             'max_keys': MAX_KEYS_PER_USER, 'mcp_access': False},
+    'pro': {'id': 'pro', 'name': 'Pro', 'price_inr_monthly': 399,
+            'api_daily_limit': 2500, 'export_daily_limit': 150, 'max_keys': 5, 'mcp_access': False},
+    'builder': {'id': 'builder', 'name': 'API Builder', 'price_inr_monthly': 1999,
+                'api_daily_limit': 25000, 'export_daily_limit': 500, 'max_keys': 10, 'mcp_access': True},
+}
+
+
+def get_plan(uid):
+    if not uid or not site_services.accounts_ready():
+        return PLANS['free'].copy()
+    try:
+        raw = site_services.redis(['GET', 'plan:' + uid])[0]
+        if not isinstance(raw, str):
+            return PLANS['free'].copy()
+        value = raw if raw in PLANS else json.loads(raw)
+    except (OSError, RuntimeError, ValueError):
+        return PLANS['free'].copy()
+    plan_id = value.get('plan') if isinstance(value, dict) else value
+    if not isinstance(plan_id, str) or plan_id not in PLANS:
+        plan_id = 'free'
+    return PLANS[plan_id].copy()
+
+
+def set_plan(uid, plan_id):
+    if not isinstance(plan_id, str) or plan_id not in PLANS:
+        raise ValueError('Unknown plan.')
+    data = {'plan': plan_id, 'updated': datetime.now(timezone.utc).date().isoformat()}
+    site_services.redis(['SET', 'plan:' + uid, json.dumps(data)])
+    return PLANS[plan_id].copy()
+
 
 def _utc_day_ttl():
     now = datetime.now(timezone.utc)
@@ -41,14 +75,16 @@ def key_mutation(uid, token):
         site_services.redis(['DEL', lock])
 
 
-def list_keys(uid):
+def list_keys(uid, *, plan=None):
     records = _records(uid)
     if not records:
         return []
+    if plan is None:
+        plan = get_plan(uid)
     day, _ = _utc_day_ttl()
     counts = site_services.redis(*(['GET', f"rl:api:{r['hash']}:{day}"] for r in records))
     return [{**{k: r[k] for k in ('id', 'label', 'prefix', 'created')},
-             'usedToday': int(count or 0), 'limit': DAILY_API_LIMIT}
+             'usedToday': int(count or 0), 'limit': plan['api_daily_limit']}
             for r, count in zip(records, counts)]
 
 
@@ -58,8 +94,9 @@ def create_key(uid, label='Default'):
     if not isinstance(label, str) or not label.isprintable() or not 1 <= len(label.strip()) <= 40:
         raise ValueError('Use 1 to 40 printable characters for the API key label.')
     records = _records(uid)
-    if len(records) >= MAX_KEYS_PER_USER:
-        raise ValueError(f'Maximum {MAX_KEYS_PER_USER} API keys per account.')
+    plan = get_plan(uid)
+    if len(records) >= plan['max_keys']:
+        raise ValueError(f"Maximum {plan['max_keys']} API keys on the {plan['name']} plan.")
     raw = 'artha_' + secrets.token_urlsafe(24)
     digest = site_services.digest(raw)
     record = {'id': secrets.token_urlsafe(12), 'label': label.strip(), 'prefix': raw[:12] + '...',
@@ -127,9 +164,14 @@ def authenticate_key(raw_key):
     if not raw:
         return False, 'unauthorized', {}
     meta = json.loads(raw)
-    allowed, headers = _consume('api:' + digest, DAILY_API_LIMIT)
+    plan = get_plan(meta.get('uid'))
+    allowed, headers = _consume('api:' + digest, plan['api_daily_limit'])
+    headers['X-Artha-Plan'] = plan['id']
     return allowed, meta if allowed else 'rate_limited', headers
 
 
 def consume_session_export(uid):
-    return _consume('export:' + uid, DAILY_EXPORT_LIMIT)
+    plan = get_plan(uid)
+    allowed, headers = _consume('export:' + uid, plan['export_daily_limit'])
+    headers['X-Artha-Plan'] = plan['id']
+    return allowed, headers

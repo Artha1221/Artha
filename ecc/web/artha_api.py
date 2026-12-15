@@ -306,7 +306,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         if self.protected:
             self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Expose-Headers", "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset")
+            self.send_header("Access-Control-Expose-Headers", "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, X-Artha-Plan")
         for name, value in (headers or {}).items():
             self.send_header(name, value)
         if status == 401:
@@ -353,10 +353,12 @@ class Handler(BaseHTTPRequestHandler):
         rate_headers.update(headers)
         if not allowed:
             if access == "session":
+                limit = headers.get("X-RateLimit-Limit", api_keys.DAILY_EXPORT_LIMIT)
                 raise APIError(429, "rate_limit_exceeded",
-                               f"Daily Excel quota exceeded ({api_keys.DAILY_EXPORT_LIMIT} exports/day).")
+                               f"Daily Excel quota exceeded ({limit} exports/day).")
+            limit = headers.get("X-RateLimit-Limit", api_keys.DAILY_API_LIMIT)
             raise APIError(429, "rate_limit_exceeded",
-                           f"Daily API quota exceeded ({api_keys.DAILY_API_LIMIT} requests/day).")
+                           f"Daily API quota exceeded ({limit} requests/day).")
         return access
 
     def do_GET(self):

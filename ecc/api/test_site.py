@@ -136,11 +136,12 @@ class SiteTests(unittest.TestCase):
         reg = registry()
         sectors = {r[2] for r in reg}
         ipos = (load('ipos.json', {}) or {}).get('ipos', [])
-        self.assertEqual(len(tree), len(reg) + 9 + len(sectors) + len(ipos))
+        self.assertEqual(len(tree), len(reg) + 10 + len(sectors) + len(ipos))
         urls = [node[0].text for node in tree]
         self.assertIn(SITE + '/screener', urls)
         self.assertIn(SITE + '/ipos', urls)
         self.assertIn(SITE + '/api-docs', urls)
+        self.assertIn(SITE + '/pricing', urls)
         self.assertNotIn(SITE + '/api-beta', urls)
         self.assertIn(SITE + '/feedback', urls)
         self.assertIn(SITE + '/sectors', urls)
@@ -345,7 +346,8 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(api_keys.authenticate_key(raw)[0])
             status, _, listing = self.call(Services, 'GET', route, headers={'Cookie': me})
             self.assertEqual(status, 200)
-            self.assertEqual(json.loads(listing), {'ok': True, 'limit': 500,
+            self.assertEqual(json.loads(listing), {'ok': True, 'limit': 500, 'plan': api_keys.PLANS['free'],
+                             'exportLimit': 25, 'maxKeys': 3,
                              'keys': [{**record, 'usedToday': 1, 'limit': 500}]})
             for _ in range(2):
                 self.assertEqual(self.post('api-keys', create, me)[2]['record']['label'], 'Default')
@@ -373,7 +375,7 @@ class SiteTests(unittest.TestCase):
             redis.assert_called_with(['INCR', 'rl:export:me:2026-12-31'], ['EXPIRE', 'rl:export:me:2026-12-31', 3601, 'NX'])
             self.assertTrue(allowed)
             midnight = datetime(2027, 1, 1, tzinfo=timezone.utc)
-            self.assertEqual(headers, {'X-RateLimit-Limit': '25', 'X-RateLimit-Remaining': '0',
+            self.assertEqual(headers, {'X-Artha-Plan': 'free', 'X-RateLimit-Limit': '25', 'X-RateLimit-Remaining': '0',
                                        'X-RateLimit-Reset': str(int(midnight.timestamp()))})
             self.assertFalse(api_keys.consume_session_export('me')[0])
             clock.now.return_value = midnight
@@ -621,3 +623,14 @@ class SiteTests(unittest.TestCase):
         co_data = json.loads(re.search(r'<script type="application/json" id="page-data">(.*?)</script>', render_company('HDFCBANK')).group(1))
         self.assertTrue(co_data.get('registryPartial'))
         self.assertLessEqual(len(co_data['registry']), 9)
+
+    def test_pricing_route_renders_plans_and_live_coverage(self):
+        status, _, body = self.call(Pages, 'GET', '/pricing')
+        self.assertEqual(status, 200)
+        html = body.decode('utf-8')
+        self.assertIn(f'rel="canonical" href="{SITE}/pricing"', html)
+        self.assertEqual(site_services.api_docs_page().count('id="beta-waitlist"'), 1)
+        for expected in ('Free', 'Pro', 'API Builder', '₹399', '₹1,999', f'{len(registry()):,} stocks',
+                         '/account/new', '/api-docs#beta-waitlist'):
+            self.assertIn(expected, html)
+        self.assertIn(SITE + '/pricing', sitemap())

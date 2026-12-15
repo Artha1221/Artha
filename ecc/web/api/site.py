@@ -15,6 +15,13 @@ SESSION = '__Host-artha-session'
 LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
 
 
+def key_payload(uid):
+    plan = api_keys.get_plan(uid)
+    return {'ok': True, 'plan': plan, 'limit': plan['api_daily_limit'],
+            'exportLimit': plan['export_daily_limit'], 'maxKeys': plan['max_keys'],
+            'keys': api_keys.list_keys(uid, plan=plan)}
+
+
 class handler(BaseHTTPRequestHandler):
     def cookie(self, name):
         return accounts.read_cookie(self.headers.get('Cookie'), name)
@@ -44,7 +51,8 @@ class handler(BaseHTTPRequestHandler):
         if route == '/api/site/config':
             csrf = secrets.token_urlsafe(32)
             user = accounts.session_user(self.cookie(SESSION))
-            uinfo = {'name': user[1].get('name', ''), 'email': user[1].get('email', ''), 'verified': bool(user[1].get('verified'))} if user else None
+            uinfo = {'name': user[1].get('name', ''), 'email': user[1].get('email', ''),
+                     'verified': bool(user[1].get('verified')), 'plan': api_keys.get_plan(user[0])['id']} if user else None
             return self.reply(200, {
                 'csrf': csrf,
                 'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
@@ -63,7 +71,7 @@ class handler(BaseHTTPRequestHandler):
                 return self.reply(401, {'error': 'Please sign in to access your account.'})
             uid, user = session
             if route == '/api/site/api-keys':
-                return self.reply(200, {'ok': True, 'limit': api_keys.DAILY_API_LIMIT, 'keys': api_keys.list_keys(uid)})
+                return self.reply(200, key_payload(uid))
             if route == '/api/site/watchlist':
                 return self.reply(200, {'ok': True, 'synced': True, 'symbols': accounts.get_watchlist(uid)})
             al = accounts.get_alerts(uid)
@@ -175,7 +183,7 @@ class handler(BaseHTTPRequestHandler):
             if not accounts.allowed('apikey_mut:' + uid, 20, 900):
                 return self.reply(429, {'error': LIMITED})
             action = data.get('action')
-            result = {'ok': True}
+            result = {}
             with api_keys.key_mutation(uid, token):
                 if action == 'create':
                     try:
@@ -187,7 +195,7 @@ class handler(BaseHTTPRequestHandler):
                         return self.reply(404, {'error': 'API key not found.'})
                 else:
                     return self.reply(400, {'error': 'Unknown API key action.'})
-            return self.reply(200, {**result, 'keys': api_keys.list_keys(uid)})
+            return self.reply(200, {**result, **key_payload(uid)})
         if route == 'watchlist':
             if not accounts.allowed('sync:' + uid, 60, 900):
                 return self.reply(429, {'error': LIMITED})

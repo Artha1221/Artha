@@ -2,6 +2,7 @@
 
 Accounts live in Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN):
   user:<uid>        JSON {name, email, created, verified, password?}  uid is e:<email> or g:<google sub>
+  plan:<uid>        JSON {plan, updated} or a plan id, defaults to free
   sess:<sha256>     uid, expires with the session; the cookie holds the token, never account data
   sessions:<uid>    set of that user's session hashes, so sign-out-everywhere and deletion revoke them
   reset:<sha256>    uid, a single-use password reset link for 30 minutes
@@ -188,7 +189,7 @@ def set_alerts(uid, data):
 def delete_user_data(uid):
     import api_keys
     api_keys.revoke_all_keys(uid)
-    redis(['DEL', 'user:' + uid, 'sessions:' + uid, 'watchlist:' + uid, 'alerts:' + uid],
+    redis(['DEL', 'user:' + uid, 'sessions:' + uid, 'watchlist:' + uid, 'alerts:' + uid, 'plan:' + uid],
           ['SREM', 'alert_subscribers', uid])
 
 
@@ -257,6 +258,8 @@ def register_form():
 
 
 def dashboard(uid, user):
+    import api_keys
+    plan = api_keys.get_plan(uid)
     name, email = escape(user.get('name') or 'Not given'), escape(user.get('email', ''))
     google, verified = uid.startswith('g:'), user.get('verified', False)
     confirm_email = '' if verified else ('<form method="post" class="account__confirm" data-route="verify" data-done="Confirmation email sent. Check your inbox." novalidate><p>Confirm your email so you can always recover this account.</p><button class="btn" type="submit">Send confirmation email</button><p class="form-status" role="status" aria-live="polite"></p></form>'
@@ -269,7 +272,7 @@ def dashboard(uid, user):
 <section class="account__part" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2><dl class="account__facts"><dt>Name</dt><dd>{name}</dd><dt>Email</dt><dd>{email} <span class="chip chip--{'ok' if verified else 'pending'}">{'Confirmed' if verified else 'Not confirmed'}</span></dd><dt>Sign-in method</dt><dd>{'Google' if google else 'Email and password'}</dd><dt>Member since</dt><dd class="measured">{escape(user.get('created', ''))}</dd></dl>
 {confirm_email}<p class="account__private">Only you can see these details. Artha has no public profiles and does not share your email.</p></section>
 <section class="account__part" aria-labelledby="sync-title"><h2 id="sync-title">Watchlist &amp; Alerts</h2><p>Your followed NSE stocks and alert rules sync automatically when signed in.</p><a class="btn" href="/watchlist">Open Watchlist &amp; Alerts</a></section>
-<section class="account__part" aria-labelledby="api-title"><h2 id="api-title">Developer API Keys</h2><a href="/api-docs">Manage keys and view REST endpoint docs (500 req/day free)</a></section>
+<section class="account__part" aria-labelledby="api-title"><h2 id="api-title">Developer API Keys</h2><p>{escape(plan['name'])} · {plan['api_daily_limit']:,} req/day</p><a href="/api-docs">Manage keys</a> · <a href="/pricing">Pricing</a></section>
 {password}
 <section class="account__part" aria-labelledby="devices-title"><h2 id="devices-title">Devices</h2><p>Sign out of Artha everywhere, including this browser, if you used a shared or lost device.</p>
 <form method="post" data-route="logout" data-everywhere novalidate><button class="btn" type="submit">Sign out everywhere</button><p class="form-status" role="status" aria-live="polite"></p></form></section>
@@ -409,7 +412,7 @@ print(response.json()["data"])</code></pre></div>
 </div>
 <p><strong>Active keys</strong> · <span id="api-key-slots" class="mono"></span></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Active API keys"><table class="api-table">
-<thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th>Used Today / {DAILY_API_LIMIT}</th><th>Action</th></tr></thead>
+<thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th id="api-key-usage">Used Today / {DAILY_API_LIMIT}</th><th>Action</th></tr></thead>
 <tbody></tbody></table></div>
 </fieldset></section>
 
@@ -432,7 +435,7 @@ print(response.json()["data"])</code></pre></div>
 </ul>
 <p class="beta-foot">Questions or institutional requests? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>
 </div>
-<div class="ac-card">
+<div class="ac-card" id="beta-waitlist">
 <h2>Artha API &amp; MCP (Beta)</h2>
 {form_html}
 </div>
@@ -440,6 +443,69 @@ print(response.json()["data"])</code></pre></div>
     return simple('Artha REST API v1 | API keys and documentation',
                   'Generate API keys and query NSE company fundamentals, ownership, prices, valuations and Excel exports.',
                   '/api-docs', body, page='artha-chrome api-docs')
+
+
+def pricing_page():
+    from api_keys import PLANS
+    from site_pages import registry
+
+    total = len(registry())
+    tiers = (
+        (PLANS['free'], 'Create free account', '/account/new', False),
+        (PLANS['pro'], 'Request Pro access', '/api-docs#beta-waitlist', True),
+        (PLANS['builder'], 'Request Builder access', '/api-docs#beta-waitlist', False),
+    )
+    cols = []
+    for p, cta, href, featured in tiers:
+        cls = 'pr-tier pr-tier--featured' if featured else 'pr-tier'
+        btn_cls = 'btn btn--primary btn--block' if featured else 'btn btn--block'
+        amount = f"{p['price_inr_monthly']:,}"
+        unit = '<span class="pr-unit">/mo</span>' if p['price_inr_monthly'] else ''
+        mcp = 'Included' if p['mcp_access'] else '—'
+        cols.append(f'''<article class="{cls}">
+<div class="pr-tier-head">
+<h2>{escape(p['name'])}</h2>
+<p class="pr-price"><span class="pr-curr">₹</span>{amount}{unit}</p>
+</div>
+<dl class="pr-specs">
+<div><dt>REST API</dt><dd class="mono">{p['api_daily_limit']:,} req/day</dd></div>
+<div><dt>Excel exports</dt><dd class="mono">{p['export_daily_limit']:,} .xlsx/day</dd></div>
+<div><dt>API keys</dt><dd class="mono">{p['max_keys']} keys</dd></div>
+<div><dt>MCP access</dt><dd class="mono">{mcp}</dd></div>
+</dl>
+<a class="{btn_cls}" href="{escape(href, quote=True)}">{escape(cta)}</a>
+</article>''')
+
+    free, pro, builder = PLANS['free'], PLANS['pro'], PLANS['builder']
+    ledger = (
+        ('NSE Equity Coverage', f'{total:,} stocks', f'{total:,} stocks', f'{total:,} stocks'),
+        ('REST API v1 Quota', f"{free['api_daily_limit']:,} req/day", f"{pro['api_daily_limit']:,} req/day", f"{builder['api_daily_limit']:,} req/day"),
+        ('Excel Exports (.xlsx)', f"{free['export_daily_limit']:,}/day", f"{pro['export_daily_limit']:,}/day", f"{builder['export_daily_limit']:,}/day"),
+        ('API Keys per Account', f"{free['max_keys']}", f"{pro['max_keys']}", f"{builder['max_keys']}"),
+        ('MCP Server Access', 'Included' if free['mcp_access'] else '—', 'Included' if pro['mcp_access'] else '—', 'Included' if builder['mcp_access'] else '—'),
+        ('Watchlist & Alerts', 'Included', 'Included', 'Included'),
+        ('Monthly Rate (INR)', f"₹{free['price_inr_monthly']:,}", f"₹{pro['price_inr_monthly']:,}", f"₹{builder['price_inr_monthly']:,}"),
+    )
+    rows = ''.join(
+        f'<tr><th scope="row">{escape(label)}</th><td class="mono">{escape(f_v)}</td><td class="mono">{escape(p_v)}</td><td class="mono">{escape(b_v)}</td></tr>'
+        for label, f_v, p_v, b_v in ledger
+    )
+    body = f'''<section class="pr-head">
+<h1>Pricing</h1>
+</section>
+<section class="pr-tiers" aria-label="Plans">{''.join(cols)}</section>
+<section class="pr-ledger" aria-labelledby="pr-compare-title">
+<h2 id="pr-compare-title">Plan comparison</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Plan feature comparison">
+<table class="pr-matrix">
+<thead><tr><th scope="col">Capability</th><th scope="col">Free</th><th scope="col">Pro</th><th scope="col">API Builder</th></tr></thead>
+<tbody>{rows}</tbody>
+</table>
+</div>
+</section>'''
+    return simple('Pricing | Artha',
+                  'Artha Free, Pro and API Builder plans for Indian equity research, Excel exports and NSE REST API access.',
+                  '/pricing', body, page='artha-chrome')
 
 
 def feedback_page():

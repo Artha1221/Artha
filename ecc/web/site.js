@@ -41,9 +41,11 @@ async function initKeyManager(box) {
   }
   const controls = box.querySelector('fieldset'), form = box.querySelector('form');
   const reveal = box.querySelector('#api-key-reveal'), value = box.querySelector('#api-key-value');
-  const table = box.querySelector('tbody'), max = Number(box.dataset.maxKeys);
-  function render(keys) {
-    box.querySelector('#api-key-slots').textContent = `${max - keys.length} of ${max} slots remaining`;
+  const table = box.querySelector('tbody'), usage = box.querySelector('#api-key-usage');
+  function render(payload) {
+    const keys = payload.keys, max = Number(payload.maxKeys ?? box.dataset.maxKeys);
+    box.querySelector('#api-key-slots').textContent = `${Math.max(0, max - keys.length)} of ${max} slots remaining`;
+    if (usage && payload.limit != null) usage.textContent = `Used Today / ${payload.limit}`;
     form.querySelector('button').disabled = keys.length >= max;
     table.innerHTML = keys.map(k => `<tr><td>${esc(k.label)}</td><td><code>${esc(k.prefix)}</code></td>
       <td>${esc(k.created)}</td><td>${esc(k.usedToday)}</td>
@@ -69,14 +71,14 @@ async function initKeyManager(box) {
         if (data.id === reveal.dataset.id) clearKey();
         status.textContent = 'API key revoked.';
       }
-      render(result.keys);
+      render(result);
     } catch (error) { status.textContent = error.message; }
     finally { controls.disabled = false; }
   }
   try {
     const response = await fetch('/api/site/api-keys');
     if (!response.ok) throw new Error();
-    render((await response.json()).keys);
+    render(await response.json());
   } catch {
     status.textContent = 'Could not load API keys. Refresh the page to try again.';
     return;

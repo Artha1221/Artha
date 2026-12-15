@@ -112,14 +112,14 @@ def enhance(html, title, description, path, noindex=False):
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
         html = html.replace('<a class="logo" href="/">Artha<span>.</span></a>', '<a class="logo" href="/"><span class="brand-pip" aria-hidden="true"></span>Artha<span>.</span></a>', 1)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
-    extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=sub4">' if is_chrome else ''
-    html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=sub4"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=sub4"></script></head>')
+    extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=sub5">' if is_chrome else ''
+    html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=sub5"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=sub5"></script></head>')
     nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
     if 'id="global-nav-search"' not in html:
         if 'href="/search"' in html:
             html = re.sub(r'<a\b[^>]*href="/search"[^>]*>.*?</a>', nav_search_html, html, count=1, flags=re.S)
         else:
-            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a><a href="/ipos">IPOs</a><a href="/api-docs">API Docs</a>', 1)
+            html = html.replace('<div class="links">', '<div class="links">' + nav_search_html + '<a href="/screener">Screener</a><a href="/watchlist">Watchlist</a><a href="/ipos">IPOs</a><a href="/api-docs">API Docs</a><a href="/pricing">Pricing</a>', 1)
     if 'class="workspace-account"' in html:
         html = html.replace('</head>', '<link rel="stylesheet" href="/account-workspace.css?v=p4"></head>')
     theme_bar = '<div class="research-theme-bar" role="group" aria-label="Theme"><button type="button" data-theme-opt="light" aria-pressed="false">Light · Ribbon Glass</button><button type="button" data-theme-opt="dark" aria-pressed="true">Obsidian &amp; Chrome</button></div>' if is_chrome else ''
@@ -127,7 +127,7 @@ def enhance(html, title, description, path, noindex=False):
     span = _links_span(html)
     if span:
         html = html[:span[1]] + actions + html[span[1]:]
-    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/ipos">IPOs</a><a href="/api-docs">API Docs</a><a href="/feedback">Feedback</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
+    footer = '<div class="utility-bar"><div class="wrap utility-links"><a href="/companies">All companies</a><a href="/sectors">Sectors</a><a href="/ipos">IPOs</a><a href="/api-docs">API Docs</a><a href="/pricing">Pricing</a><a href="/feedback">Feedback</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><button type="button" data-cookie-settings>Cookie settings</button></div></div>'
     return html.replace('</body>', footer + '</body>')
 
 
@@ -335,7 +335,7 @@ def sitemap():
     lastmod = datetime.now(timezone.utc).date().isoformat()
     sec_paths = [f"/sectors/{sector_slug(s)}" for s in sorted({r[2] for r in rows})]
     ipo_paths = [f"/ipos/{r['slug']}" for r in (load("ipos.json", {}) or {}).get("ipos", []) if r.get("slug")]
-    paths = ["/", "/screener", "/companies", "/sectors", "/ipos", "/api-docs", "/feedback", "/privacy", "/contact"] + sec_paths + ipo_paths + [company_url(r[0]) for r in rows]
+    paths = ["/", "/screener", "/companies", "/sectors", "/ipos", "/api-docs", "/pricing", "/feedback", "/privacy", "/contact"] + sec_paths + ipo_paths + [company_url(r[0]) for r in rows]
     return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{escape(base + path)}</loc><lastmod>{lastmod}</lastmod></url>' for path in paths) + '</urlset>'
 
 
