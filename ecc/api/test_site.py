@@ -204,14 +204,26 @@ class SiteTests(unittest.TestCase):
         with patch.dict(os.environ, {**STORE, 'GOOGLE_CLIENT_ID': 'test'}), patch('site_services.redis', FakeRedis()):
             with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'wrong'}):
                 self.assertEqual(self.call(Services, 'POST', '/api/site/login', '{"credential":"bad"}', headers)[0], 401)
-            with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'token', 'name': 'Example', 'email': 'g@example.com'}):
+            with patch('google.oauth2.id_token.verify_oauth2_token', return_value={'sub': '123', 'nonce': 'token', 'name': 'Example', 'email': 'g@example.com'}) as verify_mock:
                 status, response_headers, _ = self.call(Services, 'POST', '/api/site/login', '{"credential":"verified"}', headers)
                 self.assertEqual(status, 200)
-                self.assertIn('Secure; HttpOnly; SameSite=Strict', response_headers['Set-Cookie'])
-                self.assertIn('Sign-in method</dt><dd>Google', self.page('/account', session(response_headers)))
+                self.assertEqual(verify_mock.call_args.kwargs.get('clock_skew_in_seconds'), 10)
+                self.assertIn('Secure; HttpOnly; SameSite=Lax', response_headers['Set-Cookie'])
+                signed_html = self.page('/account', session(response_headers))
+                self.assertIn('Sign-in method</dt><dd>Google', signed_html)
+                self.assertIn('class="workspace-account"', signed_html)
                 # Google's script sets g_state, a JSON cookie that made SimpleCookie drop the session after it
                 browser = '__Host-artha-csrf=token; g_state={"i_l":0,"i_ll":1793615028}; ' + session(response_headers)
                 self.assertIn('Sign-in method</dt><dd>Google', self.page('/account', browser))
+            # /api/site/config reuses a valid CSRF cookie across tabs so active Google nonces stay valid
+            status, cfg_headers, cfg_body = self.call(Services, 'GET', '/api/site/config')
+            self.assertEqual(status, 200)
+            self.assertIn('Secure; HttpOnly; SameSite=Strict', cfg_headers['Set-Cookie'])
+            first_csrf = json.loads(cfg_body)['csrf']
+            _, _, cfg_body2 = self.call(Services, 'GET', '/api/site/config', headers={'Cookie': f'__Host-artha-csrf={first_csrf}'})
+            self.assertEqual(json.loads(cfg_body2)['csrf'], first_csrf)
+            _, _, cfg_body3 = self.call(Services, 'GET', '/api/site/config', headers={'Cookie': '__Host-artha-csrf=bad'})
+            self.assertNotEqual(json.loads(cfg_body3)['csrf'], 'bad')
 
     def post(self, route, data, cookie=''):
         headers = {'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': '__Host-artha-csrf=token; ' + cookie, 'X-CSRF-Token': 'token', 'X-Real-IP': '203.0.113.9'}

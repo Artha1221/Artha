@@ -1,6 +1,8 @@
 import json
 import os
+import re
 import secrets
+import sys
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
@@ -12,6 +14,7 @@ import site_services as accounts
 from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
 SESSION = '__Host-artha-session'
+CSRF_RE = re.compile(r'[A-Za-z0-9_-]{32,128}')
 LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
 
 
@@ -39,7 +42,8 @@ class handler(BaseHTTPRequestHandler):
         self.send_header('X-Robots-Tag', 'noindex')
         self.send_header('Content-Length', str(len(body)))
         for name, value, age in cookies:
-            self.send_header('Set-Cookie', f'{name}={value}; Path=/; Max-Age={age}; Secure; HttpOnly; SameSite=Strict')
+            samesite = 'Lax' if name == SESSION else 'Strict'
+            self.send_header('Set-Cookie', f'{name}={value}; Path=/; Max-Age={age}; Secure; HttpOnly; SameSite={samesite}')
         self.end_headers()
         self.wfile.write(body)
 
@@ -49,7 +53,9 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         route = urlsplit(self.path).path.rstrip('/')
         if route == '/api/site/config':
-            csrf = secrets.token_urlsafe(32)
+            # Reuse a valid CSRF cookie so other open tabs do not invalidate an active sign-in nonce.
+            existing = self.cookie('__Host-artha-csrf')
+            csrf = existing if CSRF_RE.fullmatch(existing) else secrets.token_urlsafe(32)
             user = accounts.session_user(self.cookie(SESSION))
             uinfo = {'name': user[1].get('name', ''), 'email': user[1].get('email', ''),
                      'verified': bool(user[1].get('verified')), 'plan': api_keys.get_plan(user[0])['id']} if user else None
@@ -113,7 +119,8 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(503, {'error': 'Accounts are not available yet.'})
         try:
             return self.account(route, data, csrf)
-        except Exception:
+        except Exception as exc:
+            print(f'[artha-auth] route={route} error={type(exc).__name__}: {exc}', file=sys.stderr)
             return self.reply(503, {'error': 'Accounts are temporarily unavailable. Please try again shortly.'})
 
     def account(self, route, data, csrf):
@@ -317,12 +324,17 @@ class handler(BaseHTTPRequestHandler):
         from google.auth.transport.requests import Request
         from google.oauth2 import id_token
         try:
-            claims = id_token.verify_oauth2_token(data.get('credential', ''), Request(), os.environ['GOOGLE_CLIENT_ID'])
-            if claims.get('nonce') != csrf or not claims.get('sub'):
-                raise ValueError()
-        except (ValueError, TypeError):
+            claims = id_token.verify_oauth2_token(
+                data.get('credential', ''), Request(), os.environ['GOOGLE_CLIENT_ID'], clock_skew_in_seconds=10
+            )
+            token_nonce = claims.get('nonce')
+            if not isinstance(token_nonce, str) or not secrets.compare_digest(token_nonce, csrf) or not claims.get('sub'):
+                raise ValueError('nonce_mismatch' if claims.get('sub') else 'missing_sub')
+        except (ValueError, TypeError) as exc:
+            print(f'[artha-auth] google verify failed: {type(exc).__name__}: {exc}', file=sys.stderr)
             return self.reply(401, {'error': 'Google sign-in could not be verified. Please try again.'})
-        except Exception:
+        except Exception as exc:
+            print(f'[artha-auth] google verify unavailable: {type(exc).__name__}: {exc}', file=sys.stderr)
             return self.reply(503, {'error': 'Google verification is temporarily unavailable.'})
         uid = 'g:' + claims['sub']
         user = accounts.get_user(uid) or {'created': datetime.now(timezone.utc).date().isoformat()}

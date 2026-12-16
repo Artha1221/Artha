@@ -101,14 +101,28 @@ async function initKeyManager(box) {
 const account = document.getElementById('account-status');
 const googleSlot = document.getElementById('google-signin');
 if (googleSlot && config?.googleClientId) {
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client';
   script.onload = () => {
+    const setStatus = (msg, isError = false) => {
+      if (!account) return;
+      account.classList.toggle('is-error', isError);
+      account.textContent = msg;
+      if (isError) account.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    };
     google.accounts.id.initialize({client_id: config.googleClientId, nonce: config.csrf, callback: async response => {
-      try { await post('login', {credential: response.credential}); location.assign('/account'); } catch (e) { account.textContent = e.message; }
+      if (!response?.credential) return setStatus('Google sign-in did not return a credential. Please try again.', true);
+      setStatus('Signing in with Google…');
+      try { await post('login', {credential: response.credential}); location.assign('/account'); }
+      catch (e) { setStatus(e.message, true); }
     }});
-    google.accounts.id.renderButton(googleSlot, {theme: 'filled_black', size: 'large', text: 'continue_with', width: Math.min(400, Math.max(240, Math.floor(googleSlot.getBoundingClientRect().width || googleSlot.clientWidth || 320)))});
+    const panelWidth = googleSlot.closest('.auth__panel')?.querySelector('form')?.getBoundingClientRect().width || googleSlot.getBoundingClientRect().width || 364;
+    const theme = document.documentElement.dataset.researchTheme === 'light' ? 'outline' : 'filled_black';
+    google.accounts.id.renderButton(googleSlot, {theme, size: 'large', text: 'continue_with', width: Math.min(400, Math.max(240, Math.floor(panelWidth)))});
   };
-  script.onerror = () => { account.textContent = 'Google sign-in could not load. Use your email and password instead.'; };
+  script.onerror = () => {
+    if (account) { account.classList.add('is-error'); account.textContent = 'Google sign-in could not load. Use your email and password instead.'; }
+  };
   document.head.appendChild(script);
 }
 document.getElementById('logout')?.addEventListener('click', async () => {
