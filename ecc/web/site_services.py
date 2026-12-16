@@ -447,64 +447,112 @@ print(response.json()["data"])</code></pre></div>
 
 def pricing_page():
     from api_keys import PLANS
-    from site_pages import registry
 
-    total = len(registry())
+    free, pro, builder = plans = (PLANS['free'], PLANS['pro'], PLANS['builder'])
+
+    def icon(path, size=16):
+        return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                f'<path d="{path}"/></svg>')
+
+    def mark(enabled):
+        if enabled:
+            return f'<span class="pr-check" role="img" aria-label="Included">{icon("M5 12l4 4L19 6")}</span>'
+        return '<span class="pr-dash" role="img" aria-label="Not included">—</span>'
+
+    def bar(plan, key):
+        ratio = plan[key] / max(p[key] for p in plans)
+        return f'<span class="pr-bar" aria-hidden="true"><i style="--p:{ratio:.2%}"></i></span>'
+
     tiers = (
-        (PLANS['free'], 'Create free account', '/account/new', False),
-        (PLANS['pro'], 'Request Pro access', '/api-docs#beta-waitlist', True),
-        (PLANS['builder'], 'Request Builder access', '/api-docs#beta-waitlist', False),
+        (free, 'Create free account', '/account/new', 'M3 12 12 4l9 8-9 8z'),
+        (pro, 'Request Pro access', '/api-docs#beta-waitlist', 'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5'),
+        (builder, 'Request Ultra access', '/api-docs#beta-waitlist', 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16'),
     )
     cols = []
-    for p, cta, href, featured in tiers:
+    for p, cta, href, symbol in tiers:
+        featured = p is pro
         cls = 'pr-tier pr-tier--featured' if featured else 'pr-tier'
         btn_cls = 'btn btn--primary btn--block' if featured else 'btn btn--block'
-        amount = f"{p['price_inr_monthly']:,}"
         unit = '<span class="pr-unit">/mo</span>' if p['price_inr_monthly'] else ''
-        mcp = 'Included' if p['mcp_access'] else '—'
+        badge = ''
+        if featured:
+            api = pro['api_daily_limit'] / free['api_daily_limit']
+            excel = pro['export_daily_limit'] / free['export_daily_limit']
+            badge = f'<span class="pr-scale" title="Compared with Free">{api:g}× API · {excel:g}× Excel</span>'
+        items = (
+            (True, f"<strong>{p['api_daily_limit']:,}</strong> REST API req/day{bar(p, 'api_daily_limit')}"),
+            (True, f"<strong>{p['export_daily_limit']:,}</strong> Excel .xlsx exports/day{bar(p, 'export_daily_limit')}"),
+            (True, f"<strong>{p['max_keys']}</strong> API keys{bar(p, 'max_keys')}"),
+            (True, 'Stock screener, watchlists &amp; alerts'),
+            (p is not free, 'Expanded API &amp; Excel quotas'),
+            (p['mcp_access'], 'MCP server access'),
+        )
+        checks = ''.join(
+            f'<li{"" if on else " class=\"is-off\""}>{mark(on)}<span class="pr-item">{text}</span></li>'
+            for on, text in items
+        )
         cols.append(f'''<article class="{cls}">
-<div class="pr-tier-head">
-<h2>{escape(p['name'])}</h2>
-<p class="pr-price"><span class="pr-curr">₹</span>{amount}{unit}</p>
-</div>
-<dl class="pr-specs">
-<div><dt>REST API</dt><dd class="mono">{p['api_daily_limit']:,} req/day</dd></div>
-<div><dt>Excel exports</dt><dd class="mono">{p['export_daily_limit']:,} .xlsx/day</dd></div>
-<div><dt>API keys</dt><dd class="mono">{p['max_keys']} keys</dd></div>
-<div><dt>MCP access</dt><dd class="mono">{mcp}</dd></div>
-</dl>
-<a class="{btn_cls}" href="{escape(href, quote=True)}">{escape(cta)}</a>
+<div class="pr-tier-head"><h2>{icon(symbol, 18)}{escape(p['name'])}</h2>{badge}</div>
+<p class="pr-price">₹{p['price_inr_monthly']:,}{unit}</p>
+<a class="{btn_cls}" href="{escape(href, quote=True)}">{escape(cta)}{icon('M4 12h16m-6-6 6 6-6 6')}</a>
+<ul class="pr-checks">{checks}</ul>
 </article>''')
 
-    free, pro, builder = PLANS['free'], PLANS['pro'], PLANS['builder']
-    ledger = (
-        ('NSE Equity Coverage', f'{total:,} stocks', f'{total:,} stocks', f'{total:,} stocks'),
-        ('REST API v1 Quota', f"{free['api_daily_limit']:,} req/day", f"{pro['api_daily_limit']:,} req/day", f"{builder['api_daily_limit']:,} req/day"),
-        ('Excel Exports (.xlsx)', f"{free['export_daily_limit']:,}/day", f"{pro['export_daily_limit']:,}/day", f"{builder['export_daily_limit']:,}/day"),
-        ('API Keys per Account', f"{free['max_keys']}", f"{pro['max_keys']}", f"{builder['max_keys']}"),
-        ('MCP Server Access', 'Included' if free['mcp_access'] else '—', 'Included' if pro['mcp_access'] else '—', 'Included' if builder['mcp_access'] else '—'),
-        ('Watchlist & Alerts', 'Included', 'Included', 'Included'),
-        ('Monthly Rate (INR)', f"₹{free['price_inr_monthly']:,}", f"₹{pro['price_inr_monthly']:,}", f"₹{builder['price_inr_monthly']:,}"),
-    )
-    rows = ''.join(
-        f'<tr><th scope="row">{escape(label)}</th><td class="mono">{escape(f_v)}</td><td class="mono">{escape(p_v)}</td><td class="mono">{escape(b_v)}</td></tr>'
-        for label, f_v, p_v, b_v in ledger
-    )
-    body = f'''<section class="pr-head">
-<h1>Pricing</h1>
+    body = f'''<section class="pr-hero">
+<div><h1>Pricing</h1></div>
+<svg class="pr-hero-art" viewBox="0 0 660 220" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="pr-metal" x1="0" y1="0" x2="1" y2=".12">
+<stop stop-color="currentColor" stop-opacity="0"/>
+<stop offset=".18" stop-color="currentColor" stop-opacity=".42"/>
+<stop offset=".26" stop-color="currentColor"/>
+<stop offset=".34" stop-color="currentColor" stop-opacity=".18"/>
+<stop offset=".42" stop-color="currentColor" stop-opacity=".65"/>
+<stop offset=".49" stop-color="currentColor" stop-opacity=".08"/>
+<stop offset=".59" stop-color="currentColor" stop-opacity=".35"/>
+<stop offset=".68" stop-color="currentColor"/>
+<stop offset=".78" stop-color="currentColor" stop-opacity=".24"/>
+<stop offset=".86" stop-color="currentColor" stop-opacity=".85"/>
+<stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+</linearGradient>
+<pattern id="pr-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M40 0H0V40" stroke="currentColor" stroke-opacity=".15"/>
+</pattern>
+<path id="pr-curve" d="M0 182C94 182 125 69 203 100S291 188 370 131 457 27 524 59 598 73 660 13"/>
+</defs>
+<rect x="40" y="20" width="580" height="180" fill="url(#pr-grid)"/>
+<g stroke="currentColor">
+<ellipse cx="337" cy="111" rx="265" ry="69" transform="rotate(-13 337 111)" opacity=".24"/>
+<ellipse cx="337" cy="111" rx="291" ry="54" transform="rotate(-13 337 111)" opacity=".35" stroke-dasharray="2 5"/>
+<path d="M80 75v10m-5-5h10m70 80h10m-5-5v10m155-85h10m-5-5v10m155 80h10m-5-5v10m75-40h10m-5-5v10" opacity=".54"/>
+</g>
+<path fill="url(#pr-metal)" d="M0 182C94 182 125 69 203 100S291 188 370 131 457 27 524 59 598 73 660 13
+C587 161 521 39 449 131S335 201 260 134 91 215 0 182Z"/>
+<g stroke="url(#pr-metal)">
+<path d="M0 182C120 211 161 74 239 121S341 213 423 132 566 157 660 13"/>
+<path d="M0 182C99 198 144 71 221 110S319 202 396 131 540 130 660 13"/>
+<path d="M0 182C91 215 185 67 260 134S377 223 449 131 587 161 660 13"/>
+<path d="M0 168C95 168 122 50 207 85S285 169 366 115 452 9 526 42 596 57 660 13"/>
+</g>
+<g stroke="var(--ac-good)">
+<path d="M203 100v100m167-69v69M524 59v141" stroke-dasharray="2 4" opacity=".48"/>
+<path d="M406 28v52m14-67v55m14-43v42m14-58v38M90 119v50m14-63v41m14-60v48" opacity=".85"/>
+<path d="M406 41v26m14-42v25m14-12v17m14-39v17M90 133v22m14-39v19m14-36v23" stroke-width="6"/>
+<use href="#pr-curve" stroke-width="2"/>
+<use class="pr-trace" href="#pr-curve" stroke="var(--ac-ink)" stroke-width="2.5" stroke-dasharray="52 800"/>
+<g fill="var(--ac-bg)" stroke-width="2.5">
+<circle cx="203" cy="100" r="5"/><circle cx="370" cy="131" r="5"/><circle cx="524" cy="59" r="5"/>
+</g>
+<circle class="pr-node" cx="203" cy="100" r="10"/>
+<circle class="pr-node" cx="370" cy="131" r="10"/>
+<circle class="pr-node" cx="524" cy="59" r="10"/>
+</g>
+</svg>
 </section>
-<section class="pr-tiers" aria-label="Plans">{''.join(cols)}</section>
-<section class="pr-ledger" aria-labelledby="pr-compare-title">
-<h2 id="pr-compare-title">Plan comparison</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Plan feature comparison">
-<table class="pr-matrix">
-<thead><tr><th scope="col">Capability</th><th scope="col">Free</th><th scope="col">Pro</th><th scope="col">API Builder</th></tr></thead>
-<tbody>{rows}</tbody>
-</table>
-</div>
-</section>'''
+<section class="pr-tiers" aria-label="Plans">{''.join(cols)}</section>'''
     return simple('Pricing | Artha',
-                  'Artha Free, Pro and API Builder plans for Indian equity research, Excel exports and NSE REST API access.',
+                  'Artha Free, Pro and Ultra plans for Indian equity research, Excel exports and NSE REST API access.',
                   '/pricing', body, page='artha-chrome')
 
 

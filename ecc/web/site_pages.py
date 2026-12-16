@@ -112,7 +112,7 @@ def enhance(html, title, description, path, noindex=False):
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/research-theme.js"></script>', 1)
         html = html.replace('<a class="logo" href="/">Artha<span>.</span></a>', '<a class="logo" href="/"><span class="brand-pip" aria-hidden="true"></span>Artha<span>.</span></a>', 1)
     html = html.replace('<head>', '<head><base href="/">' + metadata(title, description, path, noindex))
-    extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=sub5">' if is_chrome else ''
+    extra_css = '<link rel="stylesheet" href="/chrome-pages.css?v=sub6">' if is_chrome else ''
     html = html.replace('</head>', f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=sub5"><link rel="stylesheet" href="/navigation.css">{extra_css}<script type="module" src="/site.js?v=sub6"></script></head>')
     nav_search_html = '<div class="nav-search"><input type="search" id="global-nav-search" placeholder="Search NSE stocks…" autocomplete="off" aria-label="Search NSE companies"><kbd>/</kbd><ul class="nav-search-dd" hidden></ul></div>'
     if 'id="global-nav-search"' not in html:
@@ -227,9 +227,6 @@ def render_company(symbol, subview=None):
 def render_home():
     html = _tpl("index.html")
     rows = registry()
-    links = '<div class="directory-teaser"><h2>Explore company research</h2><ul>' + ''.join(
-        f'<li><a href="{company_url(r[0])}">{escape(r[1])}</a></li>' for r in rows if r[4]) + '</ul><a href="/companies">Browse every company by sector</a></div>'
-    html = html.replace('<div id="sectors"></div>', '<div id="sectors">' + links + '</div>')
     featured = ("HDFCBANK", "SUNPHARMA", "BSE")
     views = {}
     bars = {}
@@ -258,7 +255,7 @@ def render_home():
     ]
     html = html.replace('</head>', structured(schema) + '</head>')
     return enhance(html, "Artha — Indian Stock Research Engine & NSE Stock Screener",
-                   f"Fundamental research engine and stock screener for {len(rows)} NSE-listed Indian companies: intrinsic value models, financial statements, shareholding patterns, and NSE filings.", "/")
+                   "Fundamental research engine and stock screener for NSE-listed Indian companies: intrinsic value models, financial statements, shareholding patterns, and NSE filings.", "/")
 
 
 def screener_page():

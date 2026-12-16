@@ -630,10 +630,16 @@ class SiteTests(unittest.TestCase):
         html = body.decode('utf-8')
         self.assertIn(f'rel="canonical" href="{SITE}/pricing"', html)
         self.assertEqual(site_services.api_docs_page().count('id="beta-waitlist"'), 1)
-        for expected in ('Free', 'Pro', 'API Builder', '₹399', '₹1,999', f'{len(registry()):,} stocks',
-                         '/account/new', '/api-docs#beta-waitlist'):
-            self.assertIn(expected, html)
+        main = html.split('<main', 1)[1].split('</main>', 1)[0]
+        for expected in ('Free', 'Pro', 'Ultra', 'Request Ultra access', '₹0', '₹399', '₹1,999',
+                         'pr-check', '/account/new', '/api-docs#beta-waitlist'):
+            self.assertIn(expected, main)
+        for removed in ('pr-matrix', 'Plan comparison', 'API Builder', 'pr-stats', 'NSE stocks', 'Full research', 'IPOs'):
+            self.assertNotIn(removed, main)
         self.assertIn(SITE + '/pricing', sitemap())
+        home_html = render_home()
+        self.assertNotIn('id="coverage"', home_html)
+        self.assertNotIn('href="#coverage"', home_html)
         for path in ('/', '/companies/HDFCBANK'):
             status, _, body = self.call(Pages, 'GET', path)
             self.assertEqual(status, 200)
