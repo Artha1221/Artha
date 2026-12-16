@@ -220,69 +220,18 @@ if (document.querySelector('.workspace-account input[type="password"]')) {
   import('/password-craft.js?v=1').then(m => m.initPasswordCraft()).catch(() => {});
 }
 
-// Mobile navigation drawer + aria-current highlighting (theme switching delegated to research-theme.js)
+// Sync Light Ribbon Glass / Obsidian Chrome toggle on artha-chrome pages
 (() => {
-  const curPath = location.pathname.replace(/\/+$/, '') || '/';
-  document.querySelectorAll('header a[href], nav a[href]').forEach((a) => {
-    const href = (a.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '') || '/';
-    if (href === curPath || (href !== '/' && curPath.startsWith(href + '/'))) {
-      a.setAttribute('aria-current', 'page');
-    }
-  });
-  const toggle = document.querySelector('[data-ar-nav-toggle]');
-  const drawer = document.getElementById('ar-mobile-nav');
-  if (!toggle || !drawer) return;
-  const links = [
-    ['/', 'Home'],
-    ['/screener', 'Screener'],
-    ['/companies', 'Companies'],
-    ['/sectors', 'Sectors'],
-    ['/watchlist', 'Watchlist'],
-    ['/ipos', 'IPOs'],
-    ['/api-docs', 'API Docs'],
-    ['/pricing', 'Pricing'],
-    ['/account', config?.signedIn ? 'Account' : 'Sign in'],
-  ];
-  const curTheme = () => (document.documentElement.dataset.researchTheme === 'light' ? 'light' : 'dark');
-  drawer.innerHTML = `<div class="ar-mobile-nav__panel" role="dialog" aria-modal="true" aria-label="Site navigation">
-    <div class="ar-mobile-nav__head">
-      <a class="logo" href="/"><span class="brand-pip" aria-hidden="true"></span>Artha<span>.</span></a>
-      <button type="button" class="ev-drawer__close" data-ar-nav-close aria-label="Close navigation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    </div>
-    <nav class="ar-mobile-nav__links">${links.map(([href, label]) => `<a href="${href}"${href === curPath ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
-    <div class="ar-mobile-nav__tools">
-      <div class="research-theme-bar" role="group" aria-label="Theme">
-        <button type="button" data-theme-opt="light" aria-pressed="${curTheme() === 'light'}" aria-label="Light · Ribbon Glass">Ribbon Light</button>
-        <button type="button" data-theme-opt="dark" aria-pressed="${curTheme() === 'dark'}" aria-label="Obsidian &amp; Liquid Chrome">Obsidian</button>
-      </div>
-    </div>
-  </div>`;
-  const closeBtn = drawer.querySelector('[data-ar-nav-close]');
-  const themeBar = drawer.querySelector('.research-theme-bar');
-  themeBar?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-theme-opt]');
-    if (!btn) return;
-    const mode = btn.dataset.themeOpt === 'light' ? 'light' : 'dark';
-    document.documentElement.dataset.researchTheme = mode;
-    document.querySelectorAll('[data-theme-opt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === mode)));
-    try { localStorage.setItem('artha-research-theme', mode); } catch {}
-    document.dispatchEvent(new Event('research-theme-change'));
-  });
-  const openDrawer = () => {
-    drawer.hidden = false;
-    toggle.setAttribute('aria-expanded', 'true');
-    closeBtn?.focus();
+  const bar = document.querySelector('body.artha-chrome .research-theme-bar');
+  if (!bar) return;
+  const btns = [...bar.querySelectorAll('[data-theme-opt]')];
+  const sync = theme => {
+    document.documentElement.dataset.researchTheme = theme;
+    try { localStorage.setItem('artha-research-theme', theme); } catch {}
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === theme)));
   };
-  const closeDrawer = () => {
-    if (drawer.hidden) return;
-    drawer.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
-  };
-  toggle.addEventListener('click', () => (drawer.hidden ? openDrawer() : closeDrawer()));
-  closeBtn?.addEventListener('click', closeDrawer);
-  drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
+  sync(document.documentElement.dataset.researchTheme === 'light' ? 'light' : 'dark');
+  btns.forEach(b => b.addEventListener('click', () => sync(b.dataset.themeOpt === 'light' ? 'light' : 'dark')));
 })();
 
 const feedbackPath = location.pathname.replace(/\/+$/, '');

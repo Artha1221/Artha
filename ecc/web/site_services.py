@@ -550,7 +550,7 @@ def auth_shell(title, lede, body, switch):
         if accounts_ready() and contact_ready()
         else '<p class="auth-aside__meta">Email recovery is currently offline. All published research remains open without sign-in. <a href="/companies">Browse company research</a>.</p>'
     )
-    return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">JavaScript is required to authenticate your session.</p></noscript><p class="form-status" id="account-status" role="status" aria-live="polite"></p>{body}<p class="auth__switch">{switch}</p></section>
+    return f'''<script>(function(){{try{{document.documentElement.dataset.researchTheme=localStorage.getItem('artha-research-theme')==='light'?'light':'dark';}}catch{{document.documentElement.dataset.researchTheme='dark';}}}})()</script><div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">JavaScript is required to authenticate your session.</p></noscript><p class="form-status" id="account-status" role="status" aria-live="polite"></p>{body}<p class="auth__switch">{switch}</p></section>
 <aside class="auth-aside" aria-label="Artha account overview"><div class="auth-brand"><span class="brand-pip" aria-hidden="true"></span><span>Artha</span><span class="auth-brand__tag">Research Workspace</span></div><h2 class="auth-aside__headline">Primary-filing Indian equity research, synchronized across your desk.</h2><ul class="auth-features"><li><strong>Cross-device Watchlist Sync</strong><span>Keep tracked NSE companies synchronized across desktop and mobile sessions.</span></li><li><strong>Price &amp; Fair-Value Buy Zone Alerts</strong><span>Monitor custom price triggers and Artha Fair Value upside thresholds automatically.</span></li><li><strong>Post-Close 3:45 PM IST Filing Digests</strong><span>Receive concise end-of-day summaries of corporate filings and exchange updates.</span></li></ul><div class="auth-aside__foot">{recovery}<p class="auth-aside__meta">Support: <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="auth__legal">Credentials use salted scrypt hashing and HTTP-only session cookies. No public profiles. <a href="/privacy">Privacy policy</a>.</p></div></aside></div>'''
 
 
@@ -630,7 +630,7 @@ def dashboard(uid, user, active_token=''):
         for k, label, d in nav_items
     )
     handle_line = f'@{nickname} · ' if nickname else ''
-    return f'''<div class="account-hub" id="account-hub" data-google="{int(google)}">
+    return f'''<script>(function(){{try{{document.documentElement.dataset.researchTheme=localStorage.getItem('artha-research-theme')==='light'?'light':'dark';}}catch{{document.documentElement.dataset.researchTheme='dark';}}}})()</script><div class="account-hub" id="account-hub" data-google="{int(google)}">
 <aside class="ah-sidebar" aria-label="Account navigation">
   <div class="ah-user">
     <div class="ah-avatar" id="ah-sidebar-avatar">{avatar_html}</div>
@@ -812,12 +812,12 @@ def account_page(view='', user=None, token=''):
 
 
 def contact_page():
-    body = '<div class="ac-card" style="max-width:680px;margin:12px auto"><h1>Contact Artha</h1><p>Send feedback, report a data issue, or ask about your privacy. Please do not include passwords or sensitive financial information.</p>'
+    body = '<h1>Contact Artha</h1><p>Send feedback, report a data issue, or ask about your privacy. Please do not include passwords or sensitive financial information.</p>'
     if contact_ready():
-        body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button class="btn btn--primary" type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
+        body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
     else:
         body += '<p>The contact form is currently unavailable. Please email us instead.</p>'
-    body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p></div>'
+    body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p>'
     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
 
 
@@ -933,15 +933,6 @@ print(response.json()["data"])</code></pre></div>
 <li><strong>Daily quota headers</strong>Inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> on responses. When HTTP <code>429</code> occurs, wait until <code>X-RateLimit-Reset</code> (midnight UTC Unix timestamp).</li>
 <li><strong>Browser Excel export</strong>Signed-in web sessions may also download up to {DAILY_EXPORT_LIMIT} formatted 7-sheet workbooks/day directly from company pages.</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="HTTP status codes" style="margin-top:12px"><table class="api-table">
-<thead><tr><th>HTTP Status</th><th>Error Code &amp; Recovery</th></tr></thead>
-<tbody>
-<tr><td><code>400</code></td><td>Invalid query parameter or malformed filter bounds.</td></tr>
-<tr><td><code>401</code></td><td>Missing or invalid <code>Authorization: Bearer</code> token.</td></tr>
-<tr><td><code>403</code></td><td>Endpoint requires an active plan or admin key scope.</td></tr>
-<tr><td><code>404</code></td><td>Unknown NSE symbol or missing resource path.</td></tr>
-<tr><td><code>429</code></td><td>Daily quota exceeded; retry after <code>X-RateLimit-Reset</code>.</td></tr>
-</tbody></table></div>
 <p class="beta-foot">Questions or institutional requests? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>
 </div>
 <div class="ac-card" id="beta-waitlist">
@@ -1116,5 +1107,5 @@ def privacy_page():
         anchor = title.lower().replace(' ', '-')
         body = body.replace(f'<h2>{title}</h2>', f'<h2 id="{anchor}">{title}</h2>')
         links.append(f'<li><a href="/privacy#{anchor}">{title}</a></li>')
-    body = body.replace('<h2 ', '<div class="privacy-shell"><nav aria-label="Privacy policy sections"><ul>' + ''.join(links) + '</ul></nav><div class="privacy-body"><h2 ', 1) + '</div></div>'
+    body = body.replace('<h2 ', '<nav aria-label="Privacy policy sections"><ul>' + ''.join(links) + '</ul></nav><h2 ', 1)
     return simple('Privacy Policy | Artha', 'How Artha handles accounts, sign-in, cookies, optional analytics and contact messages.', '/privacy', body)
