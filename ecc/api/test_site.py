@@ -51,6 +51,12 @@ class FakeRedis:
         if op == 'INCR':
             d[key] = int(d.get(key, 0)) + 1
             return d[key]
+        if op == 'INCRBY':
+            d[key] = int(d.get(key, 0)) + int(args[0])
+            return d[key]
+        if op == 'DECR':
+            d[key] = int(d.get(key, 0)) - 1
+            return d[key]
         if op == 'EXPIRE':
             return 1
         if op == 'SADD':
@@ -273,6 +279,59 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn('user:e:asha@example.com', store.data)
             self.assertFalse(any(k.startswith('sess:') for k in store.data))
             self.assertEqual(self.post('password', {'current': 'x', 'new': 'y' * 12}, me)[0], 401)
+
+    def test_account_hub_profile_2fa_devices_email_and_credits(self):
+        store = FakeRedis()
+        with patch.dict(os.environ, STORE), patch('site_services.redis', store):
+            account = {'name': 'Yogesh', 'email': 'yogesh@example.com', 'password': 'long secure passphrase'}
+            status, s1, _ = self.post('register', account)
+            self.assertEqual(status, 200)
+            _, s2, _ = self.post('signin', {'email': account['email'], 'password': account['password']})
+            tiny_jpg = 'data:image/jpeg;base64,' + 'A' * 32
+            st, _, prof = self.post('profile', {'name': 'Yogesh R', 'nickname': 'yogesh_r', 'avatar': tiny_jpg}, s1)
+            self.assertEqual(st, 200)
+            self.assertEqual(prof['profile']['nickname'], 'yogesh_r')
+            self.assertEqual(self.post('profile', {'avatar': 'javascript:alert(1)'}, s1)[0], 400)
+            html = self.page('/account', s1)
+            self.assertIn('id="account-hub"', html)
+            self.assertNotIn('Your account', html)
+            hdr = {'Cookie': '__Host-artha-csrf=token; ' + s1}
+            st, _, raw = self.call(Services, 'GET', '/api/site/account-data', None, hdr)
+            self.assertEqual(st, 200)
+            acct_data = json.loads(raw)
+            self.assertEqual(len(acct_data['sessions']), 2)
+            other = next(s for s in acct_data['sessions'] if not s['current'])
+            st, _, rev = self.post('sessions', {'action': 'revoke', 'id': other['id']}, s1)
+            self.assertEqual(st, 200)
+            self.assertEqual(len(rev['sessions']), 1)
+            st, _, setup = self.post('2fa', {'action': 'setup'}, s1)
+            self.assertEqual(st, 200)
+            code = site_services.totp_code(setup['secret'])
+            st, _, enabled = self.post('2fa', {'action': 'enable', 'code': code}, s1)
+            self.assertEqual(st, 200)
+            self.assertEqual(len(enabled['backupCodes']), 8)
+            st, sess_chal, login_res = self.post('signin', {'email': account['email'], 'password': account['password']})
+            self.assertEqual(st, 200)
+            self.assertEqual(sess_chal, '')
+            self.assertTrue(login_res['requires2fa'])
+            st, s3, _ = self.post('2fa-login', {'challenge': login_res['challenge'], 'code': enabled['backupCodes'][0]})
+            self.assertEqual(st, 200)
+            self.assertTrue(s3.startswith('__Host-artha-session='))
+            self.assertEqual(self.post('2fa', {'action': 'disable', 'password': account['password'], 'code': code}, s1)[0], 200)
+            site_services.add_credits('e:yogesh@example.com', 2, 'Bonus')
+            st, _, em = self.post('email', {'email': 'new@example.com', 'password': account['password']}, s1)
+            self.assertEqual(st, 200)
+            self.assertEqual(em['email'], 'new@example.com')
+            self.assertEqual(site_services.get_credit_balance('e:new@example.com'), 2)
+            raw_key, _ = api_keys.create_key('e:new@example.com', 'Script')
+            day, _ = api_keys._utc_day_ttl()
+            store.data[f'rl:api:{site_services.digest(raw_key)}:{day}'] = api_keys.DAILY_API_LIMIT
+            allowed, _, h_over = api_keys.authenticate_key(raw_key)
+            self.assertTrue(allowed)
+            self.assertEqual(h_over.get('X-Artha-Credit-Used'), '1')
+            self.assertEqual(site_services.get_credit_balance('e:new@example.com'), 1)
+            self.assertEqual(self.post('billing', {'action': 'upgrade', 'plan': 'pro'}, s1)[0], 200)
+            self.assertEqual(self.post('billing', {'action': 'credits', 'pack': '5k'}, s1)[0], 200)
 
     def test_email_verification_link_is_single_use(self):
         store = FakeRedis()

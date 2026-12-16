@@ -48,7 +48,15 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def signed_in(self, uid):
-        return self.reply(200, {'ok': True}, [(SESSION, accounts.start_session(uid), SESSION_AGE)])
+        tok = accounts.start_session(uid, self.headers.get('User-Agent', ''), self.ip())
+        return self.reply(200, {'ok': True}, [(SESSION, tok, SESSION_AGE)])
+
+    def complete_login(self, uid):
+        if accounts.get_2fa(uid)['enabled']:
+            chal = secrets.token_urlsafe(32)
+            accounts.redis(['SET', '2fa_chal:' + accounts.digest(chal), uid, 'EX', 300])
+            return self.reply(200, {'ok': False, 'requires2fa': True, 'challenge': chal})
+        return self.signed_in(uid)
 
     def do_GET(self):
         route = urlsplit(self.path).path.rstrip('/')
@@ -57,8 +65,19 @@ class handler(BaseHTTPRequestHandler):
             existing = self.cookie('__Host-artha-csrf')
             csrf = existing if CSRF_RE.fullmatch(existing) else secrets.token_urlsafe(32)
             user = accounts.session_user(self.cookie(SESSION))
-            uinfo = {'name': user[1].get('name', ''), 'email': user[1].get('email', ''),
-                     'verified': bool(user[1].get('verified')), 'plan': api_keys.get_plan(user[0])['id']} if user else None
+            uinfo = None
+            if user:
+                uid, u = user
+                uinfo = {
+                    'name': u.get('name', ''),
+                    'nickname': u.get('nickname', ''),
+                    'email': u.get('email', ''),
+                    'avatar': u.get('avatar', '') if accounts.valid_avatar(u.get('avatar', '')) else '',
+                    'verified': bool(u.get('verified')),
+                    'plan': api_keys.get_plan(uid)['id'],
+                    'has2fa': accounts.get_2fa(uid)['enabled'],
+                    'isGoogle': uid.startswith('g:'),
+                }
             return self.reply(200, {
                 'csrf': csrf,
                 'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
@@ -69,13 +88,54 @@ class handler(BaseHTTPRequestHandler):
                 'emailReady': contact_ready(),
                 'user': uinfo,
             }, [('__Host-artha-csrf', csrf, 3600)])
-        if route in ('/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
+        if route in ('/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys', '/api/site/account-data'):
             if not accounts_ready():
                 return self.reply(503, {'error': 'Accounts are not available yet.'})
-            session = accounts.session_user(self.cookie(SESSION))
+            token = self.cookie(SESSION)
+            session = accounts.session_user(token)
             if not session:
-                return self.reply(401, {'error': 'Please sign in to access your account.'})
+                return self.reply(401, {'error': 'Please sign in to access account settings.'})
             uid, user = session
+            if route == '/api/site/account-data':
+                tfa = accounts.get_2fa(uid)
+                usage = api_keys.usage_summary(uid)
+                credits = accounts.get_credits(uid)
+                wl = accounts.get_watchlist(uid)
+                al = accounts.get_alerts(uid)
+                return self.reply(200, {
+                    'ok': True,
+                    'profile': {
+                        'name': user.get('name', ''),
+                        'nickname': user.get('nickname', ''),
+                        'email': user.get('email', ''),
+                        'avatar': user.get('avatar', '') if accounts.valid_avatar(user.get('avatar', '')) else '',
+                        'verified': bool(user.get('verified')),
+                        'created': user.get('created', ''),
+                        'isGoogle': uid.startswith('g:'),
+                    },
+                    'security': {
+                        'has2fa': tfa['enabled'],
+                        'backupCount': len(tfa['backup_hashes']),
+                        'isGoogle': uid.startswith('g:'),
+                    },
+                    'sessions': accounts.list_sessions(uid, token),
+                    'usage': usage,
+                    'billing': {
+                        'plan': usage['plan'],
+                        'plans': list(api_keys.PLANS.values()),
+                        'credits': credits,
+                        'packs': list(accounts.CREDIT_PACKS),
+                        'emailReady': contact_ready(),
+                    },
+                    'connectors': {
+                        'watchlistCount': len(wl),
+                        'alertCount': len(al.get('rules', [])),
+                        'emailDigest': bool(al.get('emailDigest')),
+                        'isGoogle': uid.startswith('g:'),
+                        'mcpAccess': bool(usage['plan'].get('mcp_access')),
+                        'apiEndpoint': site_url() + '/api/v1',
+                    },
+                })
             if route == '/api/site/api-keys':
                 return self.reply(200, key_payload(uid))
             if route == '/api/site/watchlist':
@@ -99,8 +159,9 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(403, {'error': 'Please refresh this page and try again.'})
         route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
         try:
+            max_size = 65536 if route == 'profile' else 16000
             size = int(self.headers.get('Content-Length', '0'))
-            if not 0 < size <= 16000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+            if not 0 < size <= max_size or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 return self.reply(400, {'error': 'Invalid request.'})
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
@@ -133,7 +194,7 @@ class handler(BaseHTTPRequestHandler):
             user = accounts.get_user('e:' + email) if EMAIL.fullmatch(email) else None
             if not accounts.check_password(password, (user or {}).get('password')):
                 return self.reply(401, {'error': 'That email and password do not match. Try again or reset your password.'})
-            return self.signed_in('e:' + email)
+            return self.complete_login('e:' + email)
         if route == 'register':
             name = data.get('name', '').strip()
             if not (1 <= len(name) <= 100 and len(email) <= 254 and EMAIL.fullmatch(email)):
@@ -152,6 +213,19 @@ class handler(BaseHTTPRequestHandler):
             return self.signed_in('e:' + email)
         if route == 'login':
             return self.google(data, csrf)
+        if route == '2fa-login':
+            if not accounts.allowed('2fa:ip:' + self.ip(), 20, 900):
+                return self.reply(429, {'error': LIMITED})
+            chal = data.get('challenge', '')
+            code = data.get('code', '')
+            chal_key = '2fa_chal:' + accounts.digest(chal)
+            uid = chal and accounts.redis(['GET', chal_key])[0]
+            if not uid or not accounts.get_user(uid):
+                return self.reply(401, {'error': 'Your sign-in challenge expired. Please sign in again.'})
+            if not accounts.verify_2fa_code(uid, code):
+                return self.reply(401, {'error': 'Invalid 2FA or recovery code. Please try again.'})
+            accounts.redis(['DEL', chal_key])
+            return self.signed_in(uid)
         if route == 'forgot':
             if not contact_ready():
                 return self.reply(503, {'error': 'Password reset by email is not available yet.'})
@@ -283,7 +357,7 @@ class handler(BaseHTTPRequestHandler):
                 'rules': cur['rules'],
                 'evaluated': alerts_engine.evaluate_alerts(cur['rules']),
             })
-        if not accounts.allowed('acct:' + uid, 10, 900):
+        if not accounts.allowed('acct:' + uid, 40, 900):
             return self.reply(429, {'error': LIMITED})
         if route == 'verify':
             if user.get('verified'):
@@ -305,11 +379,109 @@ class handler(BaseHTTPRequestHandler):
             accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'password': accounts.hash_password(data['new'])}), 'XX'])
             accounts.end_sessions(uid, keep=token)
             return self.reply(200, {'ok': True})
+        if route == 'profile':
+            updated = dict(user)
+            if 'name' in data:
+                name = data.get('name', '').strip()
+                if not 1 <= len(name) <= 100:
+                    return self.reply(400, {'error': 'Display name must be 1 to 100 characters.'})
+                updated['name'] = name
+            if 'nickname' in data:
+                nick = data.get('nickname', '').strip()
+                if not accounts.valid_nickname(nick):
+                    return self.reply(400, {'error': 'Nickname may use up to 30 letters, numbers, dots, hyphens or underscores.'})
+                updated['nickname'] = nick
+            if 'avatar' in data:
+                avatar = data.get('avatar', '').strip()
+                if not accounts.valid_avatar(avatar):
+                    return self.reply(400, {'error': 'Invalid profile image. Upload a PNG, JPG or WebP under 35 KB.'})
+                updated['avatar'] = avatar
+            accounts.redis(['SET', 'user:' + uid, json.dumps(updated), 'XX'])
+            return self.reply(200, {'ok': True, 'profile': {
+                'name': updated.get('name', ''),
+                'nickname': updated.get('nickname', ''),
+                'avatar': updated.get('avatar', ''),
+                'email': updated.get('email', ''),
+            }})
+        if route == 'email':
+            if uid.startswith('g:'):
+                return self.reply(400, {'error': 'Google account email is managed in your Google Account.'})
+            if not accounts.check_password(data.get('password', ''), user.get('password')):
+                return self.reply(401, {'error': 'Your current password is not correct.'})
+            try:
+                _, updated = accounts.change_email(uid, data.get('email', ''))
+            except ValueError as exc:
+                return self.reply(400, {'error': str(exc)})
+            return self.reply(200, {'ok': True, 'email': updated['email'], 'verified': False})
+        if route == '2fa':
+            action = data.get('action', '')
+            if action == 'setup':
+                secret = accounts.totp_secret()
+                accounts.redis(['SET', 'tfa_pending:' + uid, secret, 'EX', 600])
+                return self.reply(200, {'ok': True, 'secret': secret, 'uri': accounts.totp_uri(user.get('email', ''), secret)})
+            if action == 'enable':
+                secret = accounts.redis(['GET', 'tfa_pending:' + uid])[0]
+                if not secret:
+                    return self.reply(400, {'error': 'Setup expired. Click Set up 2FA to generate a fresh key.'})
+                if not accounts.totp_verify(secret, data.get('code', '')):
+                    return self.reply(400, {'error': 'That 6-digit code did not match. Check your authenticator clock and try again.'})
+                codes = accounts.enable_2fa(uid, secret)
+                return self.reply(200, {'ok': True, 'enabled': True, 'backupCodes': codes, 'backupCount': len(codes)})
+            if action == 'disable':
+                if 'password' in user and not accounts.check_password(data.get('password', ''), user['password']):
+                    return self.reply(401, {'error': 'Your password is not correct.'})
+                if not accounts.verify_2fa_code(uid, data.get('code', '')):
+                    return self.reply(401, {'error': 'Enter a valid 6-digit authenticator or recovery code.'})
+                accounts.disable_2fa(uid)
+                return self.reply(200, {'ok': True, 'enabled': False})
+            if action == 'regen_codes':
+                tfa = accounts.get_2fa(uid)
+                if not tfa['enabled']:
+                    return self.reply(400, {'error': 'Enable 2FA first.'})
+                if not accounts.totp_verify(tfa['secret'], data.get('code', '')):
+                    return self.reply(401, {'error': 'Enter your current 6-digit authenticator code.'})
+                codes, hashes = accounts.generate_backup_codes()
+                accounts.redis(['SET', 'tfa:' + uid, json.dumps({**tfa, 'backup_hashes': hashes})])
+                return self.reply(200, {'ok': True, 'backupCodes': codes, 'backupCount': len(codes)})
+            return self.reply(400, {'error': 'Unknown 2FA action.'})
+        if route == 'sessions':
+            action = data.get('action', '')
+            if action == 'revoke':
+                if not accounts.revoke_session_by_id(uid, data.get('id', '')):
+                    return self.reply(404, {'error': 'Session not found.'})
+                return self.reply(200, {'ok': True, 'sessions': accounts.list_sessions(uid, token)})
+            if action == 'revoke_others':
+                accounts.end_sessions(uid, keep=token)
+                return self.reply(200, {'ok': True, 'sessions': accounts.list_sessions(uid, token)})
+            return self.reply(400, {'error': 'Unknown session action.'})
+        if route == 'billing':
+            action = data.get('action', '')
+            if action == 'upgrade':
+                plan_id = data.get('plan', '')
+                if plan_id not in ('pro', 'builder'):
+                    return self.reply(400, {'error': 'Choose Pro or Ultra.'})
+                plan_name = api_keys.PLANS[plan_id]['name']
+                accounts.record_billing_request(uid, user, 'plan_upgrade', plan_name)
+                return self.reply(200, {'ok': True, 'message': f'{plan_name} upgrade request recorded. We will activate billing for {user.get("email", "your account")} shortly.'})
+            if action == 'credits':
+                pack_id = data.get('pack', '')
+                pack = next((p for p in accounts.CREDIT_PACKS if p['id'] == pack_id), None)
+                if not pack:
+                    return self.reply(400, {'error': 'Choose a valid credit pack.'})
+                accounts.record_billing_request(uid, user, 'credit_pack', f"{pack['label']} (INR {pack['price_inr']})")
+                return self.reply(200, {
+                    'ok': True,
+                    'credits': accounts.get_credits(uid),
+                    'message': f"Credit pack request ({pack['label']} · ₹{pack['price_inr']:,}) recorded. Payment link & activation will be sent to {user.get('email', 'your email')}.",
+                })
+            return self.reply(400, {'error': 'Unknown billing action.'})
         if route == 'delete':
             if data.get('confirm', '').strip().lower() != user.get('email', '').lower():
                 return self.reply(400, {'error': 'Type the email address on this account to confirm.'})
             if 'password' in user and not accounts.check_password(password, user['password']):
                 return self.reply(401, {'error': 'Your password is not correct.'})
+            if accounts.get_2fa(uid)['enabled'] and not accounts.verify_2fa_code(uid, data.get('code', '')):
+                return self.reply(401, {'error': 'Enter a valid 2FA or recovery code to confirm deletion.'})
             with api_keys.key_mutation(uid, token):
                 accounts.end_sessions(uid)
                 accounts.delete_user_data(uid)
@@ -338,8 +510,16 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(503, {'error': 'Google verification is temporarily unavailable.'})
         uid = 'g:' + claims['sub']
         user = accounts.get_user(uid) or {'created': datetime.now(timezone.utc).date().isoformat()}
-        accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'name': claims.get('name', ''), 'email': claims.get('email', ''), 'verified': claims.get('email_verified') is True})])
-        return self.signed_in(uid)
+        pic = claims.get('picture', '')
+        avatar = user.get('avatar') if 'avatar' in user else (pic if accounts.valid_avatar(pic) else '')
+        accounts.redis(['SET', 'user:' + uid, json.dumps({
+            **user,
+            'name': user.get('name') or claims.get('name', ''),
+            'email': claims.get('email', ''),
+            'avatar': avatar,
+            'verified': claims.get('email_verified') is True,
+        })])
+        return self.complete_login(uid)
 
     def contact(self, data):
         if not contact_ready():

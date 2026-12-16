@@ -7,8 +7,51 @@ const post = async (route, data) => {
   if (!r.ok) throw new Error(result.error || 'Please try again later.');
   return result;
 };
-if (config?.signedIn) {
-  document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
+if (config?.signedIn && config.user) {
+  const u = config.user;
+  const display = u.nickname ? `@${u.nickname}` : (u.name || u.email || 'Account');
+  const initials = (u.name || u.email || 'A').trim().split(/\s+/).slice(0, 2).map(s => s[0]?.toUpperCase() || '').join('') || 'A';
+  const avatarInner = u.avatar
+    ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`
+    : `<span aria-hidden="true">${esc(initials)}</span>`;
+  const manageSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  const outSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>';
+  document.querySelectorAll('[data-account-link]').forEach(a => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ar-profile-menu';
+    wrap.setAttribute('data-account-link', '');
+    wrap.innerHTML = `<button type="button" class="ar-profile-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile menu">${avatarInner}</button>
+<div class="ar-profile-dd" role="menu" hidden>
+  <div class="ar-profile-head"><strong>${esc(display)}</strong><span>${esc(u.email || '')}</span></div>
+  <a class="ar-profile-item" role="menuitem" href="/account">${manageSvg}<span>Manage your account</span></a>
+  <button type="button" class="ar-profile-item ar-profile-item--danger" role="menuitem" data-profile-signout>${outSvg}<span>Sign out</span></button>
+</div>`;
+    a.replaceWith(wrap);
+    const btn = wrap.querySelector('.ar-profile-btn');
+    const dd = wrap.querySelector('.ar-profile-dd');
+    const img = btn.querySelector('img');
+    if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement('span'), {textContent: initials})); };
+    let hideTimer = null, hoverOpenedAt = 0;
+    const setOpen = open => {
+      clearTimeout(hideTimer);
+      dd.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!dd.hidden && Date.now() - hoverOpenedAt < 350) return;
+      setOpen(dd.hidden);
+    });
+    wrap.addEventListener('mouseenter', () => {
+      if (matchMedia('(hover: hover)').matches && dd.hidden) { hoverOpenedAt = Date.now(); setOpen(true); }
+    });
+    wrap.addEventListener('mouseleave', () => { if (matchMedia('(hover: hover)').matches) hideTimer = setTimeout(() => setOpen(false), 160); });
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    wrap.querySelector('[data-profile-signout]').addEventListener('click', async () => {
+      try { await post('logout', {}); location.assign('/'); } catch { location.assign('/account'); }
+    });
+  });
 }
 const manager = document.getElementById('api-key-manager');
 if (manager) {
@@ -99,6 +142,36 @@ async function initKeyManager(box) {
 }
 
 const account = document.getElementById('account-status');
+function show2faPrompt(challenge) {
+  const panel = document.querySelector('.auth__panel');
+  if (!panel) return;
+  panel.querySelectorAll('.auth__google, .auth__or, .auth__form, .auth__switch').forEach(el => { el.hidden = true; });
+  panel.querySelector('#ah-2fa-login-form')?.remove();
+  const title = panel.querySelector('#auth-title');
+  if (title) title.textContent = 'Two-factor verification';
+  const lede = panel.querySelector('.auth__lede');
+  if (lede) lede.textContent = 'Enter the 6-digit code from your authenticator app or an 8-character recovery code.';
+  const form = document.createElement('form');
+  form.id = 'ah-2fa-login-form';
+  form.className = 'auth__form';
+  form.innerHTML = `<div class="field"><div class="field__label"><label for="login-2fa-code">Verification code</label></div><div class="field__control"><input id="login-2fa-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required autofocus placeholder="000000"></div><p class="field__help" id="login-2fa-code-help"></p></div><button class="btn btn--primary btn--block" type="submit">Verify &amp; sign in</button>`;
+  panel.appendChild(form);
+  if (account) { account.classList.remove('is-error'); account.textContent = ''; }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button'), code = form.elements.code.value.trim();
+    if (!code) return;
+    btn.disabled = true;
+    if (account) { account.classList.remove('is-error'); account.textContent = 'Verifying…'; }
+    try {
+      await post('2fa-login', {challenge, code});
+      location.assign('/');
+    } catch (err) {
+      if (account) { account.classList.add('is-error'); account.textContent = err.message; }
+      btn.disabled = false;
+    }
+  });
+}
 const googleSlot = document.getElementById('google-signin');
 if (googleSlot && config?.googleClientId) {
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
@@ -113,7 +186,11 @@ if (googleSlot && config?.googleClientId) {
     google.accounts.id.initialize({client_id: config.googleClientId, nonce: config.csrf, callback: async response => {
       if (!response?.credential) return setStatus('Google sign-in did not return a credential. Please try again.', true);
       setStatus('Signing in with Google…');
-      try { await post('login', {credential: response.credential}); location.assign('/account'); }
+      try {
+        const res = await post('login', {credential: response.credential});
+        if (res.requires2fa && res.challenge) return show2faPrompt(res.challenge);
+        location.assign('/');
+      }
       catch (e) { setStatus(e.message, true); }
     }});
     const panelWidth = googleSlot.closest('.auth__panel')?.querySelector('form')?.getBoundingClientRect().width || googleSlot.getBoundingClientRect().width || 364;
@@ -126,7 +203,7 @@ if (googleSlot && config?.googleClientId) {
   document.head.appendChild(script);
 }
 document.getElementById('logout')?.addEventListener('click', async () => {
-  try { await post('logout', {}); location.assign('/account'); } catch (e) { document.querySelector('.account__head p').textContent = e.message; }
+  try { await post('logout', {}); location.assign('/'); } catch (e) { if (account) account.textContent = e.message; }
 });
 document.querySelectorAll('[data-reveal-password]').forEach(b => b.addEventListener('click', () => {
   const input = document.getElementById(b.getAttribute('aria-controls')), show = input.type === 'password';
@@ -134,24 +211,78 @@ document.querySelectorAll('[data-reveal-password]').forEach(b => b.addEventListe
 }));
 function check(input) {
   const label = input.labels[0].textContent, v = input.validity;
-  const message = v.valueMissing ? `${label} is required.` : v.typeMismatch ? 'Write the email as name@example.com.' : v.tooShort ? `Use at least ${input.minLength} characters.` : '';
+  const message = v.customError ? input.validationMessage : v.valueMissing ? `${label} is required.` : v.typeMismatch ? 'Write the email as name@example.com.' : v.tooShort ? `Use at least ${input.minLength} characters.` : '';
   input.setAttribute('aria-invalid', String(Boolean(message)));
   document.getElementById(input.getAttribute('aria-describedby')).textContent = message;
   return !message;
 }
+if (document.querySelector('.workspace-account input[type="password"]')) {
+  import('/password-craft.js?v=1').then(m => m.initPasswordCraft()).catch(() => {});
+}
 
-// Sync Light Ribbon Glass / Obsidian Chrome toggle on artha-chrome pages
+// Mobile navigation drawer + aria-current highlighting (theme switching delegated to research-theme.js)
 (() => {
-  const bar = document.querySelector('body.artha-chrome .research-theme-bar');
-  if (!bar) return;
-  const btns = [...bar.querySelectorAll('[data-theme-opt]')];
-  const sync = theme => {
-    document.documentElement.dataset.researchTheme = theme;
-    try { localStorage.setItem('artha-research-theme', theme); } catch {}
-    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === theme)));
+  const curPath = location.pathname.replace(/\/+$/, '') || '/';
+  document.querySelectorAll('header a[href], nav a[href]').forEach((a) => {
+    const href = (a.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '') || '/';
+    if (href === curPath || (href !== '/' && curPath.startsWith(href + '/'))) {
+      a.setAttribute('aria-current', 'page');
+    }
+  });
+  const toggle = document.querySelector('[data-ar-nav-toggle]');
+  const drawer = document.getElementById('ar-mobile-nav');
+  if (!toggle || !drawer) return;
+  const links = [
+    ['/', 'Home'],
+    ['/screener', 'Screener'],
+    ['/companies', 'Companies'],
+    ['/sectors', 'Sectors'],
+    ['/watchlist', 'Watchlist'],
+    ['/ipos', 'IPOs'],
+    ['/api-docs', 'API Docs'],
+    ['/pricing', 'Pricing'],
+    ['/account', config?.signedIn ? 'Account' : 'Sign in'],
+  ];
+  const curTheme = () => (document.documentElement.dataset.researchTheme === 'light' ? 'light' : 'dark');
+  drawer.innerHTML = `<div class="ar-mobile-nav__panel" role="dialog" aria-modal="true" aria-label="Site navigation">
+    <div class="ar-mobile-nav__head">
+      <a class="logo" href="/"><span class="brand-pip" aria-hidden="true"></span>Artha<span>.</span></a>
+      <button type="button" class="ev-drawer__close" data-ar-nav-close aria-label="Close navigation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <nav class="ar-mobile-nav__links">${links.map(([href, label]) => `<a href="${href}"${href === curPath ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+    <div class="ar-mobile-nav__tools">
+      <div class="research-theme-bar" role="group" aria-label="Theme">
+        <button type="button" data-theme-opt="light" aria-pressed="${curTheme() === 'light'}" aria-label="Light · Ribbon Glass">Ribbon Light</button>
+        <button type="button" data-theme-opt="dark" aria-pressed="${curTheme() === 'dark'}" aria-label="Obsidian &amp; Liquid Chrome">Obsidian</button>
+      </div>
+    </div>
+  </div>`;
+  const closeBtn = drawer.querySelector('[data-ar-nav-close]');
+  const themeBar = drawer.querySelector('.research-theme-bar');
+  themeBar?.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-theme-opt]');
+    if (!btn) return;
+    const mode = btn.dataset.themeOpt === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.researchTheme = mode;
+    document.querySelectorAll('[data-theme-opt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === mode)));
+    try { localStorage.setItem('artha-research-theme', mode); } catch {}
+    document.dispatchEvent(new Event('research-theme-change'));
+  });
+  const openDrawer = () => {
+    drawer.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    closeBtn?.focus();
   };
-  sync(document.documentElement.dataset.researchTheme === 'light' ? 'light' : 'dark');
-  btns.forEach(b => b.addEventListener('click', () => sync(b.dataset.themeOpt === 'light' ? 'light' : 'dark')));
+  const closeDrawer = () => {
+    if (drawer.hidden) return;
+    drawer.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.focus();
+  };
+  toggle.addEventListener('click', () => (drawer.hidden ? openDrawer() : closeDrawer()));
+  closeBtn?.addEventListener('click', closeDrawer);
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
 })();
 
 const feedbackPath = location.pathname.replace(/\/+$/, '');
@@ -217,11 +348,14 @@ if (feedbackPath === '/feedback') {
     setRating(fields.rating.value === button.value ? '' : button.value);
   }));
   form.addEventListener('reset', () => setRating(''));
+  let lastFbTrigger = null;
   dialog.querySelector('.artha-fb-head button').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { lastFbTrigger?.focus?.(); lastFbTrigger = null; });
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-open-feedback]');
     if (!trigger) return;
+    lastFbTrigger = trigger;
     // Password reset and verification URLs contain single-use tokens.
     const search = new URLSearchParams(location.search).has('token') ? '' : location.search;
     fields.page.value = (location.pathname + search).slice(0, 160);
@@ -256,8 +390,14 @@ document.querySelectorAll('form[data-route]').forEach(form => {
     try {
       const data = Object.fromEntries(new FormData(form));
       if ('everywhere' in form.dataset) data.everywhere = '1';
-      await post(form.dataset.route, data);
-      if (!form.dataset.done) return location.assign('/account');
+      const res = await post(form.dataset.route, data);
+      if (res?.requires2fa && res.challenge) return show2faPrompt(res.challenge);
+      form.dispatchEvent(new CustomEvent('artha:auth-success'));
+      if (!form.dataset.done) {
+        const doneLabel = form.dataset.route === 'register' ? '✓ Account created' : form.dataset.route === 'signin' ? '✓ Signed in' : '✓ Updated';
+        if (button) button.textContent = doneLabel;
+        return setTimeout(() => location.assign('/'), 420);
+      }
       status.textContent = form.dataset.done; form.reset();
     } catch (error) { status.textContent = error.message; status.classList.add('is-error'); }
     finally { button.disabled = false; }

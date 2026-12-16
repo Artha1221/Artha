@@ -164,10 +164,49 @@ def authenticate_key(raw_key):
     if not raw:
         return False, 'unauthorized', {}
     meta = json.loads(raw)
-    plan = get_plan(meta.get('uid'))
+    uid = meta.get('uid')
+    plan = get_plan(uid)
+    day, ttl = _utc_day_ttl()
     allowed, headers = _consume('api:' + digest, plan['api_daily_limit'])
     headers['X-Artha-Plan'] = plan['id']
+    if not allowed and uid and site_services.consume_credit(uid):
+        allowed = True
+        headers['X-Artha-Credit-Used'] = '1'
+        over_key = f'rl:credit_used:{uid}:{day}'
+        site_services.redis(['INCR', over_key], ['EXPIRE', over_key, 8 * 86400, 'NX'])
+    if allowed and uid:
+        user_day = f'rl:api_user:{uid}:{day}'
+        site_services.redis(['INCR', user_day], ['EXPIRE', user_day, 8 * 86400, 'NX'])
     return allowed, meta if allowed else 'rate_limited', headers
+
+
+def usage_summary(uid):
+    plan = get_plan(uid)
+    today = datetime.now(timezone.utc).date()
+    days = [(today - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+    today_iso = days[-1]
+    records = _records(uid)
+    cmds = [['GET', f'rl:api_user:{uid}:{d}'] for d in days]
+    cmds.append(['GET', f'rl:export:{uid}:{today_iso}'])
+    cmds.append(['GET', f'rl:credit_used:{uid}:{today_iso}'])
+    cmds.extend(['GET', f"rl:api:{r['hash']}:{today_iso}"] for r in records)
+    res = site_services.redis(*cmds)
+    day_counts = [int(v or 0) for v in res[:7]]
+    export_today = int(res[7] or 0)
+    overage_today = int(res[8] or 0)
+    key_sum_today = sum(int(v or 0) for v in res[9:])
+    api_today = max(day_counts[-1], key_sum_today)
+    day_counts[-1] = api_today
+    return {
+        'plan': plan,
+        'apiUsedToday': api_today,
+        'apiLimit': plan['api_daily_limit'],
+        'exportUsedToday': export_today,
+        'exportLimit': plan['export_daily_limit'],
+        'overageToday': overage_today,
+        'creditsBalance': site_services.get_credit_balance(uid),
+        'history7d': [{'date': d, 'requests': c} for d, c in zip(days, day_counts)],
+    }
 
 
 def consume_session_export(uid):

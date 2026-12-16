@@ -9,6 +9,7 @@ Accounts live in Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN):
   verify:<sha256>   uid, a single-use email confirmation link for 24 hours
   rl:<key>          attempt counters for rate limits
 """
+import base64
 import hashlib
 import hmac
 import json
@@ -17,8 +18,12 @@ import re
 import secrets
 import smtplib
 import ssl
+import struct
+import time
+from datetime import datetime, timezone
 from email.message import EmailMessage
 from html import escape
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from site_pages import simple, site_url
@@ -27,6 +32,14 @@ import alerts_engine
 SESSION_AGE = 604800
 SUPPORT_EMAIL = 'cloveapi12@gmail.com'
 EMAIL = re.compile(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+')
+NICKNAME_RE = re.compile(r'^[A-Za-z0-9_.-]{0,30}$')
+AVATAR_DATA_RE = re.compile(r'^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]{16,48000}$')
+AVATAR_URL_RE = re.compile(r'^https://[A-Za-z0-9.-]+\.googleusercontent\.com/\S{1,500}$')
+CREDIT_PACKS = (
+    {'id': '5k', 'credits': 5000, 'price_inr': 199, 'label': '5,000 credits'},
+    {'id': '25k', 'credits': 25000, 'price_inr': 799, 'label': '25,000 credits'},
+    {'id': '100k', 'credits': 100000, 'price_inr': 2499, 'label': '100,000 credits'},
+)
 BETA_USECASES = (
     'AI Agent / MCP Integration',
     'Excel / Spreadsheet Add-in',
@@ -114,9 +127,42 @@ def get_user(uid):
     return json.loads(raw) if raw else None
 
 
-def start_session(uid):
+def parse_device(ua=''):
+    s = str(ua or '')
+    if not s:
+        return 'Unknown browser'
+    browser = (
+        'Edge' if 'Edg/' in s else
+        'Opera' if ('OPR/' in s or 'Opera' in s) else
+        'Chrome' if ('Chrome/' in s and 'Chromium' not in s) else
+        'Firefox' if 'Firefox/' in s else
+        'Safari' if ('Safari/' in s and 'Chrome/' not in s) else
+        'Browser'
+    )
+    os_name = (
+        'iPhone' if 'iPhone' in s else
+        'iPad' if 'iPad' in s else
+        'Android' if 'Android' in s else
+        'Windows' if 'Windows' in s else
+        'macOS' if 'Mac OS X' in s else
+        'Linux' if 'Linux' in s else
+        'Web'
+    )
+    return f'{browser} · {os_name}'
+
+
+def start_session(uid, ua='', ip=''):
     token = secrets.token_urlsafe(32)
-    redis(['SET', 'sess:' + digest(token), uid, 'EX', SESSION_AGE], ['SADD', 'sessions:' + uid, digest(token)],
+    h = digest(token)
+    meta = {
+        'id': h[:16],
+        'device': parse_device(ua),
+        'ip': str(ip or '')[:64],
+        'created': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+    }
+    redis(['SET', 'sess:' + h, uid, 'EX', SESSION_AGE],
+          ['SET', 'sessmeta:' + h, json.dumps(meta), 'EX', SESSION_AGE],
+          ['SADD', 'sessions:' + uid, h],
           ['EXPIRE', 'sessions:' + uid, SESSION_AGE])
     return token
 
@@ -134,13 +180,284 @@ def session_user(token):
 
 
 def end_session(uid, token):
-    redis(['DEL', 'sess:' + digest(token)], ['SREM', 'sessions:' + uid, digest(token)])
+    h = digest(token)
+    redis(['DEL', 'sess:' + h, 'sessmeta:' + h], ['SREM', 'sessions:' + uid, h])
 
 
 def end_sessions(uid, keep=''):
-    hashes = [h for h in redis(['SMEMBERS', 'sessions:' + uid])[0] if h != (keep and digest(keep))]
+    keep_h = keep and digest(keep)
+    hashes = [h for h in (redis(['SMEMBERS', 'sessions:' + uid])[0] or []) if h != keep_h]
     if hashes:
-        redis(['DEL', *('sess:' + h for h in hashes)], ['SREM', 'sessions:' + uid, *hashes])
+        keys = [k for h in hashes for k in ('sess:' + h, 'sessmeta:' + h)]
+        redis(['DEL', *keys], ['SREM', 'sessions:' + uid, *hashes])
+
+
+def list_sessions(uid, current_token=''):
+    hashes = list(redis(['SMEMBERS', 'sessions:' + uid])[0] or [])
+    if not hashes:
+        return []
+    cur_h = digest(current_token) if current_token else ''
+    cmds = [c for h in hashes for c in (['GET', 'sess:' + h], ['GET', 'sessmeta:' + h])]
+    res = redis(*cmds)
+    active, stale = [], []
+    for i, h in enumerate(hashes):
+        owner, raw_meta = res[2 * i], res[2 * i + 1]
+        if owner != uid:
+            stale.append(h)
+            continue
+        meta = {}
+        if raw_meta:
+            try:
+                meta = json.loads(raw_meta)
+            except ValueError:
+                meta = {}
+        active.append({
+            'id': meta.get('id') or h[:16],
+            'device': meta.get('device') or 'Web session',
+            'ip': meta.get('ip') or '',
+            'created': meta.get('created') or '',
+            'current': h == cur_h,
+        })
+    if stale:
+        redis(['SREM', 'sessions:' + uid, *stale])
+    active.sort(key=lambda s: (not s['current'], s['created']), reverse=False)
+    return active
+
+
+def revoke_session_by_id(uid, sess_id):
+    if not isinstance(sess_id, str) or len(sess_id) < 8:
+        return False
+    hashes = list(redis(['SMEMBERS', 'sessions:' + uid])[0] or [])
+    for h in hashes:
+        if h.startswith(sess_id):
+            redis(['DEL', 'sess:' + h, 'sessmeta:' + h], ['SREM', 'sessions:' + uid, h])
+            return True
+    return False
+
+
+# --- Two-Factor Authentication (RFC 6238 TOTP) ---
+
+def totp_secret():
+    return base64.b32encode(secrets.token_bytes(20)).decode('ascii').rstrip('=')
+
+
+def totp_code(secret, counter=None):
+    pad = '=' * ((8 - len(secret) % 8) % 8)
+    key = base64.b32decode(secret.upper() + pad, casefold=True)
+    step = int(time.time() // 30) if counter is None else int(counter)
+    msg = struct.pack('>Q', step)
+    mac = hmac.new(key, msg, hashlib.sha1).digest()
+    offset = mac[-1] & 0x0F
+    num = (struct.unpack('>I', mac[offset:offset + 4])[0] & 0x7FFFFFFF) % 1000000
+    return f'{num:06d}'
+
+
+def totp_verify(secret, code, window=1):
+    clean = re.sub(r'[\s-]+', '', str(code or ''))
+    if not clean.isdigit() or len(clean) != 6:
+        return False
+    now_step = int(time.time() // 30)
+    return any(hmac.compare_digest(totp_code(secret, now_step + d), clean) for d in range(-window, window + 1))
+
+
+def totp_uri(email, secret):
+    label = quote(f'Artha:{email or "account"}', safe=':@')
+    return f'otpauth://totp/{label}?secret={secret}&issuer=Artha&digits=6&period=30'
+
+
+def get_2fa(uid):
+    raw = redis(['GET', 'tfa:' + uid])[0]
+    if not raw:
+        return {'enabled': False, 'secret': '', 'backup_hashes': []}
+    try:
+        d = json.loads(raw)
+        return {'enabled': bool(d.get('enabled')), 'secret': str(d.get('secret') or ''),
+                'backup_hashes': list(d.get('backup_hashes') or [])}
+    except ValueError:
+        return {'enabled': False, 'secret': '', 'backup_hashes': []}
+
+
+def generate_backup_codes(count=8):
+    codes = [f'{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}' for _ in range(count)]
+    hashes = [digest(c.replace('-', '').upper()) for c in codes]
+    return codes, hashes
+
+
+def enable_2fa(uid, secret):
+    codes, hashes = generate_backup_codes()
+    redis(['SET', 'tfa:' + uid, json.dumps({'enabled': True, 'secret': secret, 'backup_hashes': hashes})],
+          ['DEL', 'tfa_pending:' + uid])
+    return codes
+
+
+def disable_2fa(uid):
+    redis(['DEL', 'tfa:' + uid, 'tfa_pending:' + uid])
+
+
+def verify_2fa_code(uid, code):
+    tfa = get_2fa(uid)
+    if not tfa['enabled'] or not tfa['secret']:
+        return True
+    if totp_verify(tfa['secret'], code):
+        return True
+    norm = re.sub(r'[\s-]+', '', str(code or '')).upper()
+    if len(norm) == 8:
+        h = digest(norm)
+        if h in tfa['backup_hashes']:
+            remaining = [x for x in tfa['backup_hashes'] if x != h]
+            redis(['SET', 'tfa:' + uid, json.dumps({**tfa, 'backup_hashes': remaining})])
+            return True
+    return False
+
+
+# --- Credits wallet & billing ---
+
+def get_credit_balance(uid):
+    if not uid or not accounts_ready():
+        return 0
+    try:
+        raw = redis(['GET', 'credits:' + uid])[0]
+        return max(0, int(raw or 0))
+    except Exception:
+        return 0
+
+
+def get_credits(uid):
+    bal_raw, log_raw = redis(['GET', 'credits:' + uid], ['GET', 'credits_log:' + uid])
+    try:
+        history = json.loads(log_raw) if log_raw else []
+    except ValueError:
+        history = []
+    return {'balance': max(0, int(bal_raw or 0)), 'history': history[:25]}
+
+
+def add_credits(uid, amount, reason='Top-up'):
+    amt = int(amount)
+    if amt <= 0:
+        raise ValueError('Credit amount must be positive.')
+    new_bal, log_raw = redis(['INCRBY', 'credits:' + uid, amt], ['GET', 'credits_log:' + uid])
+    history = json.loads(log_raw) if log_raw else []
+    history.insert(0, {'delta': amt, 'reason': reason, 'balance': int(new_bal),
+                       'date': datetime.now(timezone.utc).isoformat(timespec='seconds')})
+    redis(['SET', 'credits_log:' + uid, json.dumps(history[:25])])
+    return int(new_bal)
+
+
+def consume_credit(uid):
+    """Atomically spend 1 API overage credit when balance > 0."""
+    if not uid or not accounts_ready():
+        return False
+    try:
+        raw = redis(['GET', 'credits:' + uid])[0]
+        if int(raw or 0) <= 0:
+            return False
+        rem = int(redis(['DECR', 'credits:' + uid])[0])
+        if rem < 0:
+            redis(['INCR', 'credits:' + uid])
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def record_billing_request(uid, user, kind, detail):
+    entry = {
+        'uid': uid,
+        'email': user.get('email', ''),
+        'name': user.get('name', ''),
+        'kind': kind,
+        'detail': detail,
+        'created': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+    }
+    redis(['LPUSH', 'billing_requests', json.dumps(entry)], ['LTRIM', 'billing_requests', 0, 999])
+    if contact_ready():
+        try:
+            send_mail(os.environ['CONTACT_TO'], f'Artha billing request: {kind} ({detail})',
+                      f"Account: {uid}\nName: {entry['name']}\nEmail: {entry['email']}\nRequest: {kind} — {detail}",
+                      entry['email'] or None)
+        except Exception:
+            pass
+    return entry
+
+
+# --- Profile & email updates ---
+
+def valid_nickname(value):
+    return isinstance(value, str) and bool(NICKNAME_RE.fullmatch(value.strip()))
+
+
+def valid_avatar(value):
+    if value == '':
+        return True
+    if not isinstance(value, str):
+        return False
+    return bool(AVATAR_DATA_RE.fullmatch(value) or AVATAR_URL_RE.fullmatch(value))
+
+
+def change_email(old_uid, new_email):
+    """Move an email/password account (e:<old>) to e:<new> across all Redis keys."""
+    if not old_uid.startswith('e:'):
+        raise ValueError('Google account email is managed by Google.')
+    new_email = new_email.strip().lower()
+    if len(new_email) > 254 or not EMAIL.fullmatch(new_email):
+        raise ValueError('Enter a valid email address.')
+    new_uid = 'e:' + new_email
+    if new_uid == old_uid:
+        raise ValueError('That is already your current email address.')
+    user = get_user(old_uid)
+    if not user:
+        raise ValueError('Account not found.')
+    updated = {**user, 'email': new_email, 'verified': False}
+    if not redis(['SET', 'user:' + new_uid, json.dumps(updated), 'NX'])[0]:
+        raise ValueError('An account already uses that email address.')
+
+    sessions_h = list(redis(['SMEMBERS', 'sessions:' + old_uid])[0] or [])
+    watch, al, plan, tfa, cred, clog, keys_raw = redis(
+        ['GET', 'watchlist:' + old_uid], ['GET', 'alerts:' + old_uid], ['GET', 'plan:' + old_uid],
+        ['GET', 'tfa:' + old_uid], ['GET', 'credits:' + old_uid], ['GET', 'credits_log:' + old_uid],
+        ['GET', 'user_apikeys:' + old_uid],
+    )
+    cmds = []
+    if watch is not None:
+        cmds.append(['SET', 'watchlist:' + new_uid, watch])
+    if al is not None:
+        cmds.append(['SET', 'alerts:' + new_uid, al])
+        try:
+            if json.loads(al).get('emailDigest'):
+                cmds.extend([['SADD', 'alert_subscribers', new_uid], ['SREM', 'alert_subscribers', old_uid]])
+        except ValueError:
+            pass
+    if plan is not None:
+        cmds.append(['SET', 'plan:' + new_uid, plan])
+    if tfa is not None:
+        cmds.append(['SET', 'tfa:' + new_uid, tfa])
+    if cred is not None:
+        cmds.append(['SET', 'credits:' + new_uid, cred])
+    if clog is not None:
+        cmds.append(['SET', 'credits_log:' + new_uid, clog])
+    if keys_raw is not None:
+        cmds.append(['SET', 'user_apikeys:' + new_uid, keys_raw])
+        for rec in json.loads(keys_raw):
+            meta_raw = redis(['GET', 'apikey:' + rec['hash']])[0]
+            if meta_raw:
+                meta = json.loads(meta_raw)
+                meta['uid'] = new_uid
+                cmds.append(['SET', 'apikey:' + rec['hash'], json.dumps(meta)])
+    for h in sessions_h:
+        if redis(['GET', 'sess:' + h])[0] == old_uid:
+            cmds.extend([['SET', 'sess:' + h, new_uid, 'EX', SESSION_AGE],
+                         ['SADD', 'sessions:' + new_uid, h]])
+    if sessions_h:
+        cmds.append(['EXPIRE', 'sessions:' + new_uid, SESSION_AGE])
+    cmds.append(['DEL', 'user:' + old_uid, 'sessions:' + old_uid, 'watchlist:' + old_uid, 'alerts:' + old_uid,
+                 'plan:' + old_uid, 'tfa:' + old_uid, 'tfa_pending:' + old_uid, 'credits:' + old_uid,
+                 'credits_log:' + old_uid, 'user_apikeys:' + old_uid])
+    redis(*cmds)
+    try:
+        send_verification(new_uid, updated)
+    except Exception:
+        pass
+    return new_uid, updated
 
 
 def get_watchlist(uid):
@@ -189,7 +506,10 @@ def set_alerts(uid, data):
 def delete_user_data(uid):
     import api_keys
     api_keys.revoke_all_keys(uid)
-    redis(['DEL', 'user:' + uid, 'sessions:' + uid, 'watchlist:' + uid, 'alerts:' + uid, 'plan:' + uid],
+    hashes = list(redis(['SMEMBERS', 'sessions:' + uid])[0] or [])
+    sess_keys = [k for h in hashes for k in ('sess:' + h, 'sessmeta:' + h)]
+    redis(['DEL', 'user:' + uid, 'sessions:' + uid, 'watchlist:' + uid, 'alerts:' + uid, 'plan:' + uid,
+           'tfa:' + uid, 'tfa_pending:' + uid, 'credits:' + uid, 'credits_log:' + uid, *sess_keys],
           ['SREM', 'alert_subscribers', uid])
 
 
@@ -230,7 +550,7 @@ def auth_shell(title, lede, body, switch):
         if accounts_ready() and contact_ready()
         else '<p class="auth-aside__meta">Email recovery is currently offline. All published research remains open without sign-in. <a href="/companies">Browse company research</a>.</p>'
     )
-    return f'''<script>(function(){{try{{document.documentElement.dataset.researchTheme=localStorage.getItem('artha-research-theme')==='light'?'light':'dark';}}catch{{document.documentElement.dataset.researchTheme='dark';}}}})()</script><div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">JavaScript is required to authenticate your session.</p></noscript><p class="form-status" id="account-status" role="status" aria-live="polite"></p>{body}<p class="auth__switch">{switch}</p></section>
+    return f'''<div class="account-workspace"><section class="auth__panel" aria-labelledby="auth-title"><h1 id="auth-title">{title}</h1><p class="auth__lede">{lede}</p><noscript><p class="auth__notice">JavaScript is required to authenticate your session.</p></noscript><p class="form-status" id="account-status" role="status" aria-live="polite"></p>{body}<p class="auth__switch">{switch}</p></section>
 <aside class="auth-aside" aria-label="Artha account overview"><div class="auth-brand"><span class="brand-pip" aria-hidden="true"></span><span>Artha</span><span class="auth-brand__tag">Research Workspace</span></div><h2 class="auth-aside__headline">Primary-filing Indian equity research, synchronized across your desk.</h2><ul class="auth-features"><li><strong>Cross-device Watchlist Sync</strong><span>Keep tracked NSE companies synchronized across desktop and mobile sessions.</span></li><li><strong>Price &amp; Fair-Value Buy Zone Alerts</strong><span>Monitor custom price triggers and Artha Fair Value upside thresholds automatically.</span></li><li><strong>Post-Close 3:45 PM IST Filing Digests</strong><span>Receive concise end-of-day summaries of corporate filings and exchange updates.</span></li></ul><div class="auth-aside__foot">{recovery}<p class="auth-aside__meta">Support: <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="auth__legal">Credentials use salted scrypt hashing and HTTP-only session cookies. No public profiles. <a href="/privacy">Privacy policy</a>.</p></div></aside></div>'''
 
 
@@ -257,28 +577,208 @@ def register_form():
         'register-email', 'Email address', 'email', 'email', 'maxlength="254"') + field('register-password', 'Password', 'password', 'new-password', PASSWORD_RULE) + '<p class="field__note">Minimum 10 characters. A passphrase is recommended.</p><button class="btn btn--primary btn--block" type="submit">Create account</button></form>'
 
 
-def dashboard(uid, user):
+def dashboard(uid, user, active_token=''):
     import api_keys
     plan = api_keys.get_plan(uid)
-    name, email = escape(user.get('name') or 'Not given'), escape(user.get('email', ''))
+    name = escape(user.get('name') or 'Not given')
+    nickname = escape(user.get('nickname') or '')
+    email = escape(user.get('email', ''))
+    avatar = user.get('avatar') or ''
     google, verified = uid.startswith('g:'), user.get('verified', False)
-    confirm_email = '' if verified else ('<form method="post" class="account__confirm" data-route="verify" data-done="Confirmation email sent. Check your inbox." novalidate><p>Confirm your email so you can always recover this account.</p><button class="btn" type="submit">Send confirmation email</button><p class="form-status" role="status" aria-live="polite"></p></form>'
-                                         if contact_ready() else '<p class="account__confirm">Email confirmation is being set up. We will ask you to confirm once it is ready.</p>')
-    password = '' if google else f'''<section class="account__part" aria-labelledby="password-title"><h2 id="password-title">Password</h2><p>Changing your password signs you out on every other device.</p>
-<form method="post" class="auth__form" data-route="password" data-done="Password changed. Other devices are signed out." novalidate>{field('password-current', 'Current password', 'password', 'current-password', 'maxlength="128"')}{field('password-new', 'New password', 'password', 'new-password', PASSWORD_RULE)}<button class="btn" type="submit">Change password</button><p class="form-status" role="status" aria-live="polite"></p></form></section>'''
-    confirm = '' if google else field('delete-password', 'Password', 'password', 'current-password', 'maxlength="128"')
-    return f'''<script>(function(){{try{{document.documentElement.dataset.researchTheme=localStorage.getItem('artha-research-theme')==='light'?'light':'dark';}}catch{{document.documentElement.dataset.researchTheme='dark';}}}})()</script><div class="account"><header class="account__head"><div><h1>Your account</h1><p>Signed in as {name}.</p></div><button id="logout" class="btn" type="button">Sign out</button></header>
-<div class="panels account__panels">
-<section class="account__part" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2><dl class="account__facts"><dt>Name</dt><dd>{name}</dd><dt>Email</dt><dd>{email} <span class="chip chip--{'ok' if verified else 'pending'}">{'Confirmed' if verified else 'Not confirmed'}</span></dd><dt>Sign-in method</dt><dd>{'Google' if google else 'Email and password'}</dd><dt>Member since</dt><dd class="measured">{escape(user.get('created', ''))}</dd></dl>
-{confirm_email}<p class="account__private">Only you can see these details. Artha has no public profiles and does not share your email.</p></section>
-<section class="account__part" aria-labelledby="sync-title"><h2 id="sync-title">Watchlist &amp; Alerts</h2><p>Your followed NSE stocks and alert rules sync automatically when signed in.</p><a class="btn" href="/watchlist">Open Watchlist &amp; Alerts</a></section>
-<section class="account__part" aria-labelledby="api-title"><h2 id="api-title">Developer API Keys</h2><p>{escape(plan['name'])} · {plan['api_daily_limit']:,} req/day</p><a href="/api-docs">Manage keys</a> · <a href="/pricing">Pricing</a></section>
-{password}
-<section class="account__part" aria-labelledby="devices-title"><h2 id="devices-title">Devices</h2><p>Sign out of Artha everywhere, including this browser, if you used a shared or lost device.</p>
-<form method="post" data-route="logout" data-everywhere novalidate><button class="btn" type="submit">Sign out everywhere</button><p class="form-status" role="status" aria-live="polite"></p></form></section>
-<section class="account__part account__part--danger" aria-labelledby="delete-title"><h2 id="delete-title">Delete account</h2><p>This permanently erases your name, email and password from Artha and signs you out everywhere. It cannot be undone.</p>
-<form method="post" class="auth__form" data-route="delete" novalidate>{field('delete-confirm', 'Type your email to confirm', 'email', 'off', 'maxlength="254"')}{confirm}<button class="btn btn--danger" type="submit">Delete my account</button><p class="form-status" role="status" aria-live="polite"></p></form></section>
-</div></div>'''
+    created = escape(user.get('created', ''))
+    initials = escape(''.join(p[0].upper() for p in (user.get('name') or email or 'A').split()[:2]) or 'A')
+    avatar_html = (f'<img src="{escape(avatar, quote=True)}" alt="" class="ah-avatar__img">'
+                   if valid_avatar(avatar) and avatar else f'<span class="ah-avatar__init">{initials}</span>')
+
+    def ico(d):
+        return f'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
+
+    confirm_email = '' if verified else (
+        '<form method="post" class="account__confirm" data-route="verify" data-done="Confirmation email sent. Check your inbox." novalidate><p>Confirm your email so you can always recover this account.</p><button class="btn" type="submit">Send confirmation email</button><p class="form-status" role="status" aria-live="polite"></p></form>'
+        if contact_ready() else '<p class="account__confirm">Email confirmation is being set up. We will ask you to confirm once it is ready.</p>')
+
+    email_change = '' if google else f'''<div class="ah-divider"></div>
+<h3 class="ah-subhead">Change email address</h3>
+<form method="post" class="auth__form ah-form" id="ah-email-form" novalidate>
+{field('email-new', 'New email address', 'email', 'email', 'maxlength="254"')}
+{field('email-password', 'Current password', 'password', 'current-password', 'maxlength="128"')}
+<button class="btn" type="submit">Update email</button>
+<p class="form-status" role="status" aria-live="polite"></p></form>'''
+
+    password_block = (
+        '<p class="ah-note">Signed in with Google. Password login is managed in your Google Account.</p>'
+        if google else
+        f'''<form method="post" class="auth__form ah-form" data-route="password" data-done="Password changed. Other devices are signed out." novalidate>
+{field('password-current', 'Current password', 'password', 'current-password', 'maxlength="128"')}
+{field('password-new', 'New password', 'password', 'new-password', PASSWORD_RULE)}
+<button class="btn" type="submit">Change password</button>
+<p class="form-status" role="status" aria-live="polite"></p></form>'''
+    )
+    confirm_del = '' if google else field('delete-password', 'Password', 'password', 'current-password', 'maxlength="128"')
+    nav_items = (
+        ('profile', 'Profile', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'),
+        ('security', 'Security & 2FA', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'),
+        ('devices', 'Devices', 'M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 21h8M12 17v4'),
+        ('api-keys', 'API Keys', 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4'),
+        ('usage', 'Usage', 'M18 20V10M12 20V4M6 20v-6'),
+        ('billing', 'Billing & Credits', 'M2 7h20v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7zm0 4h20M6 15h4'),
+        ('connectors', 'Connectors', 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'),
+        ('danger', 'Delete Account', 'M3 6h18M8 6V4h8v2m-9 0v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6'),
+    )
+    nav_html = ''.join(
+        f'<button type="button" class="ah-nav__item{" ah-nav__item--danger" if k == "danger" else ""}" data-ah-tab="{k}" aria-selected="{"true" if k == "profile" else "false"}">{ico(d)}<span>{label}</span></button>'
+        for k, label, d in nav_items
+    )
+    handle_line = f'@{nickname} · ' if nickname else ''
+    return f'''<div class="account-hub" id="account-hub" data-google="{int(google)}">
+<aside class="ah-sidebar" aria-label="Account navigation">
+  <div class="ah-user">
+    <div class="ah-avatar" id="ah-sidebar-avatar">{avatar_html}</div>
+    <div class="ah-user__meta">
+      <strong id="ah-sidebar-name">{name}</strong>
+      <span id="ah-sidebar-sub">{handle_line}{email}</span>
+    </div>
+  </div>
+  <nav class="ah-nav" role="tablist" aria-orientation="vertical">{nav_html}</nav>
+  <button id="logout" class="btn ah-signout" type="button">Sign out</button>
+</aside>
+
+<div class="ah-stage">
+  <section class="ah-pane" data-ah-pane="profile" aria-labelledby="ah-t-profile">
+    <div class="ah-pane__head"><h1 id="ah-t-profile">Profile</h1></div>
+    <div class="ah-card">
+      <div class="ah-photo-row">
+        <div class="ah-avatar ah-avatar--lg" id="ah-photo-preview">{avatar_html}</div>
+        <div class="ah-photo-actions">
+          <label class="btn" for="ah-avatar-input">Upload photo</label>
+          <input id="ah-avatar-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <button type="button" class="btn" id="ah-avatar-remove">Remove</button>
+          <span class="ah-hint">PNG, JPG or WebP · 128×128</span>
+        </div>
+      </div>
+      <form method="post" class="auth__form ah-form" id="ah-profile-form" novalidate>
+        {field('profile-name', 'Display name', 'text', 'name', f'maxlength="100" value="{name}"')}
+        <div class="field"><div class="field__label"><label for="profile-nickname">Nickname</label></div><div class="field__control"><input id="profile-nickname" name="nickname" type="text" maxlength="30" pattern="[A-Za-z0-9_.-]*" placeholder="optional_handle" value="{nickname}"></div><p class="field__help" id="profile-nickname-help"></p></div>
+        <button class="btn btn--primary" type="submit">Save profile</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="ah-card">
+      <dl class="account__facts">
+        <dt>Email</dt><dd id="ah-email-val">{email} <span class="chip chip--{'ok' if verified else 'pending'}">{'Confirmed' if verified else 'Not confirmed'}</span></dd>
+        <dt>Sign-in method</dt><dd>{'Google' if google else 'Email and password'}</dd>
+        <dt>Member since</dt><dd class="measured">{created}</dd>
+        <dt>Plan</dt><dd>{escape(plan['name'])} · {plan['api_daily_limit']:,} req/day</dd>
+      </dl>
+      {confirm_email}
+      {email_change}
+    </div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="security" hidden aria-labelledby="ah-t-security">
+    <div class="ah-pane__head"><h2 id="ah-t-security">Security &amp; 2FA</h2></div>
+    <div class="ah-card">
+      <h3 class="ah-subhead">Password</h3>
+      {password_block}
+    </div>
+    <div class="ah-card" id="ah-2fa-box">
+      <div class="ah-row-between">
+        <h3 class="ah-subhead">Two-factor authentication (TOTP)</h3>
+        <span class="chip" id="ah-2fa-badge">Off</span>
+      </div>
+      <div id="ah-2fa-body"></div>
+      <p class="form-status" id="ah-2fa-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="devices" hidden aria-labelledby="ah-t-devices">
+    <div class="ah-pane__head">
+      <h2 id="ah-t-devices">Devices &amp; sessions</h2>
+      <div class="ah-actions">
+        <button type="button" class="btn" id="ah-revoke-others">Sign out other devices</button>
+        <form method="post" data-route="logout" data-everywhere novalidate><button class="btn btn--danger" type="submit">Sign out everywhere</button><p class="form-status" role="status" aria-live="polite"></p></form>
+      </div>
+    </div>
+    <div class="ah-card">
+      <div id="ah-devices-list" class="ah-list"></div>
+      <p class="form-status" id="ah-devices-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="api-keys" hidden aria-labelledby="ah-t-keys">
+    <div class="ah-pane__head">
+      <h2 id="ah-t-keys">Developer API Keys</h2>
+      <a class="btn" href="/api-docs">API documentation</a>
+    </div>
+    <div class="ah-card" id="ah-keys-box">
+      <div class="ah-row-between"><span class="ah-metric-inline" id="ah-keys-plan">{escape(plan['name'])} · {plan['api_daily_limit']:,} req/day</span><span class="ah-muted" id="ah-keys-slots"></span></div>
+      <form class="ah-inline-form" id="ah-key-create">
+        <input name="label" type="text" maxlength="40" placeholder="Key label (e.g. Portfolio script)" aria-label="API key label">
+        <button class="btn btn--primary" type="submit">Create key</button>
+      </form>
+      <div class="ah-secret-reveal" id="ah-key-reveal" hidden>
+        <code id="ah-key-val"></code>
+        <button type="button" class="btn" id="ah-key-copy">Copy</button>
+      </div>
+      <div class="table-wrap"><table class="ah-table"><thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th id="ah-keys-usage-h">Used Today</th><th></th></tr></thead><tbody id="ah-keys-tbody"></tbody></table></div>
+      <p class="form-status" id="ah-keys-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="usage" hidden aria-labelledby="ah-t-usage">
+    <div class="ah-pane__head"><h2 id="ah-t-usage">Usage</h2></div>
+    <div class="ah-metrics" id="ah-usage-metrics"></div>
+    <div class="ah-card">
+      <h3 class="ah-subhead">Last 7 days (UTC)</h3>
+      <div class="ah-bars" id="ah-usage-bars"></div>
+    </div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="billing" hidden aria-labelledby="ah-t-billing">
+    <div class="ah-pane__head">
+      <h2 id="ah-t-billing">Billing &amp; Credits</h2>
+      <a class="btn" href="/pricing">Full plan comparison</a>
+    </div>
+    <div class="ah-card">
+      <div class="ah-row-between">
+        <h3 class="ah-subhead">Subscription plan</h3>
+        <span class="chip chip--ok" id="ah-plan-chip">{escape(plan['name'])}</span>
+      </div>
+      <div class="ah-plan-grid" id="ah-plan-grid"></div>
+      <p class="form-status" id="ah-billing-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="ah-card">
+      <div class="ah-row-between">
+        <h3 class="ah-subhead">Overage credits</h3>
+        <strong class="measured" id="ah-credit-balance">0 credits</strong>
+      </div>
+      <p class="ah-note">1 credit = 1 extra API request automatically used when your daily plan limit is reached.</p>
+      <div class="ah-pack-grid" id="ah-pack-grid"></div>
+      <div id="ah-credit-ledger"></div>
+    </div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="connectors" hidden aria-labelledby="ah-t-connectors">
+    <div class="ah-pane__head"><h2 id="ah-t-connectors">Connectors</h2></div>
+    <div class="ah-conn-grid" id="ah-conn-grid"></div>
+  </section>
+
+  <section class="ah-pane" data-ah-pane="danger" hidden aria-labelledby="ah-t-danger">
+    <div class="ah-pane__head"><h2 id="ah-t-danger" class="ah-danger-text">Delete Account</h2></div>
+    <div class="ah-card ah-card--danger">
+      <p class="ah-note">Permanently erases your profile, sessions, API keys, credits, watchlist, and alerts. Cannot be undone.</p>
+      <form method="post" class="auth__form ah-form" data-route="delete" novalidate>
+        {field('delete-confirm', 'Type your email to confirm', 'email', 'off', 'maxlength="254"')}
+        {confirm_del}
+        <div class="field" id="ah-delete-2fa-wrap" hidden><div class="field__label"><label for="delete-code">2FA code</label></div><div class="field__control"><input id="delete-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="6-digit or recovery code"></div><p class="field__help" id="delete-code-help"></p></div>
+        <button class="btn btn--danger" type="submit">Delete account permanently</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</div>
+</div>
+<script type="module" src="/account-hub.js?v=1"></script>'''
 
 
 def account_page(view='', user=None, token=''):
@@ -303,7 +803,7 @@ def account_page(view='', user=None, token=''):
                 'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit">Send recovery link</button></form>', back)
         return simple('Reset password | Artha', 'Reset your Artha account password.', '/account/reset', body, True, 'workspace-account')
     if user:
-        return simple('Your account | Artha', 'Manage your Artha account.', '/account', dashboard(*user), True, 'workspace-account')
+        return simple('Account settings | Artha', 'Manage your Artha account settings.', '/account', dashboard(*user), True, 'workspace-account')
     if view == 'new':
         body = auth_shell('Create an account', 'Sync your watchlist, price thresholds, and post-close filing digests.', register_form(), 'Already registered? <a href="/account">Sign in</a>')
         return simple('Create account | Artha', 'Create a free Artha account.', '/account/new', body, True, 'workspace-account')
@@ -312,12 +812,12 @@ def account_page(view='', user=None, token=''):
 
 
 def contact_page():
-    body = '<h1>Contact Artha</h1><p>Send feedback, report a data issue, or ask about your privacy. Please do not include passwords or sensitive financial information.</p>'
+    body = '<div class="ac-card" style="max-width:680px;margin:12px auto"><h1>Contact Artha</h1><p>Send feedback, report a data issue, or ask about your privacy. Please do not include passwords or sensitive financial information.</p>'
     if contact_ready():
-        body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
+        body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button class="btn btn--primary" type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
     else:
         body += '<p>The contact form is currently unavailable. Please email us instead.</p>'
-    body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p>'
+    body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p></div>'
     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
 
 
@@ -433,6 +933,15 @@ print(response.json()["data"])</code></pre></div>
 <li><strong>Daily quota headers</strong>Inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> on responses. When HTTP <code>429</code> occurs, wait until <code>X-RateLimit-Reset</code> (midnight UTC Unix timestamp).</li>
 <li><strong>Browser Excel export</strong>Signed-in web sessions may also download up to {DAILY_EXPORT_LIMIT} formatted 7-sheet workbooks/day directly from company pages.</li>
 </ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="HTTP status codes" style="margin-top:12px"><table class="api-table">
+<thead><tr><th>HTTP Status</th><th>Error Code &amp; Recovery</th></tr></thead>
+<tbody>
+<tr><td><code>400</code></td><td>Invalid query parameter or malformed filter bounds.</td></tr>
+<tr><td><code>401</code></td><td>Missing or invalid <code>Authorization: Bearer</code> token.</td></tr>
+<tr><td><code>403</code></td><td>Endpoint requires an active plan or admin key scope.</td></tr>
+<tr><td><code>404</code></td><td>Unknown NSE symbol or missing resource path.</td></tr>
+<tr><td><code>429</code></td><td>Daily quota exceeded; retry after <code>X-RateLimit-Reset</code>.</td></tr>
+</tbody></table></div>
 <p class="beta-foot">Questions or institutional requests? Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or use <a href="/contact">contact support</a>.</p>
 </div>
 <div class="ac-card" id="beta-waitlist">
@@ -595,7 +1104,7 @@ def privacy_page():
     operator = escape(os.environ.get('SITE_OPERATOR', 'Artha'))
     body = f'''<h1>Privacy policy</h1><p>Updated 2 November 2026. This notice explains how {operator} handles information on this website.</p>
 <h2>Browsing and hosting</h2><p>Public research can be read without an account. Our hosting provider, Vercel, processes requests and technical information such as IP addresses, browser details and access times to deliver and protect the website.</p>
-<h2>Your account</h2><p>If you create an account we store your name, email address, whether you have confirmed it, the date you joined and your password. We email a link to confirm your address; the link works once, for 24 hours. Your password is stored only as a salted scrypt hash; nobody at Artha can read it. Account records are kept in a private database hosted by Upstash, which is never published and has no public profiles. Your details are visible only to you when signed in, and we do not sell or share them. To limit password guessing we briefly keep counts of sign-in attempts per email address and IP address, which expire within an hour.</p>
+<h2>Account data</h2><p>If you create an account we store your name, email address, whether you have confirmed it, the date you joined and your password. We email a link to confirm your address; the link works once, for 24 hours. Your password is stored only as a salted scrypt hash; nobody at Artha can read it. Account records are kept in a private database hosted by Upstash, which is never published and has no public profiles. Your details are visible only to you when signed in, and we do not sell or share them. To limit password guessing we briefly keep counts of sign-in attempts per email address and IP address, which expire within an hour.</p>
 <h2>Google sign-in</h2><p>If you choose Google sign-in, Google shares your Google account identifier, name and email address with Artha to authenticate you. We do not receive your Google password.</p>
 <h2>Sessions</h2><p>A secure, HTTP-only cookie holds a random session key that keeps you signed in for up to seven days. It contains none of your account details. Signing out ends the session on our side as well as in your browser, and you can sign out of every device from your account page.</p>
 <h2>Contact messages</h2><p>When the contact form is enabled, we send your name, email address and message through our email provider to the Artha inbox to respond to your request. The same provider sends password reset emails. Messages remain in that inbox until deleted by its operator. Do not send sensitive personal or financial information.</p>
@@ -607,5 +1116,5 @@ def privacy_page():
         anchor = title.lower().replace(' ', '-')
         body = body.replace(f'<h2>{title}</h2>', f'<h2 id="{anchor}">{title}</h2>')
         links.append(f'<li><a href="/privacy#{anchor}">{title}</a></li>')
-    body = body.replace('<h2 ', '<nav aria-label="Privacy policy sections"><ul>' + ''.join(links) + '</ul></nav><h2 ', 1)
+    body = body.replace('<h2 ', '<div class="privacy-shell"><nav aria-label="Privacy policy sections"><ul>' + ''.join(links) + '</ul></nav><div class="privacy-body"><h2 ', 1) + '</div></div>'
     return simple('Privacy Policy | Artha', 'How Artha handles accounts, sign-in, cookies, optional analytics and contact messages.', '/privacy', body)
