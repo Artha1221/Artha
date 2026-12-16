@@ -26,7 +26,7 @@ class PlanTests(unittest.TestCase):
         for tier, name, price, daily, exports, keys, mcp in (
             ('free', 'Free', 0, 500, 25, 3, False),
             ('pro', 'Pro', 399, 2500, 150, 5, False),
-            ('builder', 'API Builder', 1999, 25000, 500, 10, True),
+            ('builder', 'Ultra', 1999, 25000, 500, 10, True),
         ):
             self.assertEqual(api_keys.PLANS[tier], {
                 'id': tier, 'name': name, 'price_inr_monthly': price, 'api_daily_limit': daily,
@@ -140,7 +140,7 @@ class PlanTests(unittest.TestCase):
     def test_dashboard_and_account_deletion(self):
         api_keys.set_plan('me', 'builder')
         html = site_services.dashboard('me', {})
-        self.assertIn('API Builder · 25,000 req/day', html)
+        self.assertIn('Ultra · 25,000 req/day', html)
         self.assertIn('href="/api-docs"', html)
         self.assertIn('href="/pricing"', html)
         site_services.delete_user_data('me')

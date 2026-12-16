@@ -17,7 +17,7 @@ PLANS = {
              'max_keys': MAX_KEYS_PER_USER, 'mcp_access': False},
     'pro': {'id': 'pro', 'name': 'Pro', 'price_inr_monthly': 399,
             'api_daily_limit': 2500, 'export_daily_limit': 150, 'max_keys': 5, 'mcp_access': False},
-    'builder': {'id': 'builder', 'name': 'API Builder', 'price_inr_monthly': 1999,
+    'builder': {'id': 'builder', 'name': 'Ultra', 'price_inr_monthly': 1999,
                 'api_daily_limit': 25000, 'export_daily_limit': 500, 'max_keys': 10, 'mcp_access': True},
 }
 
