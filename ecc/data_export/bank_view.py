@@ -207,7 +207,7 @@ def model(bank):
     tier1 = bank.q[mar]["CET1 ratio"] + (at1 if at1 < AT1_MAX else 0)
     b = beta(symbol=bank.symbol)
     ke = VI["risk_free_rate"] + b["value"] * VI["equity_risk_premium"]
-    # Terminal ROE: the FY24–FY26 average, kept between 10% and 16%, the range most Indian banks earn over a cycle.
+    # Analyst terminal-return assumption seeded from FY24–FY26 accounting ROE; the clamp is not a calibrated forecast.
     avg_roe = sum(r["roe"] for r in annual) / len(annual)
     roe_t = min(max(avg_roe, 0.10), 0.16)
     book0 = fy26["equity"] - final_ps * bank.shares
@@ -455,7 +455,9 @@ def valuation(bank, h):
           ("Tier-1 ratio (net-worth proxy)", "tier1", lambda x: pct(x, 1))]
     return ["## Forecast", "Illustrative analyst model, **not management guidance**, built with the same bank model as Artha's HDFC Bank view. It starts from "
             "the March 2026 balances; opening net worth is reduced by the FY26 final dividend paid after March"
-            + (f" (₹{h['final_ps']:g} a share)." if h["final_ps"] else " (none was paid).") + " Assets and risk-weighted assets grow with loans.", "",
+            + (f" (₹{h['final_ps']:g} a share)." if h["final_ps"] else " (none was paid).") + " Assets and risk-weighted assets grow with loans. "
+            "Scenario tax is charged only on positive pre-tax profit; no immediate loss refund or deferred-tax asset is modeled. "
+            "Dividends stop during losses. No fresh-equity capital call is inferred; exhausted book equity requires a separate recapitalisation model.", "",
             md([["Assumption", *YEARS, "Why"], *[[k.replace("_", " ").capitalize(), *[pct(x) for x in a[k]], why[k]] for k in a]]), "",
             md([["₹ crore unless noted", *YEARS], *[[lbl, *[f(r[k]) for r in c["rows"]]] for lbl, k, f in fc],
                 ["EPS (₹)", *[f"{r['pat'] / bank.shares:.2f}" for r in c["rows"]]]]),
@@ -466,7 +468,7 @@ def valuation(bank, h):
                 ["Beta", f"{h['beta']['value']:.2f}", f"How much the share moves with the market ({h['beta']['method']}, to {h['beta']['date']})"],
                 ["Cost of equity", pct(h["ke"]), "Risk-free rate + beta × equity risk premium"],
                 ["Terminal growth", pct(VI["terminal_growth"]), "Growth after FY29, below India's long-run nominal GDP growth"],
-                ["Terminal ROE", pct(h["roe_t"], 1), f"FY24–FY26 average ROE ({pct(h['avg_roe'], 1)}), kept between 10% and 16%"],
+                ["Terminal ROE", pct(h["roe_t"], 1), f"Analyst assumption seeded from FY24-FY26 average ROE ({pct(h['avg_roe'], 1)}), clamped to 10–16%; sustainable return and capital feasibility remain unverified"],
                 ["Book value per share after the FY26 final dividend", f"₹{h['book0'] / bank.shares:,.2f}", "Starting point of the residual-income method"]]), "",
             "### Residual income: value = book value + present value of (EPS − cost of equity × opening book)",
             md([["₹ per share", "Opening book", "EPS", "Residual income", "Discount factor", "Present value"],

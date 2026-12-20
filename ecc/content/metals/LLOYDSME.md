@@ -31,5 +31,11 @@ For an inland ore miner, delivered cost matters more than mine-gate price. Lloyd
 - Heavy capex for steel and pellet plants.
 - Price already assumes very strong growth (see Valuation).
 - Concentration in one mining district.
+## Ownership chronology
+Lloyds Global Resources FZCO was incorporated as a wholly owned subsidiary on **25 September 2025**, according to the issuer's signed notification dated 26 September 2025. The annual Directors' Report separately records receipt of the incorporation certificate on September 25. The revised exchange rendering instead states November 20, 2026, a date after both its July submission and this November 18 review. That conflicting source statement is retained as unverified chronology and is not used to date a completed event. [Signed incorporation notification, page 1](https://lloyds.in/wp-content/uploads/2025/09/Intimation-of-Incorporation-of-Wholly-Owned-Subsidiary-Lloyds-Global-Resources-FZCO-dated-25th-September-2025.pdf) | [Annual Directors' Report](https://lloyds.in/annual-report/2025-26/pdf/directors-report.pdf) | [Conflicting exchange note](https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_175360_17072026144902_iXBRL_WEB.html)
+
+This establishes the subsidiary's incorporation date and initial wholly owned status. It does not complete later acquisitions, financing, consolidation, minorities or the cash/share bridge used for valuation.
+
 ## Sources
 - [Lloyds Metals Q1 FY27 investor presentation, 10 Aug 2026 (NSE filing)](https://nsearchives.nseindia.com/corporate/LLOYDSME_10082026215230_Investor_Presentation_Q1FY27.pdf)
+- [LGRF incorporation: signed issuer notification, 26 September 2025](https://lloyds.in/wp-content/uploads/2025/09/Intimation-of-Incorporation-of-Wholly-Owned-Subsidiary-Lloyds-Global-Resources-FZCO-dated-25th-September-2025.pdf)

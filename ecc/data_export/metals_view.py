@@ -66,11 +66,37 @@ def money(v):
     return "–" if v is None else f"{v:,.0f}"
 
 
+def equity_bridge(series, end):
+    tags = ("BorrowingsCurrent", "BorrowingsNoncurrent", "CashAndCashEquivalents",
+            "BankBalanceOtherThanCashAndCashEquivalents", "CurrentInvestments")
+    amounts = [nse.instant(series, tag, end) for tag in tags]
+    missing = [tag for tag, amount in zip(tags, amounts) if amount is None]
+    net_debt = None if missing else sum(amounts[:2]) - sum(amounts[2:])
+    minority = nse.instant(series, "NonControllingInterest", end)
+    derived = False
+    if minority is None:
+        equity = nse.instant(series, "Equity", end)
+        parent = nse.instant(series, "EquityAttributableToOwnersOfParent", end)
+        if equity is None or parent is None:
+            missing.append("NonControllingInterest or both total and parent-attributable equity")
+        else:
+            minority = equity - parent
+            derived = True
+    return net_debt, minority, derived, missing
+
+
+def after_cash_tax(ebit):
+    """No immediate refund or loss-carryforward asset without a separately supported tax model."""
+    return ebit - max(ebit, 0) * TAX
+
+
 def value(revenue, margin_now, margin_mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares_cr,
           margin_shift=0.0, growth_shift=0.0, terminal_g=TERMINAL_G, years=YEARS):
     """Five-year FCFF forecast with the EBITDA margin fading from today's level to its mid-cycle average.
     Reinvestment = revenue growth ÷ sales-to-capital; terminal value grows at TERMINAL_G with new capital earning
     `roic`. Returns (value per share, rows)."""
+    if not 0 <= terminal_g < roic or not terminal_g < wacc:
+        raise ValueError('Terminal growth must be nonnegative and below the assumed after-tax return and discount rate.')
     mid = margin_mid * (1 + margin_shift)
     g0 = growth + growth_shift
     rows, pv, rev = [], 0.0, revenue
@@ -79,10 +105,12 @@ def value(revenue, margin_now, margin_mid, growth, da_ratio, sales_to_capital, r
         prev, rev = rev, rev * (1 + g)
         m = margin_now + (mid - margin_now) * t / years
         ebitda = rev * m
-        fcff = (ebitda - rev * da_ratio) * (1 - TAX) - (rev - prev) / sales_to_capital
+        fcff = after_cash_tax(ebitda - rev * da_ratio) - (rev - prev) / sales_to_capital
         pv += fcff / (1 + wacc) ** t
         rows.append((t, rev, g, m, ebitda, fcff))
-    nopat_next = rows[-1][1] * (1 + terminal_g) * (mid - da_ratio) * (1 - TAX)
+    nopat_next = after_cash_tax(rows[-1][1] * (1 + terminal_g) * (mid - da_ratio))
+    if nopat_next <= 0:
+        raise ValueError('A positive-return stable terminal requires positive operating earnings. A loss or zero-profit terminal needs a separately supported recovery or distress model.')
     terminal = nopat_next * (1 - terminal_g / roic) / (wacc - terminal_g) / (1 + wacc) ** years
     equity = pv + terminal - net_debt - minority
     return equity / shares_cr, rows
@@ -90,12 +118,23 @@ def value(revenue, margin_now, margin_mid, growth, da_ratio, sales_to_capital, r
 
 def grid(rows, cols, row_name, col_name, f):
     head = [f"{row_name} \\ {col_name}", *[f"{c:.1%}" for c in cols]]
-    return md([head, *[[f"{r:.1%}", *[f"₹{f(r, c):,.0f}" for c in cols]] for r in rows]])
+    return md([head, *[[f"{r:.1%}", *[sensitivity_cell(f,r,c) for c in cols]] for r in rows]])
+
+
+def sensitivity_cell(function,*args):
+    try:
+        return f"₹{function(*args):,.0f}"
+    except ValueError:
+        return 'Unavailable'
 
 
 def implied_margin(price, args, years=YEARS):
     """Mid-cycle EBITDA margin at which the model's value equals the price (bisection; value rises with the margin)."""
-    lo, hi = -0.9, 3.0
+    if args[2] <= 0:
+        return None
+    lo, hi = max(-.9,args[4]/args[2]-1+1e-8), 3.0
+    if lo >= hi or not value(*args,margin_shift=lo,years=years)[0] <= price <= value(*args,margin_shift=hi,years=years)[0]:
+        return None
     for _ in range(60):
         mid_shift = (lo + hi) / 2
         lo, hi = (mid_shift, hi) if value(*args, margin_shift=mid_shift, years=years)[0] < price else (lo, mid_shift)
@@ -120,31 +159,31 @@ def build(symbol, name, group, valuation_day, peers, cfg):
     cagr3 = n(c["summary_cards"][0][2][1])
     growth = min(max(cagr3 if cagr3 is not None else 0.06, 0.02), cap_g)
     last = date(2026, 3, 31)
-    g = lambda tag: nse.instant(s, tag, last) or 0  # noqa: E731
-    borrow = g("BorrowingsCurrent") + g("BorrowingsNoncurrent")
-    cash = g("CashAndCashEquivalents") + g("BankBalanceOtherThanCashAndCashEquivalents") + g("CurrentInvestments")
-    net_debt, minority = borrow - cash, g("NonControllingInterest")
+    net_debt, minority, derived_minority, missing = equity_bridge(s, last)
     dep = n(row["Depreciation"][col["Mar 2026"]]) or 0
     sales_fy = n(row["Sales"][col["Mar 2026"]]) or sales_ttm
     capex = (nse.year(s, "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", last) or 0)
     da_ratio, capex_ratio = dep / sales_fy, capex / sales_fy
-    capital = (g("EquityShareCapital") + g("OtherEquity") + minority + borrow - cash) or None
+    capital_inputs = [nse.instant(s, "EquityShareCapital", last), nse.instant(s, "OtherEquity", last),
+                      minority, net_debt]
+    capital = sum(capital_inputs) if None not in capital_inputs else None
     sales_to_capital = max(sales_fy / capital, 0.5) if capital and capital > 0 else 2.0
     roce_hist = [n(x) for x in next(r for r in t["ratios"][0] if r[0] == "ROCE %")[1:] if n(x) is not None]
     reg = peers[symbol]["registry"]
     vtype, _ = resolve_valuation_type(reg["sector"], reg["subtype"], reg["valuation_type_override"])
     wacc = WACC.get(vtype, 0.125)
-    # New capital in the terminal years earns the company's own average ROCE, kept between the discount rate and 25%.
+    # Analyst scenario seed, not a measured after-tax incremental return:
+    # the captured historical accounting ROCE is pre-tax and may include other income.
     roic = min(max(sum(roce_hist) / len(roce_hist) if roce_hist else wacc, wacc), 0.25)
     price = n(c["headline_ratios"]["Current Price"])
     shares = c["shares_crore"]
     mcap = price * shares
-    ev = mcap + net_debt + minority
+    ev = None if missing else mcap + net_debt + minority
     peers[symbol]["screen"] = [name.replace(" Ltd", ""), f"{price:,.2f}", money(mcap), c["headline_ratios"]["Stock P/E"],
-                               "–" if short or not op_ttm else f"{ev / op_ttm:.1f}",
+                               "-" if short or ev is None or not op_ttm else f"{ev / op_ttm:.1f}",
                                "–" if short or not sales_ttm else f"{op_ttm / sales_ttm:.1%}", "–" if short else f"{mid:.1%}",
                                c["headline_ratios"]["ROCE"] or "–", c["headline_ratios"]["ROE"] or "–",
-                               "–" if short or not op_ttm else f"{net_debt / op_ttm:.1f}x", c["summary_cards"][0][3][1] or "–"]
+                               "-" if short or net_debt is None or not op_ttm else f"{net_debt / op_ttm:.1f}x", c["summary_cards"][0][3][1] or "-"]
 
     out = [f"# {name}: analysis"]
     h = c["headline_ratios"]
@@ -158,21 +197,31 @@ def build(symbol, name, group, valuation_day, peers, cfg):
     for title, key in [("Quarterly", "quarters"), ("Annual", "profit-loss"), ("Balance sheet", "balance-sheet"), ("Cash flow", "cash-flow")]:
         note = {"Quarterly": "Operating profit is sales minus operating expenses (EBITDA). Other income includes exceptional items, so a one-off gain or charge shows up there.",
                 "Annual": ("TTM is the last four reported quarters. " if c["ttm_periods"] == 4 else
-                           f"{period} sums only {c['ttm_periods']} reported quarters, not a trailing year. ") +
+                           "A complete consecutive trailing year is unavailable; no TTM calculation is shown. ") +
                           "EPS is as filed in each year, not adjusted for later share splits or bonus issues.",
                 "Balance sheet": "Half-yearly, from the results filings; balance sheets entered the XBRL results in FY23.",
                 "Cash flow": "Free cash flow is cash from operations minus spending on property, plant and equipment."}[title]
         out += [f"## {title}", md(t[key][0], "₹ crore"), "", note]
-    if short:
+    if short or missing:
         out += ["## Ratios", md(t["ratios"][0]), ""]
         if symbol in cfg["custom"]:
             out += cfg["custom"][symbol]
+        elif missing:
+            reason = ("The March 2026 enterprise-to-equity bridge lacks verified filing inputs: "
+                      + ", ".join(missing) + ". The available inputs cannot establish a value per share.")
+            out += ["## Forecast", reason, "## Valuation", reason, "## Scenarios", reason]
         else:
             reason = (f"The available filings do not establish a comparable {N} margin. "
                       "A numeric value per share would turn a short or disrupted history into a false normal year.")
             out += ["## Forecast", reason, "## Valuation", reason, "## Scenarios", "No numeric bear or bull cases are shown until a comparable operating history supports the base case."]
         return finish(out, symbol, s, c, cfg)
-    per_share, rows = V(sales_ttm, op_ttm / sales_ttm, mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares)
+    try:
+        per_share, rows = V(sales_ttm, op_ttm / sales_ttm, mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares)
+    except ValueError as error:
+        reason='This saved operating scenario is unavailable: '+str(error)
+        out += ['## Forecast',reason,'## Valuation',reason,'## Scenarios',
+                'No numeric scenarios are supplied without a supported terminal operating state.']
+        return finish(out,symbol,s,c,cfg)
     ratios = t["ratios"][0]
     extra = [["Operating margin (EBITDA / sales)", *[row["OPM %"][col[m]] if m in col else "" for m in ratios[0][1:]]],
              ["Net debt / EBITDA", *[""] * (len(ratios[0]) - 2), f"{net_debt / n(row['Operating Profit'][col['Mar 2026']]):.1f}x"]]
@@ -183,8 +232,10 @@ def build(symbol, name, group, valuation_day, peers, cfg):
             "Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth "
             f"(kept between 2% and {cap_g:.0%}; here {growth:.1%}) fading to {TERMINAL_G:.0%}; the EBITDA margin moves from the last four quarters "
             f"({op_ttm / sales_ttm:.1%}) to its {N} average ({mid:.1%}) over {WORDS[Y]} years; depreciation keeps its FY26 share of sales ({da_ratio:.1%}); "
-            f"each extra ₹1 of revenue needs ₹{1 / sales_to_capital:.2f} of new capital (FY26 sales ÷ capital employed = {sales_to_capital:.2f}); tax {TAX:.0%}. "
-            f"After year {Y}, growth is {TERMINAL_G:.0%} a year and new capital earns {roic:.1%} (the company's average ROCE, kept between the discount rate and 25%).", "",
+            f"each extra ₹1 of revenue is assumed to need ₹{1 / sales_to_capital:.2f} of new capital (assumed sales-to-capital = {sales_to_capital:.2f}; seeded from FY26 book capital with a 0.5 floor or 2.0 default, not a verified incremental investment forecast); cash tax {TAX:.0%} on positive EBIT only, without modeled loss refunds or loss-carryforward tax savings. "
+            f"After year {Y}, growth is {TERMINAL_G:.0%} a year and the assumed after-tax return on new capital is {roic:.1%}. "
+            "Its saved seed is clamped historical pre-tax accounting ROCE, which may include non-operating income; this is not a verified after-tax incremental return. "
+            "The positive-return terminal requires positive operating earnings; unsupported terminal cases are unavailable.", "",
             md([["₹ crore", *[f"Year {r[0]}" for r in rows]],
                 ["Revenue", *[money(r[1]) for r in rows]], ["Growth", *[f"{r[2]:.1%}" for r in rows]],
                 ["EBITDA margin", *[f"{r[3]:.1%}" for r in rows]], ["EBITDA", *[money(r[4]) for r in rows]],
@@ -192,13 +243,16 @@ def build(symbol, name, group, valuation_day, peers, cfg):
     upside = per_share / price - 1
     args = (sales_ttm, mid, mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares)
     implied = implied_margin(price, (sales_ttm, op_ttm / sales_ttm) + args[2:], Y)
-    margin_text = f"{implied:.1%}" if implied <= 0.6 else "above 60%: margins alone cannot explain the price"
+    margin_text = ('Unavailable within the supported profitable-terminal range' if implied is None else
+                   f"{implied:.1%}" if implied <= 0.6 else "above 60%: margins alone cannot explain the price")
     out += ["## Valuation",
             md([["Item", "Value", "What it means"],
                 ["Discount rate", f"{wacc:.1%}", f"Return investors need for a {vtype.replace('_', ' ').lower()} business"],
                 ["Net debt (Mar 2026)", money(net_debt), "Borrowings minus cash and current investments (₹ crore)"],
-                ["Minority interest (Mar 2026)", money(minority), "Share of subsidiaries owned by others (₹ crore, book value)"],
-                [f"Return on new capital after year {Y}", f"{roic:.1%}", "Company's average ROCE, kept between the discount rate and 25%"],
+                ["Minority interest (Mar 2026)", f"{minority:,}" if 0 < abs(minority) < 1 else money(minority),
+                 "Derived as reported total equity less equity attributable to owners of the parent (₹ crore, book value)"
+                 if derived_minority else "Share of subsidiaries owned by others (₹ crore, book value)"],
+                [f"Return on new capital after year {Y}", f"{roic:.1%}", "Assumed after-tax incremental return; seed is clamped pre-tax accounting ROCE, not a verified tax/operating return bridge"],
                 ["Value per share (base case)", f"₹{per_share:,.0f}", "Present value of the forecast cash flows and the terminal value, less net debt and minority interest"],
                 ["Price", f"₹{price:,.2f}", f"NSE close, {c['quote_timestamp_text'].replace(' close', '')}"],
                 ["Value vs price", f"{upside:+.1%}", "Positive means the model values the shares above the price"],
@@ -214,12 +268,12 @@ def build(symbol, name, group, valuation_day, peers, cfg):
             grid([mid * 0.8, mid, mid * 1.2], ([roic - 0.05, roic, roic + 0.05] if roic - 0.05 >= wacc else [roic, roic + 0.05, roic + 0.10]), f"{N.capitalize()} margin", "Return on new capital",
                  lambda m, r: V(args[0], op_ttm / sales_ttm, m, *args[3:6], r, *args[7:])[0])]
     sc = [[label, f"{mid * (1 + ms):.1%}", f"{growth + gs:.1%}",
-           f"₹{V(sales_ttm, op_ttm / sales_ttm, mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares, ms, gs)[0]:,.0f}"]
+           sensitivity_cell(lambda:V(sales_ttm, op_ttm / sales_ttm, mid, growth, da_ratio, sales_to_capital, roic, wacc, net_debt, minority, shares, ms, gs)[0])]
           for label, ms, gs in SCENARIOS]
-    sc = [r + [f"{n(r[3]) / price - 1:+.1%}"] for r in sc]
+    sc = [r + [f"{n(r[3]) / price - 1:+.1%}" if r[3] != 'Unavailable' else 'Unavailable'] for r in sc]
     out += ["## Scenarios", md([["Case", f"{N.capitalize()} margin", "Starting growth", "Value per share", "vs price"], *sc]), "",
             f"Bear and bull cases move the {N} margin by 25% either way and starting growth by 4 percentage points; "
-            "the mild cases move them half as much. " + cfg["scenario_note"]]
+            "the mild cases move them half as much. Unavailable cells require a separately supported terminal recovery or distress model; no zero floor is inferred. " + cfg["scenario_note"]]
     return finish(out, symbol, s, c, cfg)
 
 

@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "symbol": "SUNPHARMA",
+  "review_date": "2026-11-18",
+  "source": {
+    "id": "SUNPHARMA_AR26_CONSOLIDATED",
+    "url": "https://sunpharma.com/wp-content/uploads/2026/07/Consolidated-Financial-Results.pdf",
+    "title": "Sun Pharma FY2025-26 consolidated audited financial statements",
+    "statement_signed_date": "2026-05-22",
+    "pdf_pages": 100,
+    "extraction": "Issuer PDF text rechecked against balance sheet PDF11-12 and notes PDF42-44/61 after independent parent found misattributed component values. INR million. Local download failed DNS; no local-byte hash is claimed."
+  },
+  "facts": [
+    {
+      "basis": "consolidated",
+      "metric": "borrowings_noncurrent",
+      "issuer_label": "Borrowings",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 312.6,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 12,
+      "printed_pages": [
+        239
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "borrowings_current",
+      "issuer_label": "Borrowings",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 40503.5,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 12,
+      "printed_pages": [
+        239
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "cash_and_cash_equivalents",
+      "issuer_label": "Cash and cash equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 97705.1,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 11,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "other_bank_balances",
+      "issuer_label": "Other bank balances",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 18325.7,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 11,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "current_investments",
+      "issuer_label": "Investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 209334.5,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 11,
+      "printed_pages": [
+        238
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_liabilities_noncurrent",
+      "issuer_label": "Lease liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3616.3,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 12,
+      "printed_pages": [
+        239
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "lease_liabilities_current",
+      "issuer_label": "Lease liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1840.8,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 12,
+      "printed_pages": [
+        239
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "noncontrolling_interests",
+      "issuer_label": "Non-controlling interests",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3096.5,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 12,
+      "printed_pages": [
+        239
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "unpaid_dividend_bank_balances",
+      "issuer_label": "Earmarked balances in banks",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 179.0,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 43,
+      "printed_pages": [
+        270
+      ]
+    },
+    {
+      "basis": "consolidated",
+      "metric": "margin_security_bank_balances",
+      "issuer_label": "Margin money / security",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 40.5,
+      "unit": "INR million",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 43,
+      "printed_pages": [
+        270
+      ]
+    },
+    {
+      "basis": "parent",
+      "metric": "issued_fully_paid_equity_shares",
+      "issuer_label": "Issued, subscribed and fully paid up equity shares",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 2399334970,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "SUNPHARMA_AR26_CONSOLIDATED",
+      "pdf_page": 44,
+      "printed_pages": [
+        271
+      ]
+    }
+  ],
+  "derived_calculations": [
+    {
+      "metric": "reported_book_net_debt_proxy",
+      "period_end": "2026-03-31",
+      "unit": "INR crore",
+      "value": -28454.92,
+      "formula": "current borrowings + noncurrent borrowings - cash and cash equivalents - other bank balances - current investments; INR million divided by 10",
+      "interpretation": "Unadjusted aggregate book proxy. Restricted bank funds remain included. Lease consistency, investment classification, operating cash and distribution capacity require review."
+    },
+    {
+      "metric": "separately_reported_lease_liabilities",
+      "period_end": "2026-03-31",
+      "unit": "INR crore",
+      "value": 545.71,
+      "formula": "(3616.3 + 1840.8) INR million / 10"
+    },
+    {
+      "metric": "earmarked_other_bank_balances",
+      "period_end": "2026-03-31",
+      "unit": "INR crore",
+      "value": 21.95,
+      "formula": "(179.0 + 40.5) INR million / 10"
+    }
+  ],
+  "unresolved": {
+    "freely_distributable_net_cash": null,
+    "lease_consistent_fcff_equity_bridge": null,
+    "current_investment_operating_surplus_split": null,
+    "march_to_model_quote_equity_bridge": null,
+    "exact_shares_at_later_model_quote": null
+  },
+  "model_consequence": "The saved net-debt input of -28455 crore equals the current issuer annual aggregate proxy rounded to whole crore (-28454.92). Matching this rounded aggregate does not verify component provenance, freely available net cash or a consistent lease/equity bridge. Separately reported leases require operating/depreciation/reinvestment reconciliation. Exact March shares do not establish the later quote-date count.",
+  "review_correction": {
+    "reason": "Independent parent review identified incorrect component attribution in the first version of this fixture. All eleven facts were rechecked against the same issuer annual source. Matching the rounded model aggregate had concealed component errors.",
+    "withdrawn_unverified_agent_transcriptions": [
+      {
+        "metric": "borrowings_noncurrent",
+        "withdrawn_agent_value": 1349.9,
+        "correct_reported_value": 312.6,
+        "unit": "INR million",
+        "correct_minus_withdrawn": -1037.3,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      },
+      {
+        "metric": "borrowings_current",
+        "withdrawn_agent_value": 39471.4,
+        "correct_reported_value": 40503.5,
+        "unit": "INR million",
+        "correct_minus_withdrawn": 1032.1,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      },
+      {
+        "metric": "cash_and_cash_equivalents",
+        "withdrawn_agent_value": 52734.2,
+        "correct_reported_value": 97705.1,
+        "unit": "INR million",
+        "correct_minus_withdrawn": 44970.9,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      },
+      {
+        "metric": "other_bank_balances",
+        "withdrawn_agent_value": 59156.3,
+        "correct_reported_value": 18325.7,
+        "unit": "INR million",
+        "correct_minus_withdrawn": -40830.6,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      },
+      {
+        "metric": "current_investments",
+        "withdrawn_agent_value": 213484.6,
+        "correct_reported_value": 209334.5,
+        "unit": "INR million",
+        "correct_minus_withdrawn": -4150.1,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      },
+      {
+        "metric": "lease_liabilities_noncurrent",
+        "withdrawn_agent_value": 4388.1,
+        "correct_reported_value": 3616.3,
+        "unit": "INR million",
+        "correct_minus_withdrawn": -771.8,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      },
+      {
+        "metric": "lease_liabilities_current",
+        "withdrawn_agent_value": 1069.0,
+        "correct_reported_value": 1840.8,
+        "unit": "INR million",
+        "correct_minus_withdrawn": 771.8,
+        "reason": "Earlier agent transcription was incorrectly attributed to issuer annual cells. No primary provenance for withdrawn value is established."
+      }
+    ],
+    "previously_claimed_book_net_debt_proxy_crore": -28455.38,
+    "correct_reported_book_net_debt_proxy_crore": -28454.92,
+    "correct_minus_previous_claim_crore": 0.46,
+    "saved_model_net_debt_input_crore": -28455,
+    "saved_model_minus_reported_proxy_crore": -0.08,
+    "provenance_limit": "The saved model establishes only its rounded aggregate input. The withdrawn component values have no verified source provenance and must not be described as an earlier issuer version or source snapshot."
+  }
+}

@@ -71,74 +71,44 @@ Half-yearly, from the results filings; balance sheets entered the XBRL results i
 ## Cash flow
 | ₹ crore | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 |
 |---|---|---|---|---|---|
-| Cash from Operating Activity | 310 | 735 | 106 | 651 | 166 |
+| Cash from Operating Activity | 310 | 735 | 106 | 637.06 | 327.48 |
 | Cash from Investing Activity | 53 | -15 | 11 | -219 | 126 |
 | Cash from Financing Activity | -440 | -483 | -504 | -405 | -424 |
 | Net Cash Flow | -69 | 239 | -387 | 27 | -131 |
-| Free Cash Flow (CFO − capex) | 168 | 599 | -32 | 519 | 104 |
-| CFO / Operating Profit | 43% | 89% | 16% | 126% | 30% |
+| Free Cash Flow (CFO − capex) | 168 | 599 | -32 | 504.45 | 265.47 |
+| CFO / Operating Profit | 43% | 89% | 16% | 123.7% | 59.1% |
+| Client-fund cash flow, separately reported | Not reviewed | Not reviewed | Not reviewed | 14.22 | -161.53 |
 
-Free cash flow is cash from operations minus spending on property, plant and equipment.
+FY25 and FY26 operating cash flow follows the audited consolidated PDF, which reports client-fund cash movements separately. FY26 operating cash is INR327.48 crore and client-fund activity is INR-161.53 crore, giving INR165.95 crore combined. The original XBRL operating-cash figure is INR165.97 crore, leaving an unexplained INR0.02 crore source variance. FY25 operating cash INR637.06 crore plus client-fund activity INR14.22 crore reconciles to the original XBRL INR651.28 crore. Earlier cash-flow periods retain their captured classification and have not received this client-fund reconciliation. CFO less property capex uses the same reviewed operating-cash basis; other cash movements remain separate. [Audited consolidated cash flow, PDF page 13](https://nsearchives.nseindia.com/corporate/RITES_19052026140611_OutcomeSigned.pdf).
+
 ## Ratios
-| Ratio | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 |
+| Not captured | Mar 2022 | Mar 2023 | Mar 2024 | Mar 2025 | Mar 2026 |
 |---|---|---|---|---|---|
 | Debtor Days | Not captured | 126 | 134 | 122 | 141 |
 | Days Payable | Not captured | 61 | 45 | 78 | 63 |
 | Cash Conversion Cycle | Not captured | 65 | 89 | 44 | 78 |
 | ROCE % | Not captured | 30% | 26% | 21% | 22% |
-| Operating margin (EBITDA / sales) | 27% | 31% | 26% | 23% | 23% |
-| Net debt / EBITDA | Not captured | Not captured | Not captured | Not captured | -5.3x |
 
-Normal-year operating margin (average of FY21–FY26): **26.2%**, against 22.2% over the last four quarters. For contractors, a historical margin alone does not establish contract recoverability or the cash needed to finish a project.
 ## Forecast
-Illustrative analyst model, **not management guidance**. Revenue grows at the company's three-year sales growth (kept between 2% and 12%; here 2.0%) fading to 5%; the EBITDA margin moves from the last four quarters (22.2%) to its normal-year average (26.2%) over five years; depreciation keeps its FY26 share of sales (2.7%); each extra ₹1 of revenue needs ₹0.50 of new capital (FY26 sales ÷ capital employed = 2.00); tax 25%. After year 5, growth is 5% a year and new capital earns 24.8% (the company's average ROCE, kept between the discount rate and 25%).
+No company forward forecast is inferred from this historical reference. The figures below are FY26 actual inputs, not estimates for later years.
 
-| ₹ crore | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
-|---|---|---|---|---|---|
-| Revenue | 2,515 | 2,584 | 2,675 | 2,789 | 2,928 |
-| Growth | 2.0% | 2.8% | 3.5% | 4.2% | 5.0% |
-| EBITDA margin | 23.0% | 23.8% | 24.6% | 25.4% | 26.2% |
-| EBITDA | 578 | 614 | 657 | 707 | 766 |
-| Free cash flow to the firm | 357 | 373 | 393 | 417 | 445 |
+| Historical period | Revenue (₹ crore) | EBITDA (₹ crore) | Operating cash (₹ crore) |
+|---|---|---|---|
+| FY26 | 2,415 | 554 | 327 |
+
+Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. This calculation changes one reference period; it does not copy FY26 into future years. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. Working-capital stress is a cash amount tied up in this one period, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation. FY25 and FY26 operating cash flow follows the audited consolidated PDF, which reports client-fund cash movements separately. FY26 operating cash is INR327.48 crore and client-fund activity is INR-161.53 crore, giving INR165.95 crore combined. The original XBRL operating-cash figure is INR165.97 crore, leaving an unexplained INR0.02 crore source variance. FY25 operating cash INR637.06 crore plus client-fund activity INR14.22 crore reconciles to the original XBRL INR651.28 crore. Earlier cash-flow periods retain their captured classification and have not received this client-fund reconciliation. CFO less property capex uses the same reviewed operating-cash basis; other cash movements remain separate.
+
 ## Valuation
-| Item | Value | What it means |
-|---|---|---|
-| Discount rate | 11.0% | Return investors need for a operating business |
-| Net debt (Mar 2026) | -2,946 | Borrowings minus cash and current investments (₹ crore) |
-| Minority interest (Mar 2026) | 113 | Share of subsidiaries owned by others (₹ crore, book value) |
-| Return on new capital after year 5 | 24.8% | Company's average ROCE, kept between the discount rate and 25% |
-| Value per share (base case) | ₹178 | Present value of the forecast cash flows and the terminal value, less net debt and minority interest |
-| Price | ₹197.13 | NSE close, 04 Nov 2026 |
-| Value vs price | -9.8% | Positive means the model values the shares above the price |
-| Normal-year margin the price implies | 30.3% | Normal-year EBITDA margin needed for the model to reach today's price, vs 26.2% on average since FY21 |
-| EV / EBITDA (last four quarters) | 12.1x | Enterprise value ÷ EBITDA |
-| EV / normal-year EBITDA | 10.3x | The same at a normal-year margin; this is a group accounting multiple, not a concession NAV |
-
-Model outputs, not price targets. A price-implied margin above the company's history means the market expects better execution, sustained margins and cash collection, or value in project interests not separately priced here. When the return on capital is close to the discount rate, growth adds little value, and the model can value shares well below their price.
-
-### Value per share, ₹: discount rate × terminal growth
-| Discount rate \ Terminal growth | 4.0% | 5.0% | 6.0% |
-|---|---|---|---|
-| 10.0% | ₹184 | ₹201 | ₹226 |
-| 11.0% | ₹167 | ₹178 | ₹193 |
-| 12.0% | ₹153 | ₹161 | ₹171 |
-
-### Value per share, ₹: normal-year margin × return on new capital
-| Normal-year margin \ Return on new capital | 19.8% | 24.8% | 29.8% |
-|---|---|---|---|
-| 20.9% | ₹149 | ₹153 | ₹156 |
-| 26.2% | ₹172 | ₹178 | ₹182 |
-| 31.4% | ₹195 | ₹202 | ₹207 |
+The audited consolidated balance sheet at 31 March 2026 separates ₹2,049.19 crore of client funds (₹460.98 crore of cash equivalents and ₹1,588.21 crore of other bank balances) from ₹896.96 crore of owned balances. Client funds cannot be added to shareholder value. An FCFF value per share requires a reconciliation of available owned cash, operating cash requirements, lease obligations and the capital supporting the forecast. [Audited consolidated statement of assets and liabilities](https://nsearchives.nseindia.com/corporate/RITES_19052026140611_OutcomeSigned.pdf).
 ## Scenarios
-| Case | Normal-year margin | Starting growth | Value per share | vs price |
-|---|---|---|---|---|
-| Bear | 19.6% | -2.0% | ₹142 | -28.0% |
-| Mild bear | 22.9% | 0.0% | ₹159 | -19.3% |
-| Base | 26.2% | 2.0% | ₹178 | -9.7% |
-| Mild bull | 29.4% | 4.0% | ₹198 | +0.4% |
-| Bull | 32.7% | 6.0% | ₹221 | +12.1% |
+| Case | Revenue change vs reference | EBITDA margin | CFO / EBITDA | Extra working capital (₹ crore) | Reference-period operating cash (₹ crore) |
+|---|---|---|---|---|---|
+| Slower growth + funding stress | -5% | 20.94% | 39.11% | 242 | -54 |
+| Historical reference | 0% | 22.94% | 59.11% | 0 | 327 |
+| Higher growth + operating shifts | 5% | 24.94% | 79.11% | 0 | 500 |
 
-Bear and bull cases move the normal-year margin by 25% either way and starting growth by 4 percentage points; the mild cases move them half as much. These are margin/growth sensitivities of the shared FCFF framework. They do not simulate appointed dates, project claims or individual concession cash flows.
+Single-period hypothetical sensitivities, not future-year forecasts, probabilities or management targets. The slower-execution case ties up cash equal to 10% of reference revenue without estimating collection days. No additional years are inferred. Edit these assumptions in Scenario lab.
+
 ## Reconciliation
 | Check | Source | Company / filing value | Recomputed | Status |
 |---|---|---|---|---|
@@ -159,11 +129,31 @@ Each figure is recomputed from the NSE XBRL filings every time this view is buil
 |---|---|
 | Credit rating action | RITES Limited has informed the Exchange about Credit Rating |
 
+#### NSE filing · 2026-07-04
+| Field | Detail |
+|---|---|
+| Date | 2026-07-04 |
+| Original source | [Open filing](https://nsearchives.nseindia.in/corporate/RITES_04072026161141_Intimation_CARE_Credit_Rating_040726signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | RITES Limited has informed the Exchange about Credit Rating |
+
 #### NSE filing · 2026-06-27
 | Field | Detail |
 |---|---|
 | Date | 2026-06-27 |
 | Original source | [Open filing](https://nsearchives.nseindia.com/corporate/RITES_27062026063109_Intimation_CreditRating_27062026_signed.pdf) |
+
+| Summary | Detail |
+|---|---|
+| Credit rating action | RITES Limited has informed the Exchange about Credit Rating |
+
+#### NSE filing · 2026-06-27
+| Field | Detail |
+|---|---|
+| Date | 2026-06-27 |
+| Original source | [Open filing](https://nsearchives.nseindia.in/corporate/RITES_27062026063109_Intimation_CreditRating_27062026_signed.pdf) |
 
 | Summary | Detail |
 |---|---|
@@ -186,8 +176,8 @@ Each figure is recomputed from the NSE XBRL filings every time this view is buil
 |---|---|---|---|
 | Revenue | 2,452.8 | 2,217.8 | 2,415.1 |
 | Profit after tax | 495.2 | 423.7 | 454.4 |
-| Operating cash flow | 105.7 | 651.3 | 166.0 |
-| CFO / positive PAT (x) | 0.2 | 1.5 | 0.4 |
+| Operating cash flow | 105.7 | 637.1 | 327.5 |
+| CFO / positive PAT (x) | 0.2 | 1.5 | 0.7 |
 | Current trade receivables | 899.9 | 740.0 | 931.2 |
 | Current receivable days (year-end) | 133.9 | 121.8 | 140.7 |
 | ROE % | Not captured | Not captured | 17.1% |
@@ -204,6 +194,8 @@ Consolidated full-year figures. FY26 ROE reuses the existing filing-derived head
 
 Guarantees, letters of credit, retention money and disputed claims need the annual-report notes. The results-XBRL schema does not separately capture all of them: amounts are not assumed to be zero or added to debt indiscriminately. A bank guarantee is contingent exposure, not automatically a drawn borrowing. See the company-specific execution disclosures and the original annual report.
 
+FY25 and FY26 operating cash flow follows the audited consolidated PDF, which reports client-fund cash movements separately. FY26 operating cash is INR327.48 crore and client-fund activity is INR-161.53 crore, giving INR165.95 crore combined. The original XBRL operating-cash figure is INR165.97 crore, leaving an unexplained INR0.02 crore source variance. FY25 operating cash INR637.06 crore plus client-fund activity INR14.22 crore reconciles to the original XBRL INR651.28 crore. Earlier cash-flow periods retain their captured classification and have not received this client-fund reconciliation. CFO less property capex uses the same reviewed operating-cash basis; other cash movements remain separate.
+
 ## Collection-delay sensitivity
 | Additional collection delay | Additional cash tied up (₹ crore) | Assumption |
 |---|---|---|
@@ -218,4 +210,4 @@ Rail consultancy and exports; financial multiples only, not a ranking of contrac
 
 | Company | Price (₹) | Market cap (₹ crore) | P/E | EV / EBITDA | TTM margin | Normal margin | ROCE | ROE | Net debt / EBITDA | FY26 sales growth |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RITES | 197.13 | 9,474 | 21.1 | 12.1 | 22.2% | 26.2% | 22.5% | 17.1% | -5.4x | 9% |
+| RITES | 197.13 | 9,474 | 21.1 | - | – | – | 22.5% | 17.1% | - | 9% |

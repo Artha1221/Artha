@@ -178,9 +178,13 @@ def bank_page(path, folder=BANKS, order=BANK_ORDER):
     """A bank page: hand-written research, the analysis built by bank_view.py and the shared banking sections. A section in both
     the hand-written and generated files (Summary, Sources) shows the hand-written text first."""
     by_name, own = {}, []
+    # Reviewed PDF statements supersede the older automated extraction placeholders for these sections.
+    reviewed = {'Balance sheet', 'Reconciliation'} if folder == FINANCIAL_SERVICES and path.stem == 'MCX' else set()
     for p in (path, folder / "generated" / path.name, folder / "_sector.md"):
         for s in (section(*x) for x in parse(p)[1:]):
             if s["name"] in by_name:
+                if p != path and s['name'] in reviewed:
+                    continue
                 by_name[s["name"]]["markdown"] += "\n\n" + s["markdown"]
             else:
                 by_name[s["name"]] = s
@@ -218,10 +222,28 @@ def views():
     return {symbol: forward_sections(symbol, secs, forward) for symbol, secs in result.items()}
 
 
+def export_reviewed_sources(out=OUT):
+    """Publish reviewed facts verbatim, retaining per-fact basis, units and unresolved nulls."""
+    payload = {}
+    for source in sorted((HERE/'reviewed_sources').glob('*.json')):
+        fixture = json.loads(source.read_text(encoding='utf-8'))
+        symbol = fixture['symbol']
+        if not re.fullmatch(r'[A-Z0-9&.-]+',symbol) or symbol in payload:
+            raise ValueError('Invalid or duplicate reviewed-source symbol')
+        if fixture.get('schema_version') != 1 or not isinstance(fixture.get('facts'),list):
+            raise ValueError('Unsupported reviewed-source schema')
+        payload[symbol] = fixture
+    encoded = json.dumps(payload,ensure_ascii=False,allow_nan=False)
+    out.mkdir(parents=True,exist_ok=True)
+    (out/'reviewed_source_facts.json').write_text(encoded+'\n',encoding='utf-8')
+    return payload
+
+
 def main():
     rows = list(csv.DictReader((ROOT / "companies" / "registry.csv").open(encoding="utf-8")))
     by_symbol = {r["ticker"].removesuffix(".NS"): r for r in rows}
     research = views()
+    export_reviewed_sources()
     (OUT / 'forward_research.json').write_text((HERE.parent/'content/forward_research.json').read_text(encoding='utf-8'), encoding='utf-8')
     (OUT / "research").mkdir(parents=True, exist_ok=True)
     for symbol, secs in research.items():

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-IN" data-research-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090908">
+{{metadata}}
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{{links}}
+</head>
+<body class="{{class}}">
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3.5 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6m-11 4h7m-7 4h5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M3 5v5h5m-5-1a9.2 9.2 0 1 1 1 8m8-10v5l4 2"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><path d="M2 7h19l-5-5M22 17H3l5 5"/></symbol>
+<symbol id="bank" viewBox="0 0 24 24"><path d="m2 8 10-6 10 6v1H2zM5 12v7m7-7v7m7-7v7M2 22h20"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-14-3 18"/></symbol>
+<symbol id="brand" viewBox="0 0 40 36">
+<path fill="currentColor" stroke="none" d="M0 34 15 2h6L6 34zm10 0L24 4l15 30h-7L24 17l-8 17zm9.5 0 4.5-9 4.5 9z"/>
+</symbol>
+
+<symbol id="lines" viewBox="0 0 40 40"><path stroke-width="3" d="M2 21Q12 1 21 14T38 10 M2 27Q12 7 21 20T38 16 M2 33Q12 13 21 26T38 22"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<div id="top"></div>
+
+<a class="skip-nav" href="#main">Skip to content</a>
+{{body}}
+<div id="site-foot">
+  <div class="rail">
+    <a class="wordmark" href="/"><svg><use href="#lines"/></svg>Artha</a>
+    <a href="/watchlist">Watchlist</a><a href="/api-docs">Public API</a>
+    <a href="/screener">Screener</a><a href="/ipos">IPOs</a><a href="/pricing">Pricing</a><a href="/profile">Account</a>
+    <a href="#top" aria-label="Back to top">Back to top</a>
+  </div>
+  <div class="mini-print">
+    <span>Research for education. Market data reflects the dates shown.</span>
+    <a href="/companies">Companies</a><a href="/sectors">Sectors</a><a href="/compare">Compare</a><a href="/feedback">Feedback</a><button data-cookie-settings>Cookie settings</button><a href="/privacy">Privacy</a>
+    <a href="/contact">Contact</a>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/site.js"></script>
+{{scripts}}
+</body></html>

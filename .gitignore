@@ -14,3 +14,7 @@ ecc/data_export/cache/
 graphify-out/
 
 .venv-seo/
+
+.worktrees/
+.vercel
+.env*

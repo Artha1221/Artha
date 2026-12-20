@@ -1,0 +1,31 @@
+{
+ "symbol": "AADHARHFC",
+ "reviewed": "2026-11-07",
+ "entries": [
+  {
+   "label": "Third-Party View",
+   "publisher": "CARE Ratings Limited",
+   "registration": "Not stated in the reviewed report extract",
+   "analyst": "Not stated",
+   "title": "Aadhar Housing Finance Limited (Revised): ratings upgraded to CARE AA+; Stable",
+   "date": "2025-07-04",
+   "url": "https://www.careratings.com/upload/CompanyFiles/PR/202507120732_Aadhar_Housing_Finance_Limited.pdf",
+   "access": "Public publisher PDF",
+   "summary": {
+    "Capital and funding": "CARE links the upgrade to scale, internal accruals and IPO equity strengthening capital.",
+    "Affordable housing risk": "LAP, informal-income and low-income borrowers remain sensitive to downturns despite mortgage collateral."
+   },
+   "thesis": "A stronger capital base and national affordable-housing franchise support the credit profile.",
+   "assumptions": "Stable asset quality and comfortable capitalisation over the medium term.",
+   "catalysts": "Greater scale with sustained profitability and asset quality; historical report, not a current equity recommendation.",
+   "risks": "Weakening asset quality, loss of market position or excessive gearing could pressure ratings.",
+   "changed": "Upgrade from CARE AA; Stable to CARE AA+; Stable.",
+   "reviewed": "2026-11-07",
+   "stale_after": "2026-07-04"
+  }
+ ],
+ "searched": [
+  "https://www.careratings.com/upload/CompanyFiles/PR/202507120732_Aadhar_Housing_Finance_Limited.pdf"
+ ],
+ "missing_reason": ""
+}

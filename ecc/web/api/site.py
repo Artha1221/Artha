@@ -5,12 +5,21 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
-from site_pages import SITE
+from site_pages import site_url
+import alerts_engine
+import api_keys
 import site_services as accounts
-from site_services import EMAIL, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
+from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
 SESSION = '__Host-artha-session'
 LIMITED = 'Too many attempts. Please wait 15 minutes and try again.'
+
+
+def key_payload(uid):
+    plan = api_keys.get_plan(uid)
+    return {'ok': True, 'plan': plan, 'limit': plan['api_daily_limit'],
+            'exportLimit': plan['export_daily_limit'], 'maxKeys': plan['max_keys'],
+            'keys': api_keys.list_keys(uid, plan=plan)}
 
 
 class handler(BaseHTTPRequestHandler):
@@ -18,13 +27,15 @@ class handler(BaseHTTPRequestHandler):
         return accounts.read_cookie(self.headers.get('Cookie'), name)
 
     def ip(self):
-        return self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '').split(',')[0].strip() or self.client_address[0]
+        raw = self.headers.get('X-Vercel-Forwarded-For') or self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '')
+        return raw.split(',')[0].strip() or self.client_address[0]
 
     def reply(self, status, data, cookies=()):
         body = json.dumps(data).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Robots-Tag', 'noindex')
         self.send_header('Content-Length', str(len(body)))
         for name, value, age in cookies:
@@ -36,32 +47,70 @@ class handler(BaseHTTPRequestHandler):
         return self.reply(200, {'ok': True}, [(SESSION, accounts.start_session(uid), SESSION_AGE)])
 
     def do_GET(self):
-        if urlsplit(self.path).path.rstrip('/') != '/api/site/config':
-            return self.reply(404, {'error': 'Not found'})
-        csrf = secrets.token_urlsafe(32)
-        user = accounts.session_user(self.cookie(SESSION))
-        self.reply(200, {'csrf': csrf, 'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
-                         'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''), 'signedIn': bool(user)},
-                   [('__Host-artha-csrf', csrf, 3600)])
+        route = urlsplit(self.path).path.rstrip('/')
+        if route == '/api/site/config':
+            csrf = self.cookie('__Host-artha-csrf') or secrets.token_urlsafe(32)
+            user = accounts.session_user(self.cookie(SESSION))
+            uinfo = {'name': user[1].get('displayName') or user[1].get('name') or user[1].get('email', '').split('@')[0],
+                     'colour': user[1].get('colour', 'green'), 'created': user[1].get('created'),
+                     'google': user[0].startswith('g:'), 'email': user[1].get('email', ''),
+                     'verified': bool(user[1].get('verified')), 'plan': api_keys.get_plan(user[0])['id']} if user else None
+            return self.reply(200, {
+                'csrf': csrf,
+                'googleClientId': os.environ.get('GOOGLE_CLIENT_ID', '') if auth_ready() else '',
+                'analyticsId': os.environ.get('GA_MEASUREMENT_ID', ''),
+                'signedIn': bool(user),
+                'accountsReady': accounts_ready(),
+                'feedbackTopics': FEEDBACK_TOPICS,
+                'emailReady': contact_ready(),
+                'user': uinfo,
+            }, [('__Host-artha-csrf', csrf, 3600)])
+        if route in ('/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
+            if not accounts_ready():
+                return self.reply(503, {'error': 'Accounts are not available yet.'})
+            session = accounts.session_user(self.cookie(SESSION))
+            if not session:
+                return self.reply(401, {'error': 'Please sign in to access your account.'})
+            uid, user = session
+            if route == '/api/site/api-keys':
+                return self.reply(200, key_payload(uid))
+            if route == '/api/site/watchlist':
+                return self.reply(200, {'ok': True, 'synced': True, 'symbols': accounts.get_watchlist(uid)})
+            al = accounts.get_alerts(uid)
+            return self.reply(200, {
+                'ok': True,
+                'emailDigest': al['emailDigest'],
+                'emailReady': contact_ready(),
+                'verified': bool(user.get('verified')),
+                'rules': al['rules'],
+                'evaluated': alerts_engine.evaluate_alerts(al['rules']),
+            })
+        return self.reply(404, {'error': 'Not found'})
 
     def do_POST(self):
-        if self.headers.get('Origin') != SITE:
+        if self.headers.get('Origin') != site_url():
             return self.reply(403, {'error': 'Request origin is not allowed.'})
         csrf = self.cookie('__Host-artha-csrf')
         if not csrf or not secrets.compare_digest(csrf, self.headers.get('X-CSRF-Token', '')):
             return self.reply(403, {'error': 'Please refresh this page and try again.'})
+        route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 16000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 return self.reply(400, {'error': 'Invalid request.'})
             data = json.loads(self.rfile.read(size))
-            if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
+            if not isinstance(data, dict):
+                raise ValueError()
+            if route not in ('watchlist', 'alerts') and not all(isinstance(v, str) for v in data.values()):
                 raise ValueError()
         except (ValueError, UnicodeDecodeError):
             return self.reply(400, {'error': 'Invalid request.'})
-        route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
         if route == 'contact':
             return self.contact(data)
+        if route == 'beta':
+            return self.beta_waitlist(data)
+        if route == 'feedback':
+            return self.feedback(data)
         if not accounts_ready():
             return self.reply(503, {'error': 'Accounts are not available yet.'})
         try:
@@ -108,11 +157,13 @@ class handler(BaseHTTPRequestHandler):
                 link = secrets.token_urlsafe(32)
                 accounts.redis(['SET', 'reset:' + accounts.digest(link), 'e:' + email, 'EX', 1800])
                 try:
-                    send_mail(email, 'Reset your Artha password', f'Someone asked to reset the password for your Artha account.\n\nChoose a new password within 30 minutes:\n{SITE}/account/reset?token={link}\n\nIf this was not you, ignore this email; your password has not changed.')
+                    send_mail(email, 'Reset your Artha password', f'Someone asked to reset the password for your Artha account.\n\nChoose a new password within 30 minutes:\n{site_url()}/account/reset?token={link}\n\nIf this was not you, ignore this email; your password has not changed.')
                 except Exception:
                     return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
             return self.reply(200, {'ok': True})
         if route == 'reset':
+            if not accounts.allowed('reset_post:ip:' + self.ip(), 15, 900):
+                return self.reply(429, {'error': LIMITED})
             if not accounts.valid_password(password):
                 return self.reply(400, {'error': 'Your password needs 10 to 128 characters.'})
             uid = accounts.redis(['GETDEL', 'reset:' + accounts.digest(data.get('token', ''))])[0]
@@ -130,6 +181,123 @@ class handler(BaseHTTPRequestHandler):
         if not session:
             return self.reply(401, {'error': 'Your session has ended. Please sign in again.'})
         uid, user = session
+        if route == 'api-keys':
+            if not accounts.allowed('apikey_mut:' + uid, 20, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action')
+            result = {}
+            with api_keys.key_mutation(uid, token):
+                if action == 'create':
+                    try:
+                        result['key'], result['record'] = api_keys.create_key(uid, data.get('label', 'Default'))
+                    except ValueError as exc:
+                        return self.reply(400, {'error': str(exc)})
+                elif action == 'revoke':
+                    if not api_keys.revoke_key(uid, data.get('id', '')):
+                        return self.reply(404, {'error': 'API key not found.'})
+                else:
+                    return self.reply(400, {'error': 'Unknown API key action.'})
+            return self.reply(200, {**result, **key_payload(uid)})
+        if route == 'profile':
+            name = ' '.join(data.get('name', '').split())
+            colour = data.get('colour')
+            if not (1 <= len(name) <= 100 and colour in ('green', 'gold', 'lilac', 'blue')):
+                return self.reply(400, {'error': 'Choose a valid name and profile colour.'})
+            if not accounts.allowed('profile:' + uid, 30, 900):
+                return self.reply(429, {'error': LIMITED})
+            # Update just these fields without overwriting concurrent credential changes.
+            script = """local raw=redis.call('GET',KEYS[1])
+            if not raw then return 0 end
+            local u=cjson.decode(raw)
+            u.displayName=ARGV[1]
+            u.colour=ARGV[2]
+            redis.call('SET',KEYS[1],cjson.encode(u))
+            return 1"""
+            if not accounts.redis(['EVAL', script, '1', 'user:'+uid, name, colour])[0]:
+                return self.reply(401, {'error':'Please log in again.'})
+            return self.reply(200, {'name':name, 'colour':colour})
+        if route == 'watchlist':
+            if not accounts.allowed('sync:' + uid, 60, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action', 'replace')
+            try:
+                incoming = alerts_engine.normalize_symbols(data.get('symbols', []))
+            except ValueError as exc:
+                return self.reply(400, {'error': str(exc)})
+            if action == 'merge':
+                existing = accounts.get_watchlist(uid)
+                merged = alerts_engine.normalize_symbols(existing + incoming)
+                saved = accounts.set_watchlist(uid, merged)
+            elif action == 'remove':
+                saved = accounts.set_watchlist(uid, [s for s in accounts.get_watchlist(uid) if s not in incoming])
+            elif action == 'replace':
+                saved = accounts.set_watchlist(uid, incoming)
+            else:
+                return self.reply(400, {'error': 'Unknown watchlist action.'})
+            return self.reply(200, {'ok': True, 'symbols': saved})
+        if route == 'alerts':
+            if not accounts.allowed('sync:' + uid, 60, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action', '')
+            cur = accounts.get_alerts(uid)
+            rules = list(cur['rules'])
+            if action == 'add':
+                try:
+                    rule = alerts_engine.validate_rule(data.get('rule'))
+                except ValueError as exc:
+                    return self.reply(400, {'error': str(exc)})
+                rules = [r for r in rules if not (r.get('symbol') == rule['symbol'] and r.get('type') == rule['type'] and r.get('threshold') == rule['threshold'])]
+                rules.insert(0, rule)
+                cur = accounts.set_alerts(uid, {**cur, 'rules': rules[:alerts_engine.MAX_RULES]})
+            elif action == 'merge':
+                raw_rules = data.get('rules') or []
+                if not isinstance(raw_rules, list):
+                    return self.reply(400, {'error': 'Invalid rules list.'})
+                seen = {(r.get('symbol'), r.get('type'), r.get('threshold')) for r in rules}
+                for item in raw_rules[:20]:
+                    try:
+                        rule = alerts_engine.validate_rule(item)
+                    except ValueError:
+                        continue
+                    sig = (rule['symbol'], rule['type'], rule['threshold'])
+                    if sig not in seen:
+                        seen.add(sig)
+                        rules.append(rule)
+                cur = accounts.set_alerts(uid, {**cur, 'rules': rules[:alerts_engine.MAX_RULES]})
+            elif action == 'delete':
+                rid = str(data.get('id') or '')
+                cur = accounts.set_alerts(uid, {**cur, 'rules': [r for r in rules if r.get('id') != rid]})
+            elif action == 'prefs':
+                if not isinstance(data.get('emailDigest'), bool):
+                    return self.reply(400, {'error': 'Invalid email digest preference.'})
+                cur = accounts.set_alerts(uid, {**cur, 'emailDigest': data['emailDigest']})
+            elif action == 'send_test':
+                if not contact_ready():
+                    return self.reply(503, {'error': 'Email delivery is not configured yet.'})
+                if not user.get('email'):
+                    return self.reply(400, {'error': 'No email address is attached to this account.'})
+                if not accounts.allowed('digest_test:' + uid, 3, 3600):
+                    return self.reply(429, {'error': 'Too many test emails sent. Please wait an hour.'})
+                ev = alerts_engine.evaluate_alerts(cur['rules'])
+                triggered = [x for x in ev if x['triggered']] or ev[:5]
+                if not triggered:
+                    return self.reply(400, {'error': 'Add at least one alert rule before sending a preview email.'})
+                subject, body = alerts_engine.format_digest_email(user.get('name', ''), triggered, site_url())
+                try:
+                    send_mail(user['email'], '[Preview] ' + subject, body)
+                except Exception:
+                    return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
+                return self.reply(200, {'ok': True, 'sent': True})
+            else:
+                return self.reply(400, {'error': 'Unknown alert action.'})
+            return self.reply(200, {
+                'ok': True,
+                'emailDigest': cur['emailDigest'],
+                'emailReady': contact_ready(),
+                'verified': bool(user.get('verified')),
+                'rules': cur['rules'],
+                'evaluated': alerts_engine.evaluate_alerts(cur['rules']),
+            })
         if not accounts.allowed('acct:' + uid, 10, 900):
             return self.reply(429, {'error': LIMITED})
         if route == 'verify':
@@ -157,14 +325,17 @@ class handler(BaseHTTPRequestHandler):
                 return self.reply(400, {'error': 'Type the email address on this account to confirm.'})
             if 'password' in user and not accounts.check_password(password, user['password']):
                 return self.reply(401, {'error': 'Your password is not correct.'})
-            accounts.end_sessions(uid)
-            accounts.redis(['DEL', 'user:' + uid, 'sessions:' + uid])
+            with api_keys.key_mutation(uid, token):
+                accounts.end_sessions(uid)
+                accounts.delete_user_data(uid)
             return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
         return self.reply(404, {'error': 'Not found'})
 
     def google(self, data, csrf):
         if not auth_ready():
             return self.reply(503, {'error': 'Google sign-in is not configured yet.'})
+        if not accounts.allowed('glogin:ip:' + self.ip(), 30, 900):
+            return self.reply(429, {'error': LIMITED})
         from google.auth.transport.requests import Request
         from google.oauth2 import id_token
         try:
@@ -191,7 +362,13 @@ class handler(BaseHTTPRequestHandler):
         if not (1 <= len(fields['name'].strip()) <= 100 and 10 <= len(fields['message'].strip()) <= 5000
                 and len(fields['email']) <= 254 and EMAIL.fullmatch(fields['email'])):
             return self.reply(400, {'error': 'Please enter a valid name, email and message (10–5000 characters).'})
-        # shortcut: browser cooldown is not a global rate limit; add a shared limiter before high-volume use.
+        if accounts_ready():
+            try:
+                if not accounts.allowed('contact:ip:' + self.ip(), 5, 3600):
+                    return self.reply(429, {'error': 'Too many messages sent. Please wait an hour and try again.'})
+            except Exception:
+                return self.reply(503, {'error': 'Service is temporarily unavailable. Please try again shortly.'})
+        # shortcut: falls back to cookie cooldown only when Redis is unconfigured.
         if self.cookie('__Host-artha-contact-cooldown'):
             return self.reply(429, {'error': 'Please wait one minute before sending another message.'})
         try:
@@ -199,3 +376,76 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return self.reply(503, {'error': 'Your message was not sent. Please try again later.'})
         return self.reply(200, {'ok': True}, [('__Host-artha-contact-cooldown', '1', 60)])
+
+    def beta_waitlist(self, data):
+        if not accounts_ready():
+            return self.reply(503, {'error': 'Waitlist signup is temporarily unavailable. Please try again later.'})
+        if data.get('website', ''):
+            return self.reply(400, {'error': 'Invalid request.'})
+        name = data.get('name', '').strip()
+        email = data.get('email', '').strip().lower()
+        org = data.get('org', '').strip()
+        usecase = data.get('usecase', '').strip()
+        notes = data.get('notes', '').strip()
+        if not (1 <= len(name) <= 100 and len(email) <= 254 and EMAIL.fullmatch(email)):
+            return self.reply(400, {'error': 'Please enter your name and a valid email address.'})
+        if len(org) > 120 or len(notes) > 1000:
+            return self.reply(400, {'error': 'Organization or project notes exceed maximum length.'})
+        if usecase not in BETA_USECASES:
+            usecase = 'Other'
+        if not accounts.allowed('beta:ip:' + self.ip(), 8, 3600):
+            return self.reply(429, {'error': 'Too many beta requests. Please wait an hour and try again.'})
+        lead = {
+            'name': name,
+            'email': email,
+            'org': org,
+            'usecase': usecase,
+            'notes': notes,
+            'created': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        }
+        accounts.redis(['SET', 'beta:lead:' + email, json.dumps(lead)], ['SADD', 'beta_waitlist', email])
+        if contact_ready():
+            try:
+                send_mail(os.environ['CONTACT_TO'], f'Artha API Beta request: {name}',
+                          f'Name: {name}\nEmail: {email}\nOrg: {org or "-"}\nInterest: {usecase}\n\n{notes or "-"}', email)
+            except Exception:
+                pass
+        return self.reply(200, {'ok': True})
+
+    def feedback(self, data):
+        if not accounts_ready():
+            return self.reply(503, {'error': 'Feedback is temporarily unavailable. Please email us instead.'})
+        if data.get('website', ''):
+            return self.reply(400, {'error': 'Invalid request.'})
+        message = data.get('message', '').strip()
+        name = data.get('name', '').strip()
+        email = data.get('email', '').strip().lower()
+        topic = data.get('topic', '').strip()
+        page = data.get('page', '').strip()
+        rating = data.get('rating', '').strip()
+        if not 10 <= len(message) <= 3000:
+            return self.reply(400, {'error': 'Please write 10 to 3000 characters of feedback.'})
+        if len(name) > 100 or (email and not (len(email) <= 254 and EMAIL.fullmatch(email))):
+            return self.reply(400, {'error': 'Please check your name and email address.'})
+        if page and (len(page) > 200 or not page.startswith('/') or page.startswith('//')):
+            return self.reply(400, {'error': 'Invalid page path.'})
+        if rating not in ('', '1', '2', '3', '4', '5'):
+            return self.reply(400, {'error': 'Rating must be 1 to 5.'})
+        if topic not in FEEDBACK_TOPICS:
+            topic = FEEDBACK_TOPICS[0]
+        session = accounts.session_user(self.cookie(SESSION))
+        if not accounts.allowed('feedback:ip:' + self.ip(), 6, 3600):
+            return self.reply(429, {'error': 'Too much feedback sent. Please wait an hour and try again.'})
+        entry = {'topic': topic, 'message': message, 'name': name, 'email': email,
+                 'page': page, 'rating': rating,
+                 'account': session[0] if session else '',
+                 'created': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+        accounts.redis(['LPUSH', 'feedback', json.dumps(entry)], ['LTRIM', 'feedback', 0, 4999])
+        if contact_ready():
+            try:
+                send_mail(os.environ['CONTACT_TO'], f'Artha feedback: {topic}',
+                          f'Name: {name or "-"}\nEmail: {email or "-"}\nAccount: {entry["account"] or "guest"}\n'
+                          f'Page: {page or "-"}\nRating: {rating or "-"}\n\n{message}', email or None)
+            except Exception:
+                pass  # feedback is already stored in Redis
+        return self.reply(200, {'ok': True})

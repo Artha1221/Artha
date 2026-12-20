@@ -1,4 +1,6 @@
 .env*
 .vercel
-*.test.mjs
+indicators.test.mjs
+company-research.test.mjs
+research-ui.test.mjs
 .hallmark

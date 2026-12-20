@@ -5,7 +5,7 @@ import math
 def config(inputs):
     revenue, ebitda, cfo = inputs['revenue'], inputs['ebitda'], inputs['cfo']
     # shortcut: group cash conversion holds FY26 structure; use project cash flows when those inputs are captured.
-    return {'kind':'Construction execution and funding', 'output':'execution', 'exact':False,
+    result = {'kind':'Construction execution and funding', 'output':'execution', 'exact':False,
             'period':'FY26 consolidated reference · single-period sensitivity, no future-year forecast',
             'note':'Historical consolidated revenue, EBITDA and operating cash flow are reference inputs, not a normalised forecast. This calculation changes one reference period; it does not copy FY26 into future years. Cash conversion holds the FY26 CFO / EBITDA ratio unless edited, including exceptional working-capital movements. Working-capital stress is a cash amount tied up in this one period, not an estimate of project collections. This group-level proxy does not separate subsidiaries or SPVs. Results exclude capex, SPV equity calls, asset sales, debt service and dividends; they are not free cash flow or a share valuation.',
             'reference':inputs,
@@ -14,6 +14,9 @@ def config(inputs):
                 {'key':'margin','label':'EBITDA margin','base':ebitda/revenue*100,'min':-50,'max':80,'step':'any','unit':'%'},
                 {'key':'conversion','label':'CFO / EBITDA conversion','base':cfo/ebitda*100,'min':-600,'max':600,'step':'any','unit':'%'},
                 {'key':'funding','label':'Additional operating working capital','base':0,'min':0,'max':revenue,'step':'any','unit':'₹ crore'}]}
+    if inputs.get('sourceNote'):
+        result['note'] += ' ' + inputs['sourceNote']
+    return result
 
 
 def calculate(cfg, changes):

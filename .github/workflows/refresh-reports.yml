@@ -1,0 +1,44 @@
+name: Refresh Brokerage Research Reports
+
+on:
+  schedule:
+    # Run every 6 hours (7 days a week) so new brokerage notes auto-sync onto Artha
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      reports_days:
+        description: 'Trendlyne lookback window in days (default: 14)'
+        required: false
+        default: '14'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh 3-month brokerage research reports snapshot
+        run: |
+          DAYS="${{ github.event.inputs.reports_days || '14' }}"
+          python ecc/data_export/refresh_all_data.py --reports-only --reports-days "$DAYS" --workers 6
+      - name: Commit updated reports snapshot and trigger optional deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if git status --porcelain ecc/web/data/live_market.json | grep -q .; then
+            git config user.name "Artha1221"
+            git config user.email "yogesh.mitmpl2024@learner.manipal.edu"
+            git add ecc/web/data/live_market.json
+            git commit -m "Refresh brokerage research reports ($(TZ=Asia/Kolkata date +'%F %H:%M IST'))"
+            git push
+            if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]; then
+              curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+            fi
+          else
+            echo "No new research reports to commit."
+          fi

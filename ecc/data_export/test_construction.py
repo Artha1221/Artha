@@ -97,7 +97,32 @@ class ConstructionTests(unittest.TestCase):
                 self.assertEqual(delayed['peakFundingGap'],max(0,-min(r['cumulativeCash'] for r in delayed['rows'])))
                 for bad in ({'funding':-1},{'funding':cfg['reference']['revenue']+1},{'growth':float('nan')},{'margin':True},{'value':123}):
                     with self.assertRaises(ValueError):calculate(symbol,bad)
-        self.assertEqual(len(outputs),13)
+        self.assertEqual(len(outputs),14)
+
+    def test_rites_client_funds_and_operating_cash_classification(self):
+        sys.path.insert(0,str(ROOT/'ecc/web'))
+        from research_scenarios import public_config,calculate
+        from public_snapshot import snapshot
+        raw=json.loads((FOLDER/'inputs/RITES.json').read_text(encoding='utf-8'))
+        original=next(v for a,b,v in raw['series']['CashFlowsFromUsedInOperatingActivities'] if b=='2026-03-31' and a=='2025-04-01')
+        self.assertEqual(original,165.97)
+        self.assertEqual(annual_metrics(series(raw),2026)['cfo'],327.48)
+        cfg=public_config('RITES')
+        self.assertEqual(cfg['output'],'execution')
+        self.assertEqual(cfg['reference']['cfo'],327.48)
+        self.assertIn('0.02',cfg['note'])
+        self.assertAlmostEqual(calculate('RITES',{})['cumulativeCash'],327.48)
+        self.assertAlmostEqual(calculate('RITES',{'funding':100})['cumulativeCash'],227.48)
+        self.assertNotIn('value',calculate('RITES',{}))
+        sections={s['name']:s['markdown'] for s in self.reports['RITES']}
+        self.assertIn('2,049.19',sections['Valuation'])
+        self.assertNotIn('Value per share (base case)',sections['Valuation'])
+        self.assertIn('327.48',sections['Cash flow'])
+        self.assertIn('-161.53',sections['Cash flow'])
+        self.assertIn('265.47',sections['Cash flow'])
+        analysis=snapshot('RITES','analysis')['data']
+        self.assertFalse(analysis['intrinsic_value_available'])
+        self.assertEqual(analysis['interpretation'],'operating_cash_sensitivity')
 
     def test_navigation_has_only_search_directory_link(self):
         sys.path.insert(0,str(ROOT/'ecc/web'))

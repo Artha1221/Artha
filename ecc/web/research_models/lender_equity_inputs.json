@@ -1,0 +1,325 @@
+{
+  "AAVAS": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 5398.4667,
+    "loans_crore": 19320.6599,
+    "paid_up_capital_crore": 79.2943,
+    "face_value_rupees": 10.0,
+    "shares_crore": 7.929430000000001,
+    "historical_loan_cagr": 0.16983329271946657,
+    "normalized_roe": 0.1501734657395562,
+    "history": [
+      {
+        "period": "2024-03-31",
+        "opening_book_crore": 3269.66,
+        "profit_crore": 490.6942,
+        "roe_on_opening_book": 0.15007499250686618,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/NBFC_INDAS_104700_1108052_25042024045033.xml"
+      },
+      {
+        "period": "2025-03-31",
+        "opening_book_crore": 3773.3152,
+        "profit_crore": 574.1082,
+        "roe_on_opening_book": 0.1521495474324541,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1424166_24042025064232_WEB.xml"
+      },
+      {
+        "period": "2026-03-31",
+        "opening_book_crore": 4360.8323,
+        "profit_crore": 654.8813,
+        "roe_on_opening_book": 0.1501734657395562,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1663797_05052026070121_WEB.xml"
+      }
+    ],
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1746216_26102026072928_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/AAVAS.json",
+      "tags": {
+        "book": "Equity or EquityShareCapital + OtherEquity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-26",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "Median of FY24-FY26 statutory PAT / opening statutory book; not issuer-reported average-equity ROE. Loan growth reference is FY23-FY26 accounting-loan CAGR. Forward returns and growth are hypothetical assumptions."
+  },
+  "HOMEFIRST": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 4665.117,
+    "loans_crore": 14919.086,
+    "paid_up_capital_crore": 20.913,
+    "face_value_rupees": 2.0,
+    "shares_crore": 10.4565,
+    "historical_loan_cagr": 0.2986847794901515,
+    "normalized_roe": 0.18009460354421547,
+    "history": [
+      {
+        "period": "2024-03-31",
+        "opening_book_crore": 1817.339,
+        "profit_crore": 305.717,
+        "roe_on_opening_book": 0.16822232946082155,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/NBFC_INDAS_105503_1118618_09052024110150.xml"
+      },
+      {
+        "period": "2025-03-31",
+        "opening_book_crore": 2121.485,
+        "profit_crore": 382.068,
+        "roe_on_opening_book": 0.18009460354421547,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1430295_01052025091152_WEB.xml"
+      },
+      {
+        "period": "2026-03-31",
+        "opening_book_crore": 2521.282,
+        "profit_crore": 540.383,
+        "roe_on_opening_book": 0.21432866295797137,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1664261_06052026093512_WEB.xml"
+      }
+    ],
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1747208_27102026074142_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/HOMEFIRST.json",
+      "tags": {
+        "book": "Equity or EquityShareCapital + OtherEquity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-27",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "Median of FY24-FY26 statutory PAT / opening statutory book; not issuer-reported average-equity ROE. Loan growth reference is FY23-FY26 accounting-loan CAGR. Forward returns and growth are hypothetical assumptions."
+  },
+  "FIVESTAR": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 7903.4397,
+    "loans_crore": 14390.1235,
+    "paid_up_capital_crore": 29.5196,
+    "face_value_rupees": 1.0,
+    "shares_crore": 29.5196,
+    "historical_loan_cagr": 0.23928186100430993,
+    "normalized_roe": 0.19262809443602327,
+    "history": [
+      {
+        "period": "2024-03-31",
+        "opening_book_crore": 4339.5347,
+        "profit_crore": 835.9163,
+        "roe_on_opening_book": 0.19262809443602327,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/NBFC_INDAS_105062_1112737_30042024075803.xml"
+      },
+      {
+        "period": "2025-03-31",
+        "opening_book_crore": 5196.1547,
+        "profit_crore": 1072.4899,
+        "roe_on_opening_book": 0.20640068703112324,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1428424_29042025084829_WEB.xml"
+      },
+      {
+        "period": "2026-03-31",
+        "opening_book_crore": 6304.6067,
+        "profit_crore": 1098.7453,
+        "roe_on_opening_book": 0.17427658096420193,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1660706_28042026094516_WEB.xml"
+      }
+    ],
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1746173_26102026070534_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/FIVESTAR.json",
+      "tags": {
+        "book": "Equity or EquityShareCapital + OtherEquity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-26",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "Median of FY24-FY26 statutory PAT / opening statutory book; not issuer-reported average-equity ROE. Loan growth reference is FY23-FY26 accounting-loan CAGR. Forward returns and growth are hypothetical assumptions."
+  },
+  "SBICARD": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 17172.08,
+    "loans_crore": 56532.02,
+    "paid_up_capital_crore": 951.64,
+    "face_value_rupees": 10.0,
+    "shares_crore": 95.164,
+    "historical_loan_cagr": 0.11786948593643043,
+    "normalized_roe": 0.15859033097242078,
+    "history": [
+      {
+        "period": "2024-03-31",
+        "opening_book_crore": 9830.064,
+        "profit_crore": 2407.88,
+        "roe_on_opening_book": 0.24495059238678404,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/NBFC_INDAS_104837_1109711_26042024092244.xml"
+      },
+      {
+        "period": "2025-03-31",
+        "opening_book_crore": 12084.028,
+        "profit_crore": 1916.41,
+        "roe_on_opening_book": 0.15859033097242078,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1424370_25042025120656_WEB.xml"
+      },
+      {
+        "period": "2026-03-31",
+        "opening_book_crore": 13781.72,
+        "profit_crore": 2166.71,
+        "roe_on_opening_book": 0.15721622555094722,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1659723_27042026073820_WEB.xml"
+      }
+    ],
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1745092_23102026082831_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/SBICARD.json",
+      "tags": {
+        "book": "Equity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-23",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "Median of FY24-FY26 statutory PAT / opening statutory book; not issuer-reported average-equity ROE. Loan growth reference is FY23-FY26 accounting-loan CAGR. Forward returns and growth are hypothetical assumptions."
+  },
+  "CANFINHOME": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 6417.1413,
+    "loans_crore": 42968.2322,
+    "paid_up_capital_crore": 26.6332,
+    "face_value_rupees": 2.0,
+    "shares_crore": 13.3166,
+    "historical_loan_cagr": 0.1011369592761322,
+    "normalized_roe": 0.20582421777624385,
+    "history": [
+      {
+        "period": "2024-03-31",
+        "opening_book_crore": 3647.2812,
+        "profit_crore": 750.6988,
+        "roe_on_opening_book": 0.20582421777624385,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/NBFC_INDAS_105020_1112190_30042024051604.xml"
+      },
+      {
+        "period": "2025-03-31",
+        "opening_book_crore": 4343.853,
+        "profit_crore": 857.1655,
+        "roe_on_opening_book": 0.19732838565209274,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1423534_23042025105025_WEB.xml"
+      },
+      {
+        "period": "2026-03-31",
+        "opening_book_crore": 5067.4937,
+        "profit_crore": 1085.7523,
+        "roe_on_opening_book": 0.21425824367576424,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1658760_24042026094816_WEB.xml"
+      }
+    ],
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1735240_09102026082119_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/CANFINHOME.json",
+      "tags": {
+        "book": "Equity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-09",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "Median of FY24-FY26 statutory PAT / opening statutory book; not issuer-reported average-equity ROE. Loan growth reference is FY23-FY26 accounting-loan CAGR. Forward returns and growth are hypothetical assumptions."
+  },
+  "BAJAJHFL": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 24023.3,
+    "loans_crore": 139861.92,
+    "paid_up_capital_crore": 8329.0,
+    "face_value_rupees": 10.0,
+    "shares_crore": 832.9,
+    "historical_loan_cagr": 0.24350812548247536,
+    "normalized_roe": 0.1283584334329316,
+    "normalization_label": "Single FY26 reference",
+    "history": [
+      {
+        "period": "2026-03-31",
+        "period_start": "2025-04-01",
+        "opening_book_date": "2025-03-31",
+        "opening_book_crore": 19946.8,
+        "profit_crore": 2560.34,
+        "annualization_factor": 1,
+        "roe_on_opening_book": 0.1283584334329316,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1659619_27042026063236_WEB.xml"
+      }
+    ],
+    "growth_reference": {
+      "start": "2025-03-31",
+      "end": "2026-03-31",
+      "opening_loans_crore": 99512.86,
+      "closing_loans_crore": 123745.05,
+      "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1659619_27042026063236_WEB.xml"
+    },
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1740315_16102026062936_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/BAJAJHFL.json",
+      "tags": {
+        "book": "Equity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-16",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "One observed post-IPO FY26 statutory PAT / opening Mar25 book; no three-year normalized return is claimed. Loan growth uses the latest complete comparable one-year accounting-loan change. All forward returns/growth are hypothetical; limited history increases model uncertainty."
+  },
+  "HDBFS": {
+    "basis": "Standalone",
+    "reference_date": "2026-09-30",
+    "book_crore": 22153.164,
+    "loans_crore": 120378.573,
+    "paid_up_capital_crore": 830.794,
+    "face_value_rupees": 10.0,
+    "shares_crore": 83.07939999999999,
+    "historical_loan_cagr": 0.1171047675363539,
+    "normalized_roe": 0.15150863309042661,
+    "normalization_label": "Single H1 FY27 annualized reference",
+    "history": [
+      {
+        "period": "2026-09-30",
+        "period_start": "2026-04-01",
+        "opening_book_date": "2026-03-31",
+        "opening_book_crore": 20664.037,
+        "profit_crore": 1565.39,
+        "annualization_factor": 2,
+        "roe_on_opening_book": 0.15150863309042661,
+        "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1738069_14102026063245_WEB.xml"
+      }
+    ],
+    "growth_reference": {
+      "start": "2025-09-30",
+      "end": "2026-09-30",
+      "opening_loans_crore": 107759.43,
+      "closing_loans_crore": 120378.573,
+      "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1738069_14102026063245_WEB.xml"
+    },
+    "source": {
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1738069_14102026063245_WEB.xml",
+      "date": "2026-09-30",
+      "raw_input": "ecc/content/financial-services/inputs/HDBFS.json",
+      "tags": {
+        "book": "Equity",
+        "loans": "Loans",
+        "shares": "EquityShareCapital / FaceValueOfEquityShareCapital"
+      },
+      "filing_date": "2026-10-14",
+      "period_end": "2026-09-30"
+    },
+    "normalization": "One observed H1 FY27 statutory six-month PAT annualized by 2 / opening Mar26 book; annualization is not a full-year reported result or through-cycle normalized return. Loan growth uses the latest complete comparable one-year accounting-loan change. All forward returns/growth are hypothetical; limited history increases model uncertainty."
+  }
+}

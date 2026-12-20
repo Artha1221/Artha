@@ -1,4 +1,6 @@
-const config = await fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null);
+const configPromise = (window.__arthaConfigPromise ||= fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null));
+const config = await configPromise;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const post = async (route, data) => {
   const r = await fetch(`/api/site/${route}`, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf}, body: JSON.stringify(data)});
   const result = await r.json().catch(() => ({}));
@@ -8,22 +10,107 @@ const post = async (route, data) => {
 if (config?.signedIn) {
   document.querySelectorAll('[data-account-link]').forEach(a => a.textContent = 'My account');
 }
+const manager = document.getElementById('api-key-manager');
+if (manager) {
+  document.querySelectorAll('[data-copy-target]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const target = document.getElementById(button.dataset.copyTarget);
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        button.textContent = 'Copied!';
+      } catch {
+        window.getSelection().selectAllChildren(target);
+        button.textContent = 'Copy manually';
+      }
+      setTimeout(() => button.textContent = 'Copy', 2000);
+    });
+  });
+  initKeyManager(manager);
+}
+
+async function initKeyManager(box) {
+  const status = box.querySelector('#api-key-status');
+  if (!config?.accountsReady) {
+    status.textContent = 'Account services are unavailable. Please reload the page and try again later.';
+    return;
+  }
+  if (!config.signedIn) {
+    status.textContent = 'Sign in or create a free account to generate an artha_... API key instantly.';
+    box.querySelector('#api-key-login').hidden = false;
+    return;
+  }
+  const controls = box.querySelector('fieldset'), form = box.querySelector('form');
+  const reveal = box.querySelector('#api-key-reveal'), value = box.querySelector('#api-key-value');
+  const table = box.querySelector('tbody'), usage = box.querySelector('#api-key-usage');
+  function render(payload) {
+    const keys = payload.keys, max = Number(payload.maxKeys ?? box.dataset.maxKeys);
+    box.querySelector('#api-key-slots').textContent = `${Math.max(0, max - keys.length)} of ${max} slots remaining`;
+    if (usage && payload.limit != null) usage.textContent = `Used Today / ${payload.limit}`;
+    form.querySelector('button').disabled = keys.length >= max;
+    table.innerHTML = keys.map(k => `<tr><td>${esc(k.label)}</td><td><code>${esc(k.prefix)}</code></td>
+      <td>${esc(k.created)}</td><td>${esc(k.usedToday)}</td>
+      <td><button class="btn btn--danger" type="button" data-revoke="${esc(k.id)}" aria-label="Revoke ${esc(k.label)}">Revoke</button></td></tr>`).join('')
+      || '<tr><td colspan="5">No active keys yet.</td></tr>';
+  }
+  function clearKey() {
+    value.textContent = '';
+    reveal.hidden = true;
+  }
+  async function change(data) {
+    controls.disabled = true;
+    status.textContent = '';
+    try {
+      const result = await post('api-keys', data);
+      if (result.key) {
+        value.textContent = result.key;
+        reveal.querySelector('button').textContent = 'Copy';
+        reveal.dataset.id = result.record.id;
+        reveal.hidden = false;
+        form.reset();
+      } else {
+        if (data.id === reveal.dataset.id) clearKey();
+        status.textContent = 'API key revoked.';
+      }
+      render(result);
+    } catch (error) { status.textContent = error.message; }
+    finally { controls.disabled = false; }
+  }
+  try {
+    const response = await fetch('/api/site/api-keys');
+    if (!response.ok) throw new Error();
+    render(await response.json());
+  } catch {
+    status.textContent = 'Could not load API keys. Refresh the page to try again.';
+    return;
+  }
+  status.textContent = '';
+  controls.hidden = false;
+  window.addEventListener('pagehide', clearKey);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    change({action: 'create', label: form.elements.label.value.trim()});
+  });
+  table.addEventListener('click', event => {
+    const button = event.target.closest('[data-revoke]');
+    if (button && confirm('Revoke this API key? Applications using it will lose access immediately.')) {
+      change({action: 'revoke', id: button.dataset.revoke});
+    }
+  });
+}
+
 const account = document.getElementById('account-status');
 const googleSlot = document.getElementById('google-signin');
-if (googleSlot && config?.googleClientId) {
+if (googleSlot && !config?.signedIn && config?.googleClientId) {
   const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client';
   script.onload = () => {
     google.accounts.id.initialize({client_id: config.googleClientId, nonce: config.csrf, callback: async response => {
-      try { await post('login', {credential: response.credential}); location.assign('/account'); } catch (e) { account.textContent = e.message; }
+      try { await post('login', {credential: response.credential}); location.assign('/profile'); } catch (e) { account.textContent = e.message; }
     }});
-    google.accounts.id.renderButton(googleSlot, {theme: 'filled_black', size: 'large', text: 'continue_with', width: googleSlot.clientWidth});
+    google.accounts.id.renderButton(googleSlot, {theme: 'filled_black', size: 'large', text: 'continue_with', width: Math.min(400, Math.max(240, Math.floor(googleSlot.getBoundingClientRect().width || googleSlot.clientWidth || 320)))});
   };
   script.onerror = () => { account.textContent = 'Google sign-in could not load. Use your email and password instead.'; };
   document.head.appendChild(script);
 }
-document.getElementById('logout')?.addEventListener('click', async () => {
-  try { await post('logout', {}); location.assign('/account'); } catch (e) { document.querySelector('.account__head p').textContent = e.message; }
-});
 document.querySelectorAll('[data-reveal-password]').forEach(b => b.addEventListener('click', () => {
   const input = document.getElementById(b.getAttribute('aria-controls')), show = input.type === 'password';
   input.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show); b.textContent = show ? 'Hide' : 'Show';
@@ -35,8 +122,30 @@ function check(input) {
   document.getElementById(input.getAttribute('aria-describedby')).textContent = message;
   return !message;
 }
+
+const feedbackPath = location.pathname.replace(/\/+$/, '');
+if (feedbackPath === '/feedback') {
+  const params = new URLSearchParams(location.search);
+  const topic = document.getElementById('feedback-topic');
+  const page = (params.get('page') || '').trim();
+  if (topic) {
+    const choice = [...topic.options].find(option => option.value === params.get('topic'));
+    if (choice) choice.defaultSelected = true;
+    if (page.startsWith('/') && !page.startsWith('//') && page.length <= 200) {
+      document.getElementById('feedback-page').value = page;
+    }
+  }
+  const rateInp = document.getElementById('feedback-rating');
+  const rateBtns = [...document.querySelectorAll('.fb-rating-pills button')];
+  const setPageRate = val => {
+    if (rateInp) rateInp.value = val;
+    rateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.value === val)));
+  };
+  rateBtns.forEach(b => b.addEventListener('click', () => setPageRate(rateInp?.value === b.value ? '' : b.value)));
+  document.querySelector('form[data-route="feedback"]')?.addEventListener('reset', () => setPageRate(''));
+}
 document.querySelectorAll('form[data-route]').forEach(form => {
-  const inputs = [...form.querySelectorAll('input:not([type=hidden])')];
+  const inputs = form.noValidate ? [...form.querySelectorAll('input:not([type=hidden])')] : [];
   inputs.forEach(input => {
     input.addEventListener('blur', () => { if (input.value) check(input); });
     input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') check(input); });
@@ -53,7 +162,7 @@ document.querySelectorAll('form[data-route]').forEach(form => {
       const data = Object.fromEntries(new FormData(form));
       if ('everywhere' in form.dataset) data.everywhere = '1';
       await post(form.dataset.route, data);
-      if (!form.dataset.done) return location.assign('/account');
+      if (!form.dataset.done) return location.assign('/profile');
       status.textContent = form.dataset.done; form.reset();
     } catch (error) { status.textContent = error.message; status.classList.add('is-error'); }
     finally { button.disabled = false; }

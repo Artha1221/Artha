@@ -102,5 +102,14 @@
     "period": "2026-03-31",
     "basis": "Consolidated",
     "source": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1672719_25052026083322_WEB.xml"
+  },
+  "RITES": {
+    "revenue": 2415.08,
+    "ebitda": 554.0,
+    "cfo": 327.48,
+    "period": "2026-03-31",
+    "basis": "Consolidated",
+    "source": "https://nsearchives.nseindia.com/corporate/RITES_19052026140611_OutcomeSigned.pdf",
+    "sourceNote": "FY25 and FY26 operating cash flow follows the audited consolidated PDF, which reports client-fund cash movements separately. FY26 operating cash is INR327.48 crore and client-fund activity is INR-161.53 crore, giving INR165.95 crore combined. The original XBRL operating-cash figure is INR165.97 crore, leaving an unexplained INR0.02 crore source variance. FY25 operating cash INR637.06 crore plus client-fund activity INR14.22 crore reconciles to the original XBRL INR651.28 crore. Earlier cash-flow periods retain their captured classification and have not received this client-fund reconciliation. CFO less property capex uses the same reviewed operating-cash basis; other cash movements remain separate."
   }
 }

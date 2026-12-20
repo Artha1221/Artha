@@ -1,0 +1,6 @@
+# INACTIVE TEMPLATE: replace checkout/python paths and configure monitoring before installation.
+# Times below assume UTC cron: 18:00 / 18:30 / 19:00 India time, every calendar day.
+# Prices and news are refreshed locally; no push, deployment or API activation occurs.
+30 12 * * * cd /PATH/TO/VERIFIED/Artha && /PATH/TO/PYTHON ecc/data_export/daily_refresh.py --download --apply --with-news --report deliverables/orchestration/daily-refresh.json
+0 13 * * * cd /PATH/TO/VERIFIED/Artha && /PATH/TO/PYTHON ecc/data_export/daily_refresh.py --download --apply --with-news --report deliverables/orchestration/daily-refresh.json
+30 13 * * * cd /PATH/TO/VERIFIED/Artha && /PATH/TO/PYTHON ecc/data_export/daily_refresh.py --download --apply --with-news --report deliverables/orchestration/daily-refresh.json

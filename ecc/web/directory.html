@@ -1,0 +1,24 @@
+<main id="main" class="wrap book">
+  <header class="chapter">
+    <h1>Watchlist<span>.</span></h1>
+    <div class="locator watch-add" role="search">
+      <button class="start-search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add company</button>
+      <div class="query" inert>
+        <svg><use href="#search"/></svg>
+        <input role="combobox" aria-autocomplete="list" aria-controls="watch-options" aria-expanded="false" aria-label="Add company to watchlist" placeholder="Company or symbol" autocomplete="off" spellcheck="false">
+        <button aria-label="Close search" class="stop-search">×</button>
+      </div>
+      <div class="matches" hidden><div role="listbox" aria-label="Companies to save" id="watch-options"></div></div>
+    </div>
+  </header>
+  <div class="summary-line">
+    <span id="total" role="status">Loading watchlist…</span>
+    <div id="sort" role="group" aria-label="Sort watchlist" hidden>
+      <button data-order="saved" aria-pressed="true">Saved</button>
+      <button data-order="name" aria-pressed="false">A–Z</button>
+      <button data-order="move" aria-pressed="false">Day change</button>
+    </div>
+  </div>
+  <div id="rows"></div>
+  <div id="undo-row" hidden><span></span><button class="source">Undo</button></div>
+</main>

@@ -1,0 +1,101 @@
+<main id="main" class="landing">
+<section class="opening">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  {{header}}
+  <div class="wrap cover">
+    <div class="intro">
+      <h1>Know what <em>you own<span>.</span></em></h1>
+      <div class="actions">
+        <a class="primary" href="#research">Explore Infosys</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap hero-base">
+    <a href="#story" class="to-story">Follow ₹100<span>&nbsp;through Infosys</span></a>
+    <button id="motion" aria-label="Pause animations"><i></i><span></span></button>
+    <button id="focusPlot" aria-pressed="false">Reveal the figures</button>
+  </div>
+</section>
+
+<section id="research" class="wrap">
+  <div class="title"><div><h2>Infosys</h2><span>NSE · INFY &nbsp; / &nbsp; IT services</span></div>
+  <a href="/companies/INFY" class="source">Full research</a></div>
+  <div class="tabs" aria-label="Research sections" role="tablist">
+    <button role="tab" id="business">Business</button><button role="tab" id="financials" aria-selected="true">Financials</button><button role="tab" id="value">Fair value</button><button role="tab" id="peers">Peers</button><button role="tab" id="risks">Risks<span> &amp; opportunities</span></button>
+  </div>
+  <div class="panels">
+    <div role="tabpanel" class="pair" hidden aria-labelledby="business">
+      <div><h3>What does Infosys sell?</h3>
+      <p>Infosys helps other companies run and modernise their technology. A contract can cover years of software development, consulting and support.</p></div>
+      <div><strong>$14.9bn</strong><p>in large deals signed in FY26. About 55% was new business. Deal value covers future work, so it differs from revenue earned this year.</p></div>
+    </div>
+    <div role="tabpanel" class="chart-panel" aria-labelledby="financials">
+      <div class="graph">
+        <div class="chooser metrics" role="group" aria-label="Chart metric">
+          <button aria-pressed="true">Revenue</button><button>Net profit</button><button>Basic EPS</button>
+        </div>
+        <div id="chart" aria-label="Five financial years" role="group"></div>
+      </div>
+      <div class="stat">
+        <div id="measure"></div>
+        <strong id="amount"></strong>
+        <p id="change"></p>
+        <small id="basis"></small>
+        <a href="/companies/INFY#margin" class="source" id="look">Explore the margin</a>
+      </div>
+    </div>
+    <div role="tabpanel" class="pair" aria-labelledby="value" hidden>
+      <div><h3>What would you pay for ₹1 of earnings?</h3>
+        <label for="multiple">Price to earnings <output id="ratio">18×</output></label>
+        <input id="multiple" type="range" min="10" max="35" step=".5" value="18">
+        <div class="bounds"><small>10×</small><small>35×</small></div>
+      </div>
+      <div><span>Illustrative value per share</span><strong id="price"></strong><p id="estimate"></p><small>Uses FY26 basic earnings per share and your chosen multiple. This simple scenario excludes future growth and is not a price target.</small></div>
+    </div>
+    <div role="tabpanel" class="pair" aria-labelledby="peers" hidden>
+      <div><h3>Who grew faster?</h3><p>Infosys grew revenue faster in FY26. TCS had higher total revenue.</p>
+        <small>Consolidated revenue growth in rupees, FY26 vs FY25. Infosys uses IFRS and TCS uses Ind AS.</small>
+        <a class="source" href="https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/ar/annual-report-2025-2026.pdf#page=58" target="_blank" rel="noopener">TCS annual report</a><a class="source" href="/companies/TCS">Research TCS</a>
+      </div>
+      <div class="peer-chart"><div>Infosys <b>9.6%</b></div><i data-trend="up" title="Faster growth"></i><small>₹1,78,650 crore</small><div>TCS <b>4.6%</b></div><i data-trend="down" title="Slower growth"></i><small>₹2,67,021 crore</small></div>
+    </div>
+    <div role="tabpanel" class="pair" aria-labelledby="risks" hidden>
+      <div><h3>How much did currency matter?</h3><p>Revenue grew 9.6% in rupees. Holding exchange rates constant, growth was 3.1%. A reversal in exchange rates could narrow that gap.</p></div>
+      <div><h3>Will large clients spend more?</h3><p>In FY26, 88 clients generated at least $50 million each, up from 85. Watch whether that group expands as new contracts turn into billed work.</p></div>
+    </div>
+  </div>
+  <div class="source-row">
+    <a class="source" href="https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/2025-26/business-highlights.pdf#page=1" target="_blank" rel="noopener"><svg><use href="#doc"/></svg> Infosys FY26 annual report</a>
+  </div>
+</section>
+
+<section id="story">
+<div class="wrap split">
+  <div class="explain">
+    <div class="byline"><svg><use href="#lines"/></svg> Infosys <span>·</span> FY26</div>
+    <h2>Out of ₹100, <em>what stays?</em></h2>
+    <p class="sentence">In FY2026, Infosys earned <b id="profit">₹16.48</b> in net profit for every ₹100 of revenue.</p>
+  </div>
+  <figure class="blocks">
+    <svg role="img" id="money" viewBox="0 0 640 490"></svg>
+    <figcaption><span><i></i>Net profit</span><span><i></i>Other costs &amp; adjustments</span><span>1 block = ₹1</span></figcaption>
+  </figure>
+</div>
+</section>
+
+{{api}}
+<footer>
+  <div class="wrap">
+    <h2>Your next research <em>starts here<span>.</span></em></h2>
+    <div class="actions"><div class="locator at-end" role="search">
+      <button class="start-search" aria-label="Find a company" aria-expanded="false"><svg><use href="#search"/></svg><span>Find a company</span></button>
+      <div class="query" inert>
+        <svg><use href="#search"/></svg>
+        <input role="combobox" aria-autocomplete="list" aria-controls="suggest-at-end" aria-expanded="false" aria-label="Company name or symbol" type="text" placeholder="Company or symbol" autocomplete="off" spellcheck="false">
+        <button aria-label="Close search" class="stop-search">×</button>
+      </div>
+      <div class="matches" hidden><div role="listbox" aria-label="Companies" id="suggest-at-end"></div></div>
+    </div></div>
+  </div>
+</footer>
+</main>

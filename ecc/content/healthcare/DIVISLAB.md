@@ -54,6 +54,12 @@ Divi's concentrates on drug ingredients and complex chemistry rather than compet
 - New assets may take longer than expected to obtain approvals or customer demand.
 - Export concentration exposes earnings to currency, logistics and global customer decisions.
 
+## Input coverage review
+The saved March 2026 quarterly column is empty, but the official audited filing is available: January-March revenue is INR2,831 crore, derived operating EBITDA INR934 crore and reported profit INR751 crore. Its original monetary cells are INR lakh. The former INR8,399 crore revenue and INR3,033 crore operating-profit totals sum only the saved September, December and June quarters. A diagnostic addition gives INR11,230 crore sales and INR3,967 crore operating profit for four quarters ended June; this is not a completed source ingestion or replacement model. The unsupported numerical valuation, scenario outputs and TTM-based P/E/peer ratios are withheld until quarterly and dependent model exports reconcile. [Audited March filing, approved 23 May 2026](https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_162037_27052026173820_iXBRL_WEB.html)
+
+March borrowing and current-investment cells explicitly report zero; cash INR128 crore and other bank balances INR3,286 crore yield a book net-debt proxy of minus INR3,414 crore. Balance-sheet NCI is blank; zero can be derived separately from equal total and parent equity. Bank restrictions, lease liabilities and exact later shares/distributions remain unresolved. The retrieved quarterly amounts are preserved separately as reviewed facts; a blank saved table does not mean the issuer failed to disclose them.
+
 ## Sources
 - [Q1 FY27 consolidated results, 1 August 2026](https://nsearchives.nseindia.com/corporate/DIVISLAB_01082026113144_Outcome_BoardMeeting_01082026_DivisLabs.pdf)
 - [FY26 annual report: business portfolio and capacity investment](https://www.divislabs.com/wp-content/uploads/2026/07/Annual-Report2025-26.pdf)
+- [Audited consolidated March2026 exchange filing, approved23May2026](https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_162037_27052026173820_iXBRL_WEB.html)

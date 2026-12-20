@@ -32,7 +32,8 @@ def ratios(rows, opening, per_year):
              "credit_cost": row["provisions"] * per_year / _avg(p, row, "net_advances"),
              "slippage_ratio": (row["slippages"] * per_year / p["net_advances"]
                                 if row.get("slippages") is not None else None),
-             "pcr": 1 - row["nnpa_cr"] / row["gnpa_cr"] if row.get("nnpa_cr") else None,
+             "pcr": (1 - row["nnpa_cr"] / row["gnpa_cr"]
+                     if row.get("nnpa_cr") is not None and (row.get("gnpa_cr") or 0) > 0 else None),
              "roa": row["pat"] * per_year / _avg(p, row, "total_assets"),
              "roe": row["pat"] * per_year / _avg(p, row, "equity")}
         out.append(r)
@@ -76,9 +77,13 @@ def forecast(start, a, years):
         opex = a["cost_to_income"][t] * (nii + other)
         provisions = a["credit_cost"][t] * avg_adv
         pbt = nii + other - opex - provisions
-        pat = pbt * (1 - a["tax_rate"][t])
-        dividends = pat * a["payout"][t]
+        # No loss refund/deferred-tax asset or fresh equity issuance is modeled.
+        # A negative dividend would silently create an unsupported capital call.
+        pat = pbt - max(pbt, 0) * a["tax_rate"][t]
+        dividends = max(pat, 0) * a["payout"][t]
         new_equity = equity + pat - dividends
+        if new_equity <= 0:
+            raise ValueError("Scenario exhausts book equity; recapitalisation and resolution are not modeled")
         rows.append({"year": year, "net_advances": new_adv, "total_assets": new_assets, "nii": nii,
                      "other_income": other, "opex": opex, "ppop": nii + other - opex, "provisions": provisions,
                      "pbt": pbt, "pat": pat, "dividends": dividends, "equity": new_equity,

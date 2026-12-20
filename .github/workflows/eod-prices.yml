@@ -1,0 +1,73 @@
+name: Update EOD NSE Prices & Market Data
+
+on:
+  schedule:
+    # 15:45 IST (market close +15m) and 19:00 IST official Bhavcopy reconciliation (UTC+05:30), Monday-Friday
+    - cron: '15 10 * * 1-5'
+    - cron: '30 13 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Optional YYYY-MM-DD trading date (defaults to today IST)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  eod-bhavcopy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Python dependencies
+        run: pip install -q -r ecc/web/requirements.txt
+      - name: Fetch NSE EOD Bhavcopy and update price snapshots
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python ecc/data_export/update_eod_prices.py --date "${{ github.event.inputs.date }}"
+          else
+            python ecc/data_export/update_eod_prices.py
+          fi
+      - name: Refresh analyst consensus, TTM fundamentals, broker reports, and NSE filings
+        run: |
+          python ecc/data_export/refresh_all_data.py --with-news --reports-days 14 --workers 6
+          python ecc/data_export/fetch_indices.py || echo "Indices refresh skipped"
+      - name: Rebuild screener index and signal feed
+        run: |
+          node ecc/web/build_screener_index.mjs
+          python ecc/web/build_signal_feed.py
+      - name: Commit updated snapshots if changed and trigger optional deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if git status --porcelain ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json ecc/web/data/indices.json | grep -q .; then
+            git config user.name "Artha1221"
+            git config user.email "yogesh.mitmpl2024@learner.manipal.edu"
+            git add ecc/web/data/prices ecc/web/data/news ecc/web/data/live_market.json ecc/web/data/screener.json ecc/web/data/signal_feed.json ecc/web/data/indices.json
+            git commit -m "Update EOD prices, fundamentals, consensus, reports, filings, screener, and feed ($(TZ=Asia/Kolkata date +%F))"
+            git push
+            if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]; then
+              curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+            fi
+          else
+            echo "No data snapshot changes to commit."
+          fi
+      - name: Send daily watchlist email alert digests (if configured)
+        env:
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          CONTACT_FROM: ${{ secrets.CONTACT_FROM }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: python ecc/data_export/send_daily_alerts.py

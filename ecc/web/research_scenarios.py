@@ -11,19 +11,76 @@ from research_models.bank_core import forecast, value, roll_forward
 from research_models.bank_fields import load
 from research_models.metals_value import value as fcff
 from research_models import construction_execution
+from research_models import lender_equity
 
 IT = read(ROOT/'research_models/it_services_fy26.json')
 BANK = load(ROOT/'research_models/hdfc_bank.json')
 OFFICIAL = read(ROOT/'research_models/hdfc_bank_official.json')
 EXECUTION = read(ROOT/'data/construction_execution.json', {})
+LENDERS = read(ROOT/'research_models/lender_equity_inputs.json', {})
+CORPORATE_ACTIONS = read(ROOT/'data/corporate_actions.json', {})
 
 
 def field(key, label, base, low, high):
     return {'key':key,'label':label,'base':round(base*100,6),'min':low,'max':high,'step':0.000001,'unit':'%'}
 
 
+def multiple_config(reference):
+    period = list(reference['estimates'])[-1]
+    book = reference['inputKey'] == 'book'
+    return {'kind':'Published adjusted book × P/ABV sensitivity' if book else 'Published EPS × P/E sensitivity',
+            'output':'book_multiple' if book else 'earnings_multiple', **reference,
+            'basePeriod':period, 'multiple':reference['target']/reference['estimates'][period],
+            'baseResult':{'output':'book_multiple' if book else 'earnings_multiple', 'period':period,
+                          reference['inputKey']:reference['estimates'][period],
+                          'multiple':reference['target']/reference['estimates'][period], 'value':reference['target']}}
+
+
+def ttm_error(sections, margin):
+    quarters, annual = tables(sections.get('Quarterly','')), tables(sections.get('Annual',''))
+    if not quarters or not annual or len(quarters[0][0]) < 5 or annual[0][0].count('TTM') != 1:
+        return 'Four quarterly columns and an explicit TTM column are required.'
+    quarters, annual = quarters[0], annual[0]
+    labels = quarters[0][-4:]
+    dates = [re.fullmatch(r'(Mar|Jun|Sep|Dec) (\d{4})',label) for label in labels]
+    if not all(dates):
+        return 'The latest four quarter labels are invalid.'
+    months = [int(d[2])*12 + {'Mar':3,'Jun':6,'Sep':9,'Dec':12}[d[1]] for d in dates]
+    if any(b-a != 3 for a,b in zip(months,months[1:])):
+        return 'The latest four quarters are not consecutive.'
+    count = re.search(r'TTM sums only (\d+) reported quarters',sections.get('Annual',''))
+    if count and int(count[1]) != 4:
+        return 'The saved TTM is explicitly a partial-year total.'
+    ttm = {}
+    for metric in ('Sales','Operating Profit'):
+        qrows = [r for r in quarters[1:] if r[0] == metric]
+        arows = [r for r in annual[1:] if r[0] == metric]
+        index = annual[0].index('TTM')
+        if len(qrows) != 1 or len(arows) != 1 or len(qrows[0]) != len(quarters[0]) or index >= len(arows[0]):
+            return metric+' is missing from the quarterly or TTM table.'
+        values = [number(v) for v in qrows[0][-4:]]
+        for label,value in zip(labels,values):
+            if value is None or not math.isfinite(value) or (metric == 'Sales' and value < 0):
+                return metric+' for '+label+' is missing or invalid.'
+        ttm[metric] = number(arows[0][index])
+        if ttm[metric] is None or not math.isfinite(ttm[metric]) or (metric == 'Sales' and ttm[metric] <= 0):
+            return 'TTM '+metric+' is missing or invalid.'
+        # Four quarter cells and the TTM cell are each rounded to whole crore in this export.
+        if abs(ttm[metric]-sum(values)) > 2.5:
+            return 'Saved TTM '+metric+' does not reconcile to the latest four quarters.'
+    implied = ttm['Operating Profit']/ttm['Sales']
+    if abs(margin-implied) > .0005 + .5*(1+abs(implied))/ttm['Sales']:
+        return 'The saved current margin does not reconcile to TTM operating profit and sales.'
+
+
 def config(symbol):
-    c = company(symbol)
+    c = company(symbol, live=False)
+    if symbol in LENDERS:
+        cfg = lender_equity.config(LENDERS[symbol],c['bars'])
+        reference = eps_reference(symbol, FORWARD)
+        if reference:
+            cfg['publishedSensitivity'] = multiple_config(reference)
+        return cfg
     if symbol in EXECUTION:
         return construction_execution.config(EXECUTION[symbol])
     it = next((x for x in IT['companies'] if x['ticker']==symbol+'.NS'),None)
@@ -34,11 +91,17 @@ def config(symbol):
                   field('inr_per_usd_change','INR / USD annual change',a['inr_per_usd_change'],-20,20),
                   field('reinvestment_per_incremental_revenue','Reinvestment / incremental revenue',a['reinvestment_per_incremental_revenue'],0,100),
                   field('discount_rate','Discount rate',a['discount_rate'],7,30),field('terminal_growth','Terminal growth',a['terminal_growth'],0,8)]
-        return {'kind':'IT FCFF','exact':True,'fields':fields,'period':'FY26 audited inputs · price 26 Oct 2026','price':it['price'],'it':it}
+        return {'kind':'IT FCFF','exact':True,'fields':fields,'period':'FY26 audited inputs · price 26 Oct 2026',
+                'price':it['price'],'priceDate':IT['price_date'],
+                'financialReferenceDate':IT['fiscal_year_end'],
+                'note':'Simplified full-year scenarios use FY26 cash, debt and shares. No stub-period cash-flow, distribution or dilution bridge to the later reference quote is modeled; this is not a reconciled current valuation.',
+                'it':it}
     if symbol=='HDFCBANK':
         a = BANK['forecast']['base']; vi=BANK['valuation_inputs']
         ke=vi['risk_free_rate']+OFFICIAL['beta']['value']*vi['equity_risk_premium']
-        return {'kind':'Bank residual income','exact':True,'price':OFFICIAL['price']['close'],'period':'FY26 balances · price '+OFFICIAL['price']['date'],
+        return {'kind':'Bank residual income','exact':True,'price':OFFICIAL['price']['close'],
+                'priceDate':OFFICIAL['price']['date'],'financialReferenceDate':'2026-03-31',
+                'period':'FY26 balances · price '+OFFICIAL['price']['date'],
                 'fields':[field('loan_shift','Loan growth shift · all years',0,-8,8),field('nim_shift','NIM shift · all years',0,-1,1),
                           field('credit_shift','Credit cost shift · all years',0,-.4,3),field('discount_rate','Cost of equity',ke,8,30),
                           field('terminal_growth','Terminal growth',vi['terminal_growth'],0,8),field('terminal_roe','Terminal ROE',vi['terminal_roe'],9,30)]}
@@ -63,6 +126,7 @@ def config(symbol):
         from datetime import datetime
         price_date=datetime.strptime(refdate[1],'%d %b %Y').date().isoformat()
         return {'kind':'Bank residual income','exact':False,'price':number(vals['Price']),
+                'priceDate':price_date,'financialReferenceDate':'2026-03-31',
                 'published':number(next(x for k,x in vals.items() if k.startswith('Value rolled forward'))),
                 'period':'FY26 standalone balances · rounded published assumptions · price '+price_date,
                 'bank':{'base':base,'start':start,'shares':shares,'price_date':price_date},
@@ -70,12 +134,16 @@ def config(symbol):
                           field('credit_shift','Credit cost shift · all years',0,-.4,3),field('discount_rate','Cost of equity',ke,8,30),
                           field('terminal_growth','Terminal growth',tg,0,8),field('terminal_roe','Terminal ROE',rt,9,30)]}
     # Rounded public text cannot reproduce the hidden precision of the source fixture.
-    patterns=[r'here ([\d.]+)%',r'last four quarters \(([\d.]+)%\)',r'average \(([\d.]+)%\)',r'sales \(([\d.]+)%\)',r'capital employed = ([\d.]+)']
+    patterns=[r'here ([\d.]+)%',r'last four quarters \(([\d.]+)%\)',r'average \(([\d.]+)%\)',r'sales \(([\d.]+)%\)',r'(?:capital employed|assumed sales-to-capital) = ([\d.]+)']
     matches=[re.search(p,f) for p in patterns]
     if all(matches) and 'Value per share (base case)' in v:
+        error = ttm_error(secs,float(matches[1][1])/100)
+        if error:
+            return {'kind':None,'reason':'Operating FCFF is unavailable: '+error+
+                    ' Re-export four consecutive quarters and consistent TTM revenue, operating profit and margin before calculating.'}
         vals={r[0]:r[1] for t in tables(v) for r in t[1:] if len(r)>1}
         annual=next(s['markdown'] for s in c['sections'] if s['name']=='Annual')
-        t=tables(annual)[0]; idx=t[0].index('TTM') if 'TTM' in t[0] else len(t[0])-1
+        t=tables(annual)[0]; idx=t[0].index('TTM')
         revenue=number(next(r for r in t if r[0]=='Sales')[idx])
         profile={r[0]:r[-1] for t in tables(secs['Profile and quote']) for r in t[1:] if len(r)>1}
         price=number(vals['Price']); cap=number(re.sub(r'Cr\.?','',profile['Market Cap']))
@@ -83,29 +151,44 @@ def config(symbol):
         wacc=number(vals['Discount rate']); roic=number(next(x for k,x in vals.items() if k.startswith('Return on new capital')))
         debt=number(next(x for k,x in vals.items() if k.startswith('Net debt'))); minority=number(next(x for k,x in vals.items() if k.startswith('Minority interest')))
         price_date=re.search(r'Price is the official NSE close on ([^.]+)\.', secs['Profile and quote'])
-        return {'kind':'Operating FCFF','exact':False,'price':price,'published':number(vals['Value per share (base case)']),
-                'period':'TTM revenue · FY26 capital inputs · rounded published assumptions · model price '+(price_date[1] if price_date else 'date not captured'),
-                'args':[revenue,now/100,mid/100,growth/100,da/100,stc,roic/100,wacc/100,debt,minority,cap/price],
+        from datetime import datetime
+        model_date = datetime.strptime(price_date[1], '%d %b %Y').date().isoformat() if price_date else None
+        events = [e for e in CORPORATE_ACTIONS.get('events', {}).get(symbol, [])
+                  if model_date and model_date < e['ex_date'] <= CORPORATE_ACTIONS['as_of']]
+        factor = math.prod(e['price_factor'] for e in events)
+        share_note = (' Per-share model and dated reference price adjusted for verified bonus/split events through '
+                      + CORPORATE_ACTIONS['as_of'] + '; original financial statements unchanged.') if events else ''
+        return {'kind':'Operating FCFF','exact':False,'price':price*factor,'published':number(vals['Value per share (base case)'])*factor,
+                'priceDate':model_date,
+                'shareBasisFactor':factor, 'shareBasisEvents':events,
+                'note':share_note+' Cash tax is charged only on positive operating earnings. Immediate loss refunds and future loss-carryforward tax savings are not modeled. The positive-return stable terminal requires positive operating earnings; a terminal EBITDA margin at or below depreciation is unsupported.',
+                'assumptionPolicy':{'terminal_return':'The editable terminal return is an assumed after-tax return on incremental capital. Its saved seed is clamped historical pre-tax accounting ROCE, which can include non-operating income; it is not a verified after-tax operating or incremental return. No automatic tax conversion is claimed.',
+                                    'capital_productivity':'Reinvestment uses an assumed sales-to-capital proxy seeded from FY26 book capital, floored at 0.5 or defaulted to 2.0 when book capital is unusable. It is not a verified observed ratio or incremental investment forecast.',
+                                    'equity_bridge':'Saved March capital balances, book minority interests and shares reconstructed from rounded market capitalization/reference price require further ownership, dilution and current-date reconciliation.'},
+                'period':'TTM revenue · FY26 capital inputs · rounded published assumptions · model price '+(price_date[1] if price_date else 'date not captured')+share_note,
+                'args':[revenue,now/100,mid/100,growth/100,da/100,stc,roic/100,wacc/100,debt,minority,cap/price/factor],
                 'fields':[field('growth','Initial revenue growth',growth/100,-20,40),field('margin','Normal-year EBITDA margin',mid/100,1,60),
                           field('discount_rate','Discount rate',wacc/100,8,30),field('terminal_growth','Terminal growth',.05,0,8),
-                          field('roic','Return on new capital',roic/100,9,40)]}
+                          field('roic','Assumed after-tax return on new capital',roic/100,9,40)]}
     reference = eps_reference(symbol, FORWARD)
     if reference:
-        period = list(reference['estimates'])[-1]
-        book = reference['inputKey'] == 'book'
-        return {'kind':'Published adjusted book × P/ABV sensitivity' if book else 'Published EPS × P/E sensitivity',
-                'output':'book_multiple' if book else 'earnings_multiple', **reference,
-                'basePeriod':period, 'multiple':reference['target']/reference['estimates'][period]}
+        return multiple_config(reference)
     reason = 'A reliable numerical scenario needs company-specific forward drivers, capital requirements, shares and a reconciled valuation basis. The captured data do not support that calculation; no result is fabricated.'
     if not c['coverage']:
         reason = 'The complete company financial research and model inputs are not available. Any dated source estimates in Forecast or Valuation remain separate opinions; they do not establish a calibrated scenario model.'
     return {'kind':None,'reason':reason}
 
 
-def calculate(symbol, changes, method=None):
+def calculate(symbol, changes):
     cfg=config(symbol)
     if cfg.get('output')=='execution':
         return construction_execution.calculate(cfg,changes)
+    if cfg.get('output')=='lender_equity':
+        reference = cfg.get('publishedSensitivity')
+        if reference and isinstance(changes, dict) and changes and set(changes) <= {'period', reference['inputKey'], 'multiple'}:
+            cfg = reference
+        else:
+            return lender_equity.calculate(cfg,changes)
     if cfg.get('output') in ('earnings_multiple','book_multiple'):
         key = cfg['inputKey']
         if not isinstance(changes,dict) or set(changes)-{'period',key,'multiple'}:
@@ -138,7 +221,11 @@ def calculate(symbol, changes, method=None):
         if cfg['kind']=='IT FCFF':
             it=cfg['it']; net=it['cash_and_current_investments_fy26_cr']-it['borrowing_fy26_cr']-it['lease_fy26_cr']-it.get('minority_interest_fy26_cr',0)
             r=forecast_it_services(revenue_cr=it['revenue_fy26_cr'],shares_m=it['shares_fy26_m'],price=it['price'],net_cash_cr=net,**x)
-            return r['price'],[{'year':f"FY{27+i}",'revenue':r['revenue_cr'],'cash':r['fcff_cr']} for i,r in enumerate(r['forecast'])]
+            return r['price'],[{'year':f"FY{27+i}",'revenue':r['revenue_cr'],'cash':r['fcff_cr']} for i,r in enumerate(r['forecast'])], {
+                'terminal_contribution_to_enterprise_value':r['terminal_value_share'],
+                'price_implied_usd_growth':r['price_implied_usd_growth'],
+                'enterprise_value_crore':r['enterprise_value_cr'], 'equity_value_crore':r['equity_value_cr'],
+                'shares_unit':'million', 'shares':it['shares_fy26_m']}
         if cfg['kind']=='Bank residual income':
             if 'bank' in cfg:
                 b=cfg['bank'];shares=b['shares'];start=b['start'];book=start['equity'];ba=copy.deepcopy(b['base'])
@@ -150,12 +237,27 @@ def calculate(symbol, changes, method=None):
             for key,shift in [('loan_growth','loan_shift'),('nim','nim_shift'),('credit_cost','credit_shift')]:ba[key]=[v+x[shift] for v in ba[key]]
             rows=forecast(start,ba,BANK['forecast']['years'])
             val=value(rows,book,shares,x['discount_rate'],x['terminal_growth'],x['terminal_roe'])
-            result=roll_forward(val['ddm' if method == 'ddm' else 'residual_income'],x['discount_rate'],end,price_date)
-            return result,[{'year':r['year'],'revenue':r['nii'],'cash':r['pat']} for r in rows]
+            result=roll_forward(val['residual_income'],x['discount_rate'],end,price_date)
+            ddm=roll_forward(val['ddm'],x['discount_rate'],end,price_date)
+            return result,[{'year':r['year'],'revenue':r['nii'],'cash':r['pat']} for r in rows], {
+                'ddm_value_per_share':ddm, 'residual_income_value_per_share':result,
+                'clean_surplus_difference_per_share':result-ddm,
+                'terminal_contribution_to_dividend_value':val['pv_terminal_ddm']/val['ddm'] if val['ddm'] else None,
+                'terminal_roe_assumption':x['terminal_roe'],
+                'terminal_payout_assumption':1-x['terminal_growth']/x['terminal_roe'],
+                'terminal_return_calibration_status':'unverified',
+                'minimum_accounting_capital_proxy':min(r['tier1'] for r in rows),
+                'capital_feasibility_status':'unverified',
+                'shares_unit':'crore', 'shares':shares}
         args=list(cfg['args']); args[2]=x['margin'];args[3]=x['growth'];args[6]=x['roic'];args[7]=x['discount_rate']
         val,rows=fcff(*args,terminal_g=x['terminal_growth'])
-        return val,[{'year':f'Year {r[0]}','revenue':r[1],'cash':r[5]} for r in rows]
-    val,rows=run(a)
+        enterprise=val*args[10]+args[8]+args[9]
+        explicit=sum(r[5]/(1+x['discount_rate'])**r[0] for r in rows)
+        return val,[{'year':f'Year {r[0]}','revenue':r[1],'cash':r[5]} for r in rows], {
+            'enterprise_value_crore':enterprise, 'equity_value_crore':val*args[10],
+            'terminal_contribution_to_enterprise_value':(enterprise-explicit)/enterprise if enterprise else None,
+            'shares_unit':'crore', 'shares':args[10]}
+    val,rows,diagnostics=run(a)
     matrix=[]
     # Keep every sensitivity point inside the same validated economic domain.
     discounts=[a['discount_rate']+d for d in [-.01,0,.01]]
@@ -165,13 +267,61 @@ def calculate(symbol, changes, method=None):
         for g in growths:
             cells.append(run({**a,'discount_rate':d,'terminal_growth':g})[0] if d>g+.005 and a.get('terminal_roe',a.get('roic',.2))>g else None)
         matrix.append({'discount':d,'values':cells})
-    return {'value':val,'rows':rows,'price':cfg['price'],'upside':val/cfg['price']-1,'growths':growths,'matrix':matrix,
+    return {'value':val,'rows':rows,'price':cfg['price'],'priceDate':cfg.get('priceDate'),
+            'upside':val/cfg['price']-1,'growths':growths,'matrix':matrix,'diagnostics':diagnostics,
             'cashLabel':'Net profit' if cfg['kind']=='Bank residual income' else 'FCFF', 'revenueLabel':'Net interest income' if cfg['kind']=='Bank residual income' else 'Revenue'}
 
 
 def public_config(symbol):
     cfg=config(symbol)
     result={k:v for k,v in cfg.items() if k not in ('it','args','bank')}
+    result['referenceDates'] = {
+        'quote':cfg.get('priceDate',cfg.get('price_date')),
+        'financial_statement':cfg.get('financialReferenceDate',cfg.get('reference',{}).get('reference_date')),
+        'valuation':cfg.get('valuationAsOf'),
+        'policy':'Reference dates are separate; a recent stored quote does not roll forward model inputs. Null dates are not independently established.'}
     if cfg['kind']:
         result['baseResult']=calculate(symbol,{})
+    if cfg['kind'] == 'Bank residual income':
+        result['note'] = ('Scenario tax is charged only on positive pre-tax profit. No immediate loss refund, '
+                          'deferred-tax asset or future loss relief is modeled. Dividends stop during losses; '
+                          'no capital call is inferred. Scenarios exhausting book equity are unavailable '
+                          'without a separately supported recapitalisation or resolution model. '
+                          'Growth is not constrained by regulatory capital or funding. Projected book/RWA '
+                          'ratios are accounting proxies, not reported regulatory capital ratios.')
+        result['assumptionPolicy'] = {
+            'terminal_return':'The terminal ROE is an analyst assumption. The default for banks other than HDFC Bank is the FY24–FY26 accounting ROE average clamped to 10–16%; HDFC Bank uses its saved analyst input. Neither default establishes sustainable forward returns. Recovery after forecast losses is assumed when a positive terminal ROE is selected.',
+            'terminal_payout':'Terminal payout equals 1 minus terminal growth divided by terminal ROE. It follows the model clean-surplus identity; regulatory capital, funding and distributable-reserve feasibility remain unverified.'}
+        fields = {f['key']:f['base'] for f in cfg['fields']}
+        cases = []
+        for label in ('Bear','Base','Bull'):
+            spec = BANK['forecast']['scenarios'].get(label,{})
+            moves = {'loan_shift':spec.get('add',{}).get('loan_growth',0)*100,
+                     'nim_shift':spec.get('add',{}).get('nim',0)*100,
+                     'credit_shift':spec.get('add',{}).get('credit_cost',0)*100,
+                     'terminal_roe':fields['terminal_roe']+spec.get('terminal_roe_add',0)*100}
+            try:
+                output = result['baseResult'] if label=='Base' else calculate(symbol,moves)
+                cases.append({'label':label,'value':output['value']})
+            except ValueError:
+                continue
+        result['scenarioCases'] = cases
+    if cfg['kind'] == 'Operating FCFF':
+        reviewed = company(symbol, live=False).get('reviewedSourceFacts') or {}
+        if reviewed.get('model_consequence'):
+            result['assumptionPolicy'] = {**result['assumptionPolicy'],
+                                          'reviewed_equity_bridge':reviewed['model_consequence']}
+        # Recalculate saved scenario moves under the current cash-tax and share-basis policies.
+        fields = {f['key']:f for f in cfg['fields']}
+        cases, unavailable = [], []
+        for label, margin_factor, growth_shift in [('Bear',.75,-4),('Base',1,0),('Bull',1.25,4)]:
+            changes = {'margin':fields['margin']['base']*margin_factor,
+                       'growth':fields['growth']['base']+growth_shift}
+            try:
+                output = result['baseResult'] if label == 'Base' else calculate(symbol,changes)
+                cases.append({'label':label, 'value':output['value']})
+            except ValueError as error:
+                unavailable.append({'label':label,'reason':str(error)})
+        result['scenarioCases'] = cases
+        result['scenarioCaseErrors'] = unavailable
     return result

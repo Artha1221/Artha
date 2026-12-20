@@ -28,7 +28,11 @@ India's only copper ore miner, government-owned, with mines in Madhya Pradesh, R
 | Chandmari | Rajasthan | 26 Dec 2042 | 13.27 | 0.99 |
 | Total | | | 755.32 | 0.95 |
 
-Reserves by mine as on 1 Apr 2024 (corporate presentation, Sep 2025); the total rose to 767.37 million tonnes by 1 Apr 2025. Recovery rates by mine and by-product income (gold, silver, sulphuric acid) are not disclosed by the company.
+Reserves by mine as on 1 Apr 2024 (corporate presentation, Sep 2025); the total rose to 767.37 million tonnes by 1 Apr 2025. Numeric recovery rates by mine and separately identified mine-level gold, silver or sulphuric-acid income were not found in the checked FY26 annual-report text; these fields remain unavailable, rather than zero.
+
+The FY26 standalone accounts separately disclose **anode-slime sales of 0.01 MT for INR 2.99 lakh (INR 0.0299 crore)**. This is sales value, not profit or a mine-level gold/silver revenue allocation, and must not be treated as total by-product income. [FY26 annual report, PDF p177 / printed p174, Note 42](https://nsearchives.nseindia.com/annual_reports/AR_30745_HINDCOPPER_2025_2026_A_16003918_27082026194209.pdf).
+
+The same report states that the Khetri smelter, refinery and sulphuric-acid plant have been suspended since December 2008; the Moubhandar/ICC smelter, refinery, sulphuric-acid and nickel plants since December 2019. This operating context does not establish zero sales for every allied product. [FY26 annual report, PDF p156 / printed p153, Note 3(a)-(b)](https://nsearchives.nseindia.com/annual_reports/AR_30745_HINDCOPPER_2025_2026_A_16003918_27082026194209.pdf).
 ## Unit economics
 | Metal in concentrate (tonnes) | Q1 | Q2 | Q3 | Q4 | Year |
 |---|---|---|---|---|---|

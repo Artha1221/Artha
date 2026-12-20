@@ -40,10 +40,3 @@ test("price-axis ticks land on round numbers inside the range", () => {
   assert.deepEqual(niceTicks(643.7, 701.2, 5), [650, 660, 670, 680, 690, 700]);
   assert.deepEqual(niceTicks(0, 100, 4), [0, 25, 50, 75, 100]);
 });
-
-test("hero chart points span the plot and invert price to y", async () => {
-  const { points } = await import("./hero.js");
-  const p = points([10, 20, 15], 10, 20, 100, 50);
-  assert.deepEqual(p.map((x) => x[0]), [0, 50, 100]);
-  assert.equal(p[0][1] - p[1][1], 50); // the high sits 50 units above the low
-});

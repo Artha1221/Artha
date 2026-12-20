@@ -60,7 +60,8 @@ def main(symbols):
     OUT.mkdir(parents=True, exist_ok=True)
     series = {s: [] for s in symbols}
     days = [date.today() - timedelta(days=d) for d in range(DAYS, -1, -1)]
-    for i, day in enumerate(d for d in days if d.weekday() < 5):
+    # Special sessions (for example Muhurat trading) may occur on weekends.
+    for i, day in enumerate(days):
         try:
             rows = nse.bhav_all(day)
         except urllib.error.HTTPError as e:
@@ -72,7 +73,7 @@ def main(symbols):
             if s in rows:
                 series[s].append([t, *rows[s]])
         if i % 100 == 99:
-            print(f"  {day}: {i + 1} weekdays read", flush=True)
+            print(f"  {day}: {i + 1} calendar days checked", flush=True)
     failed = {s: "not traded on NSE in the window (renamed or delisted?)" for s, b in series.items() if len(b) < 2}
     acts = actions(days[0])
     for s, b in series.items():

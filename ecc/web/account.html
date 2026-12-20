@@ -1,0 +1,57 @@
+<main class="wrap account" id="main">
+  <div id="account-loading" role="status">Loading account…</div>
+  <section id="access" hidden>
+    <div class="signature" aria-hidden="true">
+      <p>Know what<br>you own<em>.</em></p>
+      <svg viewBox="0 -70 700 410" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="credentials">
+      <h1><span id="greeting"></span><em>.</em></h1>
+      <p id="switch"></p>
+      <form id="auth">
+        <label id="signup-name">Display name<input name="name" autocomplete="name" maxlength="100" placeholder="Your name"></label>
+        <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required placeholder="you@example.com"></label>
+        <div data-password="Password"></div>
+        <a id="recover" href="/account/reset">Forgot password?</a>
+        <div role="status"></div>
+        <button class="primary" type="submit"></button>
+      </form>
+      <div id="google-signin"></div><div id="account-status" role="alert"></div>
+    </div>
+  </section>
+  <section id="profile" hidden>
+    <header class="profile-top">
+      <h1>Profile<em>.</em></h1>
+      <button id="signout" class="source">Log out</button>
+    </header>
+    <div class="profile-row">
+      <div class="identity">
+        <div class="monogram" aria-hidden="true"></div>
+        <div><h2 id="display"></h2><small id="since"></small></div>
+      </div>
+      <form id="details">
+        <label>Display name<input name="name" maxlength="100" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="username" readonly></label>
+        <fieldset><legend>Profile colour</legend><div id="palette"></div></fieldset>
+        <div role="status"></div>
+        <button type="submit" class="primary">Save changes</button>
+      </form>
+    </div>
+    <div class="profile-row">
+      <div><h2>Watchlist</h2><small id="companies"></small></div>
+      <a href="/watchlist" class="source">View watchlist</a>
+    </div>
+    <div class="profile-row">
+      <h2>Password</h2>
+      <form id="security">
+        <input name="email" autocomplete="username" type="email" hidden readonly>
+        <div data-password="Current password"></div>
+        <div data-password="New password"></div>
+        <div role="status"></div>
+        <button type="submit" class="source">Update password</button>
+      </form>
+    </div>
+    <div class="profile-row"><h2>Developer access</h2><a class="source" href="/api-docs#api-key-manager">Manage API keys</a></div>
+    <div class="profile-row"><div><h2>Account settings</h2><small id="verify">Confirm your email in settings.</small></div><a class="source" href="/account">Security and sessions</a></div>
+  </section>
+</main>

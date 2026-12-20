@@ -1,0 +1,2985 @@
+{
+  "schema_version": 1,
+  "symbol": "IRFC",
+  "review_date": "2026-11-18",
+  "source": {
+    "id": "IRFC_AR_FY26",
+    "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/16fd1408-46ca-4822-ba70-07264552f85b.pdf",
+    "title": "IRFC Annual Report FY2025-26, actual complete BSE attachment",
+    "statement_signed_date": "2026-05-14",
+    "sha256": "d900921518bea6da2faed78d2bc455e9747ecba44a2cbe264417de0c803c6fee",
+    "bytes": 10215459,
+    "pdf_pages": 345,
+    "extraction": "Local pypdf extraction; PDF193/228/262/263 rendered and visually inspected; PDF189 Notes 3/4 independently re-extracted and rendered for cycle10"
+  },
+  "additional_sources": [
+    {
+      "id": "IRFC_H1_FY27",
+      "url": "https://nsearchives.nseindia.com/corporate/IRFC_15102026153907_outcomeofmeeting15102026.pdf",
+      "title": "IRFC Q2/H1 FY2026-27 results, October15 filing",
+      "statement_signed_date": "2026-10-15",
+      "sha256": "76201445a6400e2ee394eaadd735ef83bcaab0eb076611ea7e953d93be956ae7",
+      "bytes": 7092163,
+      "pdf_pages": 15,
+      "extraction": "Local pypdf extraction; PDF5/7 rendered and visually inspected"
+    },
+    {
+      "id": "IRFC_H1_FY27_XBRL",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_NBFC_INDAS_1739103_15102026052734_WEB.xml",
+      "title": "IRFC H1 FY27 standalone integrated financial filing (XBRL)",
+      "statement_signed_date": "2026-10-15",
+      "sha256": "2819cf3f4e169f01f15345e04fedbca0535cb056fd327bce44138f14772d1c97",
+      "bytes": 145863,
+      "extraction": "INR facts converted to crore by dividing by 10,000,000. FourD covers April 1 to September 30, 2026. OneI is the September 30, 2026 balance sheet."
+    }
+  ],
+  "facts": [
+    {
+      "basis": "standalone",
+      "metric": "assets",
+      "issuer_label": "Total Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 516676.48,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "assets",
+      "issuer_label": "Total Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 488834.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "equity",
+      "issuer_label": "Total Equity",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 56748.76,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "equity",
+      "issuer_label": "Total Equity",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 52667.77,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "liabilities",
+      "issuer_label": "Total Liabilities",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 459927.72,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "liabilities",
+      "issuer_label": "Total Liabilities",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 436166.91,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "financial_assets",
+      "issuer_label": "Total Financial Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 506411.25,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "financial_assets",
+      "issuer_label": "Total Financial Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 477270.21,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_equivalents",
+      "issuer_label": "Cash And Cash Equivalents",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 211.31,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_equivalents",
+      "issuer_label": "Cash And Cash Equivalents",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 5680.29,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_net",
+      "issuer_label": "Loan to Companies",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 35949.52,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_net",
+      "issuer_label": "Loan to Companies",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 5171.59,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_receivables_net",
+      "issuer_label": "Lease Receivables",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 383942.01,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_receivables_net",
+      "issuer_label": "Lease Receivables",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 284688.83,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_financial_assets",
+      "issuer_label": "Other Financial Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 83037.4,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_financial_assets",
+      "issuer_label": "Other Financial Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 180859.04,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 173,
+      "printed_pages": [
+        170
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_rolling_stock_gross",
+      "issuer_label": "Rolling Stock Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 133196.67,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_rolling_stock_gross",
+      "issuer_label": "Rolling Stock Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 149197.72,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_project_gross",
+      "issuer_label": "Project Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 250745.83,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_project_gross",
+      "issuer_label": "Project Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 135491.24,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_receivables_gross",
+      "issuer_label": "Lease Receivables before impairment",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 383942.5,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_receivables_gross",
+      "issuer_label": "Lease Receivables before impairment",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 284688.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_ecl",
+      "issuer_label": "Less: Impairment loss allowance",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.49,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_ecl",
+      "issuer_label": "Less: Impairment loss allowance",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.13,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 190,
+      "printed_pages": [
+        187
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_gross",
+      "issuer_label": "Term Loans - Gross",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 36093.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 191,
+      "printed_pages": [
+        188
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_gross",
+      "issuer_label": "Term Loans - Gross",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 5192.36,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 191,
+      "printed_pages": [
+        188
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_ecl",
+      "issuer_label": "Less: Impairment loss allowance",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 144.38,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 191,
+      "printed_pages": [
+        188
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_ecl",
+      "issuer_label": "Less: Impairment loss allowance",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 20.77,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 191,
+      "printed_pages": [
+        188
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_mor_fx_derivatives",
+      "issuer_label": "Amount recoverable from Ministry of Railways on account of exchange rate variation / derivatives",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 11386.41,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_mor_fx_derivatives",
+      "issuer_label": "Amount recoverable from Ministry of Railways on account of exchange rate variation / derivatives",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 6689.37,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_ebr_if",
+      "issuer_label": "Project Infrastructure Asset under Finance Lease Arrangements-EBR-IF",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 53192.09,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_ebr_if",
+      "issuer_label": "Project Infrastructure Asset under Finance Lease Arrangements-EBR-IF",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 63341.34,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_ebr_special",
+      "issuer_label": "Project Infrastructure Asset under Finance Lease Arrangements-EBR Special",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_ebr_special",
+      "issuer_label": "Project Infrastructure Asset under Finance Lease Arrangements-EBR Special",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 69535.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_railway_advance_interest",
+      "issuer_label": "Interest accrued but not due on advance for railway project to be leased",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 11533.15,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_railway_advance_interest",
+      "issuer_label": "Interest accrued but not due on advance for railway project to be leased",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 37310.44,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_mor_leased_assets",
+      "issuer_label": "Amount recoverable from Ministry of Railways - Leased Assets",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 5449.3,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_mor_leased_assets",
+      "issuer_label": "Amount recoverable from Ministry of Railways - Leased Assets",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2515.67,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_security_deposits",
+      "issuer_label": "Security deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3.34,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_security_deposits",
+      "issuer_label": "Security deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2.39,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_house_building",
+      "issuer_label": "House building advance (secured)",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 3.03,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_house_building",
+      "issuer_label": "House building advance (secured)",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1.51,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_employee_advances",
+      "issuer_label": "Advance to employees",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 4.54,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_employee_advances",
+      "issuer_label": "Advance to employees",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2.67,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_employee_interest",
+      "issuer_label": "Interest accrued but not due on advance to employees",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.71,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_employee_interest",
+      "issuer_label": "Interest accrued but not due on advance to employees",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.34,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_loan_interest",
+      "issuer_label": "Interest accrued but not due on loans",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1466.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_loan_interest",
+      "issuer_label": "Interest accrued but not due on loans",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1449.31,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_54ec_interest",
+      "issuer_label": "Interest accrued but not due on 54 EC bond application money",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 1.66,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_54ec_interest",
+      "issuer_label": "Interest accrued but not due on 54 EC bond application money",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 1.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_deposit_interest",
+      "issuer_label": "Interest accrued but not due on deposit",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_deposit_interest",
+      "issuer_label": "Interest accrued but not due on deposit",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 12.49,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_other_recoverable",
+      "issuer_label": "Amount recoverable from others",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 2.91,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_other_recoverable",
+      "issuer_label": "Amount recoverable from others",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 2.61,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_gross",
+      "issuer_label": "Gross Total",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 83043.26,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_gross",
+      "issuer_label": "Gross Total",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 180864.84,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_ecl",
+      "issuer_label": "Less: Impairment on interest accrued and due on loans & deposits/ investments",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 5.86,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ofa_ecl",
+      "issuer_label": "Less: Impairment on interest accrued and due on loans & deposits/ investments",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 5.8,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 193,
+      "printed_pages": [
+        190
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_prior_gross_assets",
+      "issuer_label": "Gross value of assets leased upto the end of previous financial year",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 440657.35,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_prior_gross_assets",
+      "issuer_label": "Gross value of assets leased upto the end of previous financial year",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 395606.17,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_prior_capital_recovery",
+      "issuer_label": "Less: Capital recovery provided upto last Year",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -155968.39,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_prior_capital_recovery",
+      "issuer_label": "Less: Capital recovery provided upto last Year",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -135915.57,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_opening_investment",
+      "issuer_label": "Capital recovery outstanding on leased assets as at the end of last year",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 284688.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_opening_investment",
+      "issuer_label": "Capital recovery outstanding on leased assets as at the end of last year",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 259690.6,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_new_assets",
+      "issuer_label": "Add: Gross value of assets leased during the period",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 164862.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_new_assets",
+      "issuer_label": "Add: Gross value of assets leased during the period",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 45051.18,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_prior_assets_reversed",
+      "issuer_label": "Less: Gross value of assets leased during previous year reversed",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -45019.91,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_prior_assets_reversed",
+      "issuer_label": "Less: Gross value of assets leased during previous year reversed",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_current_capital_recovery",
+      "issuer_label": "Less: Capital recovery for the period",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -20589.18,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_current_capital_recovery",
+      "issuer_label": "Less: Capital recovery for the period",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -20052.82,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_gross_contractual_rentals",
+      "issuer_label": "Gross investment in lease",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 592497.71,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_gross_contractual_rentals",
+      "issuer_label": "Gross investment in lease",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 436553.59,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_unearned_income",
+      "issuer_label": "Unearned finance income",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 208555.21,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_unearned_income",
+      "issuer_label": "Unearned finance income",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 151864.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 228,
+      "printed_pages": [
+        225
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_opening",
+      "issuer_label": "EBR-IF Opening Balance",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 63341.33,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_opening",
+      "issuer_label": "EBR-IF Opening Balance",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 103888.01,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_moratorium_extension",
+      "issuer_label": "Add: Extension of Moratorium period for assets leased for project EBR_IF 2019-20",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 44937.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_moratorium_extension",
+      "issuer_label": "Add: Extension of Moratorium period for assets leased for project EBR_IF 2019-20",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_capitalized_borrowing",
+      "issuer_label": "Add: Borrowing cost capitalised on borrowed funds",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 4775.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_capitalized_borrowing",
+      "issuer_label": "Add: Borrowing cost capitalised on borrowed funds",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 5213.29,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_fx",
+      "issuer_label": "Add: Exchange variation to be recoverable from MOR",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 29.37,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_fx",
+      "issuer_label": "Add: Exchange variation to be recoverable from MOR",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 22.31,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_gst",
+      "issuer_label": "Add: Advance for GST Liability under RCM",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 0.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_gst",
+      "issuer_label": "Add: Advance for GST Liability under RCM",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 2.34,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_historical_fund_transfer",
+      "issuer_label": "Less: Transfer of funds against Lease Assets during FY 2022-23",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_historical_fund_transfer",
+      "issuer_label": "Less: Transfer of funds against Lease Assets during FY 2022-23",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -27.2,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_recovered_interest",
+      "issuer_label": "Less: Interest capitalised during Moratorium period recovered",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -1786.78,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_recovered_interest",
+      "issuer_label": "Less: Interest capitalised during Moratorium period recovered",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -819.51,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_pretransfer_total",
+      "issuer_label": "Total before transfer",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 111298.08,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_pretransfer_total",
+      "issuer_label": "Total before transfer",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 108279.23,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_transferred_to_leases",
+      "issuer_label": "Less: Transferred to Lease Receivables",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -58105.99,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_transferred_to_leases",
+      "issuer_label": "Less: Transferred to Lease Receivables",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -44937.9,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_closing_note45",
+      "issuer_label": "EBR-IF Total after transfer",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 53192.09,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_if_closing_note45",
+      "issuer_label": "EBR-IF Total after transfer",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 63341.33,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 262,
+      "printed_pages": [
+        259
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_opening",
+      "issuer_label": "EBR-Special Opening Balance",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 69535.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_opening",
+      "issuer_label": "EBR-Special Opening Balance",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 66191.47,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ],
+      "measurement_context": "Opening/prior-year balance in rollforward for fiscal year ending period_end; not a closing balance."
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_cash_advances",
+      "issuer_label": "Add: Advance paid against infrastructure assets to be leased",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_cash_advances",
+      "issuer_label": "Add: Advance paid against infrastructure assets to be leased",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_capitalized_borrowing",
+      "issuer_label": "Add: Borrowing cost capitalised on borrowed funds",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 2914.17,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_capitalized_borrowing",
+      "issuer_label": "Add: Borrowing cost capitalised on borrowed funds",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 3344.17,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_pretransfer_total",
+      "issuer_label": "EBR-Special Total before transfer",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 72449.81,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_pretransfer_total",
+      "issuer_label": "EBR-Special Total before transfer",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 69535.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_transferred_to_leases",
+      "issuer_label": "Less: Transferred to Project Infrastructure Assets under leasing arrangement",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -72449.81,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_transferred_to_leases",
+      "issuer_label": "Less: Transferred to Project Infrastructure Assets under leasing arrangement",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_closing",
+      "issuer_label": "EBR-Special Total after transfer",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "ebr_special_closing",
+      "issuer_label": "EBR-Special Total after transfer",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 69535.64,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 263,
+      "printed_pages": [
+        260
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "shares_outstanding",
+      "issuer_label": "Shares outstanding at the end of the period",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 13068506000,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 219,
+      "printed_pages": [
+        216
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "shares_outstanding",
+      "issuer_label": "Shares outstanding at the end of the period",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 13068506000,
+      "unit": "shares",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 219,
+      "printed_pages": [
+        216
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_net",
+      "issuer_label": "Loan to Companies",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 35642.42,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_receivables_net",
+      "issuer_label": "Lease Receivables",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 367288.29,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_financial_assets",
+      "issuer_label": "Other Financial Assets",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 81658.87,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "assets",
+      "issuer_label": "Total Assets",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 527976.59,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "equity",
+      "issuer_label": "Total Equity",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 60573.35,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "company_loans_net",
+      "issuer_label": "Loan to Companies",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": 7955.06,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "lease_receivables_net",
+      "issuer_label": "Lease Receivables",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": 229749.86,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_financial_assets",
+      "issuer_label": "Other Financial Assets",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": 234743.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "assets",
+      "issuer_label": "Total Assets",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": 503996.29,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "equity",
+      "issuer_label": "Total Equity",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": 56193.85,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "government_holding",
+      "issuer_label": "Total holding of Government of India",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 82.9,
+      "unit": "%",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 7,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "government_holding",
+      "issuer_label": "Total holding of Government of India",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 84.65,
+      "unit": "%",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 7,
+      "printed_pages": []
+    },
+    {
+      "basis": "standalone",
+      "metric": "profit_after_tax",
+      "issuer_label": "Profit for the Period",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 7009.17,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 174,
+      "printed_pages": [
+        171
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_comprehensive_income",
+      "issuer_label": "Other Comprehensive Income",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -184.71,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 174,
+      "printed_pages": [
+        171
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "share_issue_expense_equity_adjustment",
+      "issuer_label": "Addition during the period - Total other equity",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 0.92,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 178,
+      "printed_pages": [
+        175
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "interim_dividend_equity_movement",
+      "issuer_label": "Interim Dividend",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": -2744.39,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 178,
+      "printed_pages": [
+        175
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "profit_after_tax",
+      "issuer_label": "Profit for the Period",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 6502.0,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 174,
+      "printed_pages": [
+        171
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_comprehensive_income",
+      "issuer_label": "Other Comprehensive Income",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -15.67,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 174,
+      "printed_pages": [
+        171
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "share_issue_expense_equity_adjustment",
+      "issuer_label": "Addition during the period - Total other equity",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": 8.63,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 178,
+      "printed_pages": [
+        175
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "interim_dividend_equity_movement",
+      "issuer_label": "Interim Dividend",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -2090.96,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 178,
+      "printed_pages": [
+        175
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "final_dividend_equity_movement",
+      "issuer_label": "Final Dividend",
+      "period_start": "2024-04-01",
+      "period_end": "2025-03-31",
+      "value": -914.8,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 178,
+      "printed_pages": [
+        175
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "reported_aum",
+      "issuer_label": "Asset under management (AUM)",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 484616.77,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 49,
+      "printed_pages": [
+        46
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "reported_return_on_net_worth",
+      "issuer_label": "Return on Net Worth",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 12.81,
+      "unit": "%",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 67,
+      "printed_pages": [
+        64
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "recognized_mor_disbursements",
+      "issuer_label": "Recognized disbursements to Ministry of Railways",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 15260.24,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 51,
+      "printed_pages": [
+        48
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "recognized_other_disbursements",
+      "issuer_label": "Recognized disbursements to other entities",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 35067.68,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 51,
+      "printed_pages": [
+        48
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "recognized_total_disbursements",
+      "issuer_label": "Recognized disbursements total",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 50327.92,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 51,
+      "printed_pages": [
+        48
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "reserve_fund_transfer",
+      "issuer_label": "Transfer to Reserve Fund u/s45-IC",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": 1401.83,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 221,
+      "printed_pages": [
+        218
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "capital_fund_tier_i",
+      "issuer_label": "Capital Fund-Tier I",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 56711.78,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 259,
+      "printed_pages": [
+        256
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "capital_fund_tier_i",
+      "issuer_label": "Capital Fund-Tier I",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 52626.1,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 259,
+      "printed_pages": [
+        256
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "capital_fund_tier_ii",
+      "issuer_label": "Capital Fund-Tier II",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 150.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 259,
+      "printed_pages": [
+        256
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "capital_fund_tier_ii",
+      "issuer_label": "Capital Fund-Tier II",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 26.7,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 259,
+      "printed_pages": [
+        256
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "risk_weighted_assets_with_off_balance_adjustment",
+      "issuer_label": "Risk weighted assets along-with adjusted value of off balance sheet items",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 51267.69,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 259,
+      "printed_pages": [
+        256
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "risk_weighted_assets_with_off_balance_adjustment",
+      "issuer_label": "Risk weighted assets along-with adjusted value of off balance sheet items",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 7825.39,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 259,
+      "printed_pages": [
+        256
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "reported_crar",
+      "issuer_label": "CRAR",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 110.91,
+      "unit": "%",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 279,
+      "printed_pages": [
+        276
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "reported_crar",
+      "issuer_label": "CRAR",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 672.85,
+      "unit": "%",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 279,
+      "printed_pages": [
+        276
+      ]
+    },
+    {
+      "basis": "standalone",
+      "metric": "issuer_disclosed_total_capital_minimum",
+      "issuer_label": "Issuer states total capital ratio not less than15%",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 15,
+      "unit": "%",
+      "status": "reported_issuer_requirement_at_annual_date",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 279,
+      "printed_pages": [
+        276
+      ],
+      "warning": "Historical issuer disclosure, not independently updated legal advice or an assumed operating capital target."
+    },
+    {
+      "basis": "standalone",
+      "metric": "issuer_disclosed_tier_i_minimum",
+      "issuer_label": "Issuer states Tier I capital ratio not less than10%",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 10,
+      "unit": "%",
+      "status": "reported_issuer_requirement_at_annual_date",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 279,
+      "printed_pages": [
+        276
+      ],
+      "warning": "Historical issuer disclosure, not independently updated legal advice or an assumed operating capital target."
+    },
+    {
+      "basis": "standalone",
+      "metric": "profit_after_tax",
+      "issuer_label": "Profit for the period",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": 3885.69,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 4,
+      "printed_pages": [],
+      "corroboration": {
+        "source_id": "IRFC_H1_FY27_XBRL",
+        "tag": "ProfitLossForPeriod",
+        "context": "FourD"
+      }
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_comprehensive_income",
+      "issuer_label": "Other comprehensive income",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": -61.1,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 4,
+      "printed_pages": [],
+      "corroboration": {
+        "source_id": "IRFC_H1_FY27_XBRL",
+        "tag": "OtherComprehensiveIncomeNetOfTaxes",
+        "context": "FourD"
+      }
+    },
+    {
+      "basis": "standalone",
+      "metric": "total_comprehensive_income",
+      "issuer_label": "Total comprehensive income",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": 3824.59,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 4,
+      "printed_pages": [],
+      "corroboration": {
+        "source_id": "IRFC_H1_FY27_XBRL",
+        "tag": "ComprehensiveIncomeForThePeriod",
+        "context": "FourD"
+      }
+    },
+    {
+      "basis": "standalone",
+      "metric": "paid_up_equity_share_capital",
+      "issuer_label": "Equity share capital",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 13068.51,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": [],
+      "corroboration": {
+        "source_id": "IRFC_H1_FY27_XBRL",
+        "tag": "EquityShareCapital",
+        "context": "OneI"
+      }
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_equity",
+      "issuer_label": "Other equity",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": 47504.84,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 5,
+      "printed_pages": [],
+      "corroboration": {
+        "source_id": "IRFC_H1_FY27_XBRL",
+        "tag": "OtherEquity",
+        "context": "OneI"
+      }
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_dividends_paid_financing_activities",
+      "issuer_label": "Dividends paid classified as financing activities",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": 0,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_H1_FY27_XBRL",
+      "xbrl_tag": "DividendsPaidClassifiedAsFinancingActivities",
+      "xbrl_context": "FourD",
+      "warning": "The integrated filing explicitly tags zero. The signed PDF page 6 presents separate final and interim financing cash-flow rows as dashes."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_final_dividend_paid",
+      "issuer_label": "Final Dividend Paid",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 6,
+      "printed_pages": [],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_interim_dividend_paid",
+      "issuer_label": "Interim Dividend Paid",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 6,
+      "printed_pages": [],
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_statutory_dues_current_accounts",
+      "issuer_label": "For Statutory Dues",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 26.04,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Designated statutory-dues current account within cash equivalents; not separately additive to the cash total."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_statutory_dues_current_accounts",
+      "issuer_label": "For Statutory Dues",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 24.55,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Designated statutory-dues current account within cash equivalents; not separately additive to the cash total."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_time_deposits",
+      "issuer_label": "For Time Deposits",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "INR crore",
+      "status": "reported_dash",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Cash-equivalent component; source dash preserved for March 2026.",
+      "source_text": "-"
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_time_deposits",
+      "issuer_label": "For Time Deposits",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 5650.0,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Cash-equivalent component; source dash preserved for March 2026."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_other_current_accounts",
+      "issuer_label": "For Other than above",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 185.26,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Other current-account component; this description alone does not establish freely distributable cash."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_other_current_accounts",
+      "issuer_label": "For Other than above",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 5.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Other current-account component; this description alone does not establish freely distributable cash."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_rbi_public_deposit_account",
+      "issuer_label": "Deposits with Reserve Bank of India - in public deposit account",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 0.01,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Public deposit account within cash equivalents; no unrestricted-surplus classification inferred."
+    },
+    {
+      "basis": "standalone",
+      "metric": "cash_rbi_public_deposit_account",
+      "issuer_label": "Deposits with Reserve Bank of India - in public deposit account",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 0.01,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 3,
+      "disclosure": "Public deposit account within cash equivalents; no unrestricted-surplus classification inferred."
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_bank_balances",
+      "issuer_label": "Bank Balances Other Than Cash and Cash Equivalents - Total",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 766.5,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Separate designated bank-account total; excludes Note 3 cash equivalents."
+    },
+    {
+      "basis": "standalone",
+      "metric": "other_bank_balances",
+      "issuer_label": "Bank Balances Other Than Cash and Cash Equivalents - Total",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 462.87,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Separate designated bank-account total; excludes Note 3 cash equivalents."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_interest_redemption_accounts",
+      "issuer_label": "in interest redemption accounts",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 53.48,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Designated accounts for interest and redemption of bonds for which warrants are issued, per Note 4 footnote."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_interest_redemption_accounts",
+      "issuer_label": "in interest redemption accounts",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 25.92,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Designated accounts for interest and redemption of bonds for which warrants are issued, per Note 4 footnote."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_unspent_csr_account",
+      "issuer_label": "in unspent CSR account",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 154.62,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Unspent CSR account; not treated as freely available shareholder cash."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_unspent_csr_account",
+      "issuer_label": "in unspent CSR account",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 131.77,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Unspent CSR account; not treated as freely available shareholder cash."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_54ec_escrow_pool_account",
+      "issuer_label": "in escrow pool account",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 545.84,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Related to allotment of Section 54EC bonds, per Note 4 footnote."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_54ec_escrow_pool_account",
+      "issuer_label": "in escrow pool account",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 298.45,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Related to allotment of Section 54EC bonds, per Note 4 footnote."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_dividend_payable_account",
+      "issuer_label": "in dividend payable account",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": 12.56,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Dividend-payable bank asset; distinct from dividends paid, dividend expense and equity movements."
+    },
+    {
+      "basis": "standalone",
+      "metric": "bank_dividend_payable_account",
+      "issuer_label": "in dividend payable account",
+      "period_start": null,
+      "period_end": "2025-03-31",
+      "value": 6.73,
+      "unit": "INR crore",
+      "status": "reported",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 189,
+      "printed_pages": [
+        186
+      ],
+      "note_number": 4,
+      "disclosure": "Dividend-payable bank asset; distinct from dividends paid, dividend expense and equity movements."
+    }
+  ],
+  "derived": [
+    {
+      "metric": "aggregate_loans_including_leases",
+      "basis": "standalone",
+      "period_end": "2025-03-31",
+      "value": 289860.42,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "company_loans_net + lease_receivables_net",
+      "warning": "Classification aggregate, not new disbursement, AUM or company-loan-only growth."
+    },
+    {
+      "metric": "aggregate_loans_including_leases",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 419891.53,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "company_loans_net + lease_receivables_net",
+      "warning": "Classification aggregate, not new disbursement, AUM or company-loan-only growth."
+    },
+    {
+      "metric": "aggregate_loans_including_leases",
+      "basis": "standalone",
+      "period_end": "2025-09-30",
+      "value": 237704.92,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "company_loans_net + lease_receivables_net",
+      "warning": "Classification aggregate, not new disbursement, AUM or company-loan-only growth."
+    },
+    {
+      "metric": "aggregate_loans_including_leases",
+      "basis": "standalone",
+      "period_end": "2026-09-30",
+      "value": 402930.71,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "company_loans_net + lease_receivables_net",
+      "warning": "Classification aggregate, not new disbursement, AUM or company-loan-only growth."
+    },
+    {
+      "metric": "lease_fy26_closing_before_ecl",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 383942.5,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "284688.96 + 164862.63 - 45019.91 - 20589.18",
+      "pdf_page": 228
+    },
+    {
+      "metric": "ebr_if_fy26_closing",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 53192.09,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "63341.33 + 44937.90 + 4775.63 + 29.37 + 0.63 - 1786.78 - 58105.99",
+      "pdf_page": 262
+    },
+    {
+      "metric": "ebr_special_fy26_arithmetic_closing",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 0.0,
+      "unit": "INR crore",
+      "status": "derived_historical",
+      "formula": "69535.64 + 2914.17 - 72449.81",
+      "pdf_page": 263,
+      "warning": "Original closing source dash remains null in reported facts."
+    },
+    {
+      "metric": "financing_exposure_excluding_mor_accrued_interest",
+      "basis": "standalone",
+      "period_end": "2025-03-31",
+      "value": 422737.4,
+      "unit": "INR crore",
+      "status": "derived_historical_not_forecast",
+      "formula": "company_loans_net + lease_receivables_net + ofa_ebr_if + ofa_ebr_special (FY26 EBR-Special arithmetic close0 separately documented)",
+      "warning": "Classification-sensitive subtotal; excludes advance accrued interest that can become part of lease investment. Not a growth-model input."
+    },
+    {
+      "metric": "funded_financing_exposure_with_mor_accrued_interest",
+      "basis": "standalone",
+      "period_end": "2025-03-31",
+      "value": 460047.84,
+      "unit": "INR crore",
+      "status": "derived_historical_not_forecast",
+      "formula": "company_loans_net + lease_receivables_net + actual EBR-IF/EBR-Special advances + separately sourced railway-advance accrued interest",
+      "warning": "Historical accounting exposure including capitalized/accrued financing income; not cash-originations. FY26 matches issuer AUM. Excludes remaining OFA, cash, derivatives and unrelated interest."
+    },
+    {
+      "metric": "observed_book_to_financing_exposure",
+      "basis": "standalone",
+      "period_end": "2025-03-31",
+      "value": 11.448324591633774,
+      "unit": "%",
+      "status": "derived_historical_not_forecast",
+      "formula": "equity / funded_financing_exposure_with_mor_accrued_interest *100",
+      "warning": "Observed accounting density; not regulatory capital/RWA, required capital, distributable surplus or a validated forward constraint."
+    },
+    {
+      "metric": "financing_exposure_excluding_mor_accrued_interest",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 473083.62,
+      "unit": "INR crore",
+      "status": "derived_historical_not_forecast",
+      "formula": "company_loans_net + lease_receivables_net + ofa_ebr_if + ofa_ebr_special (FY26 EBR-Special arithmetic close0 separately documented)",
+      "warning": "Classification-sensitive subtotal; excludes advance accrued interest that can become part of lease investment. Not a growth-model input."
+    },
+    {
+      "metric": "funded_financing_exposure_with_mor_accrued_interest",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 484616.77,
+      "unit": "INR crore",
+      "status": "derived_historical_not_forecast",
+      "formula": "company_loans_net + lease_receivables_net + actual EBR-IF/EBR-Special advances + separately sourced railway-advance accrued interest",
+      "warning": "Historical accounting exposure including capitalized/accrued financing income; not cash-originations. FY26 matches issuer AUM. Excludes remaining OFA, cash, derivatives and unrelated interest."
+    },
+    {
+      "metric": "observed_book_to_financing_exposure",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 11.710028111491065,
+      "unit": "%",
+      "status": "derived_historical_not_forecast",
+      "formula": "equity / funded_financing_exposure_with_mor_accrued_interest *100",
+      "warning": "Observed accounting density; not regulatory capital/RWA, required capital, distributable surplus or a validated forward constraint."
+    },
+    {
+      "metric": "historical_financing_exposure_growth",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 5.340516325432589,
+      "unit": "%",
+      "status": "derived_historical_not_forecast",
+      "formula": "(484616.77 /460047.84 -1)*100",
+      "warning": "Accounting stock change; includes accrued/capitalized finance income and impairment. Not fresh lending growth or forecast guidance."
+    },
+    {
+      "metric": "historical_roe_average_book",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 12.811903283717735,
+      "unit": "%",
+      "status": "derived_historical_not_forecast",
+      "formula": "7009.17 /((52667.77 +56748.76)/2)*100",
+      "warning": "Historical reported-PAT return, not normalized sustainable future ROE; rounds to issuer12.81%."
+    },
+    {
+      "metric": "historical_roe_closing_book",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 12.351230229523958,
+      "unit": "%",
+      "status": "derived_historical_not_forecast",
+      "formula": "7009.17 /56748.76 *100",
+      "warning": "Closing-book denominator differs from issuer average-book return; not interchangeable."
+    },
+    {
+      "metric": "historical_book_value_per_share",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 43.42406086816657,
+      "unit": "INR per share",
+      "status": "derived_historical_not_forecast",
+      "formula": "56748.76 crore /13068506000 shares",
+      "warning": "March financial-reference book value only; no current-price upside or post-March bridge."
+    },
+    {
+      "metric": "fy26_equity_rollforward",
+      "basis": "standalone",
+      "period_end": "2026-03-31",
+      "value": 56748.76,
+      "unit": "INR crore",
+      "status": "derived_historical_not_forecast",
+      "formula": "52667.77 +7009.17 -184.71 +0.92 -2744.39",
+      "warning": "Actual OCI and share-expense adjustment are necessary to reconcile historical closing equity. Future zero-OCI treatment would be an assumption."
+    },
+    {
+      "metric": "h1fy27_equity_rollforward",
+      "basis": "standalone",
+      "period_start": "2026-04-01",
+      "period_end": "2026-09-30",
+      "value": 60573.35,
+      "unit": "INR crore",
+      "status": "derived_historical_not_forecast",
+      "formula": "56748.76 + 3885.69 - 61.10",
+      "warning": "Reconciles opening and closing book at disclosed precision. Gross offsetting equity transactions cannot be excluded by equality alone. October dividend declared after this balance date."
+    }
+  ],
+  "source_variances": [
+    {
+      "metric": "ebr_if_fy25_closing",
+      "period_end": "2025-03-31",
+      "unit": "INR crore",
+      "note45_value": 63341.33,
+      "note9_value": 63341.34,
+      "difference": 0.01,
+      "pdf_pages": [
+        262,
+        193
+      ],
+      "status": "original_source_values_preserved"
+    },
+    {
+      "metric": "ebr_if_fy25_pretransfer_total",
+      "period_end": "2025-03-31",
+      "unit": "INR crore",
+      "reported": 108279.23,
+      "component_arithmetic": 108279.24,
+      "difference": 0.01,
+      "pdf_pages": [
+        262
+      ],
+      "status": "unexplained_rounding_or_source_variance"
+    }
+  ],
+  "unresolved": {
+    "september_2026_mor_advance_component_rollforward": null,
+    "post_march_share_and_distribution_bridge": null,
+    "normalized_sustainable_roe_and_reinvestment": null,
+    "march_historical_forward_return_and_capital_calibration": null,
+    "forward_risk_weight_mix_and_capital_fund_bridge": null,
+    "freely_distributable_cash_and_bank_balances": null
+  },
+  "limitations": [
+    "Standalone issuer scope; H1 note14 says no subsidiary, associate or joint venture at September30,2026.",
+    "Other Financial Assets includes FX/derivative recoverables, accrued interest and employee/security items; never label the entire balance MoR project advances.",
+    "March annual lease-recognition changes are not cash loan disbursements; note33 and note45 reversal amounts differ and are retained separately.",
+    "Note33 labels its lease reconciliation company-owned assets leased to MoR, while note6 total also includes NTPC. Preserve the issuer wording; do not assert the reconciliation isolates MoR from NTPC.",
+    "Note46 says FY26 reconciliation with MoR would occur in due course; accounts through FY25 were reconciled. No completed FY26 bilateral confirmation inferred.",
+    "Original source dashes remain null. Derived arithmetic is separately labelled; no source dash silently treated as reported zero.",
+    "Closing company loan and lease balances are net of impairment; note6 rolling/project balances and note33 lease investment are before impairment.",
+    "Exact annual shares are March2026 shares. June2026 OFS changes holder ownership, not company primary issuance; no post-reference distributions or later allotments assumed absent.",
+    "No runtime valuation inputs, calibrated forecast, current surplus or intrinsic value created.",
+    "Historical principal/lease/advance-only growth is classification-sensitive because accrued railway-advance interest can enter lease investment; use the explicitly labelled interest-inclusive historical perimeter only for historical comparison.",
+    "No 31March2026 information-available backtest: these statements were approved14May2026. Any earlier quote comparison must disclose this lag.",
+    "Reported12.81% return uses average book; computed12.35123% uses closing book. No common sustainable ROE is inferred.",
+    "FY26 equity includes negative OCI184.71 and share-expense equity adjustment0.92; PAT minus dividends alone does not reconcile book.",
+    "Actual FY25/FY26 RWA and capital funds are disclosed, but future risk weights, commitments and eligible-capital deductions are not calibrated. A constant aggregate RWA/exposure ratio would be an assumption. The large RWA movement is not attributed solely to any single asset class.",
+    "September equity capital is presented to two decimal places in INR crore. Dividing the rounded balance by face value does not establish an exact September-issued share count. Subsequent payment and ownership changes still need dated evidence.",
+    "March 2025/2026 Notes 3/4 identify statutory-dues cash and designated interest/redemption, CSR, 54EC escrow and dividend-payable accounts. These are components of reported totals, not additive free-cash deductions; remaining cash is not established as unrestricted or surplus. No September component rollforward or freely distributable amount inferred."
+  ],
+  "corporate_actions": [
+    {
+      "type": "interim_dividend",
+      "fiscal_year": "FY26",
+      "declared_date": "2025-10-15",
+      "paid_date": "2025-11-06",
+      "value_per_share": 1.05,
+      "unit": "INR per share",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 50,
+      "printed_pages": [
+        47
+      ],
+      "treatment": "Already reflected in March2026 equity."
+    },
+    {
+      "type": "interim_dividend",
+      "fiscal_year": "FY26",
+      "declared_date": "2026-03-09",
+      "paid_date": "2026-03-24",
+      "value_per_share": 1.05,
+      "unit": "INR per share",
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 50,
+      "printed_pages": [
+        47
+      ],
+      "treatment": "Already reflected in March2026 equity; do not subtract again."
+    },
+    {
+      "type": "government_secondary_ofs",
+      "event_dates": [
+        "2026-02-25",
+        "2026-02-26"
+      ],
+      "holding_after_percent": 84.65,
+      "source_id": "IRFC_AR_FY26",
+      "pdf_page": 220,
+      "printed_pages": [
+        217
+      ],
+      "treatment": "Shareholder sale; no company fresh-issue proceeds."
+    },
+    {
+      "type": "government_secondary_ofs",
+      "event_dates": [
+        "2026-06-24",
+        "2026-06-25"
+      ],
+      "holding_after_percent": 82.9,
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 7,
+      "printed_pages": [],
+      "treatment": "Shareholder sale; no company fresh-issue proceeds."
+    },
+    {
+      "type": "interim_dividend",
+      "fiscal_year": "FY27",
+      "declared_date": "2026-10-15",
+      "paid_date": null,
+      "value_per_share": 1.15,
+      "unit": "INR per share",
+      "source_id": "IRFC_H1_FY27",
+      "pdf_page": 7,
+      "printed_pages": [],
+      "treatment": "Declared after the September balance date. Payment confirmation and exact eligible shares have not been verified.",
+      "record_date": "2026-10-23",
+      "record_date_pdf_page": 1,
+      "payment_terms": "Within 30 days from declaration per the October 15 filing, PDF page 1."
+    }
+  ],
+  "historical_equity_feasibility": {
+    "financial_reference_date": "2026-03-31",
+    "statement_approved_date": "2026-05-14",
+    "status": "historical_source_inputs_recovered_forward_model_not_validated",
+    "supported": [
+      "standalone closing book and exact shares",
+      "reported PAT and reconciled OCI/dividend/other-equity movements",
+      "two-period financing exposure with separately sourced actual advances and accrued interest",
+      "reported TierI/TierII capital, RWA with off-balance adjustment and historical issuer-disclosed minima"
+    ],
+    "remaining": [
+      "future sustainable ROE, mix, payout and credit/financing assumptions",
+      "economically justified capital/reinvestment constraint; observed book/exposure is only an accounting proxy",
+      "dated historical quote with explicit financial-disclosure lag, or no price comparison",
+      "forward MoR/company-loan/off-balance risk-weight mix and accounting-equity to eligible-capital adjustments"
+    ],
+    "bilateral_mor_reconciliation": "Note46: through FY25 completed; FY26 to follow in due course at report date.",
+    "current_comparison_permitted": false
+  }
+}
