@@ -171,6 +171,7 @@ document.querySelectorAll('form[data-route]').forEach(form => {
     } catch (error) { status.textContent = error.message; status.classList.add('is-error'); }
     finally { button.disabled = false; }
   });
+  form.querySelector('[data-wait-for-handler]')?.removeAttribute('disabled');
 });
 const form = document.getElementById('contact-form');
 if (form) form.addEventListener('submit', async e => {

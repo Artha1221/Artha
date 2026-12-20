@@ -104,6 +104,13 @@ class SiteTests(unittest.TestCase):
                     self.assertIn('<noscript>',html)
                     self.assertIn('HDFC Bank',html)
 
+    def test_email_actions_wait_for_the_javascript_submit_handler(self):
+        with patch('site_services.accounts_ready', return_value=True), patch('site_services.email_ready', return_value=True):
+            for view, token in [('verify', 'example'), ('reset', 'example'), ('reset', '')]:
+                with self.subTest(view=view, token=token):
+                    html = site_services.account_page(view, token=token)
+                    self.assertRegex(html, r'<button [^>]*type="submit"[^>]* disabled data-wait-for-handler>')
+
     def test_recovery_availability_and_privacy_navigation(self):
         with patch('site_services.accounts_ready', return_value=True), patch('site_services.contact_ready', return_value=False):
             html = site_services.account_page('reset')

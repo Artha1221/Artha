@@ -328,7 +328,7 @@ def account_page(view='', user=None, token=''):
         body = auth_shell('Confirm your email', 'Confirm this address to finish setting up your account.',
                           '<form data-route="confirm" method="post" data-done="Email confirmed. You can now return to Artha.">'
                           '<input type="hidden" name="token" value="' + escape(token, quote=True) + '">'
-                          '<button type="submit" class="btn btn--primary">Confirm email</button></form>',
+                          '<button type="submit" class="btn btn--primary" disabled data-wait-for-handler>Confirm email</button></form>',
                           '<a href="/profile">Return to profile</a>')
         return simple('Confirm email | Artha', 'Confirm your Artha email address.', '/account/verify', body, True, 'workspace-account')
     if view == 'reset':
@@ -336,10 +336,10 @@ def account_page(view='', user=None, token=''):
             body = auth_shell('Password reset unavailable', 'Email-based password recovery is currently offline. Contact support if you need help accessing your account.', '', back)
         elif token:
             body = auth_shell('Set a new password', 'Saving a new password signs out all other active sessions.', '<form method="post" class="auth__form" data-route="reset" data-done="Password updated. Sign in with your new password." novalidate><input type="hidden" name="token" value="' + escape(token, quote=True) + '">' + field(
-                'reset-password', 'New password', 'password', 'new-password', PASSWORD_RULE) + '<button class="btn btn--primary btn--block" type="submit">Update password</button></form>', back)
+                'reset-password', 'New password', 'password', 'new-password', PASSWORD_RULE) + '<button class="btn btn--primary btn--block" type="submit" disabled data-wait-for-handler>Update password</button></form>', back)
         else:
             body = auth_shell('Reset password', 'Enter your account email to receive a 30-minute recovery link.', '<form method="post" class="auth__form" data-route="forgot" data-done="If an account matches that email address, a recovery link has been sent." novalidate>' + field(
-                'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit">Send recovery link</button></form>', back)
+                'forgot-email', 'Email address', 'email', 'email', 'maxlength="254" autofocus') + '<button class="btn btn--primary btn--block" type="submit" disabled data-wait-for-handler>Send recovery link</button></form>', back)
         return simple('Reset password | Artha', 'Reset your Artha account password.', '/account/reset', body, True, 'workspace-account')
     if user:
         return simple('Your account | Artha', 'Manage your Artha account.', '/account', dashboard(*user), True)
