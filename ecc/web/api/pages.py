@@ -62,6 +62,8 @@ class handler(BaseHTTPRequestHandler):
         cache = 'no-store' if (status != 200 or private) else 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
         self.send_header('Cache-Control', cache)
         self.send_header('X-Content-Type-Options', 'nosniff')
+        if private:
+            self.send_header('Referrer-Policy', 'no-referrer')
         if status == 404 or private:
             self.send_header('X-Robots-Tag', 'noindex')
         self.end_headers()

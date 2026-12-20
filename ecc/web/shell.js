@@ -1,7 +1,7 @@
 export const $=selector=>document.querySelector(selector);
 export const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 export const companyUrl=s=>'/companies/'+encodeURIComponent(s);
-export const date=s=>s ? new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : '—';
+export const date=s=>account?.preferences?.dates==='iso'&&s?s.slice(0,10):s ? new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString(account?.preferences?.dates||'en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : '—';
 export async function get(path,signal){
   const response=await fetch(path,{signal});
   const value=await response.json();
@@ -25,16 +25,31 @@ export function initials(name){
   const parts=name.trim().split(/\s+/);
   return [parts[0],parts.length>1?parts.at(-1):''].map(s=>Array.from(s)[0]).join('').toUpperCase();
 }
+export function applyPreferences(p={}){
+  const root=document.documentElement;
+  root.dataset.reduce=p.motion==='reduce';
+  root.dataset.contrast=p.contrast||'standard';
+  root.dataset.size=p.size||'standard';
+  root.dataset.theme=p.appearance==='system'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):p.appearance||'dark';
+}
 function setAccount(next){
   account=next;
   const link=$('.account-link');
   if(!account)return;
+  applyPreferences(account.preferences);
   link.href='/profile';
   link.setAttribute('aria-label','Your profile');
   link.title='Your profile';
   if(location.pathname.startsWith('/profile'))link.setAttribute('aria-current','page');
   link.dataset.colour=account.colour;
   link.textContent=initials(account.name);
+  if(account.hasAvatar)get('/api/site/avatar').then(({avatar})=>{
+    if(account!==next||!avatar)return;
+    const img=new Image();
+    img.alt='';
+    img.src=avatar;
+    link.replaceChildren(img);
+  }).catch(()=>{});
 }
 export const configReady=window.__arthaConfigPromise??=get('/api/site/config').catch(()=>null);
 async function loadAccount(config){
@@ -60,7 +75,9 @@ export async function changeAccount(op,fields={}){
   if(!response.ok)throw Error(result.error||'Please try again.');
   if(op==='watch')account.watch=result.symbols;
   if(op==='profile')setAccount({...account,...result});
-  sessionChannel?.postMessage(op);
+  if(['logout','profile','watch','preferences','delete','password','signout-others'].includes(op)||
+    (op==='login'&&!result.challenge)||op==='signup')sessionChannel?.postMessage(op);
+  return result;
 }
 if(sessionChannel)sessionChannel.onmessage=async e=>{
   if(e.data!=='watch'){location.reload();return}

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from site_pages import site_url
 import alerts_engine
 import api_keys
+import account_settings as settings
 import site_services as accounts
 from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
 
@@ -43,8 +44,8 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def signed_in(self, uid):
-        return self.reply(200, {'ok': True}, [(SESSION, accounts.start_session(uid), SESSION_AGE)])
+    def signed_in(self, uid, **extra):
+        return self.reply(200, {'ok': True, **extra}, [(SESSION, accounts.start_session(uid, settings.device(self.headers)), SESSION_AGE)])
 
     def do_GET(self):
         route = urlsplit(self.path).path.rstrip('/')
@@ -52,6 +53,7 @@ class handler(BaseHTTPRequestHandler):
             csrf = self.cookie('__Host-artha-csrf') or secrets.token_urlsafe(32)
             user = accounts.session_user(self.cookie(SESSION))
             uinfo = {'name': user[1].get('displayName') or user[1].get('name') or user[1].get('email', '').split('@')[0],
+                     'preferences': user[1].get('preferences', {}), 'hasAvatar': bool(user[1].get('hasAvatar')),
                      'colour': user[1].get('colour', 'green'), 'created': user[1].get('created'),
                      'google': user[0].startswith('g:'), 'email': user[1].get('email', ''),
                      'verified': bool(user[1].get('verified')), 'plan': api_keys.get_plan(user[0])['id']} if user else None
@@ -62,16 +64,21 @@ class handler(BaseHTTPRequestHandler):
                 'signedIn': bool(user),
                 'accountsReady': accounts_ready(),
                 'feedbackTopics': FEEDBACK_TOPICS,
-                'emailReady': contact_ready(),
+                'emailReady': accounts.email_ready(),
                 'user': uinfo,
             }, [('__Host-artha-csrf', csrf, 3600)])
-        if route in ('/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
+        if route in ('/api/site/settings', '/api/site/avatar', '/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
             if not accounts_ready():
                 return self.reply(503, {'error': 'Accounts are not available yet.'})
             session = accounts.session_user(self.cookie(SESSION))
             if not session:
                 return self.reply(401, {'error': 'Please sign in to access your account.'})
             uid, user = session
+            if route == '/api/site/settings':
+                return self.reply(200, settings.details(uid, user, self.cookie(SESSION)))
+            if route == '/api/site/avatar':
+                info = json.loads(accounts.redis(['GET', 'identity:' + uid])[0] or '{}')
+                return self.reply(200, {'avatar': info.get('avatar', '')})
             if route == '/api/site/api-keys':
                 return self.reply(200, key_payload(uid))
             if route == '/api/site/watchlist':
@@ -80,7 +87,7 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(200, {
                 'ok': True,
                 'emailDigest': al['emailDigest'],
-                'emailReady': contact_ready(),
+                'emailReady': accounts.email_ready(),
                 'verified': bool(user.get('verified')),
                 'rules': al['rules'],
                 'evaluated': alerts_engine.evaluate_alerts(al['rules']),
@@ -96,7 +103,7 @@ class handler(BaseHTTPRequestHandler):
         route = urlsplit(self.path).path.rstrip('/').removeprefix('/api/site/')
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if not 0 < size <= 16000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+            if not 0 < size <= (730000 if route == 'profile' else 16000) or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 return self.reply(400, {'error': 'Invalid request.'})
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
@@ -128,7 +135,14 @@ class handler(BaseHTTPRequestHandler):
             user = accounts.get_user('e:' + email) if EMAIL.fullmatch(email) else None
             if not accounts.check_password(password, (user or {}).get('password')):
                 return self.reply(401, {'error': 'That email and password do not match. Try again or reset your password.'})
-            return self.signed_in('e:' + email)
+            uid = 'e:' + email
+            factor = accounts.redis(['GET', 'mfa:' + uid])[0]
+            if factor:
+                if not data.get('code'):
+                    return self.reply(202, {'challenge': True})
+                if not settings.check_factor(uid, factor, data['code']):
+                    return self.reply(401, {'error': 'Enter a fresh app code or an unused backup code.'})
+            return self.signed_in(uid)
         if route == 'register':
             name = data.get('name', '').strip()
             if not (1 <= len(name) <= 100 and len(email) <= 254 and EMAIL.fullmatch(email)):
@@ -141,38 +155,45 @@ class handler(BaseHTTPRequestHandler):
             if not accounts.redis(['SET', 'user:e:' + email, json.dumps(user), 'NX'])[0]:
                 return self.reply(409, {'error': 'An account already uses this email. Sign in, or reset your password.'})
             try:
-                accounts.send_verification('e:' + email, user)
+                sent = accounts.send_verification('e:' + email, user)
             except Exception:
-                pass  # the account exists either way; the account page offers to resend
-            return self.signed_in('e:' + email)
+                sent = False
+                print('Verification email delivery failed', flush=True)
+            return self.signed_in('e:' + email, verificationSent=sent)
         if route == 'login':
             return self.google(data, csrf)
         if route == 'forgot':
-            if not contact_ready():
+            if not accounts.email_ready():
                 return self.reply(503, {'error': 'Password reset by email is not available yet.'})
             if not accounts.allowed('reset:ip:' + self.ip(), 10, 3600):
                 return self.reply(429, {'error': LIMITED})
             # Same answer whether or not the account exists, so the form cannot be used to find members.
-            if EMAIL.fullmatch(email) and accounts.allowed('reset:' + email, 3, 3600) and accounts.get_user('e:' + email):
-                link = secrets.token_urlsafe(32)
-                accounts.redis(['SET', 'reset:' + accounts.digest(link), 'e:' + email, 'EX', 1800])
-                try:
-                    send_mail(email, 'Reset your Artha password', f'Someone asked to reset the password for your Artha account.\n\nChoose a new password within 30 minutes:\n{site_url()}/account/reset?token={link}\n\nIf this was not you, ignore this email; your password has not changed.')
-                except Exception:
-                    return self.reply(503, {'error': 'The email could not be sent. Please try again later.'})
+            if EMAIL.fullmatch(email) and accounts.allowed('reset:' + email, 3, 3600):
+                uid = 'e:' + email
+                user = accounts.get_user(uid)
+                if user:
+                    try:
+                        accounts.send_link(uid, user, 'reset')
+                    except Exception:
+                        print('Recovery email delivery failed', flush=True)
+            return self.reply(200, {'ok': True})
+        if route == 'confirm':
+            if not accounts.allowed('confirm:ip:' + self.ip(), 20, 900):
+                return self.reply(429, {'error': LIMITED})
+            uid, user = accounts.consume_link('verify', data.get('token'))
+            if not user or not accounts.update_credentials(uid, user, verified=True):
+                return self.reply(400, {'error': 'This link was used or expired. Request another in Security.'})
             return self.reply(200, {'ok': True})
         if route == 'reset':
             if not accounts.allowed('reset_post:ip:' + self.ip(), 15, 900):
                 return self.reply(429, {'error': LIMITED})
             if not accounts.valid_password(password):
                 return self.reply(400, {'error': 'Your password needs 10 to 128 characters.'})
-            uid = accounts.redis(['GETDEL', 'reset:' + accounts.digest(data.get('token', ''))])[0]
-            user = uid and accounts.get_user(uid)
-            if not user:
+            uid, user = accounts.consume_link('reset', data.get('token'))
+            if not user or not accounts.update_credentials(uid, user, verified=True, password=accounts.hash_password(password)):
                 return self.reply(400, {'error': 'This reset link has expired or was already used. Request a new one.'})
-            accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'verified': True, 'password': accounts.hash_password(password)}), 'XX'])
             accounts.end_sessions(uid)
-            return self.signed_in(uid)
+            return self.reply(200, {'ok': True})
         session = accounts.session_user(token)
         if route == 'logout':
             if session:
@@ -198,24 +219,42 @@ class handler(BaseHTTPRequestHandler):
                 else:
                     return self.reply(400, {'error': 'Unknown API key action.'})
             return self.reply(200, {**result, **key_payload(uid)})
-        if route == 'profile':
-            name = ' '.join(data.get('name', '').split())
-            colour = data.get('colour')
-            if not (1 <= len(name) <= 100 and colour in ('green', 'gold', 'lilac', 'blue')):
-                return self.reply(400, {'error': 'Choose a valid name and profile colour.'})
+        if route in ('profile', 'preferences'):
             if not accounts.allowed('profile:' + uid, 30, 900):
                 return self.reply(429, {'error': LIMITED})
-            # Update just these fields without overwriting concurrent credential changes.
-            script = """local raw=redis.call('GET',KEYS[1])
-            if not raw then return 0 end
-            local u=cjson.decode(raw)
-            u.displayName=ARGV[1]
-            u.colour=ARGV[2]
-            redis.call('SET',KEYS[1],cjson.encode(u))
-            return 1"""
-            if not accounts.redis(['EVAL', script, '1', 'user:'+uid, name, colour])[0]:
-                return self.reply(401, {'error':'Please log in again.'})
-            return self.reply(200, {'name':name, 'colour':colour})
+            try:
+                result = settings.save_profile(uid, data, user) if route == 'profile' else settings.save_options(uid, data)
+            except ValueError as exc:
+                return self.reply(400, {'error': str(exc)})
+            return self.reply(200, result)
+        if route == 'export':
+            return self.reply(200, {'name': user.get('displayName') or user.get('name'),
+                                    'email': user.get('email'), 'created': user.get('created'),
+                                    'preferences': user.get('preferences', {}), 'watchlist': accounts.get_watchlist(uid),
+                                    'alerts': accounts.get_alerts(uid), 'plan': api_keys.get_plan(uid)['id'],
+                                    **settings.details(uid, user, token)})
+        if route == 'signout-others':
+            accounts.end_sessions(uid, keep=token)
+            return self.reply(200, {'ok': True})
+        if route in ('mfa-start', 'mfa-enable', 'mfa-disable'):
+            if not accounts.allowed('two:' + uid, 10, 900):
+                return self.reply(429, {'error': LIMITED})
+            if route != 'mfa-enable' and not accounts.check_password(password, user.get('password')):
+                return self.reply(401, {'error': 'Check your current password.'})
+            try:
+                code = data.get('code', '')
+                if route == 'mfa-start':
+                    return self.reply(200, settings.begin(uid, user, token))
+                if route == 'mfa-enable':
+                    return self.reply(200, settings.enable(uid, token, code))
+                factor = accounts.redis(['GET', 'mfa:' + uid])[0]
+                if not factor or not settings.check_factor(uid, factor, code):
+                    return self.reply(401, {'error': 'Use a fresh app code or an unused backup code.'})
+                accounts.redis(['DEL', 'mfa:' + uid, 'enrolling:' + uid])
+                accounts.end_sessions(uid, keep=token)
+                return self.reply(200, {'ok': True})
+            except ValueError as exc:
+                return self.reply(400, {'error': str(exc)})
         if route == 'watchlist':
             if not accounts.allowed('sync:' + uid, 60, 900):
                 return self.reply(429, {'error': LIMITED})
@@ -268,14 +307,16 @@ class handler(BaseHTTPRequestHandler):
                 rid = str(data.get('id') or '')
                 cur = accounts.set_alerts(uid, {**cur, 'rules': [r for r in rules if r.get('id') != rid]})
             elif action == 'prefs':
+                if data.get('emailDigest') and not user.get('verified'):
+                    return self.reply(403, {'error': 'Verify your email first.'})
                 if not isinstance(data.get('emailDigest'), bool):
                     return self.reply(400, {'error': 'Invalid email digest preference.'})
                 cur = accounts.set_alerts(uid, {**cur, 'emailDigest': data['emailDigest']})
             elif action == 'send_test':
-                if not contact_ready():
+                if not accounts.email_ready():
                     return self.reply(503, {'error': 'Email delivery is not configured yet.'})
-                if not user.get('email'):
-                    return self.reply(400, {'error': 'No email address is attached to this account.'})
+                if not user.get('verified') or not user.get('email'):
+                    return self.reply(400, {'error': 'Verify your email first.'})
                 if not accounts.allowed('digest_test:' + uid, 3, 3600):
                     return self.reply(429, {'error': 'Too many test emails sent. Please wait an hour.'})
                 ev = alerts_engine.evaluate_alerts(cur['rules'])
@@ -293,7 +334,7 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(200, {
                 'ok': True,
                 'emailDigest': cur['emailDigest'],
-                'emailReady': contact_ready(),
+                'emailReady': accounts.email_ready(),
                 'verified': bool(user.get('verified')),
                 'rules': cur['rules'],
                 'evaluated': alerts_engine.evaluate_alerts(cur['rules']),
@@ -303,7 +344,7 @@ class handler(BaseHTTPRequestHandler):
         if route == 'verify':
             if user.get('verified'):
                 return self.reply(200, {'ok': True})
-            if not contact_ready():
+            if not accounts.email_ready():
                 return self.reply(503, {'error': 'Email confirmation is not available yet.'})
             if not accounts.allowed('verify:' + uid, 3, 3600):
                 return self.reply(429, {'error': 'Too many emails sent. Please wait an hour and try again.'})
@@ -317,7 +358,8 @@ class handler(BaseHTTPRequestHandler):
                 return self.reply(401, {'error': 'Your current password is not correct.'})
             if not accounts.valid_password(data.get('new')):
                 return self.reply(400, {'error': 'Your new password needs 10 to 128 characters.'})
-            accounts.redis(['SET', 'user:' + uid, json.dumps({**user, 'password': accounts.hash_password(data['new'])}), 'XX'])
+            if not accounts.update_credentials(uid, user, password=accounts.hash_password(data['new'])):
+                return self.reply(409, {'error': 'Your password changed. Sign in again.'})
             accounts.end_sessions(uid, keep=token)
             return self.reply(200, {'ok': True})
         if route == 'delete':
@@ -325,6 +367,9 @@ class handler(BaseHTTPRequestHandler):
                 return self.reply(400, {'error': 'Type the email address on this account to confirm.'})
             if 'password' in user and not accounts.check_password(password, user['password']):
                 return self.reply(401, {'error': 'Your password is not correct.'})
+            factor = accounts.redis(['GET', 'mfa:' + uid])[0]
+            if factor and not settings.check_factor(uid, factor, data.get('code', '')):
+                return self.reply(401, {'error': 'Confirm deletion with a fresh app code or backup code.'})
             with api_keys.key_mutation(uid, token):
                 accounts.end_sessions(uid)
                 accounts.delete_user_data(uid)

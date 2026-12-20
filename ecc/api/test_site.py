@@ -37,6 +37,13 @@ class FakeRedis:
 
     def run(self, op, key, *args):
         d = self.data
+        if op == 'EVAL' and 'u.password~=ARGV' in key:
+            _, uid, current, changes = args
+            user = json.loads(d[uid])
+            if user['password'] != current:
+                return 0
+            d[uid] = json.dumps({**user, **json.loads(changes)})
+            return 1
         if op == 'GET':
             return d.get(key)
         if op == 'GETDEL':
@@ -105,7 +112,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn('Browse company research', html)
             self.assertIn('href="mailto:cloveapi12@gmail.com"', html)
             self.assertIn('href="mailto:cloveapi12@gmail.com"', site_services.contact_page())
-        with patch('site_services.accounts_ready', return_value=True), patch('site_services.contact_ready', return_value=True):
+        with patch('site_services.accounts_ready', return_value=True), patch('site_services.email_ready', return_value=True):
             html = site_services.account_page('reset')
             self.assertIn('data-route="forgot"', html)
             self.assertIn('Request a recovery link', html)
@@ -272,8 +279,9 @@ class SiteTests(unittest.TestCase):
             mail = smtp.return_value.__enter__.return_value.send_message.call_args[0][0]
             self.assertEqual(mail['To'], 'meera@example.com')
             link = mail.get_content().split('token=')[1].split()[0]
-            self.assertIn('Email confirmed', self.page('/account/verify?token=' + link))
-            self.assertIn('Link expired', self.page('/account/verify?token=' + link))
+            self.assertIn('Confirm email', self.page('/account/verify?token=' + link))
+            self.assertEqual(self.post('confirm', {'token': link})[0], 200)
+            self.assertEqual(self.post('confirm', {'token': link})[0], 400)
             self.assertIn('>Confirmed<', self.page('/account', me))
             self.assertEqual(self.post('verify', {}, me)[0], 200)
         with patch.dict(os.environ, {**STORE, 'SMTP_HOST': ''}), patch('site_services.redis', store):
@@ -402,6 +410,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(st, 200)
             self.assertEqual(json.loads(raw)['symbols'], ['HDFCBANK', 'SUNPHARMA', 'TCS'])
 
+            self.assertEqual(self.post('alerts', {'action': 'prefs', 'emailDigest': True}, me)[0], 403)
+            key = 'user:e:kiran@example.com'
+            store.data[key] = json.dumps({**json.loads(store.data[key]), 'verified': True})
             self.assertEqual(self.post('alerts', {'action': 'prefs', 'emailDigest': True}, me)[0], 200)
             self.assertIn('e:kiran@example.com', store.data.get('alert_subscribers', set()))
 
@@ -415,6 +426,8 @@ class SiteTests(unittest.TestCase):
         env = {**STORE, **{k: 'configured' for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'CONTACT_TO', 'CONTACT_FROM')}}
         with patch.dict(os.environ, env), patch('site_services.redis', store), patch('smtplib.SMTP_SSL') as smtp:
             _, me, _ = self.post('register', {'name': 'Neha', 'email': 'neha@example.com', 'password': 'another valid phrase'})
+            link = smtp.return_value.__enter__.return_value.send_message.call_args[0][0].get_content().split('token=')[1].split()[0]
+            self.assertEqual(self.post('confirm', {'token': link})[0], 200)
             smtp.reset_mock()
 
             self.assertEqual(self.post('alerts', {'action': 'add', 'rule': {'symbol': 'BADSYM', 'type': 'price_below', 'threshold': 100}}, me)[0], 400)
@@ -646,3 +659,63 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(status, 200)
             footer = body.split(b'id="site-foot"', 1)[1]
             self.assertIn(b'href="/pricing"', footer, path)
+
+    def test_resend_without_support_inbox_and_stale_recovery(self):
+        import io
+        store = FakeRedis()
+        sent = []
+
+        def transport(request, timeout):
+            self.assertEqual(request.full_url, 'https://api.resend.com/emails')
+            sent.append(json.loads(request.data))
+            return io.BytesIO(b'{"id":"test"}')
+
+        env = {**STORE, 'RESEND_API_KEY': 'test', 'CONTACT_FROM': '', 'CONTACT_TO': ''}
+        with patch.dict(os.environ, env), patch('site_services.redis', store), patch('site_services.urlopen', transport):
+            data = {'name': 'Test', 'email': 'mail@example.org', 'password': 'a private phrase'}
+            status, cookie, _ = self.post('register', data)
+            self.assertEqual(status, 200)
+            self.assertFalse(site_services.contact_ready())
+            self.assertEqual(sent[0]['from'], 'Artha <accounts@arthaa.xyz>')
+            self.assertEqual(sent[0]['to'], [data['email']])
+            self.assertEqual(self.post('confirm', {'token': sent[0]['text'].split('token=')[1].split()[0]})[0], 200)
+            for _ in range(2):
+                self.assertEqual(self.post('forgot', {'email': data['email']})[0], 200)
+            a, b = [m['text'].split('token=')[1].split()[0] for m in sent[1:]]
+            reset = {'token': a, 'password': 'new private phrase'}
+            self.assertEqual(self.post('reset', reset)[:2], (200, ''))
+            self.assertEqual(self.post('reset', {**reset, 'token': b})[0], 400)
+            self.assertEqual(self.post('export', {}, cookie)[0], 401)
+            self.assertEqual(self.post('signin', data)[0], 401)
+
+    def test_factor_and_private_export(self):
+        import pyotp
+        from cryptography.fernet import Fernet
+        store = FakeRedis()
+        env = {**STORE, 'ARTHA_MFA_KEY': Fernet.generate_key().decode(), 'RESEND_API_KEY': '', 'SMTP_HOST': ''}
+        with patch.dict(os.environ, env), patch('site_services.redis', store):
+            data = {'name': 'Test', 'email': 'factor@example.org', 'password': 'a private phrase'}
+            _, cookie, _ = self.post('register', data)
+            uid = 'e:' + data['email']
+            self.assertEqual(self.post('mfa-start', data, cookie)[0], 400)
+            user = site_services.get_user(uid)
+            site_services.update_credentials(uid, user, verified=True)
+            status, _, setup = self.post('mfa-start', data, cookie)
+            self.assertEqual(status, 200)
+            pending = json.loads(store.data['enrolling:' + uid])
+            self.assertNotIn(setup['secret'], pending['key'])
+            store.data['mfa:' + uid] = json.dumps({'key': pending['key'], 'codes': []})
+            self.assertEqual(self.post('signin', data)[:2], (202, ''))
+            self.assertEqual(self.post('signin', {**data, 'code': 'invalid'})[0], 401)
+            code = pyotp.TOTP(setup['secret']).now()
+            status, other, _ = self.post('signin', {**data, 'code': code})
+            self.assertEqual(status, 200)
+            self.assertEqual(self.post('signin', {**data, 'code': code})[0], 401)
+            status, _, exported = self.post('export', {}, cookie)
+            self.assertEqual(status, 200)
+            self.assertEqual(len(exported['sessions']), 2)
+            for secret in (user['password'], setup['secret'], pending['key'], 'sess:'):
+                self.assertNotIn(secret, json.dumps(exported))
+            self.assertEqual(self.post('signout-others', {}, cookie)[0], 200)
+            self.assertEqual(self.post('export', {}, other)[0], 401)
+            self.assertEqual(self.post('export', {}, cookie)[0], 200)

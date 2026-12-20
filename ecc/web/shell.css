@@ -158,3 +158,7 @@
   #site-head #site-links{font-size:14px}
   #site-head .wordmark svg{width:24px}
 }
+.account-link img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+html[data-contrast=high] body{--separator:#fff6e787;--quiet:#f3eee8}
+html[data-contrast=high] :focus-visible{outline:3px solid var(--artha-green)!important;outline-offset:4px}

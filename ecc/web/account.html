@@ -12,6 +12,7 @@
         <label id="signup-name">Display name<input name="name" autocomplete="name" maxlength="100" placeholder="Your name"></label>
         <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" required placeholder="you@example.com"></label>
         <div data-password="Password"></div>
+        <label id="second" hidden>Authenticator or backup code<input name="code" autocomplete="one-time-code" maxlength="12" disabled></label>
         <a id="recover" href="/account/reset">Forgot password?</a>
         <div role="status"></div>
         <button class="primary" type="submit"></button>
@@ -20,38 +21,147 @@
     </div>
   </section>
   <section id="profile" hidden>
-    <header class="profile-top">
-      <h1>Profile<em>.</em></h1>
-      <button id="signout" class="source">Log out</button>
-    </header>
-    <div class="profile-row">
-      <div class="identity">
+    <aside class="settings-side">
+      <div class="member">
         <div class="monogram" aria-hidden="true"></div>
-        <div><h2 id="display"></h2><small id="since"></small></div>
+        <div><strong id="display"></strong><small id="since"></small></div>
       </div>
-      <form id="details">
-        <label>Display name<input name="name" maxlength="100" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="username" readonly></label>
-        <fieldset><legend>Profile colour</legend><div id="palette"></div></fieldset>
-        <div role="status"></div>
-        <button type="submit" class="primary">Save changes</button>
-      </form>
+      <nav aria-label="Account settings"></nav>
+      <button id="signout" class="source">Log out</button>
+    </aside>
+    <div class="settings-content">
+      <h1 tabindex="-1"></h1>
+      <div id="notice" role="status" hidden></div>
+      <section data-panel="identity" hidden>
+        <form id="details">
+          <div id="banner"><svg viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true"></svg><img alt="" hidden></div>
+          <div class="photo-row">
+            <div class="monogram" aria-hidden="true"></div>
+            <button class="source" type="button" data-edit="avatar">Edit photo</button>
+            <button class="source" type="button" data-edit="cover">Edit cover</button>
+          </div>
+          <div id="crop" hidden>
+            <div class="row"><h2></h2><button type="button" class="source" id="finish-crop">Done</button></div>
+            <input type="file" aria-label="Upload image" accept="image/png,image/jpeg,image/webp">
+            <div id="adjust" hidden>
+              <label>Zoom<input type="range" min="1" max="3" step=".01" value="1"></label>
+              <label>Horizontal<input type="range" min="0" max="1" step=".01" value=".5"></label>
+              <label>Vertical<input type="range" min="0" max="1" step=".01" value=".5"></label>
+            </div>
+            <label>Image description<input id="description" maxlength="100"></label>
+            <button id="remove-image" type="button" class="source">Remove image</button>
+            <small role="alert"></small>
+          </div>
+          <fieldset><legend>Initials colour</legend><div id="palette"></div></fieldset>
+          <div class="pair">
+            <label>Display name<input name="name" maxlength="100" autocomplete="name" required></label>
+            <label>Handle<input name="handle" maxlength="24" placeholder="e.g. neha_s" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" aria-describedby="handle-hint"><small id="handle-hint"></small></label>
+          </div>
+          <label>Role or title<input name="role" maxlength="70" autocomplete="organization-title"></label>
+          <label>Bio<textarea name="bio" rows="3" maxlength="320"></textarea></label>
+          <div class="pair">
+            <label>Website<input name="website" type="url" maxlength="250" placeholder="https://"></label>
+            <label>Social profile<input name="social" type="url" maxlength="250" placeholder="https://"></label>
+          </div>
+          <h2>Private contact details</h2>
+          <label>Contact email<input name="contactEmail" type="email" autocomplete="email" maxlength="254"><small>Separate from your sign-in email.</small></label>
+          <div class="pair">
+            <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="24"></label>
+            <label>City<input name="city" autocomplete="address-level2" maxlength="80"></label>
+          </div>
+          <div role="status"></div><button type="submit" class="primary">Save changes</button>
+        </form>
+      </section>
+      <section data-panel="security" hidden>
+        <div class="row">
+          <div><h2>Sign-in email</h2><p class="email"></p><small id="verified"></small></div>
+          <button class="source" id="verify" hidden>Send verification</button>
+        </div>
+        <div id="google-access" class="row" hidden>
+          <div><h2>Google</h2><small>Manage your password, two-step verification and connected apps at Google.</small></div>
+          <a class="source" href="https://myaccount.google.com/security" rel="noreferrer">Google security</a>
+        </div>
+        <div id="local-access">
+          <form id="security">
+            <div class="row"><h2>Change password</h2><a href="/account/reset">Forgot password?</a></div>
+            <input name="email" autocomplete="username" type="email" hidden readonly>
+            <div class="pair"><div data-password="Current password"></div><div data-password="New password"></div></div>
+            <div role="status"></div><button type="submit" class="source">Update password</button>
+          </form>
+          <div class="block">
+            <h2>Two-factor authentication</h2>
+            <small id="factor-state"></small>
+            <form id="factor" hidden>
+              <label>Current password<input name="password" type="password" required autocomplete="current-password"></label>
+              <label id="disable-code">Authenticator or backup code<input name="code" autocomplete="one-time-code" maxlength="12"></label>
+              <div role="status"></div><button type="submit" class="source">Set up authenticator</button>
+            </form>
+            <form id="enrol" hidden>
+              <p>Scan with your authenticator app or enter this key manually.</p>
+              <img id="qr" alt="Authenticator setup QR code"><code id="manual"></code>
+              <label>Six-digit code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+              <div role="status"></div><button type="submit" class="primary">Enable two-factor authentication</button>
+            </form>
+            <div id="codes" hidden><h3>Save your backup codes</h3><p>Each code works once. This is the only time they appear.</p><pre></pre><button class="source">I’ve saved them</button></div>
+          </div>
+        </div>
+        <div class="block">
+          <h2>Active sessions</h2><div id="devices"></div>
+          <button id="others" class="source">Sign out everywhere else</button>
+        </div>
+        <div class="row block"><h2>Developer access</h2><a class="source" href="/api-docs#api-key-manager">Manage API keys</a></div>
+      </section>
+      <section data-panel="privacy" hidden>
+        <div><h2>Private profile</h2><p>Only you can see your profile, contact details and watchlist. They don’t appear in search or the public API.</p></div>
+        <form id="privacy" class="block">
+          <label>Sign-in email on screen<select name="privacy"><option value="visible">Show full email</option><option value="masked">Mask email in settings</option></select></label>
+          <div role="status"></div><button type="submit" class="primary">Save privacy</button>
+        </form>
+        <div class="row block"><div><h2>Optional analytics</h2><a href="/privacy">Privacy policy</a></div><button class="source" data-cookie-settings>Cookie settings</button></div>
+      </section>
+      <section data-panel="preferences" hidden>
+        <form id="prefs">
+          <h2>Appearance</h2>
+          <div class="pair">
+            <label>Account theme<select name="appearance"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
+            <label>Settings text size<select name="size"><option value="standard">Standard</option><option value="large">Large</option></select></label>
+            <label>Motion<select name="motion"><option value="system">Follow device</option><option value="reduce">Reduce motion</option></select></label>
+            <label>Contrast<select name="contrast"><option value="standard">Standard</option><option value="high">High contrast</option></select></label>
+          </div>
+          <h2>Regional formats</h2>
+          <div class="pair">
+            <label>Dates<select name="dates"><option value="en-IN">India · 5 Jun 2026</option><option value="en-GB">UK · 5 Jun 2026</option><option value="en-US">US · Jun 5, 2026</option><option value="iso">ISO · 2026-06-05</option></select></label>
+            <label>Session times<select name="clock"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+          </div>
+          <label>Time zone<select name="zone"><option value="Asia/Kolkata">India · Kolkata</option><option value="local">Device time zone</option><option>UTC</option><option>Asia/Singapore</option><option>America/New_York</option><option>Europe/London</option></select></label>
+          <small id="sample"></small>
+          <div role="status"></div><button type="submit" class="primary">Save preferences</button>
+        </form>
+      </section>
+      <section data-panel="notifications" hidden>
+        <h2>Watchlist alerts</h2>
+        <p>Get one email on trading days when your alert rules are met.</p>
+        <form id="digest">
+          <label class="check"><input type="checkbox" name="emailDigest">Daily email digest</label>
+          <small id="digest-note"></small><div role="status"></div><button class="primary" type="submit">Save notifications</button>
+        </form>
+        <div class="row block"><div><h2>Alert rules</h2><small id="companies"></small></div><a class="source" href="/watchlist/tools">Manage alerts</a></div>
+        <div class="block"><h2>Account emails</h2><p>Verification and password recovery are sent when requested.</p></div>
+      </section>
+      <section data-panel="data" hidden>
+        <div class="row"><div><h2 id="tier"></h2><small>Personal workspace</small></div><a class="source" href="/pricing">Plan details</a></div>
+        <div class="row block"><div><h2>Download your data</h2><p>Profile, settings, watchlist, alerts and devices in JSON.</p></div><button id="download" class="source">Download</button></div>
+        <div class="block danger"><h2>Delete account</h2><p>Permanently erase your profile, watchlist and alerts, revoke API keys and sign out everywhere.</p>
+          <button class="source" id="delete-start">Delete account</button>
+          <form id="erase" hidden>
+            <label>Type your sign-in email to confirm<input name="confirm" type="email" required autocomplete="off"></label>
+            <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+            <label>Authenticator or backup code<input name="code" autocomplete="one-time-code" required></label>
+            <div role="status"></div>
+            <div class="row"><button type="button" id="cancel" class="source">Cancel</button><button type="submit" class="primary">Delete permanently</button></div>
+          </form>
+        </div>
+      </section>
     </div>
-    <div class="profile-row">
-      <div><h2>Watchlist</h2><small id="companies"></small></div>
-      <a href="/watchlist" class="source">View watchlist</a>
-    </div>
-    <div class="profile-row">
-      <h2>Password</h2>
-      <form id="security">
-        <input name="email" autocomplete="username" type="email" hidden readonly>
-        <div data-password="Current password"></div>
-        <div data-password="New password"></div>
-        <div role="status"></div>
-        <button type="submit" class="source">Update password</button>
-      </form>
-    </div>
-    <div class="profile-row"><h2>Developer access</h2><a class="source" href="/api-docs#api-key-manager">Manage API keys</a></div>
-    <div class="profile-row"><div><h2>Account settings</h2><small id="verify">Confirm your email in settings.</small></div><a class="source" href="/account">Security and sessions</a></div>
   </section>
 </main>

@@ -18,8 +18,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def main() -> int:
-    if not (accounts.accounts_ready() and accounts.contact_ready()):
-        print("Alert digest skipped: Upstash Redis or SMTP credentials are not configured.")
+    if not (accounts.accounts_ready() and accounts.email_ready()):
+        print("Alert digest skipped: Upstash Redis or mail credentials are not configured.")
         return 0
     if os.environ.get("ARTHA_SEND_ALERTS") == "0":
         print("Alert digest disabled by ARTHA_SEND_ALERTS=0.")
@@ -31,7 +31,7 @@ def main() -> int:
 
     for uid in subscribers:
         user = accounts.get_user(uid)
-        if not user or not user.get("email"):
+        if not user or not user.get("verified") or not user.get("email"):
             continue
         state = accounts.get_alerts(uid)
         if not state.get("emailDigest") or state.get("lastSentDate") == today:

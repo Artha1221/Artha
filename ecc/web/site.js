@@ -1,3 +1,5 @@
+const isMailLink=/^\/account\/(verify|reset)\/?$/.test(location.pathname);
+if(isMailLink&&location.search)history.replaceState(null,'',location.pathname);
 const configPromise = (window.__arthaConfigPromise ||= fetch('/api/site/config').then(r => r.ok ? r.json() : null).catch(() => null));
 const config = await configPromise;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -163,7 +165,9 @@ document.querySelectorAll('form[data-route]').forEach(form => {
       if ('everywhere' in form.dataset) data.everywhere = '1';
       await post(form.dataset.route, data);
       if (!form.dataset.done) return location.assign('/profile');
-      status.textContent = form.dataset.done; form.reset();
+      status.textContent = form.dataset.done;
+      if (isMailLink && form.dataset.route !== 'forgot') form.hidden = true;
+      form.reset();
     } catch (error) { status.textContent = error.message; status.classList.add('is-error'); }
     finally { button.disabled = false; }
   });
@@ -209,4 +213,4 @@ function consent() {
   document.body.appendChild(box);
 }
 document.querySelectorAll('[data-cookie-settings]').forEach(b => b.onclick = consent);
-if (config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else if (!cookieChoice()) consent(); }
+if (!isMailLink && config?.analyticsId) { if (cookieChoice() === 'granted') analytics(); else if (!cookieChoice()) consent(); }
