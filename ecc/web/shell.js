@@ -36,7 +36,7 @@ function setAccount(next){
   link.dataset.colour=account.colour;
   link.textContent=initials(account.name);
 }
-const configReady=window.__arthaConfigPromise??=get('/api/site/config').catch(()=>null);
+export const configReady=window.__arthaConfigPromise??=get('/api/site/config').catch(()=>null);
 async function loadAccount(config){
   if(!config)throw Error('Account unavailable');
   if(!config.user)return null;
@@ -233,7 +233,6 @@ for(const box of document.querySelectorAll('.locator')){
   });
   document.addEventListener('pointerdown',e=>{if(open&&!box.contains(e.target))toggle(false)});
   document.addEventListener('focusin',e=>{if(open&&!box.contains(e.target))toggle(false)});
-  addEventListener('pageshow',()=>{if(open)toggle(false)});
 }
 
 export function direction(value,previous){

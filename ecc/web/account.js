@@ -1,4 +1,4 @@
-import {$,account,accountReady,changeAccount,initials,date,notify} from './shell.js';
+import {$,account,accountReady,configReady,changeAccount,initials,date,notify} from './shell.js';
 
 const route=location.pathname.replace(/\/$/,'');
 const create=route==='/signup';
@@ -52,6 +52,12 @@ function access(){
   $('#switch').innerHTML=create?'Already a member? <a href="/login">Log in</a>':'New to Artha? <a href="/signup">Sign up</a>';
   $('#signup-name').hidden=!create;
   $('#recover').hidden=create;
+  if(!create)configReady.then(config=>{
+    if(!config?.emailReady){
+      $('#recover').href='/contact';
+      $('#recover').textContent='Email recovery is offline. Contact support';
+    }
+  });
   const name=$('#signup-name input');
   name.required=create;
   name.disabled=!create;
@@ -74,6 +80,9 @@ function profile(){
   $('#since').textContent=account.created?'Member since '+date(account.created):'Artha';
   $('#security').closest('.profile-row').hidden=account.google;
   $('#verify').hidden=account.verified;
+  if(!account.verified)configReady.then(config=>{
+    if(!config?.emailReady)$('#verify').textContent='Email verification is currently offline.';
+  });
   $('#display').textContent=account.name;
   watchCount();
   addEventListener('watch-change',watchCount);
