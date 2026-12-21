@@ -17,6 +17,96 @@ const tagTone = (it) => {
   return 'warn';
 };
 
+const VISIT_KEY = 'artha-briefing-last-visit-v1';
+const DAY = 86400000;
+const marketDate = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
+const validDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
+  && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+
+export function getLastVisitDate() {
+  try {
+    const saved = localStorage.getItem(VISIT_KEY);
+    if (validDate(saved) && saved <= marketDate()) return saved;
+  } catch {}
+  return marketDate(Date.now() - 7 * DAY);
+}
+
+export function markBriefingCaughtUp(asOf) {
+  if (!validDate(asOf) || asOf > marketDate()) return false;
+  try {
+    localStorage.setItem(VISIT_KEY, asOf);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function briefingItem(item, esc) {
+  const { previousValue, currentValue, unit, basis, sourceUrl, companyTab } = item;
+  const previous = String(previousValue ?? '');
+  const current = String(currentValue ?? '');
+  let values = '';
+  if (previous && current) values = `${previous} → ${current}`;
+  else if (previous) values = `Previous: ${previous}`;
+  else if (current) values = `Current: ${current}`;
+  const comparison = [values, unit, basis].filter(Boolean).join(' · ');
+  const filing = /^https:\/\/[^/\s\\]/i.test(sourceUrl) && URL.canParse(sourceUrl);
+  const tab = /^\/companies\/\w(?:[\w&.-]|%26)*#[\w-]+$/.test(companyTab);
+  return `<article class="wf-brief-item">
+    <div class="wf-card-id">
+      <time class="mono">${esc(item.date)}</time>
+      ${item.isCorrection ? '<span class="pill warn">Correction</span>' : ''}
+      <strong>${esc(item.whatChanged || item.headline)}</strong>
+    </div>
+    ${comparison ? `<div>${esc(comparison)}</div>` : ''}
+    ${item.significance ? `<div class="wf-sub">${esc(item.significance)}</div>` : ''}
+    ${filing ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">Open filing ↗</a>` : ''}
+    ${tab ? `<a href="${esc(companyTab)}">Company details</a>` : ''}
+  </article>`;
+}
+
+export function renderBriefingMarkup(briefing, esc, today = marketDate()) {
+  const { asOf, since, statusNote, counts, groups } = briefing || {};
+  const companies = Array.isArray(groups) ? groups : [];
+  const hasItems = companies.some(g => g?.items?.length);
+  let status = briefing?.status;
+  if (!validDate(asOf) || !validDate(since) || !Array.isArray(groups)
+      || companies.some(g => !Array.isArray(g?.items))
+      || !['changes', 'quiet', 'stale'].includes(status)
+      || (status === 'changes' && !hasItems)
+      || (status === 'quiet' && (counts?.changes !== 0 || hasItems || since > asOf))) {
+    status = 'outage';
+  }
+  const fresh = status === 'changes' || status === 'quiet';
+  const partial = status === 'quiet' && (counts?.missingSymbols || companies.some(g => g.missingData?.length));
+  const note = status === 'outage' || partial ? '' : statusNote;
+  const age = Math.max(0, (Date.parse(today) - Date.parse(asOf)) / DAY);
+  const label = {
+    changes: 'New changes',
+    quiet: partial ? 'Feed current. Coverage incomplete.' : 'Feed current. No new changes.',
+    stale: `Stale snapshot · ${age} ${age === 1 ? 'day' : 'days'} old`,
+    outage: 'Outage · Briefing feed unavailable.',
+  }[status];
+  return `<div class="wf-head">
+    <div>
+      <h2>Since last visit</h2>
+      <div class="wf-sub">Since ${validDate(since) ? since : 'unavailable'} · As of ${validDate(asOf) ? asOf : 'unavailable'}</div>
+    </div>
+    ${fresh ? '<button type="button" class="wf-btn" data-wf-caught-up>Mark caught up</button>' : ''}
+  </div>
+  <div class="wf-brief-status" data-status="${status}"><strong>${label}</strong>${note ? ` ${esc(note)}` : ''}</div>
+  ${companies.map(group => {
+    const items = status === 'outage' ? [] : group.items;
+    const missing = Array.isArray(group?.missingData) ? group.missingData.join(', ') : '';
+    if (!items.length && !missing) return '';
+    return `<section class="wf-brief-company">
+      <h3 class="wf-card-id"><span class="wf-sym">${esc(group.symbol)}</span>${esc(group.name)}</h3>
+      ${items.map(item => briefingItem(item, esc)).join('')}
+      ${missing ? `<div class="wf-brief-missing">Missing data: ${esc(missing)}</div>` : ''}
+    </section>`;
+  }).join('')}`;
+}
+
 export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd }) {
   const syms = watched();
   const state = {
@@ -29,6 +119,7 @@ export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd 
 
   host.innerHTML = `
     <div class="wf-panel" data-wf-root>
+      <section class="wf-briefing" aria-label="Watchlist briefing" aria-live="polite" hidden></section>
       <div class="wf-head">
         <div>
           <h2>Signal News &amp; Filings Feed</h2>
@@ -70,6 +161,32 @@ export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd 
   const qq = (s) => [...host.querySelectorAll(s)];
   let seq = 0;
   let tm;
+
+  const briefing = q('.wf-briefing');
+  let briefingSeq = 0;
+  async function loadBriefing() {
+    const id = ++briefingSeq;
+    const symbols = watched();
+    briefing.hidden = state.mode !== 'watchlist' || !symbols.length;
+    briefing.innerHTML = '';
+    if (briefing.hidden) return;
+
+    const since = getLastVisitDate();
+    const params = new URLSearchParams({ symbols: symbols.join(','), since });
+    try {
+      const data = await api(`/api/research/briefing?${params}`);
+      if (id !== briefingSeq || !briefing.isConnected) return;
+      briefing.innerHTML = renderBriefingMarkup(data, esc);
+      const button = briefing.querySelector('[data-wf-caught-up]');
+      if (button) button.onclick = () => {
+        if (markBriefingCaughtUp(data.asOf)) return loadBriefing();
+        button.textContent = 'Could not save visit date';
+      };
+    } catch {
+      if (id !== briefingSeq || !briefing.isConnected) return;
+      briefing.innerHTML = renderBriefingMarkup({ status: 'outage', since }, esc);
+    }
+  }
 
   async function loadFeed() {
     const reqId = ++seq;
@@ -169,6 +286,7 @@ export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd 
       state.mode = b.dataset.wfMode;
       state.limit = 24;
       syncButtons();
+      loadBriefing();
       loadFeed();
     };
   });
@@ -204,5 +322,5 @@ export async function renderWatchlistFeed({ host, api, esc, watched, onQuickAdd 
   };
 
   syncButtons();
-  await loadFeed();
+  await Promise.all([loadFeed(), loadBriefing()]);
 }

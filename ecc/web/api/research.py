@@ -86,6 +86,12 @@ class handler(BaseHTTPRequestHandler):
             qs = parse_qs(route.query, max_num_fields=10)
             result = signal_feed({k: v[0] for k, v in qs.items() if v})
             cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
+        elif path == 'briefing':
+            from watchlist_briefing import briefing
+            qs = parse_qs(route.query, keep_blank_values=True, max_num_fields=3)
+            if any(len(values) != 1 for values in qs.values()) or qs.keys() - {'symbols', 'since', 'path'}:
+                raise ValueError('Use one symbols list and an optional since date.')
+            result = briefing(qs.get('symbols', [''])[0].split(','), qs.get('since', [None])[0], data_root=DATA)
         elif path.startswith('company/'):
             qs = parse_qs(route.query, max_num_fields=5)
             live = qs.get('mode', [''])[0] == 'live'

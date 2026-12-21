@@ -79,6 +79,28 @@
 }
 .wf-btn:hover { border-color: var(--ar-border-strong); background: var(--ar-accent-soft); }
 
+.wf-briefing {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ar-border);
+  color: var(--ar-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wf-briefing .wf-head { margin-bottom: 8px; gap: 8px; }
+.wf-brief-status { padding: 8px 12px; border-radius: 9px; background: var(--ar-surface-2); }
+.wf-brief-status[data-status="changes"] { border-left: 3px solid var(--ar-accent); }
+.wf-brief-status[data-status="stale"] { background: var(--ar-warn-bg); border-left: 3px solid var(--ar-warn); }
+.wf-brief-status[data-status="outage"] { background: var(--ar-bad-bg); border-left: 3px solid var(--ar-bad); }
+.wf-brief-company h3 { margin: 12px 0 4px; font-size: 14px; }
+.wf-brief-item { padding: 6px 0; }
+.wf-brief-item + .wf-brief-item { border-top: 1px solid var(--ar-border); }
+.wf-brief-item time { color: var(--ar-muted); font-size: 12px; }
+.wf-brief-item a { color: var(--ar-accent); font-weight: 600; }
+.wf-brief-item a + a { margin-left: 10px; }
+.wf-brief-missing { color: var(--ar-warn); }
+
 .wf-onboard {
   display: flex;
   align-items: center;
