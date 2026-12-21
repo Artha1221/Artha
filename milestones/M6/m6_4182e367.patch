@@ -1,0 +1,860 @@
+﻿From 4182e3677d82216db1d5b90047ca3a3d5f7eceed Mon Sep 17 00:00:00 2001
+From: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date: Mon, 21 Dec 2026 19:04:33 +0530
+Subject: [PATCH] M6: Add white-box fundamental screen engine, versioned
+ private/community persistence, API routes, and replay tests
+
+---
+ ecc/web/api/research.py              |  12 +-
+ ecc/web/api/site.py                  |  60 ++++-
+ ecc/web/community_screens.py         | 379 +++++++++++++++++++++++++++
+ ecc/web/test_m6_community_screens.py | 301 +++++++++++++++++++++
+ 4 files changed, 744 insertions(+), 8 deletions(-)
+ create mode 100644 ecc/web/community_screens.py
+ create mode 100644 ecc/web/test_m6_community_screens.py
+
+diff --git a/ecc/web/api/research.py b/ecc/web/api/research.py
+index e0f754f7..057f1cea 100644
+--- a/ecc/web/api/research.py
++++ b/ecc/web/api/research.py
+@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler
+ from urllib.parse import parse_qs, unquote, urlsplit
+ 
+ from datetime import datetime, timezone
++from community_screens import evaluate_screen
+ from research_data import DATA, REGISTRY, read, company, compare, directory, screener, signal_feed
+ from research_scenarios import calculate, public_config
+ from public_snapshot import snapshot
+@@ -57,9 +58,12 @@ class handler(BaseHTTPRequestHandler):
+             return self.reply(404, {'error': 'Research route not found.'})
+         path = unquote(route.path).removeprefix('/api/research/')
+         if body is not None:
+-            if not path.startswith('scenario/'):
+-                return self.reply(405, {'error': 'Only scenario calculations accept POST.'})
+-            result = calculate(path.removeprefix('scenario/'), body)
++            if path == 'screen/evaluate':
++                result = evaluate_screen(body)
++            elif path.startswith('scenario/'):
++                result = calculate(path.removeprefix('scenario/'), body)
++            else:
++                return self.reply(405, {'error': 'Only scenario and screen calculations accept POST.'})
+         elif path == 'directory':
+             result = directory()
+             cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
+@@ -145,7 +149,7 @@ class handler(BaseHTTPRequestHandler):
+         raw_ip = self.headers.get('X-Vercel-Forwarded-For') or self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '')
+         ip = raw_ip.split(',')[0].strip() or self.client_address[0]
+         if not _allow_scenario_post(ip):
+-            return self.reply(429, {'error': 'Too many scenario requests. Please wait a minute and try again.'})
++            return self.reply(429, {'error': 'Too many calculation requests. Please wait a minute and try again.'})
+         try:
+             size = int(self.headers.get('Content-Length', '0'))
+             if not 0 < size <= 8000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+diff --git a/ecc/web/api/site.py b/ecc/web/api/site.py
+index 243ff6a8..de89bbb5 100644
+--- a/ecc/web/api/site.py
++++ b/ecc/web/api/site.py
+@@ -3,11 +3,12 @@ import os
+ import secrets
+ from datetime import datetime, timezone
+ from http.server import BaseHTTPRequestHandler
+-from urllib.parse import urlsplit
++from urllib.parse import parse_qs, urlsplit
+ 
+ from site_pages import site_url
+ import alerts_engine
+ import api_keys
++import community_screens as screens
+ import account_settings as settings
+ import site_services as accounts
+ from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
+@@ -67,10 +68,30 @@ class handler(BaseHTTPRequestHandler):
+                 'emailReady': accounts.email_ready(),
+                 'user': uinfo,
+             }, [('__Host-artha-csrf', csrf, 3600)])
+-        if route in ('/api/site/settings', '/api/site/avatar', '/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
++        if route in ('/api/site/settings', '/api/site/avatar', '/api/site/watchlist', '/api/site/alerts',
++                     '/api/site/api-keys', '/api/site/screens'):
+             if not accounts_ready():
+                 return self.reply(503, {'error': 'Accounts are not available yet.'})
+             session = accounts.session_user(self.cookie(SESSION))
++            if route == '/api/site/screens':
++                try:
++                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=3)
++                    if any(len(values) != 1 for values in query.values()) or ('version' in query and 'id' not in query):
++                        raise ValueError()
++                    if 'id' in query:
++                        version = int(query['version'][0]) if 'version' in query else None
++                        screen = screens.get_screen(session[0] if session else None, query['id'][0], version)
++                        return self.reply(200, {'ok': True, 'screen': screen})
++                    if not session:
++                        return self.reply(401, {'error': 'Sign in to list your screens.'})
++                    return self.reply(200, {'ok': True, 'screens': screens.list_screens(session[0]),
++                                            'publishingEnabled': screens.community_publishing_enabled()})
++                except KeyError:
++                    return self.reply(404, {'error': 'Screen not found.'})
++                except ValueError:
++                    return self.reply(400, {'error': 'Invalid screen query.'})
++                except Exception:
++                    return self.reply(503, {'error': 'Screens are temporarily unavailable.'})
+             if not session:
+                 return self.reply(401, {'error': 'Please sign in to access your account.'})
+             uid, user = session
+@@ -108,7 +129,7 @@ class handler(BaseHTTPRequestHandler):
+             data = json.loads(self.rfile.read(size))
+             if not isinstance(data, dict):
+                 raise ValueError()
+-            if route not in ('watchlist', 'alerts') and not all(isinstance(v, str) for v in data.values()):
++            if route not in ('watchlist', 'alerts', 'screens') and not all(isinstance(v, str) for v in data.values()):
+                 raise ValueError()
+         except (ValueError, UnicodeDecodeError):
+             return self.reply(400, {'error': 'Invalid request.'})
+@@ -127,7 +148,7 @@ class handler(BaseHTTPRequestHandler):
+ 
+     def account(self, route, data, csrf):
+         token = self.cookie(SESSION)
+-        email = data.get('email', '').strip().lower()
++        email = data.get('email', '').strip().lower() if route != 'screens' else ''
+         password = data.get('password', '')
+         if route == 'signin':
+             if not (accounts.allowed('in:ip:' + self.ip(), 30, 900) and accounts.allowed('in:' + email, 10, 900)):
+@@ -202,6 +223,36 @@ class handler(BaseHTTPRequestHandler):
+         if not session:
+             return self.reply(401, {'error': 'Your session has ended. Please sign in again.'})
+         uid, user = session
++        if route == 'screens':
++            if not accounts.allowed('screens:' + uid, 60, 900):
++                return self.reply(429, {'error': LIMITED})
++            action = data.get('action', 'save')
++            sid, version = data.get('id'), data.get('version')
++            try:
++                if action in ('save', 'fork'):
++                    # Share the account deletion lock so concurrent saves cannot overwrite history.
++                    with api_keys.key_mutation(uid, token):
++                        if action == 'save':
++                            screen = screens.save_screen(uid, data)
++                        else:
++                            screen = screens.fork_screen(uid, sid, version, data.get('title'))
++                    return self.reply(200, {'ok': True, 'screen': screen})
++                if action == 'comment':
++                    comment = screens.add_comment(uid, sid, data.get('text'), version)
++                    return self.reply(200, {'ok': True, 'comment': comment})
++                if action == 'report':
++                    screens.report_screen(uid, sid, data.get('reason'), version)
++                elif action == 'moderate':
++                    screens.moderate_screen(uid, sid)
++                else:
++                    raise ValueError('Unknown screen action.')
++                return self.reply(200, {'ok': True})
++            except KeyError:
++                return self.reply(404, {'error': 'Screen not found.'})
++            except PermissionError as exc:
++                return self.reply(403, {'error': str(exc)})
++            except ValueError as exc:
++                return self.reply(400, {'error': str(exc)})
+         if route == 'api-keys':
+             if not accounts.allowed('apikey_mut:' + uid, 20, 900):
+                 return self.reply(429, {'error': LIMITED})
+@@ -372,6 +423,7 @@ class handler(BaseHTTPRequestHandler):
+                 return self.reply(401, {'error': 'Confirm deletion with a fresh app code or backup code.'})
+             with api_keys.key_mutation(uid, token):
+                 accounts.end_sessions(uid)
++                screens.erase_screens(uid)
+                 accounts.delete_user_data(uid)
+             return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
+         return self.reply(404, {'error': 'Not found'})
+diff --git a/ecc/web/community_screens.py b/ecc/web/community_screens.py
+new file mode 100644
+index 00000000..779eb4bf
+--- /dev/null
++++ b/ecc/web/community_screens.py
+@@ -0,0 +1,379 @@
++"""Transparent fundamental screens over one published screener snapshot."""
++import json
++import math
++import operator
++import os
++import re
++import secrets
++import unicodedata
++from datetime import datetime, timezone
++
++import research_data
++import site_services
++
++
++def _field(label, unit, description):
++    return {'label': label, 'unit': unit, 'description': description}
++
++
++FIELDS = {
++    'price': _field('Price', '₹', 'Snapshot share price.'),
++    'marketCapCr': _field('Market cap', '₹ Cr', 'Market value of equity in crore.'),
++    'pe': _field('P/E', 'x', 'Price relative to earnings per share.'),
++    'fwdPe': _field('Forward P/E', 'x', 'Price relative to forecast earnings per share.'),
++    'pb': _field('P/B', 'x', 'Price relative to book value per share.'),
++    'roe': _field('ROE', '%', 'Return on equity.'),
++    'roce': _field('ROCE', '%', 'Return on capital employed.'),
++    'opm': _field('Operating margin', '%', 'Operating profit as a share of revenue.'),
++    'netMargin': _field('Net margin', '%', 'Net profit as a share of revenue.'),
++    'de': _field('Debt/equity', 'x', 'Debt relative to equity.'),
++    'cfoPat': _field('CFO/PAT', 'x', 'Operating cash flow relative to profit after tax.'),
++    'revGrowth': _field('Revenue growth', '%', 'Year-on-year revenue change.'),
++    'patGrowth': _field('PAT growth', '%', 'Year-on-year change in profit after tax.'),
++    'revCagr3Y': _field('3Y revenue CAGR', '%', 'Compound annual revenue growth over three years.'),
++    'promoterPct': _field('Promoter holding', '%', 'Share of equity held by promoters.'),
++    'fcfCr': _field('Free cash flow', '₹ Cr', 'Free cash flow in crore.'),
++    'pctFrom52wHigh': _field('From 52-week high', '%', 'Price change from the 52-week high.'),
++    'chg1d': _field('1D change', '%', 'One-day price change.'),
++    'chg1y': _field('1Y change', '%', 'One-year price change.'),
++    'analystCount': _field('Analysts', 'count', 'Number of analysts covering the company.'),
++    'profScore': _field('Profitability score', '0-100', 'Snapshot profitability score.'),
++    'solvScore': _field('Solvency score', '0-100', 'Snapshot solvency score.'),
++    'sector': _field('Sector', 'text', 'Sector classification.'),
++    'subtype': _field('Subtype', 'text', 'Company subtype code.'),
++}
++_TEXT = ('sector', 'subtype', 'symbol', 'name')
++_TOKEN = re.compile(r"""[A-Za-z_]\w*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|'[^'\\\r\n]*'|"[^"\\\r\n]*"|<=|>=|==|!=|[()<>+*/-]""", re.ASCII)
++_PRECEDENCE = {'OR': 1, 'AND': 2, '<': 4, '<=': 4, '>': 4, '>=': 4, '==': 4, '!=': 4,
++               '+': 5, '-': 5, '*': 6, '/': 6}
++_OPS = {'OR': operator.or_, 'AND': operator.and_, 'NOT': operator.not_,
++        '<': operator.lt, '<=': operator.le, '>': operator.gt, '>=': operator.ge,
++        '==': operator.eq, '!=': operator.ne, '+': operator.add, '-': operator.sub,
++        '*': operator.mul, '/': operator.truediv, 'neg': operator.neg, 'pos': operator.pos}
++
++
++def _tokens(formula):
++    if not isinstance(formula, str) or not 1 <= len(formula) <= 500:
++        raise ValueError('Enter a formula of up to 500 characters.')
++    tokens = []
++    pos = 0
++    while pos < len(formula):
++        if formula[pos].isspace():
++            pos += 1
++            continue
++        match = _TOKEN.match(formula, pos)
++        if not match:
++            raise ValueError(f'Invalid formula token at character {pos + 1}.')
++        token = match.group()
++        tokens.append(token.upper() if token.upper() in ('AND', 'OR', 'NOT') else token)
++        pos = match.end()
++    return tokens
++
++
++class _Parser:
++    """Precedence climbing. Each expression returns its type, tree and height."""
++    def __init__(self, formula):
++        self.tokens = _tokens(formula)
++        self.index = self.nodes = 0
++        self.fields = []
++
++    def peek(self):
++        return self.tokens[self.index] if self.index < len(self.tokens) else ''
++
++    def node(self, kind, tree, height=1):
++        self.nodes += 1
++        if self.nodes > 60 or height > 12:
++            raise ValueError('Formula exceeds 60 nodes or depth 12.')
++        return kind, tree, height
++
++    def expression(self, minimum=1, nesting=0):
++        if nesting > 12:
++            raise ValueError('Formula exceeds depth 12.')
++        token = self.peek()
++        self.index += 1
++        if token == '(':
++            kind, tree, height = self.expression(1, nesting + 1)
++            if self.peek() != ')':
++                raise ValueError('Expected closing parenthesis.')
++            self.index += 1
++        elif token in ('NOT', '+', '-'):
++            kind, child, height = self.expression(3 if token == 'NOT' else 7, nesting + 1)
++            if kind != ('bool' if token == 'NOT' else 'number'):
++                raise ValueError(f'Invalid operand for {token}.')
++            op = {'-': 'neg', '+': 'pos', 'NOT': 'NOT'}[token]
++            kind, tree, height = self.node(kind, (op, child), height + 1)
++        elif token in FIELDS:
++            if token not in self.fields:
++                self.fields.append(token)
++            kind, tree, height = self.node('text' if token in _TEXT else 'number', ('field', token))
++        elif token.startswith(("'", '"')):
++            kind, tree, height = self.node('text', ('literal', token[1:-1]))
++        elif token and (token[0].isdigit() or token[0] == '.'):
++            number = float(token)
++            if not math.isfinite(number):
++                raise ValueError('Numbers must be finite.')
++            kind, tree, height = self.node('number', ('literal', number))
++        elif token.isidentifier():
++            raise ValueError(f'Unknown or prohibited screen field: {token}.')
++        else:
++            raise ValueError('Expected a field, number or comparison.')
++
++        while (precedence := _PRECEDENCE.get(self.peek(), 0)) >= minimum:
++            op = self.peek()
++            self.index += 1
++            other, right, depth = self.expression(precedence + 1, nesting)
++            if kind != other:
++                raise ValueError(f'Mismatched types for {op}.')
++            if op in ('AND', 'OR'):
++                if kind != 'bool':
++                    raise ValueError(f'{op} requires comparisons.')
++            elif precedence == 4:
++                if kind == 'bool' or (kind == 'text' and
++                        (op not in ('==', '!=') or 'field' not in (tree[0], right[0]))):
++                    raise ValueError('Use numeric comparisons or == and != with sector or subtype.')
++                kind = 'bool'
++            elif kind != 'number':
++                raise ValueError('Arithmetic requires numeric operands.')
++            kind, tree, height = self.node(kind, (op, tree, right), max(height, depth) + 1)
++        return kind, tree, height
++
++    def parse(self):
++        kind, tree, _ = self.expression()
++        if self.peek() or kind != 'bool' or not self.fields:
++            raise ValueError('Use a complete comparison involving a screen field.')
++        formula = ' '.join(self.tokens)
++        if len(formula) > 500:
++            # Keep long definitions replayable without changing spaces inside literals.
++            formula = self.tokens[0]
++            for left, right in zip(self.tokens, self.tokens[1:]):
++                formula += (' ' if left.isidentifier() and right.isidentifier() else '') + right
++        return formula, tree
++
++
++def _validate(definition):
++    if not isinstance(definition, dict):
++        raise ValueError('Expected a screen definition.')
++    parser = _Parser(definition.get('formula'))
++    formula, tree = parser.parse()
++    sort = definition.get('sort', 'symbol')
++    direction = definition.get('dir', 'asc')
++    coverage = definition.get('coverage', 'all')
++    if not isinstance(sort, str) or (sort not in FIELDS and sort not in ('symbol', 'name')):
++        raise ValueError('Unsupported sort field.')
++    if direction not in ('asc', 'desc') or coverage not in ('all', 'full', 'core'):
++        raise ValueError('Invalid direction or coverage.')
++    if definition.get('missingPolicy', 'exclude') != 'exclude':
++        raise ValueError('Only the exclude missing policy is supported.')
++    return {'formula': formula, 'sort': sort, 'dir': direction, 'coverage': coverage,
++            'missingPolicy': 'exclude'}, tree, parser.fields
++
++
++def _calculate(tree, row):
++    op = tree[0]
++    if op == 'field':
++        return row[tree[1]]
++    if op == 'literal':
++        return tree[1]
++    # Evaluate both sides even for OR, so a missing metric cannot be masked.
++    result = _OPS[op](*(_calculate(child, row) for child in tree[1:]))
++    if not math.isfinite(result):
++        raise ArithmeticError
++    return result
++
++
++def _present(key, value):
++    if key in _TEXT:
++        return isinstance(value, str) and bool(value.strip())
++    return type(value) in (int, float) and math.isfinite(value)
++
++
++def evaluate_screen(definition, snapshot=None):
++    clean, tree, keys = _validate(definition)
++    snap = research_data._screener_snapshot() if snapshot is None else snapshot
++    rows = snap['rows']
++    matched = []
++    excluded = 0
++    for row in rows:
++        if clean['coverage'] != 'all' and bool(row.get('coverage')) != (clean['coverage'] == 'full'):
++            continue
++        if not all(_present(key, row.get(key)) for key in keys):
++            excluded += 1
++            continue
++        try:
++            if _calculate(tree, row):
++                matched.append({k: v if _present(k, v) else None for k, v in row.items()
++                                if k in FIELDS or k in ('symbol', 'name')})
++        except ArithmeticError:
++            excluded += 1
++
++    sort = clean['sort']
++    matched.sort(key=lambda r: r['symbol'])
++    present = [r for r in matched if r.get(sort) is not None]
++    missing = [r for r in matched if r.get(sort) is None]
++    present.sort(key=lambda r: r[sort], reverse=clean['dir'] == 'desc')
++    return {
++        **clean, 'fields': [{'key': k, 'label': FIELDS[k]['label'], 'unit': FIELDS[k]['unit']} for k in keys],
++        'snapshotDate': snap.get('updatedAt', snap.get('snapshotDate', '')),
++        'totalRows': len(rows), 'excludedMissingCount': excluded, 'matchedCount': len(matched),
++        'rows': present + missing,
++        'framing': 'Matches reflect the stated rules and snapshot only. For research, not investment advice.',
++    }
++
++
++def community_publishing_enabled():
++    return os.environ.get('ARTHA_COMMUNITY_SCREENS_PUBLIC') == 'true'
++
++
++_BANNED = re.compile(
++    r'\b(?:buy|sell|recommend(?:ed|ations?)?|signals?|targets?|guaranteed?|assured|commissions?|'
++    r'brokers?|brokerage|execution|profit\s+leaderboards?|trade\s+now|place\s+orders?)\b'
++    r'|://|www\.|<\s*/?[a-z][^>]*>', re.I)
++
++
++def _text(value, limit, required=True):
++    if not isinstance(value, str) or len(value) > limit or (required and not value.strip()):
++        raise ValueError(f'Expected text up to {limit} characters.')
++    value = unicodedata.normalize('NFKC', value.strip())
++    if len(value) > limit or _BANNED.search(value.replace('_', ' ')):
++        raise ValueError('Use plain research language without advice, promotions or execution links.')
++    return value
++
++
++def _now():
++    return datetime.now(timezone.utc).isoformat()
++
++
++def _load(screen_id):
++    if not isinstance(screen_id, str) or not re.fullmatch('[0-9a-f]{32}', screen_id):
++        raise KeyError('Screen not found.')
++    raw, hidden = site_services.redis(['GET', 'screen:' + screen_id], ['GET', 'screen_hidden:' + screen_id])
++    if not raw:
++        raise KeyError('Screen not found.')
++    return json.loads(raw), bool(hidden)
++
++
++def _resolve(uid, screen_id, version=None):
++    record, hidden = _load(screen_id)
++    versions = record['versions']
++    if version is None:
++        version = len(versions)
++    if type(version) is not int or not 1 <= version <= len(versions):
++        raise KeyError('Screen version not found.')
++    selected = versions[version - 1]
++    # A private edit revokes every public permalink. Publishing never reveals private drafts.
++    if uid != record['owner'] and (hidden or not community_publishing_enabled()
++                                  or versions[-1]['visibility'] != 'public' or selected['visibility'] != 'public'):
++        raise KeyError('Screen not found.')
++    return record, selected, hidden
++
++
++def get_screen(uid, screen_id, version=None):
++    record, selected, hidden = _resolve(uid, screen_id, version)
++    comments = site_services.redis(['LRANGE', 'screen_comments:' + screen_id, 0, -1])[0]
++    result = {'id': screen_id, **selected, 'hidden': hidden,
++              'comments': [c for c in map(json.loads, comments) if c['version'] == selected['version']]}
++    if uid == record['owner']:
++        result['versions'] = record['versions']
++    source = record.get('forkedFrom')
++    if source:
++        try:
++            _resolve(uid, source['screenId'], source['version'])
++        except KeyError:
++            pass  # A public fork must not disclose a private source title or id.
++        else:
++            result['forkedFrom'] = source
++    return result
++
++
++def list_screens(uid):
++    ids = sorted(site_services.redis(['SMEMBERS', 'screens:' + uid])[0])
++    if not ids:
++        return []
++    records = site_services.redis(*(['GET', 'screen:' + sid] for sid in ids))
++    screens = []
++    for sid, raw in zip(ids, records):
++        if raw:
++            record = json.loads(raw)
++            if record['owner'] == uid:
++                screens.append({'id': sid, **record['versions'][-1]})
++    return screens
++
++
++def save_screen(uid, data, *, source=None):
++    if not uid:
++        raise PermissionError('Sign in to save screens.')
++    if not isinstance(data, dict):
++        raise ValueError('Expected a screen.')
++    if 'definition' in data:
++        if not isinstance(data['definition'], dict):
++            raise ValueError('Expected a screen definition.')
++        data = {**data['definition'], **data}
++    screen_id = data.get('id')
++    if screen_id is None:
++        screen_id = secrets.token_hex(16)
++        record = {'owner': uid, 'versions': []}
++        if source:
++            record['forkedFrom'] = source
++    else:
++        record, _ = _load(screen_id)
++        if record['owner'] != uid:
++            raise KeyError('Screen not found.')
++    versions = record['versions']
++    previous = versions[-1] if versions else {}
++    visibility = data.get('visibility', previous.get('visibility', 'private'))
++    if visibility not in ('public', 'private'):
++        raise ValueError('Invalid visibility.')
++    if visibility == 'public' and not community_publishing_enabled():
++        raise ValueError('Community publishing is disabled.')
++    clean, _, _ = _validate({**previous, **data})
++    notes = previous.get('notes', '') if previous.get('visibility') == visibility else ''
++    versions.append({
++        **clean, 'version': len(versions) + 1, 'visibility': visibility, 'createdAt': _now(),
++        'title': _text(data.get('title', previous.get('title')), 120),
++        'notes': _text(data.get('notes', notes), 2000, required=False),
++    })
++    site_services.redis(['SET', 'screen:' + screen_id, json.dumps(record)], ['SADD', 'screens:' + uid, screen_id])
++    return get_screen(uid, screen_id)
++
++
++def fork_screen(uid, screen_id, version=None, title=None):
++    _, selected, _ = _resolve(uid, screen_id, version)
++    source = {'screenId': screen_id, 'version': selected['version'], 'title': selected['title']}
++    return save_screen(uid, {**selected, 'title': selected['title'] if title is None else title,
++                             'visibility': 'private'}, source=source)
++
++
++def add_comment(uid, screen_id, text, version=None):
++    if not uid:
++        raise PermissionError('Sign in to comment.')
++    _, selected, _ = _resolve(uid, screen_id, version)
++    comment = {'version': selected['version'], 'text': _text(text, 1000), 'createdAt': _now()}
++    site_services.redis(['LPUSH', 'screen_comments:' + screen_id, json.dumps(comment)])
++    return comment
++
++
++def report_screen(uid, screen_id, reason, version=None):
++    if not uid:
++        raise PermissionError('Sign in to report.')
++    _, selected, _ = _resolve(uid, screen_id, version)
++    if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 1000:
++        raise ValueError('Enter a report reason up to 1000 characters.')
++    report = {'screenId': screen_id, 'version': selected['version'], 'reporter': uid,
++              'reason': reason.strip(), 'createdAt': _now()}
++    site_services.redis(['LPUSH', 'screen_reports', json.dumps(report)])
++
++
++def moderate_screen(uid, screen_id):
++    # The editable profile role lives in identity:<uid>, separate from the account record.
++    if not uid or (site_services.get_user(uid) or {}).get('role') not in ('admin', 'moderator'):
++        raise PermissionError('Moderator access required.')
++    _load(screen_id)
++    site_services.redis(['SET', 'screen_hidden:' + screen_id, '1'])
++
++
++def erase_screens(uid):
++    # Email account ids can be reused after deletion.
++    key = 'screens:' + uid
++    ids = site_services.redis(['SMEMBERS', key])[0]
++    site_services.redis(['DEL', key, *(prefix + sid for sid in ids
++                                       for prefix in ('screen:', 'screen_hidden:', 'screen_comments:'))])
+diff --git a/ecc/web/test_m6_community_screens.py b/ecc/web/test_m6_community_screens.py
+new file mode 100644
+index 00000000..9d965d37
+--- /dev/null
++++ b/ecc/web/test_m6_community_screens.py
+@@ -0,0 +1,301 @@
++"""M6 replay, isolation and socket-free HTTP regressions."""
++import json
++import math
++import os
++import unittest
++from unittest.mock import patch
++
++from ecc.api.test_public_research import request
++from ecc.api.test_site import FakeRedis, STORE
++from api.site import handler as SiteAPI
++from site_pages import site_url
++import community_screens as screens
++import research_data
++import site_services
++
++
++FLAG = 'ARTHA_COMMUNITY_SCREENS_PUBLIC'
++RULE = "pe < 25 AND roe >= 15 AND (de <= 0.5 OR sector == 'Financial Services')"
++SNAP = {'updatedAt': '2026-12-18', 'rows': [
++    dict(symbol='D', pe=20, roe=15, de=0.5, sector='IT', coverage=True, arthaUpside=90),
++    dict(symbol='C', pe=10, roe=18, de=2, sector='Financial Services', coverage=True, pb=None),
++    dict(symbol='B', pe=20, roe=13, de=0, sector='IT', coverage=False, pb=2),
++    dict(symbol='A', pe=15, roe=16, de=None, sector='Financial Services', coverage=True, pb=2),
++    dict(symbol='E', pe=None, roe=22, de=0.1, sector='IT', coverage=False, pb=5),
++]}
++
++
++def symbols(result):
++    return [row['symbol'] for row in result['rows']]
++
++
++class FormulaTests(unittest.TestCase):
++    def run_rule(self, formula, **options):
++        return screens.evaluate_screen({'formula': formula, **options}, SNAP)
++
++    def test_exact_snapshot_independent_replay(self):
++        snap = research_data._screener_snapshot()
++        expected = []
++        missing = 0
++        for row in snap['rows']:
++            if not row.get('sector') or any(row.get(k) is None or not math.isfinite(row[k])
++                                            for k in ('pe', 'roe', 'de')):
++                missing += 1
++            elif row['pe'] < 25 and row['roe'] >= 15 and (row['de'] <= .5 or row['sector'] == 'Financial Services'):
++                expected.append(row['symbol'])
++        self.assertTrue(expected)
++        first = screens.evaluate_screen({'formula': RULE})
++        self.assertEqual(symbols(first), sorted(expected))
++        self.assertEqual(first['excludedMissingCount'], missing)
++        self.assertEqual(first['matchedCount'], len(expected))
++        self.assertEqual(first['totalRows'], len(snap['rows']))
++        self.assertEqual(first['snapshotDate'], snap['updatedAt'])
++        self.assertEqual(first, screens.evaluate_screen(first, snap))
++        self.assertEqual([f['key'] for f in first['fields']], ['pe', 'roe', 'de', 'sector'])
++        self.assertEqual(first['fields'][1]['unit'], '%')
++        self.assertIn('not investment advice', first['framing'])
++        for row in first['rows']:
++            self.assertFalse(set(row) - screens.FIELDS.keys() - {'symbol', 'name'})
++
++    def test_fields_and_types(self):
++        numeric = ('price marketCapCr pe fwdPe pb roe roce opm netMargin de cfoPat revGrowth patGrowth '
++                   'revCagr3Y promoterPct fcfCr pctFrom52wHigh chg1d chg1y analystCount profScore solvScore').split()
++        self.assertEqual(set(screens.FIELDS), {*numeric, 'sector', 'subtype'})
++        row = dict.fromkeys(numeric, 1)
++        row.update(symbol='X', sector='Energy', subtype='POWER')
++        for key, field in screens.FIELDS.items():
++            self.assertTrue(all(field[k] for k in ('label', 'unit', 'description')))
++            rule = f'{key} > 0' if key in numeric else f'{key} == "{row[key]}"'
++            self.assertEqual(symbols(screens.evaluate_screen({'formula': rule}, {'rows': [row]})), ['X'])
++
++    def test_precedence_negation_and_arithmetic(self):
++        rule = 'NOT (roe < 15 OR pe == 10) AND (pe + 2 * roe - 1) / 2 >= 24.5'
++        self.assertEqual(symbols(self.run_rule(rule)), ['D'])
++        self.assertEqual(symbols(self.run_rule('NOT pe >= 15 OR sector != "IT" AND -roe < -15')), ['A', 'C'])
++        self.assertEqual(self.run_rule(RULE), self.run_rule(RULE.replace(' AND ', '  and  ')))
++        self.assertEqual(self.run_rule(RULE)['excludedMissingCount'], 2)
++
++    def test_zero_division_and_nonfinite_are_missing_even_inside_or(self):
++        result = self.run_rule('roe > 0 OR pe / de > 5')
++        self.assertEqual(symbols(result), ['C', 'D'])
++        self.assertEqual(result['excludedMissingCount'], 3)
++        self.assertEqual(self.run_rule('NOT (roe / 0 > 0)')['excludedMissingCount'], 5)
++        self.assertEqual(self.run_rule('roe * 1e308 > 0')['excludedMissingCount'], 5)
++        for bad in (None, math.nan, math.inf, -math.inf, '10', False):
++            snap = {'rows': [dict(symbol='X', pe=bad, roe=1)]}
++            result = screens.evaluate_screen({'formula': 'roe > 0 OR pe < 1'}, snap)
++            self.assertEqual((result['matchedCount'], result['excludedMissingCount']), (0, 1))
++            result = screens.evaluate_screen({'formula': 'roe > 0', 'sort': 'pe'}, snap)
++            self.assertIsNone(result['rows'][0]['pe'])
++            json.dumps(result, allow_nan=False)
++
++    def test_neutral_order_coverage_and_nulls_last(self):
++        self.assertEqual(symbols(self.run_rule('roe > 0')), list('ABCDE'))
++        for direction, expected in [('desc', 'EABCD'), ('asc', 'ABECD')]:
++            result = self.run_rule('roe > 0', sort='pb', dir=direction)
++            self.assertEqual(symbols(result), list(expected))
++            self.assertEqual(result['excludedMissingCount'], 0)
++        self.assertEqual(symbols(self.run_rule('roe > 0', coverage='core')), ['B', 'E'])
++        self.assertEqual(symbols(self.run_rule('roe > 0', coverage='full')), ['A', 'C', 'D'])
++
++    def test_unsafe_unknown_and_opaque(self):
++        bad = ["__import__('os')", 'eval("1")', 'pe.real > 0', 'pe[1] > 0', 'abs(pe) < 1', 'pe()', 'pe=0',
++               'pe ** 2 > 0', 'pe // 2 > 0', 'pe % 2 == 0', 'pe > 0 # comment', 'pe > 1e999', 'pe > NaN',
++               'pe < 2; sell', 'pe < 2 & roe > 1', 'pe < 3 OR', 'pe < 5)', '(pe < 1', 'pe >', '', None, []]
++        bad += [f'{k} > 0' for k in ('arthaUpside analystUpside arthaFv analystTarget buy sell target '
++                                     'recommendation signal profit pnl commission broker unknown symbol name').split()]
++        for rule in bad:
++            with self.subTest(rule=rule), self.assertRaises(ValueError):
++                self.run_rule(rule)
++
++    def test_bad_types_and_settings(self):
++        for rule in ('pe', 'pe + 2', '1 == 1', 'NOT pe', 'pe AND roe', 'sector > "IT"', 'sector != pe',
++                     'pe == "10"', 'sector + subtype == "IT"', 'pe < 2 < 3', 'roe > 1 AND "x" == "x"'):
++            with self.subTest(rule=rule), self.assertRaises(ValueError):
++                self.run_rule(rule)
++        for options in ({'sort': 'arthaFv'}, {'sort': []}, {'dir': 'best'}, {'coverage': 'secret'},
++                        {'missingPolicy': 'zero'}):
++            with self.subTest(options=options), self.assertRaises(ValueError):
++                self.run_rule('pe < 20', **options)
++
++    def test_limits(self):
++        group = '(pe+pe+pe+pe+pe+pe+pe+pe > 0)'
++        for rule in ('pe>0' + ' ' * 497, '(' * 13 + 'pe>0' + ')' * 13, 'NOT ' * 12 + 'pe>0',
++                     f'({group} OR {group}) AND ({group} OR {group})'):
++            with self.subTest(rule=rule), self.assertRaises(ValueError):
++                self.run_rule(rule)
++        self.assertEqual(symbols(self.run_rule('pe>0' + ' ' * 496)), list('ABCD'))
++        rule = 'pe>0 AND sector!="' + 'x' * 481 + '"'
++        self.assertEqual(len(rule), 500)
++        result = self.run_rule(rule)
++        self.assertEqual(result, self.run_rule(result['formula']))
++
++    def test_stateless_http_origin_rate_and_validation(self):
++        def post(formula, origin=site_url()):
++            body = json.dumps({'formula': formula}).encode()
++            return request('/api/research/screen/evaluate', 'POST', headers={
++                'Content-Type': 'application/json', 'Content-Length': str(len(body)), 'Origin': origin}, body=body)
++
++        with patch.object(research_data, '_screener_snapshot', return_value=SNAP), \
++                patch('api.research._allow_scenario_post', return_value=True) as allowed, \
++                patch.object(site_services, 'redis', side_effect=AssertionError):
++            self.assertEqual(post(RULE, 'https://other.test')[0], 403)
++            allowed.assert_not_called()
++            status, headers, body = post(RULE)
++            self.assertEqual(status, 200)
++            self.assertEqual(headers['Cache-Control'], 'no-store')
++            self.assertEqual(json.loads(body), self.run_rule(RULE))
++            self.assertEqual(post('arthaUpside > 0')[0], 400)
++            allowed.return_value = False
++            self.assertEqual(post(RULE)[0], 429)
++
++
++class ScreenTests(unittest.TestCase):
++    def setUp(self):
++        self.store = FakeRedis()
++        self.enterContext(patch.dict(os.environ, STORE))
++        os.environ.pop(FLAG, None)
++        self.enterContext(patch.object(site_services, 'redis', self.store))
++        self.cookies = {}
++        for uid in ('alice', 'bob', 'mod'):
++            self.store.data['user:' + uid] = json.dumps({
++                'name': uid, 'email': uid + '@example.test', 'role': 'moderator' if uid == 'mod' else 'user'})
++            self.cookies[uid] = '__Host-artha-session=' + site_services.start_session(uid)
++
++    def call(self, uid=None, query='', data=None, status=200, csrf='test', route='screens'):
++        headers = {'Cookie': self.cookies.get(uid, '') + '; __Host-artha-csrf=test'}
++        body = b''
++        if data is not None:
++            body = json.dumps(data).encode()
++            headers.update({'Origin': site_url(), 'Content-Type': 'application/json',
++                            'Content-Length': str(len(body)), 'X-CSRF-Token': csrf})
++        code, response, raw = request('/api/site/' + route + query, 'POST' if body else 'GET', SiteAPI, headers, body)
++        self.assertEqual(code, status, raw)
++        self.assertEqual(response['Cache-Control'], 'no-store')
++        return json.loads(raw)
++
++    def save(self, **overrides):
++        data = {'action': 'save', 'title': 'Balance sheet', 'formula': RULE, **overrides}
++        return self.call('alice', data=data)['screen']
++
++    def test_private_permalinks_and_owner_isolation(self):
++        screen = self.save(notes='Personal notes')
++        sid = screen['id']
++        link = '?id=' + sid + '&version=1'
++        self.assertEqual(screen['visibility'], 'private')
++        self.assertEqual(self.call('alice', link)['screen'], screen)
++        self.assertEqual(self.call('alice')['screens'][0]['id'], sid)
++        self.assertEqual(self.call('bob', '?uid=alice')['screens'], [])
++        for visitor in (None, 'bob', 'mod'):
++            self.assertEqual(self.call(visitor, link, status=404), {'error': 'Screen not found.'})
++        for action in ('save', 'fork', 'report', 'comment'):
++            self.call('bob', data={'action': action, 'id': sid, 'text': 'Test', 'reason': 'Test'}, status=404)
++        self.call(status=401)
++        self.call(data={'action': 'save'}, status=401)
++        self.call('alice', data={'action': 'save'}, csrf='bad', status=403)
++        self.call('alice', link + '&version=2', status=400)
++        self.call('alice', '?id=' + sid + '&version=0', status=404)
++
++    def test_version_replay_and_fork(self):
++        first = self.save(sort='roe', dir='desc', coverage='full')
++        sid = first['id']
++        second = self.save(id=sid, title='Revision', formula='pe < 15')
++        self.assertEqual(second['version'], 2)
++        self.assertEqual(second['versions'][0], first['versions'][0])
++        old = self.call('alice', '?id=' + sid + '&version=1')['screen']
++        self.assertEqual(symbols(screens.evaluate_screen(old, SNAP)), ['C', 'D'])
++        self.assertEqual(symbols(screens.evaluate_screen(second, SNAP)), ['C'])
++        fork = self.call('alice', data={'action': 'fork', 'id': sid, 'version': 1, 'title': 'Copy'})['screen']
++        self.assertNotEqual(fork['id'], sid)
++        self.assertEqual(fork['version'], 1)
++        self.assertEqual(fork['forkedFrom'], {'screenId': sid, 'version': 1, 'title': first['title']})
++        self.assertEqual(fork['formula'], first['formula'])
++        self.assertEqual(fork['visibility'], 'private')
++
++    def test_flag_private_history_and_revocation(self):
++        for flag in (None, 'TRUE', '1'):
++            if flag:
++                os.environ[FLAG] = flag
++            self.assertFalse(screens.community_publishing_enabled())
++            with self.assertRaises(ValueError):
++                screens.save_screen('alice', {'visibility': 'public', 'title': 'Test', 'formula': RULE})
++            self.call('alice', data={'visibility': 'public', 'title': 'Test', 'formula': RULE}, status=400)
++        private = self.save(notes='Unpublished')
++        sid = private['id']
++        self.call('alice', data={'action': 'comment', 'id': sid, 'text': 'Private discussion'})
++        os.environ[FLAG] = 'true'
++        self.save(id=sid, visibility='public', notes='Shared')
++        link = '?id=' + sid
++        shared = self.call(query=link + '&version=2')['screen']
++        self.assertEqual(shared['notes'], 'Shared')
++        self.assertEqual(shared['comments'], [])
++        self.assertFalse({'owner', 'versions'} & shared.keys())
++        self.call('bob', link + '&version=1', status=404)
++        fork = self.call('bob', data={'action': 'fork', 'id': sid})['screen']
++        self.assertEqual(fork['forkedFrom']['version'], 2)
++        del os.environ[FLAG]
++        self.call(query=link, status=404)
++        self.call('bob', data={'action': 'fork', 'id': sid}, status=404)
++        self.call('alice', link)
++        os.environ[FLAG] = 'true'
++        self.save(id=sid, visibility='private')
++        self.call(query=link + '&version=2', status=404)
++
++    def test_discussion_reports_and_moderation(self):
++        os.environ[FLAG] = 'true'
++        sid = self.save(visibility='public')['id']
++        link = '?id=' + sid
++        self.call('bob', data={'action': 'comment', 'id': sid, 'text': 'Why use ROE?'})
++        self.call('bob', data={'action': 'report', 'id': sid, 'reason': 'Misleading claim'})
++        public = self.call(query=link)['screen']
++        self.assertEqual(public['comments'][0]['text'], 'Why use ROE?')
++        self.assertNotIn('bob', str(public))
++        self.assertNotIn('Misleading claim', str(public))
++        report = json.loads(self.store.data['screen_reports'][0])
++        self.assertEqual((report['screenId'], report['version'], report['reporter']), (sid, 1, 'bob'))
++        action = {'action': 'moderate', 'id': sid, 'role': 'admin', 'admin': True}
++        self.store.data['identity:alice'] = json.dumps({'role': 'admin'})
++        self.call('alice', data=action, status=403)
++        self.call('mod', data=action)
++        self.assertTrue(self.call('alice', link)['screen']['hidden'])
++        self.save(id=sid, visibility='public', hidden=False)
++        self.call(query=link, status=404)
++        self.call('bob', link, status=404)
++        self.call('bob', data={'action': 'fork', 'id': sid}, status=404)
++        self.call('bob', data={'action': 'comment', 'id': sid, 'text': 'Test'}, status=404)
++
++    def test_publishing_does_not_copy_private_notes(self):
++        sid = self.save(notes='Draft notes')['id']
++        edit = {'id': sid, 'visibility': 'public', 'definition': {'formula': 'pe < 20', 'sort': 'pe'}}
++        self.call('alice', data=edit, status=400)
++        os.environ[FLAG] = 'true'
++        self.call('alice', data=edit)
++        shared = self.call(query='?id=' + sid)['screen']
++        self.assertEqual((shared['notes'], shared['sort']), ('', 'pe'))
++        self.assertEqual(screens.get_screen('alice', sid, 1)['notes'], 'Draft notes')
++
++    def test_banned_wording_and_malformed_posts(self):
++        sid = self.save()['id']
++        for phrase in ('BUY/SELL recommendation', 'guaranteed returns', 'Price Target', 'broker execution link',
++                       'creator commission', 'buy now', 'profit leaderboard', 'https://example.test/trade'):
++            with self.subTest(phrase=phrase):
++                for key in ('title', 'notes'):
++                    self.call('alice', data={'id': sid, key: phrase}, status=400)
++                self.call('alice', data={'action': 'comment', 'id': sid, 'text': phrase}, status=400)
++        for data in ({'action': 'bad'}, {'id': sid, 'formula': 'pnl > 0'}, {'id': sid, 'visibility': []},
++                     {'id': sid, 'title': {}}, {'id': sid, 'definition': []}, {'action': 'report', 'id': sid}):
++            self.call('alice', data=data, status=400)
++        self.assertEqual(self.call('alice', '?id=' + sid)['screen']['version'], 1)
++
++    def test_deletion_and_private_fork_provenance(self):
++        os.environ[FLAG] = 'true'
++        sid = self.save(title='Private source')['id']
++        fork = screens.fork_screen('alice', sid, title='Separate checklist')
++        self.save(id=fork['id'], visibility='public')
++        public = self.call(query='?id=' + fork['id'])['screen']
++        self.assertNotIn('forkedFrom', public)
++        self.assertNotIn(sid, str(public))
++        self.call('alice', route='delete', data={'confirm': 'alice@example.test'})
++        self.assertEqual(screens.list_screens('alice'), [])
++        self.call('alice', '?id=' + sid, status=404)
++        self.call(query='?id=' + fork['id'], status=404)
+-- 
+2.51.0.windows.1
+
