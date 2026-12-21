@@ -1,0 +1,827 @@
+diff --git a/.github/workflows/eod-prices.yml b/.github/workflows/eod-prices.yml
+index 42cccd12..7b40a77f 100644
+--- a/.github/workflows/eod-prices.yml
++++ b/.github/workflows/eod-prices.yml
+@@ -15,6 +15,10 @@ on:
+ permissions:
+   contents: write
+ 
++concurrency:
++  group: artha-data-snapshots
++  cancel-in-progress: false
++
+ jobs:
+   eod-bhavcopy:
+     runs-on: ubuntu-latest
+@@ -38,7 +42,7 @@ jobs:
+       - name: Refresh analyst consensus, TTM fundamentals, broker reports, and NSE filings
+         run: |
+           python ecc/data_export/refresh_all_data.py --with-news --reports-days 14 --workers 6
+-          python ecc/data_export/fetch_indices.py || echo "Indices refresh skipped"
++          python ecc/data_export/fetch_indices.py || echo "::warning::fetch_indices.py failed. Index prices may be stale."
+       - name: Rebuild screener index and signal feed
+         run: |
+           node ecc/web/build_screener_index.mjs
+diff --git a/.github/workflows/refresh-reports.yml b/.github/workflows/refresh-reports.yml
+index 90f9aac6..b9de356d 100644
+--- a/.github/workflows/refresh-reports.yml
++++ b/.github/workflows/refresh-reports.yml
+@@ -14,28 +14,46 @@ on:
+ permissions:
+   contents: write
+ 
++concurrency:
++  group: artha-data-snapshots
++  cancel-in-progress: false
++
+ jobs:
+   refresh-reports:
+     runs-on: ubuntu-latest
++    env:
++      DAYS: ${{ github.event_name == 'schedule' && '14' || inputs.reports_days }}
+     steps:
++      - name: Validate report branch and lookback
++        run: |
++          case "$GITHUB_REF" in
++            refs/heads/main|refs/heads/worktree/bank-research-views) ;;
++            *)
++              echo "::error::Report updates are only authorized on main or worktree/bank-research-views."
++              exit 1
++              ;;
++          esac
++          if [[ ! "$DAYS" =~ ^([1-9]|[1-8][0-9]|90)$ ]]; then
++            echo "::error::reports_days must be an integer from 1 to 90."
++            exit 1
++          fi
+       - uses: actions/checkout@v4
+-      - uses: setup-python@v5
++      - uses: actions/setup-python@v5
+         with:
+           python-version: '3.12'
+       - name: Refresh 3-month brokerage research reports snapshot
+-        run: |
+-          DAYS="${{ github.event.inputs.reports_days || '14' }}"
+-          python ecc/data_export/refresh_all_data.py --reports-only --reports-days "$DAYS" --workers 6
++        run: python ecc/data_export/refresh_all_data.py --reports-only --reports-days "$DAYS" --workers 6
+       - name: Commit updated reports snapshot and trigger optional deploy hook
+         env:
+           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+         run: |
+-          if git status --porcelain ecc/web/data/live_market.json | grep -q .; then
++          changes=$(git status --porcelain -- ecc/web/data/live_market.json)
++          if [[ -n "$changes" ]]; then
+             git config user.name "Artha1221"
+             git config user.email "yogesh.mitmpl2024@learner.manipal.edu"
+             git add ecc/web/data/live_market.json
+             git commit -m "Refresh brokerage research reports ($(TZ=Asia/Kolkata date +'%F %H:%M IST'))"
+-            git push
++            git push origin "HEAD:$GITHUB_REF"
+             if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]; then
+               curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+             fi
+diff --git a/.github/workflows/update-ipos.yml b/.github/workflows/update-ipos.yml
+index 5ad4f3ba..0ba406f1 100644
+--- a/.github/workflows/update-ipos.yml
++++ b/.github/workflows/update-ipos.yml
+@@ -9,6 +9,10 @@ on:
+ permissions:
+   contents: write
+ 
++concurrency:
++  group: artha-data-snapshots
++  cancel-in-progress: false
++
+ jobs:
+   update-ipos:
+     runs-on: ubuntu-latest
+diff --git a/ecc/api/check_workspace_ui.py b/ecc/api/check_workspace_ui.py
+index e5fed60b..c1fc71f6 100644
+--- a/ecc/api/check_workspace_ui.py
++++ b/ecc/api/check_workspace_ui.py
+@@ -176,9 +176,9 @@ def run():
+                         visit('/account/reset')
+                         assert 'Request a recovery link' not in page.locator('main').inner_text()
+                         expect(page.locator('main a[href="/companies"]')).to_be_visible()
+-                        expect(page.locator('main a[href="mailto:cloveapi12@gmail.com"]')).to_be_visible()
++                        expect(page.locator('main a[href="mailto:support@arthaa.xyz"]')).to_be_visible()
+                         visit('/contact')
+-                        expect(page.locator('main a[href="mailto:cloveapi12@gmail.com"]')).to_be_visible()
++                        expect(page.locator('main a[href="mailto:support@arthaa.xyz"]')).to_be_visible()
+                         visit('/privacy')
+                         expect(page.get_by_role('navigation', name='Privacy policy sections')).to_be_visible()
+                         page.get_by_role('navigation', name='Privacy policy sections').get_by_role('link', name='Sessions', exact=True).click()
+diff --git a/ecc/api/test_site.py b/ecc/api/test_site.py
+index 4ab9e274..c97c2dd9 100644
+--- a/ecc/api/test_site.py
++++ b/ecc/api/test_site.py
+@@ -117,8 +117,8 @@ class SiteTests(unittest.TestCase):
+             self.assertNotIn('Request a recovery link', html)
+             self.assertNotIn('href="/account/reset"', html)
+             self.assertIn('Browse company research', html)
+-            self.assertIn('href="mailto:cloveapi12@gmail.com"', html)
+-            self.assertIn('href="mailto:cloveapi12@gmail.com"', site_services.contact_page())
++            self.assertIn('href="mailto:support@arthaa.xyz"', html)
++            self.assertIn('href="mailto:support@arthaa.xyz"', site_services.contact_page())
+         with patch('site_services.accounts_ready', return_value=True), patch('site_services.email_ready', return_value=True):
+             html = site_services.account_page('reset')
+             self.assertIn('data-route="forgot"', html)
+diff --git a/ecc/data_export/refresh_all_data.py b/ecc/data_export/refresh_all_data.py
+index 52a63b97..63e6cfcf 100644
+--- a/ecc/data_export/refresh_all_data.py
++++ b/ecc/data_export/refresh_all_data.py
+@@ -79,8 +79,8 @@ def _refresh_company(row: list, with_news: bool, reports_only: bool, tl_reports:
+                 if merged != old:
+                     _atomic_json(news_path, merged)
+                     news_updated = 1
+-            except Exception:
+-                pass
++            except Exception as exc:
++                print(f"Warning: NSE news refresh failed for {symbol} ({exc})")
+     return symbol, bundle, news_updated
+ 
+ 
+@@ -152,7 +152,10 @@ def main() -> int:
+                     else:
+                         results.pop(sym_k, None)
+ 
+-    stats = {"total": len(covered), "consensus": 0, "fundamentals": 0, "reports": 0, "total_report_rows": 0, "news_updated": 0}
++    stats = {
++        "total": len(covered), "fetched_companies": 0, "worker_errors": 0,
++        "consensus": 0, "fundamentals": 0, "reports": 0, "total_report_rows": 0, "news_updated": 0,
++    }
+     started = time.monotonic()
+ 
+     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+@@ -180,6 +183,8 @@ def main() -> int:
+                 merged = {k: v for k, v in merged.items() if v}
+                 if merged:
+                     results[symbol] = merged
++                if bundle:
++                    stats["fetched_companies"] += 1
+                 if merged.get("consensus"):
+                     stats["consensus"] += 1
+                 if merged.get("fundamentals"):
+@@ -189,10 +194,16 @@ def main() -> int:
+                     stats["total_report_rows"] += len(merged["reports"])
+                 stats["news_updated"] += n_upd
+             except Exception as exc:
++                stats["worker_errors"] += 1
+                 print(f"Warning: {sym} failed ({exc})")
+             if i % 40 == 0 or i == len(covered):
+                 print(f"Refreshed {i}/{len(covered)} covered companies ({time.monotonic() - started:.1f}s)", flush=True)
+ 
++    # Expiring or reformatting cached reports alone is not a successful refresh.
++    if not stats["fetched_companies"] or results == existing:
++        print(json.dumps({**stats, "snapshot": "unchanged"}))
++        return 0
++
+     snapshot = {
+         "updatedAt": datetime.now(IST).isoformat(timespec="seconds"),
+         "coveredCount": len(covered),
+diff --git a/ecc/data_export/send_daily_alerts.py b/ecc/data_export/send_daily_alerts.py
+index 7cee85f3..7fee58b3 100644
+--- a/ecc/data_export/send_daily_alerts.py
++++ b/ecc/data_export/send_daily_alerts.py
+@@ -28,6 +28,7 @@ def main() -> int:
+     today = datetime.now(IST).date().isoformat()
+     subscribers = accounts.redis(["SMEMBERS", "alert_subscribers"])[0] or []
+     sent_count = 0
++    failed_count = 0
+ 
+     for uid in subscribers:
+         user = accounts.get_user(uid)
+@@ -46,10 +47,11 @@ def main() -> int:
+             accounts.set_alerts(uid, {**state, "lastSentDate": today})
+             sent_count += 1
+         except Exception as exc:
++            failed_count += 1
+             print(f"Alert digest failed for {uid}: {exc}")
+ 
+-    print(f"Alert digest finished: subscribers={len(subscribers)} sent={sent_count} date={today}")
+-    return 0
++    print(f"Alert digest finished: subscribers={len(subscribers)} sent={sent_count} failed={failed_count} date={today}")
++    return 1 if failed_count else 0
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/ecc/data_export/test_refresh_reliability.py b/ecc/data_export/test_refresh_reliability.py
+new file mode 100644
+index 00000000..b79f4e5d
+--- /dev/null
++++ b/ecc/data_export/test_refresh_reliability.py
+@@ -0,0 +1,129 @@
++"""Offline regression tests for snapshot refreshes and watchlist delivery."""
++
++import json
++import os
++import re
++import sys
++import unittest
++from datetime import date, datetime
++from pathlib import Path
++from unittest.mock import Mock, patch
++
++from ecc.data_export import refresh_all_data as refresh
++import alerts_engine
++import live_market
++
++with patch.dict(sys.modules, site_services=Mock(), site_pages=Mock()):
++    import send_daily_alerts as digest
++
++
++WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
++
++
++class RefreshReliabilityTests(unittest.TestCase):
++    def test_workflow_setup_and_concurrency(self):
++        for name in ("refresh-reports", "eod-prices", "update-ipos"):
++            with self.subTest(workflow=name):
++                workflow = (WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8")
++                self.assertRegex(workflow, r"(?m)^concurrency:\n  group: artha-data-snapshots\n  cancel-in-progress: false$")
++                jobs = re.split(r"(?m)^  [\w-]+:$", workflow.partition("\njobs:\n")[2])[1:]
++                self.assertTrue(jobs)
++                for job in jobs:
++                    steps = job.partition("\n    steps:\n")[2].splitlines()
++                    self.assertIn("      - uses: actions/setup-python@v5", steps)
++
++    def test_report_branch_guard(self):
++        workflow = (WORKFLOWS / "refresh-reports.yml").read_text(encoding="utf-8")
++        guard = re.search(
++            r'(?m)^          case "\$GITHUB_REF" in\n'
++            r'            ([\w/|-]+)\) ;;\n'
++            r'            \*\)\n              echo [^\n]+\n'
++            r'              exit 1\n              ;;\n          esac$',
++            workflow,
++        )
++        self.assertIsNotNone(guard)
++        allowed = guard.group(1).split("|")
++        self.assertCountEqual(allowed, ["refs/heads/main", "refs/heads/worktree/bank-research-views"])
++        for ref in ("refs/heads/main-fix", "refs/heads/feature", "refs/tags/main", "refs/pull/1/merge", ""):
++            self.assertNotIn(ref, allowed)
++
++    def test_empty_and_identical_reports_preserve_snapshot(self):
++        report = {"date": datetime.now(refresh.IST).date().isoformat(), "target": 100, "thesis": ""}
++        previous = {"updatedAt": "2025-05-16", "companies": {"TEST": {"reports": [report]}}}
++        with (
++            patch.object(sys, "argv", ["refresh_all_data.py", "--reports-only"]),
++            patch.object(refresh, "DATA") as data,
++            patch.object(refresh, "_ref_price", return_value=None),
++            patch.object(live_market, "SNAPSHOT_PATH") as snapshot,
++            patch.object(live_market, "fetch_trendlyne_recent_reports", return_value={}),
++            patch.object(live_market, "fetch_broker_reports") as rss,
++            patch.object(refresh, "_atomic_json") as write,
++        ):
++            (data / "registry.json").read_text.return_value = '[["TEST","Test","","",true]]'
++            snapshot.stat.return_value.st_size = 100
++            # An empty fetch must not publish cleanup of an expired report.
++            expired = {**report, "date": "2020-01-01"}
++            snapshot.read_text.return_value = json.dumps({**previous, "companies": {"TEST": {"reports": [expired]}}})
++            rss.return_value = []
++            self.assertEqual(refresh.main(), 0)
++            write.assert_not_called()
++
++            snapshot.read_text.return_value = json.dumps(previous)
++            rss.return_value = [report]
++            self.assertEqual(refresh.main(), 0)
++            write.assert_not_called()
++
++            rss.return_value = [{**report, "target": 120}]
++            self.assertEqual(refresh.main(), 0)
++            write.assert_called_once()
++            self.assertNotEqual(write.call_args.args[1]["updatedAt"], previous["updatedAt"])
++
++    def test_price_freshness_is_independent_of_filings(self):
++        today = date(2026, 12, 21)
++        row = {"price": 100, "arthaUpside": 25}
++        rules = [{"symbol": "SUVENPHAR", "type": kind, "threshold": threshold} for kind, threshold in (
++            ("price_below", 110), ("price_above", 90), ("fair_value_upside", 20), ("material_filing", None),
++        )]
++        with (
++            patch.object(alerts_engine, "_registry_map", return_value={"SUVENPHAR": ("Suven",)}),
++            patch.object(alerts_engine, "_screener_map", return_value={"SUVENPHAR": row}),
++            patch.object(alerts_engine, "_latest_filing", return_value={"date": today.isoformat()}),
++        ):
++            for price_date in (None, "invalid", "2025-05-16", "2026-12-13", "2026-12-22"):
++                row["priceDate"] = price_date
++                *prices, filing = alerts_engine.evaluate_alerts(rules, today=today)
++                self.assertTrue(filing["triggered"])
++                self.assertEqual(len(prices), 3)
++                for item in prices:
++                    self.assertFalse(item["triggered"])
++                    self.assertTrue(item["stale"])
++                    self.assertIn("Stale", item["summary"])
++
++            row["priceDate"] = "2026-12-14"
++            fresh = alerts_engine.evaluate_alerts(rules, today=today)
++            self.assertTrue(all(item["triggered"] and not item["stale"] for item in fresh))
++            self.assertTrue(alerts_engine.evaluate_alerts(rules, today=today, price_max_age_days=6)[0]["stale"])
++
++    @patch.dict(os.environ, ARTHA_SEND_ALERTS="1")
++    def test_digest_failure_is_nonzero_and_next_recipient_still_gets_mail(self):
++        with (
++            patch.object(digest, "accounts") as accounts,
++            patch.object(alerts_engine, "evaluate_alerts", return_value=[{"triggered": True}]),
++            patch.object(alerts_engine, "format_digest_email", return_value=("Subject", "Body")),
++        ):
++            accounts.redis.return_value = [["first", "second"]]
++            accounts.get_user.return_value = {"verified": True, "email": "test@example.com"}
++            accounts.get_alerts.return_value = {"emailDigest": True}
++            accounts.send_mail.side_effect = [OSError("offline"), None]
++            self.assertNotEqual(digest.main(), 0)
++            self.assertEqual(accounts.send_mail.call_count, 2)
++            accounts.set_alerts.assert_called_once()
++            self.assertEqual(accounts.set_alerts.call_args.args[0], "second")
++
++    def test_digest_skips_disabled_or_unconfigured_delivery(self):
++        with patch.object(digest, "accounts") as accounts:
++            with patch.dict(os.environ, ARTHA_SEND_ALERTS="0"):
++                self.assertEqual(digest.main(), 0)
++            accounts.email_ready.return_value = False
++            self.assertEqual(digest.main(), 0)
++            accounts.redis.assert_not_called()
+diff --git a/ecc/web/alerts_engine.py b/ecc/web/alerts_engine.py
+index 2863a48a..13e4060d 100644
+--- a/ecc/web/alerts_engine.py
++++ b/ecc/web/alerts_engine.py
+@@ -5,7 +5,7 @@ from __future__ import annotations
+ import json
+ import math
+ import secrets
+-from datetime import datetime, timedelta, timezone
++from datetime import date, datetime, timedelta, timezone
+ from functools import lru_cache
+ from pathlib import Path
+ 
+@@ -112,10 +112,13 @@ def _latest_filing(symbol: str) -> dict | None:
+         return None
+ 
+ 
+-def evaluate_alerts(rules: list[dict], days: int = 14) -> list[dict]:
++def evaluate_alerts(
++    rules: list[dict], days: int = 14, *, price_max_age_days: int = 7, today: date | None = None
++) -> list[dict]:
+     reg = _registry_map()
+     scr = _screener_map()
+-    cutoff = (datetime.now(IST) - timedelta(days=days)).strftime("%Y-%m-%d")
++    today = today or datetime.now(IST).date()
++    cutoff = (today - timedelta(days=days)).isoformat()
+     results = []
+ 
+     for rule in rules or []:
+@@ -136,7 +139,17 @@ def evaluate_alerts(rules: list[dict], days: int = 14) -> list[dict]:
+         filing_date = ""
+         filing_headline = ""
+ 
+-        if rtype == "price_below":
++        stale = False
++        if rtype in ("price_below", "price_above", "fair_value_upside"):
++            try:
++                age = (today - date.fromisoformat(price_date)).days
++                stale = not 0 <= age <= price_max_age_days
++            except (TypeError, ValueError):
++                stale = True
++
++        if stale:
++            summary = f"Stale price (date: {price_date or 'missing'}). Alert suppressed."
++        elif rtype == "price_below":
+             if isinstance(price, (int, float)) and isinstance(thresh, (int, float)):
+                 triggered = price <= thresh
+                 summary = (
+@@ -183,6 +196,7 @@ def evaluate_alerts(rules: list[dict], days: int = 14) -> list[dict]:
+             "type": rtype,
+             "threshold": thresh,
+             "triggered": triggered,
++            "stale": stale,
+             "currentPrice": price,
+             "priceDate": price_date,
+             "arthaFv": fv,
+diff --git a/ecc/web/api/research.py b/ecc/web/api/research.py
+index 4a8a1392..a1d2e6b0 100644
+--- a/ecc/web/api/research.py
++++ b/ecc/web/api/research.py
+@@ -88,9 +88,10 @@ class handler(BaseHTTPRequestHandler):
+             cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
+         elif path.startswith('company/'):
+             qs = parse_qs(route.query, max_num_fields=5)
+-            fast = qs.get('mode', [''])[0] == 'fast'
+-            result = company(path.removeprefix('company/'), live=not fast)
+-            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400' if fast else 'public, max-age=30, s-maxage=180, stale-while-revalidate=900'
++            live = qs.get('mode', [''])[0] == 'live'
++            result = company(path.removeprefix('company/'), live=live)
++            cache_control = ('public, max-age=30, s-maxage=180, stale-while-revalidate=900' if live else
++                             'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400')
+         elif path.startswith('scenario/'):
+             result = public_config(path.removeprefix('scenario/'))
+             cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
+diff --git a/ecc/web/chrome-pages.css b/ecc/web/chrome-pages.css
+index 04f1b083..2917e21e 100644
+--- a/ecc/web/chrome-pages.css
++++ b/ecc/web/chrome-pages.css
+@@ -153,8 +153,8 @@ body.artha-chrome h3 { margin: 0 0 8px; font-size: 16px; font-weight: 660; line-
+ body.artha-chrome p { color: var(--ac-ink-2); max-width: 68ch; margin: 0 0 14px; line-height: 1.6; }
+ body.artha-chrome .lead { font-size: 16.5px; color: var(--ac-ink-2); }
+ body.artha-chrome .ac-muted { color: var(--ac-muted); font-size: 13.5px; }
+-body.artha-chrome main a:not(.btn) { color: var(--ac-ink); text-decoration: underline; text-decoration-color: var(--ac-border-strong); text-underline-offset: 0.2em; }
+-body.artha-chrome main a:not(.btn):hover { text-decoration-color: var(--ac-good); }
++body.artha-chrome main a:not(.btn):not(.primary) { color: var(--ac-ink); text-decoration: underline; text-decoration-color: var(--ac-border-strong); text-underline-offset: 0.2em; }
++body.artha-chrome main a:not(.btn):not(.primary):hover { text-decoration-color: var(--ac-good); }
+ 
+ body.artha-chrome .utility-bar {
+   margin-top: auto; background: transparent; color: var(--ac-muted); border-top: 1px solid var(--ac-border);
+diff --git a/ecc/web/company-research.css b/ecc/web/company-research.css
+index 5a9f8c19..118cb2ff 100644
+--- a/ecc/web/company-research.css
++++ b/ecc/web/company-research.css
+@@ -912,7 +912,7 @@ button.cr-link:hover, .cr-actions a:hover { text-decoration: underline; }
+ /* Search spotlights, sector chips, nuance banner & floating Quick Compare dock */
+ .sr-spotlights {
+   display: grid;
+-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
++  grid-template-columns: repeat(4, minmax(0, 1fr));
+   gap: 12px;
+   margin-bottom: 18px;
+ }
+@@ -977,10 +977,13 @@ button.cr-link:hover, .cr-actions a:hover { text-decoration: underline; }
+ .sr-watch-terms { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--ar-ink); font-weight: 600; }
+ 
+ .qc-dock {
+-  position: fixed;
+-  right: 20px;
++  position: sticky;
++  width: fit-content;
++  margin: 0 20px 20px auto;
+   bottom: 20px;
+   z-index: 50;
++  max-height: 35vh;
++  overflow-y: auto;
+   max-width: min(640px, calc(100vw - 24px));
+   padding: 12px 15px;
+   border-radius: 14px;
+@@ -1013,12 +1016,16 @@ button.cr-link:hover, .cr-actions a:hover { text-decoration: underline; }
+ .qc-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+ .qc-hint { font-size: 12px; color: var(--ar-muted); }
+ .qc-go, .qc-clear { min-height: 34px; padding: 6px 12px; font-size: 12px; }
++@media (max-width: 1024px) {
++  .sr-spotlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++}
+ @media (max-width: 860px) {
+   .ar-grid-4, .ar-grid-3, .ar-grid-2, .ar-bm-list, .ar-forensic-grid, .ar-doc-strip-grid { grid-template-columns: minmax(0, 1fr); }
+ }
+ @media (max-width: 680px) {
+   .sr-chips, .sr-nuance-strip { padding-inline: 16px; }
+-  .qc-dock { left: 12px; right: 12px; bottom: 12px; max-width: none; }
++  .sr-spotlights { grid-template-columns: 1fr; }
++  .qc-dock { width: auto; margin: 0 12px 12px; bottom: 12px; }
+   .ar-grid-4, .ar-grid-3, .ar-grid-2, .ar-bm-list, .ar-forensic-grid, .ar-doc-strip-grid { grid-template-columns: minmax(0, 1fr); }
+   .ar-co-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+   .ar-co-right { width: 100%; justify-content: flex-start; gap: 8px; }
+@@ -1214,6 +1221,8 @@ button.cr-link:hover, .cr-actions a:hover { text-decoration: underline; }
+ .stat-tile small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ar-muted); }
+ .stat-tile strong { display: block; font-size: 20px; font-weight: 700; margin-top: 4px; letter-spacing: -.02em; }
+ .stat-tile span { font-size: 12px; color: var(--ar-muted); }
++.stat-tile > div { flex-wrap: wrap; }
++.stat-tile .pill { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+ 
+ .pill {
+   display: inline-flex;
+diff --git a/ecc/web/live_market.py b/ecc/web/live_market.py
+index ed9cf513..e4260140 100644
+--- a/ecc/web/live_market.py
++++ b/ecc/web/live_market.py
+@@ -4,6 +4,7 @@ from __future__ import annotations
+ 
+ import http.cookiejar
+ import json
++import logging
+ import os
+ import re
+ import threading
+@@ -17,6 +18,7 @@ from email.utils import parsedate_to_datetime
+ from html import unescape
+ from pathlib import Path
+ 
++logger = logging.getLogger(__name__)
+ ROOT = Path(__file__).resolve().parent
+ DATA = ROOT / "data"
+ SNAPSHOT_PATH = DATA / "live_market.json"
+@@ -239,14 +241,16 @@ def fetch_yahoo_summary(symbol: str, timeout: int = 6) -> tuple[dict | None, dic
+             with op.open(url, timeout=timeout) as resp:
+                 payload = json.loads(resp.read().decode("utf-8"))
+             break
+-        except urllib.error.HTTPError as e:
+-            if e.code in (401, 403) and retry == 0:
++        except Exception as exc:
++            if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403) and retry == 0:
+                 continue
+-            return None, None
+-        except Exception:
++            logger.warning("Yahoo summary fetch failed for %s: %s", sym, exc)
+             return None, None
+ 
+-    res = (payload or {}).get("quoteSummary", {}).get("result") or []
++    summary = (payload or {}).get("quoteSummary") or {}
++    if summary.get("error"):
++        logger.warning("Yahoo summary error for %s: %s", sym, summary["error"])
++    res = summary.get("result") or []
+     if not res:
+         return None, None
+     item = res[0]
+@@ -308,9 +312,10 @@ def fetch_yahoo_summary(symbol: str, timeout: int = 6) -> tuple[dict | None, dic
+         "trailingPe": _round_opt(_raw_num(sd, "trailingPE")),
+         "forwardPe": _round_opt(_raw_num(sd, "forwardPE")),
+         "marketCapCr": _cr(_raw_num(sd, "marketCap")),
+-        "updatedAt": now_iso,
+     }
+     fundamentals = {k: v for k, v in fundamentals.items() if v is not None}
++    if fundamentals:
++        fundamentals["updatedAt"] = now_iso
+     return consensus, (fundamentals or None)
+ 
+ 
+@@ -428,7 +433,8 @@ def fetch_broker_reports(symbol: str, company_name: str, ref_price: float | None
+         req = urllib.request.Request(url, headers={"User-Agent": UA})
+         with urllib.request.urlopen(req, timeout=timeout) as resp:
+             return parse_broker_rss(resp.read(), symbol, short_name, ref_price=ref_price)
+-    except Exception:
++    except Exception as exc:
++        logger.warning("Broker RSS fetch failed for %s: %s", symbol, exc)
+         return []
+ 
+ 
+@@ -542,7 +548,8 @@ def _fetch_trendlyne_page(page: int, cutoff_iso: str, timeout: int = 10) -> tupl
+             html = resp.read().decode("utf-8", "ignore")
+         rows, oldest = parse_trendlyne_reports_html(html, cutoff_iso)
+         return rows, oldest, True
+-    except Exception:
++    except Exception as exc:
++        logger.warning("Trendlyne page %s fetch failed: %s", page, exc)
+         return [], None, False
+ 
+ 
+diff --git a/ecc/web/report.css b/ecc/web/report.css
+index 25dc3a7b..131656df 100644
+--- a/ecc/web/report.css
++++ b/ecc/web/report.css
+@@ -34,8 +34,9 @@ html[data-research-theme=dark] body.research-workspace #main.cr-page{--vr-revenu
+ #main .loss{color:var(--down)}
+ #main .section-nav{position:sticky;top:var(--head);gap:20px;background:#121110fa;z-index:18;border-bottom:1px solid var(--hair);padding:0;margin:0;width:100%;height:auto;max-width:none}
+ #main .nav-scroll{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth}
+-#main .chapters{position:relative;gap:clamp(3px,.48vw,10px);width:max-content;padding-block:8px}
+-#main .chapters a{display:inline-flex;align-items:center;padding:0 clamp(10px,1vw,19px);min-height:42px;color:var(--muted);font-weight:500;white-space:nowrap;font-size:clamp(15px,1.15vw,19px)}
++#main .nav-scroll.can-scroll-right{mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
++#main .chapters{position:relative;gap:clamp(3px,.35vw,8px);width:max-content;padding-block:8px}
++#main .chapters a{display:inline-flex;align-items:center;padding:0 clamp(8px,.8vw,16px);min-height:42px;color:var(--muted);font-weight:500;white-space:nowrap;font-size:clamp(15px,1.15vw,19px)}
+ #main .chapters a:focus-visible{outline-offset:-2px}
+ #main .top-read,#main .below-read{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(292px,1fr);gap:clamp(26px,4.1vw,90px);align-items:stretch}
+ #main .top-read{padding-bottom:clamp(28px,3.7vw,70px)}
+@@ -50,7 +51,10 @@ html[data-research-theme=dark] body.research-workspace #main.cr-page{--vr-revenu
+ #main .trace svg{display:block;width:100%;height:100%;overflow:visible}
+ #main .trace text{font:420 12.5px Hanken,sans-serif;fill:var(--faint);font-variant-numeric:tabular-nums}
+ #main .market-grid{stroke:#fff3de25;stroke-dasharray:3 5;stroke-width:1;fill:none}
+-#main .trace-line{stroke:var(--trend);fill:none;stroke-linejoin:round;stroke-width:2.15;stroke-linecap:round;stroke-dasharray:1;animation:ink-path .85s var(--motion) both}
++#main .trace-line{stroke:var(--trend);fill:none;stroke-linejoin:round;stroke-width:2.15;stroke-linecap:round;stroke-dashoffset:0}
++@media(prefers-reduced-motion:no-preference){
++  #main .trace-line{stroke-dasharray:1;animation:ink-path .85s var(--motion)}
++}
+ #main .trace-fill,#main .trace-point{animation:chart-wash .6s .16s both}
+ #main .volume{stroke:var(--trend);opacity:.28;fill:none}
+ #main .trace.reflow :is(.trace-line,.trace-point,.trace-fill){animation:none}
+@@ -175,7 +179,6 @@ html[data-research-theme=dark] body.research-workspace #main.cr-page{--vr-revenu
+   #main .quote-label>span{font-size:15px;padding:0}
+   #main .quote-date{font-size:13px;margin-top:0}
+   #main .section-nav{gap:6px}
+-  #main .section-nav .nav-scroll{mask-image:linear-gradient(to right,#000 94%,transparent);padding-right:15px}
+   #main .chapters a{font-size:14px;min-height:40px;padding-inline:12px}
+   #main .report-pane{padding:24px 0}
+   #main .year-display{grid-template-columns:100%;gap:60px;margin-bottom:22px}
+diff --git a/ecc/web/research.js b/ecc/web/research.js
+index d6160150..8e50229c 100644
+--- a/ecc/web/research.js
++++ b/ecc/web/research.js
+@@ -359,7 +359,12 @@ function report(c,config,data,listing){
+   const navLinks=[...main.querySelectorAll('.chapters a')];
+   let current='market-overview';
+   const strip=$('.nav-scroll');
++  function updateFade(){
++    strip.classList.toggle('can-scroll-right',strip.scrollLeft+strip.clientWidth<strip.scrollWidth-1);
++  }
++  strip.addEventListener('scroll',updateFade);
+   function revealChapter(){
++    updateFade();
+     const link=navLinks.find(a=>a.hash==='#'+current);
+     if(!link)return;
+     const left=link.offsetLeft,right=left+link.offsetWidth;
+@@ -415,7 +420,7 @@ async function load(){
+   const symbol=decodeURIComponent(location.pathname.split('/')[2]).toUpperCase();
+   const url=encodeURIComponent(symbol);
+   const endpoint='/api/research/company/'+url;
+-  const [c,registry]=await Promise.all([get(endpoint).catch(()=>get(endpoint+'?mode=fast')),directory().catch(()=>[])]);
++  const [c,registry]=await Promise.all([get(endpoint+'?mode=fast'),directory().catch(()=>[])]);
+   main.addEventListener('artha:pin-alert',async event=>{
+     const {symbol,threshold,type}=event.detail||{};
+     if(!symbol||!threshold)return;
+diff --git a/ecc/web/shared.css b/ecc/web/shared.css
+index 61808933..fda96bbf 100644
+--- a/ecc/web/shared.css
++++ b/ecc/web/shared.css
+@@ -1,5 +1,7 @@
+ /* Shared navigation and controls on production tools. */
+ body.service{background:#121212;color:var(--ivory);font-family:Hanken,Arial,sans-serif;--ink:var(--ivory);--muted:#c3bdb4;--paper:#121212;--bg:#121212;--panel:#1c1b1a;--accent:var(--artha-green);--line:var(--separator);--ar-bg:#121212;--ar-surface:#1c1b1a;--ar-surface-2:#262422;--ar-accent:var(--artha-green);--ar-accent-ink:#121212;--ar-ink:var(--ivory);--ar-ink-2:#e1d9cc;--ar-muted:#c3bdb4;--ar-border:var(--separator);--font-display:Hanken,Arial,sans-serif;--font-ui:Hanken,Arial,sans-serif}
++body.service{--color-ink:var(--ivory);--color-ink-2:#e1d9cc;--color-rule-2:var(--separator);--color-accent:var(--artha-green);--color-focus:var(--artha-green);--color-accent-text:var(--artha-green)}
++body.service #contact-form{--color-paper-3:var(--panel)}
+ body.service #main{min-height:72vh}
+ body.service #main :is(.btn,button){border-radius:var(--pill-radius)}
+ body.service #main :is(.btn--primary,.primary){background:var(--artha-green);color:#121212}
+diff --git a/ecc/web/shell.css b/ecc/web/shell.css
+index 477d0bcf..dc5d7f58 100644
+--- a/ecc/web/shell.css
++++ b/ecc/web/shell.css
+@@ -135,7 +135,8 @@
+ [data-colour="blue"]{--avatar:#8cc9ff}
+ [data-colour="lilac"]{--avatar:#bea5ff}
+ [data-colour="gold"]{--avatar:#efc479}
+-#site-head .account-link{justify-content:center;border:1px solid var(--separator);padding-inline:20px;background:#ffffff09;min-height:42px}
++#site-head .account-link{color:var(--ivory);justify-content:center;border:1px solid var(--separator);padding-inline:20px;background:#ffffff09;min-height:42px}
++#site-head .account-link span{color:inherit}
+ #site-head .account-link:hover{background:var(--green-wash);border-color:var(--green-border)}
+ #site-head .account-link svg{display:none}
+ #site-head #site-links .account-link[data-colour]{padding:0;width:42px;height:42px;background:var(--avatar);border:none;color:#121212;font-size:15px;font-weight:660}
+diff --git a/ecc/web/site_pages.py b/ecc/web/site_pages.py
+index 9196a5a7..49118c38 100644
+--- a/ecc/web/site_pages.py
++++ b/ecc/web/site_pages.py
+@@ -232,7 +232,8 @@ def sectors_index():
+         roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]
+         med_pe = f'{_median(pes):.1f}x' if pes else '—'
+         med_roe = f'{_median(roes):.1f}%' if roes else '—'
+-        cards.append(f'<li><a href="/sectors/{sector_slug(sec)}"><strong>{escape(sec)}</strong></a> · {len(sec_rows)} companies ({cov} full research) · Median P/E {med_pe} · Median ROE {med_roe}</li>')
++        noun = 'company' if len(sec_rows) == 1 else 'companies'
++        cards.append(f'<li><a href="/sectors/{sector_slug(sec)}"><strong>{escape(sec)}</strong></a> · {len(sec_rows)} {noun} ({cov} full research) · Median P/E {med_pe} · Median ROE {med_roe}</li>')
+     body = breadcrumbs([("Home", "/"), ("Sectors", "/sectors")]) + f'<h1>Indian Equity Sectors</h1><p>Explore all {len(cards)} NSE sectors covered on Artha with median valuation multiples, ROE benchmarks, and company research links.</p><ul>{"".join(cards)}</ul>'
+     html = simple('NSE Sectors — Valuation & Fundamental Benchmarks | Artha',
+                   f'Browse {len(rows)} NSE stocks across {len(cards)} Indian sectors by median P/E, ROE, and research coverage.', '/sectors', body)
+@@ -250,11 +251,12 @@ def render_sector(slug):
+     pes = [sc[r[0]]['pe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('pe') and sc[r[0]]['pe'] > 0]
+     roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]
+     cov = sum(1 for r in sec_rows if r[4])
+-    stats = f'<p><b>{len(sec_rows)}</b> NSE companies ({cov} Full Research) · Median P/E <b>{f"{_median(pes):.1f}x" if pes else "—"}</b> · Median ROE <b>{f"{_median(roes):.1f}%" if roes else "—"}</b> · <a href="/screener?sector={quote(sector)}">Screen {escape(sector)} stocks →</a></p>'
++    noun = 'company' if len(sec_rows) == 1 else 'companies'
++    stats = f'<p><b>{len(sec_rows)}</b> NSE {noun} ({cov} Full Research) · Median P/E <b>{f"{_median(pes):.1f}x" if pes else "—"}</b> · Median ROE <b>{f"{_median(roes):.1f}%" if roes else "—"}</b> · <a href="/screener?sector={quote(sector)}">Screen {escape(sector)} stocks →</a></p>'
+     items = ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" — Full research" if r[4] else ""}</li>' for r in sec_rows)
+-    desc = f'{sector} sector on Artha: {len(sec_rows)} NSE companies ({cov} with full research), median P/E and ROE benchmarks, financial statements, and filings.'
++    desc = f'{sector} sector on Artha: {len(sec_rows)} NSE {noun} ({cov} with full research), median P/E and ROE benchmarks, financial statements, and filings.'
+     body = breadcrumbs([("Home", "/"), ("Sectors", "/sectors"), (sector, f"/sectors/{slug}")]) + f'<h1>{escape(sector)} Stocks &amp; Research</h1>{stats}<ul class="company-directory">{items}</ul>'
+-    html = simple(f'{sector} Stocks — NSE Research &amp; Screener | Artha', desc, f'/sectors/{slug}', body)
++    html = simple(f'{sector} Stocks — NSE Research & Screener | Artha', desc, f'/sectors/{slug}', body)
+     return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{sector} Stocks", "url": site_url() + f"/sectors/{slug}"}) + '</head>', 1)
+ 
+ 
+diff --git a/ecc/web/site_services.py b/ecc/web/site_services.py
+index 4baa7cd4..8501a74e 100644
+--- a/ecc/web/site_services.py
++++ b/ecc/web/site_services.py
+@@ -25,7 +25,7 @@ from site_pages import simple, site_url
+ import alerts_engine
+ 
+ SESSION_AGE = 604800
+-SUPPORT_EMAIL = 'cloveapi12@gmail.com'
++SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL') or 'support@arthaa.xyz'
+ EMAIL = re.compile(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+')
+ BETA_USECASES = (
+     'AI Agent / MCP Integration',
+@@ -353,7 +353,7 @@ def contact_page():
+     if contact_ready():
+         body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
+     else:
+-        body += '<p>The contact form is currently unavailable. Please email us instead.</p>'
++        body += '<p>The contact form is currently unavailable. Please use the <a href="/feedback">feedback form</a> or email support below.</p>'
+     body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p>'
+     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
+ 
+diff --git a/ecc/web/test_live_market.py b/ecc/web/test_live_market.py
+index d9cd680c..2aa9b381 100644
+--- a/ecc/web/test_live_market.py
++++ b/ecc/web/test_live_market.py
+@@ -4,12 +4,33 @@ import unittest
+ from datetime import datetime, timedelta
+ from email.utils import format_datetime
+ from pathlib import Path
++from unittest.mock import MagicMock, patch
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import live_market
+ 
+ 
+ class LiveMarketReportTests(unittest.TestCase):
++    def test_report_fetch_failures_warn_but_empty_results_do_not(self):
++        with patch("urllib.request.urlopen") as fetch:
++            fetch.return_value.__enter__.return_value.read.return_value = b"<rss><channel/></rss>"
++            with self.assertNoLogs("live_market", level="WARNING"):
++                self.assertEqual(live_market.fetch_broker_reports("TEST", "Test"), [])
++                self.assertEqual(live_market.fetch_trendlyne_recent_reports(max_pages=1), {})
++
++            fetch.side_effect = TimeoutError("offline")
++            with self.assertLogs("live_market", level="WARNING") as warnings:
++                self.assertEqual(live_market.fetch_broker_reports("TEST", "Test"), [])
++                self.assertEqual(live_market.fetch_trendlyne_recent_reports(max_pages=1), {})
++            self.assertIn("Broker RSS", warnings.output[0])
++            self.assertIn("Trendlyne", warnings.output[1])
++
++    def test_empty_yahoo_result_does_not_create_timestamp_only_fundamentals(self):
++        opener = MagicMock()
++        opener.open.return_value.__enter__.return_value.read.return_value = b'{"quoteSummary":{"result":[{}]}}'
++        with patch.object(live_market, "_yahoo_opener", return_value=(opener, "crumb")):
++            self.assertEqual(live_market.fetch_yahoo_summary("TEST"), (None, None))
++
+     def test_parse_trendlyne_reports_html_extracts_public_urls_and_skips_noise(self):
+         html = """
+         <table>
+diff --git a/ecc/web/test_m1_perf_ux.py b/ecc/web/test_m1_perf_ux.py
+new file mode 100644
+index 00000000..f3c72098
+--- /dev/null
++++ b/ecc/web/test_m1_perf_ux.py
+@@ -0,0 +1,83 @@
++"""M1 company load, service pages and responsive layout regressions."""
++import os
++import runpy
++import sys
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++WEB = Path(__file__).resolve().parent
++sys.path.insert(0, str(WEB))
++import site_pages
++from ecc.api.test_public_research import request
++
++
++def source(name):
++    return (WEB / name).read_text(encoding='utf-8')
++
++
++class M1PerfUxTests(unittest.TestCase):
++    def test_only_explicit_live_uses_upstream_and_short_cache(self):
++        fast = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
++        live = 'public, max-age=30, s-maxage=180, stale-while-revalidate=900'
++        for query in ('', '?mode=fast', '?mode=unknown', '?mode=live'):
++            with self.subTest(query=query), patch('api.research.company', return_value={}) as company:
++                status, headers, _ = request('/api/research/company/TCS' + query)
++                self.assertEqual(status, 200)
++                company.assert_called_once_with('TCS', live=query == '?mode=live')
++                self.assertEqual(headers['Cache-Control'], live if query == '?mode=live' else fast)
++
++    def test_initial_company_request_is_fast(self):
++        js = source('research.js')
++        self.assertIn("get(endpoint+'?mode=fast')", js)
++        self.assertNotIn('get(endpoint)', js)
++
++    @patch('site_pages._screener_map', return_value={})
++    @patch('site_pages.registry', return_value=[
++        ('A', 'Alpha', 'Oil & Gas', '', True),
++        ('B', 'Beta', 'Banks', '', False), ('C', 'Gamma', 'Banks', '', True)])
++    def test_sector_counts_and_title(self, registry, screener):
++        index = site_pages.sectors_index()
++        self.assertIn('1 company (1 full research)', index)
++        self.assertIn('2 companies (1 full research)', index)
++        detail = site_pages.render_sector('oil-gas')
++        self.assertIn('<title>Oil &amp; Gas Stocks — NSE Research &amp; Screener | Artha</title>', detail)
++        self.assertIn('1 NSE company', detail)
++
++    def test_contact_fallback_and_configured_address(self):
++        for email in ('', 'help@example.org'):
++            with self.subTest(email=email), patch.dict(os.environ, {'SUPPORT_EMAIL': email}, clear=True):
++                contact = runpy.run_path(str(WEB / 'site_services.py'))['contact_page']
++                main = contact().split('</main>')[0]
++                self.assertIn('href="/feedback"', main)
++                self.assertIn('mailto:' + (email or 'support@arthaa.xyz'), main)
++                self.assertNotIn('id="contact-form"', main)
++                os.environ.update(RESEND_API_KEY='test', CONTACT_TO='team@example.org')
++                self.assertIn('id="contact-form"', contact())
++
++    def test_service_and_navigation_colors(self):
++        shared = source('shared.css')
++        for token in ('ink:var(--ivory)', 'ink-2:#e1d9cc', 'rule-2:var(--separator)',
++                      'accent:var(--artha-green)', 'focus:var(--artha-green)'):
++            self.assertIn('--color-' + token, shared)
++        self.assertIn('body.artha-chrome main a:not(.btn):not(.primary)', source('chrome-pages.css'))
++        shell = source('shell.css')
++        self.assertIn('#site-head .account-link{color:var(--ivory)', shell)
++        self.assertIn('#site-head .account-link span{color:inherit}', shell)
++
++    def test_chapter_overflow_and_chart_motion(self):
++        report = source('report.css')
++        self.assertIn('padding:0 clamp(8px,.8vw,16px)', report)
++        self.assertIn('.nav-scroll.can-scroll-right{mask-image:', report.split('@media')[0])
++        self.assertIn("classList.toggle('can-scroll-right'", source('research.js'))
++        self.assertRegex(report, r'\.trace-line\{[^}]*stroke-dashoffset:0')
++        self.assertRegex(report, r'@media\(prefers-reduced-motion:no-preference\)\{\s*#main \.trace-line\{[^}]*animation:ink-path')
++        self.assertIn('to{stroke-dashoffset:0}', report)
++
++    def test_tiles_spotlights_and_comparison_dock(self):
++        css = source('company-research.css')
++        self.assertRegex(css, r'\.stat-tile \.pill \{[^}]*max-width: 100%[^}]*white-space: normal')
++        self.assertRegex(css, r'\.sr-spotlights \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)')
++        self.assertIn('.sr-spotlights { grid-template-columns: repeat(2, minmax(0, 1fr))', css)
++        self.assertIn('.sr-spotlights { grid-template-columns: 1fr', css)
++        self.assertRegex(css, r'\.qc-dock \{[^}]*position: sticky[^}]*max-height:[^}]*overflow-y: auto')

@@ -1,0 +1,404 @@
+diff --git a/ecc/data_export/test_sector_registry.py b/ecc/data_export/test_sector_registry.py
+new file mode 100644
+index 00000000..ae00d44e
+--- /dev/null
++++ b/ecc/data_export/test_sector_registry.py
+@@ -0,0 +1,59 @@
++"""Sector coverage and parity across the NSE registry and screener."""
++
++import csv
++import json
++import unittest
++
++from ecc.data_export.expand_nifty_total_market import DATA, ROOT, SECTOR_DEFAULT_SUBTYPE
++
++
++class SectorRegistryTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.registry = json.loads((DATA / "registry.json").read_text(encoding="utf-8"))
++
++    def test_registry_order_and_screener_coverage(self):
++        self.assertEqual(len(self.registry), 2449)
++        self.assertEqual(len({row[0] for row in self.registry}), 2449)
++        self.assertEqual(sum(row[4] is True for row in self.registry), 2389)
++        with (ROOT / "companies" / "registry.csv").open(encoding="utf-8", newline="") as fh:
++            rows = list(csv.DictReader(fh))
++        self.assertEqual(len(rows), len(self.registry))
++        for row, (symbol, name, sector, subtype, _) in zip(rows, self.registry):
++            self.assertEqual(
++                (row["ticker"], row["name"], row["sector"], row["subtype"]),
++                (symbol + ".NS", name, sector, subtype),
++            )
++
++        screener = json.loads((DATA / "screener.json").read_text(encoding="utf-8"))
++        self.assertEqual((screener["total"], screener["covered"]), (2449, 2389))
++        self.assertEqual(screener["sectors"], sorted({r[2] for r in self.registry}))
++        # The screener ranks companies by coverage and market cap.
++        fields = ("symbol", "name", "sector", "subtype", "coverage")
++        self.assertEqual(
++            sorted([[row[key] for key in fields] for row in screener["rows"]]),
++            sorted(self.registry),
++        )
++
++    def test_taxonomy_and_unresolved_profiles(self):
++        self.assertEqual(len(SECTOR_DEFAULT_SUBTYPE), 22)
++        subtypes = json.loads((DATA / "subtypes.json").read_text(encoding="utf-8"))
++        unresolved = set()
++        for symbol, _, sector, subtype, covered in self.registry:
++            self.assertIsInstance(covered, bool, symbol)
++            self.assertIn(subtype, subtypes, symbol)
++            if sector == "Unclassified":
++                unresolved.add(symbol)
++            else:
++                self.assertIn(sector, SECTOR_DEFAULT_SUBTYPE, symbol)
++        # Missing .NS asset profiles in the 2026-12-21 Yahoo snapshot.
++        self.assertEqual(unresolved, {"AARNAV", "ARTEMISMED", "DISAQ", "SINGERIND", "TCC", "ZODIAC"})
++
++    def test_sample_classifications(self):
++        classes = {symbol: (sector, subtype) for symbol, _, sector, subtype, _ in self.registry}
++        self.assertEqual(classes["3IINFOLTD"], ("Information Technology", "IT_SERVICES"))
++        self.assertEqual(classes["20MICRONS"], ("Metals & Mining", "METAL_PRODUCTS"))
++        self.assertEqual(classes["HDFCBANK"], ("Financial Services", "PRIVATE_BANK"))
++        self.assertEqual(classes["INFY"], ("Information Technology", "IT_SERVICES"))
++        self.assertEqual(classes["PSB"], ("Financial Services", "PSU_BANK"))
++        self.assertEqual(classes["GODIGIT"], ("Financial Services", "GENERAL_INSURANCE"))
+diff --git a/ecc/web/artha_api.py b/ecc/web/artha_api.py
+index c0878ff9..4d8f74ee 100644
+--- a/ecc/web/artha_api.py
++++ b/ecc/web/artha_api.py
+@@ -210,13 +210,14 @@ def dispatch(root, url, route, access):
+     if route == ["screener"]:
+         return screener(root, url.query)
+     if route == ["ipos"]:
++        from ipo_pages import STATUS, ipo_data
+         params = parameters(url.query, ("status", "limit", "offset"))
+-        payload = read_json(root, "ipos.json")
++        payload = ipo_data(lambda name: read_json(root, name))
+         rows = payload.get("ipos", [])
+         if "status" in params:
+             st = params["status"].lower()
+-            if st not in ("open", "upcoming", "listed"):
+-                fail("status must be open, upcoming or listed.")
++            if st not in STATUS:
++                fail("status must be open, upcoming, closed or listed.")
+             rows = [r for r in rows if r.get("status") == st]
+         return page(rows, params, updatedAt=payload.get("updatedAt"), source=payload.get("source"), data_mode="snapshot")
+     if route == ["health"]:
+diff --git a/ecc/web/ipo_pages.py b/ecc/web/ipo_pages.py
+index eab692c8..09a9d488 100644
+--- a/ecc/web/ipo_pages.py
++++ b/ecc/web/ipo_pages.py
+@@ -1,9 +1,10 @@
+ """Public IPO directory and issuer research, rendered from the saved export."""
+-from datetime import date
++from datetime import datetime, time
+ from html import escape
+ from urllib.parse import quote, urlsplit
+ 
+ import site_pages as pages
++from live_market import IST
+ 
+ STATUS = {"open": "Open Now", "upcoming": "Upcoming", "closed": "Closed", "listed": "Listed"}
+ INVESTORS = (("preIpoInvestors", "Pre-IPO"), ("anchorInvestors", "Anchor"))
+@@ -48,19 +49,55 @@ STYLE = """<style>
+ </style>"""
+ 
+ 
+-def _data(loader):
++def _day(value):
++    try:
++        stamp = datetime.fromisoformat(value)
++    except (TypeError, ValueError):
++        return None
++    return stamp.astimezone(IST).date() if stamp.tzinfo else stamp.date()
++
++
++def _cutoff(row, closing):
++    value = row.get("closeTimeIST") or row.get("closeTime")
++    if not closing or not value:
++        return None
++    try:
++        cutoff = time.fromisoformat(value)
++    except (TypeError, ValueError):
++        return None
++    return datetime.combine(closing, cutoff, cutoff.tzinfo or IST).astimezone(IST)
++
++
++def ipo_data(loader=None, now=None):
+     data = (loader or pages.load)("ipos.json") or {}
+-    as_of = data.get("updatedAt")
++    now = now or datetime.now(IST)
++    now = now.astimezone(IST) if now.tzinfo else now.replace(tzinfo=IST)
++    today = max(now.date(), _day(data.get("updatedAt")) or now.date())
+     rows = []
+     for row in data.get("ipos", []):
+-        # Keep unmatched research accessible without advertising an expired offer after a partial refresh.
+-        status = row.get("status")
+-        if as_of and status in ("open", "upcoming") and row.get("closeDate") and row["closeDate"] < as_of:
+-            row = dict(row, status="closed")
+-        elif as_of and status == "upcoming" and row.get("openDate") and row["openDate"] <= as_of:
+-            row = dict(row, status="unconfirmed")
+-        elif as_of and status == "listed" and row.get("listingDate") and row["listingDate"] > as_of:
+-            row = dict(row, status="closed")
++        opening = _day(row.get("openDate"))
++        revised = _day(row.get("revisedCloseDate")) or _day(row.get("extendedCloseDate"))
++        closing = revised or _day(row.get("closeDate"))
++        listing = _day(row.get("listingDate"))
++        saved = row.get("status")
++        # Date-only windows include the entire closing day in IST. Never infer a trading-hour cutoff.
++        cutoff = _cutoff(row, closing)
++        if (listing and listing <= today) or (saved == "listed" and not row.get("listingDate")):
++            status = "listed"
++        elif saved == "listed" or (saved == "closed" and not revised):
++            # A date-only window cannot reopen bidding already reported closed.
++            status = "closed"
++        elif (closing and closing < today) or (cutoff and now >= cutoff):
++            status = "closed"
++        elif opening and opening > today:
++            status = "upcoming"
++        elif opening and closing:
++            status = "open"
++        else:
++            status = "unconfirmed"
++        row = dict(row, status=status)
++        if closing:
++            row["closeDate"] = closing.isoformat()
+         rows.append(row)
+     return {**data, "ipos": rows}
+ 
+@@ -70,10 +107,16 @@ def _text(value):
+ 
+ 
+ def _date(value):
+-    try:
+-        return date.fromisoformat(value).strftime("%d %b %Y").lstrip("0")
+-    except (TypeError, ValueError):
+-        return _text(value)
++    day = _day(value)
++    return day.strftime("%d %b %Y").lstrip("0") if day else _text(value)
++
++
++def _close_label(row):
++    value = row.get("closeDate")
++    cutoff = _cutoff(row, _day(value))
++    if cutoff:
++        return f"{_date(value)} {cutoff:%H:%M} IST"
++    return _date(value) + (" (cutoff unconfirmed)" if row["status"] == "open" else "")
+ 
+ 
+ def _size(row):
+@@ -84,7 +127,7 @@ def _size(row):
+ 
+ 
+ def _note(data):
+-    parts = ["As of " + _date(data["updatedAt"])] if data.get("updatedAt") else []
++    parts = ["Snapshot as of " + _date(data["updatedAt"])] if data.get("updatedAt") else []
+     parts.extend(_text(v) for v in (data.get("source"), data.get("dataNote")) if v)
+     return '<p class="ac-muted">' + " · ".join(parts) + '</p>' if parts else ""
+ 
+@@ -120,7 +163,7 @@ def _card(row):
+ <div><dt class="ac-muted">Price band</dt><dd>{_text(row.get('priceBand'))}</dd></div>
+ <div><dt class="ac-muted">Issue size</dt><dd>{_size(row)}</dd></div>
+ </dl>
+-<p>Offer window <span class="mono">{_date(row.get('openDate'))} – {_date(row.get('closeDate'))}</span><br>
++<p>Offer window <span class="mono">{_date(row.get('openDate'))} – {_close_label(row)}</span><br>
+ {listing} <span class="mono">{_date(row.get('listingDate'))}</span></p>
+ {tags_html}
+ <a class="btn ipo-action" href="{_path(row)}">View IPO<span class="visually-hidden"> for {_text(row['name'])}</span></a>
+@@ -128,7 +171,7 @@ def _card(row):
+ 
+ 
+ def ipos_index_page(data_loader=None):
+-    data = _data(data_loader)
++    data = ipo_data(data_loader)
+     rows = data.get("ipos", [])
+     filters = []
+     for key, label in {"all": "All", **STATUS}.items():
+@@ -138,7 +181,7 @@ def ipos_index_page(data_loader=None):
+                        f'value="{key}"{state}>{label} <span class="mono">{count}</span></label>')
+     title = "Indian IPOs"
+     cards = "".join(_card(r) for r in rows) or "<p>No IPOs in current export.</p>"
+-    body = f"""{STYLE}<h1>{escape(title)}</h1>
++    body = f"""{STYLE}<h1>{escape(title)}</h1>{_note(data)}
+ <fieldset class="ipo-row ipo-filters"><legend class="visually-hidden">Filter by IPO status</legend>
+ {''.join(filters)}</fieldset><div class="ipo-grid">{cards}</div>"""
+     return pages.simple(f"{title} | Artha", "Indian Mainboard & SME IPO terms, dates, business summaries, investors, and peers.", "/ipos", body, page="artha-chrome ipos-page")
+@@ -148,7 +191,7 @@ def _terms(row):
+     listing = "Listing date" if row["status"] == "listed" else "Expected listing"
+     values = [("Price band", _text(row.get("priceBand"))), ("Issue size", _size(row)),
+               ("Lot size", _text(row.get("lotSize"))), ("Opens", _date(row.get("openDate"))),
+-              ("Closes", _date(row.get("closeDate"))), (listing, _date(row.get("listingDate")))]
++              ("Closes", _close_label(row)), (listing, _date(row.get("listingDate")))]
+     if row.get("subscriptionTimes") is not None:
+         values.append(("Subscription", _text(row["subscriptionTimes"]) + "×"))
+     return "".join(f'<tr><th scope="row">{label}</th><td class="mono">{value}</td></tr>'
+@@ -168,7 +211,7 @@ def _source(url):
+ 
+ 
+ def ipo_detail_page(slug, data_loader=None):
+-    data = _data(data_loader)
++    data = ipo_data(data_loader)
+     row = next((r for r in data.get("ipos", []) if r["slug"] == slug), None)
+     if row is None:
+         return None
+@@ -192,7 +235,7 @@ def ipo_detail_page(slug, data_loader=None):
+     inv_card = f'<section class="ac-card"><h2>Pre-IPO &amp; Anchor Investors</h2>{investors}</section>' if investors else ""
+     peer_card = f'<section class="ac-card"><h2>Artha Peer Comparisons</h2><div class="api-console">{peers}</div></section>' if peers else ""
+     description = row.get("summary") or f"Offer terms and dates for {name}."
+-    body = f"""{STYLE}{crumbs}{_heading(row, 'h1')}{identity_html}
++    body = f"""{STYLE}{crumbs}{_heading(row, 'h1')}{identity_html}{_note(data)}
+ <div class="ipo-grid">
+ <section class="ac-card"><h2>Issue details</h2>
+ <div class="table-wrap"><table class="api-table" aria-label="Issue details"><tbody>{_terms(row)}</tbody></table></div>
+diff --git a/ecc/web/test_ipo_pages.py b/ecc/web/test_ipo_pages.py
+index 3787b1e2..88075192 100644
+--- a/ecc/web/test_ipo_pages.py
++++ b/ecc/web/test_ipo_pages.py
+@@ -1,15 +1,19 @@
+ import sys
+ import unittest
++from datetime import datetime
+ from pathlib import Path
+ from unittest.mock import Mock, patch
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
++import artha_api
+ import ipo_pages as ipo
+ from api import pages as http_pages
+ 
+ 
+ class IpoPageTests(unittest.TestCase):
+     def setUp(self):
++        self.clock = self.enterContext(patch.object(ipo, "datetime", wraps=datetime))
++        self.clock.now.return_value = datetime(2026, 12, 14, 12, tzinfo=ipo.IST)
+         self.row = dict(slug="a-b", name="A & B", symbol="AB", status="open", exchange="NSE",
+                         issueType="IPO", sector="Tools", priceBand="₹90–₹100", issueSizeCr=250,
+                         lotSize=150, openDate="2026-12-10", closeDate="2026-12-14",
+@@ -86,6 +90,126 @@ class IpoPageTests(unittest.TestCase):
+         self.assertIn('ipo-closed">Closed</span>', ipo.ipo_detail_page("a-b", self.loader))
+         self.assertEqual(self.row["status"], "open")
+ 
++    def test_stale_snapshot_page_and_api_parity(self):
++        self.clock.now.return_value = datetime(2026, 12, 21, 12, tzinfo=ipo.IST)
++        self.data.update(updatedAt="2026-12-18", ipos=[
++            dict(slug="sillverton-industries-limited", name="Sillverton", status="open",
++                 openDate="2026-12-16", closeDate="2026-12-18"),
++            dict(slug="svatantra-microfin-limited", name="Svatantra", status="upcoming",
++                 openDate="2026-12-16", closeDate="2026-12-18", listingDate="2026-12-23"),
++            dict(slug="eco-fuel-systems-india-limited", name="Eco Fuel", status="upcoming",
++                 openDate="2026-12-21", closeDate="2026-12-23"),
++            dict(slug="extended", name="Extended", status="open", openDate="2026-12-16",
++                 closeDate="2026-12-18", extendedCloseDate="2026-12-21"),
++            dict(slug="future", name="Future", status="open", openDate="2026-12-22", closeDate="2026-12-24"),
++            self.row,
++        ])
++        expected = ["closed", "closed", "open", "open", "upcoming", "listed"]
++        index = ipo.ipos_index_page(self.loader)
++        self.assertIn("Snapshot as of 18 Dec 2026", index)
++        self.assertIn("16 Dec 2026 – 21 Dec 2026 (cutoff unconfirmed)", index)
++        self.assertIn(f'value="all" checked>All <span class="mono">{len(expected)}</span>', index)
++        cards = index.split('<article class="ac-card" ')[1:]
++        self.assertEqual(len(cards), len(expected))
++        self.enterContext(patch.object(ipo.pages, "registry", return_value=[]))
++        for card, row, status in zip(cards, self.data["ipos"], expected):
++            self.assertIn(f'data-status="{status}"', card)
++            self.assertIn(f'href="/ipos/{row["slug"]}"', card)
++            detail = ipo.ipo_detail_page(row["slug"], self.loader)
++            self.assertIn("Snapshot as of 18 Dec 2026", detail)
++            self.assertIn(f'ipo-{status}">{ipo.STATUS[status]}</span>', detail)
++            if row["slug"] == "extended":
++                self.assertIn("21 Dec 2026 (cutoff unconfirmed)", detail)
++
++        def request(query=""):
++            handler = Mock(path="/api/v1/ipos" + query)
++            artha_api.Handler.do_GET(handler)
++            return handler.reply.call_args.args[:2]
++
++        self.enterContext(patch.object(artha_api, "read_json", return_value=self.data))
++        code, result = request()
++        self.assertEqual(code, 200)
++        self.assertEqual(result["meta"]["total"], len(cards))
++        self.assertEqual(result["meta"]["updatedAt"], "2026-12-18")
++        self.assertEqual([r["status"] for r in result["data"]], expected)
++        self.assertEqual(result["data"][3]["closeDate"], "2026-12-21")
++        self.assertEqual(self.data["ipos"][3]["closeDate"], "2026-12-18")
++        for status, label in ipo.STATUS.items():
++            code, filtered = request("?status=" + status)
++            self.assertEqual(code, 200)
++            count = expected.count(status)
++            self.assertIn(f'value="{status}">{label} <span class="mono">{count}</span>', index)
++            self.assertEqual(filtered["meta"]["total"], count)
++            self.assertEqual(filtered["data"], [r for r in result["data"] if r["status"] == status])
++        self.assertEqual(request("?status=unknown")[0], 400)
++        code, page = request("?status=closed&limit=1&offset=1")
++        self.assertEqual((code, page["meta"]["total"], page["data"]), (200, 2, result["data"][1:2]))
++
++    def test_ist_midnight_open_and_close_after_weekend(self):
++        self.data["updatedAt"] = "2026-12-18"
++        self.row.update(status="upcoming", openDate="2026-12-21", closeDate="2026-12-21",
++                        listingDate="2026-12-24")
++        for instant, expected in (("2026-12-20T18:29:59Z", "upcoming"), ("2026-12-20T18:30:00Z", "open"),
++                                  ("2026-12-21T18:29:59Z", "open"), ("2026-12-21T18:30:00Z", "closed")):
++            with self.subTest(instant=instant):
++                data = ipo.ipo_data(self.loader, now=datetime.fromisoformat(instant))
++                self.assertEqual(data["ipos"][0]["status"], expected)
++
++    def test_known_bidding_cutoff_and_unknown_time(self):
++        self.row["closeTimeIST"] = "16:30"
++        self.assertIn("14 Dec 2026 16:30 IST", ipo.ipos_index_page(self.loader))
++        for minute, expected in ((29, "open"), (30, "closed"), (31, "closed")):
++            now = datetime(2026, 12, 14, 16, minute, tzinfo=ipo.IST)
++            self.assertEqual(ipo.ipo_data(self.loader, now)["ipos"][0]["status"], expected)
++        self.row["closeTimeIST"] = "TBD"
++        self.assertEqual(ipo.ipo_data(self.loader, now)["ipos"][0]["status"], "open")
++
++    def test_snapshot_timestamp_is_a_floor_in_ist(self):
++        self.data["updatedAt"] = "2026-12-14T18:30:00Z"
++        html = ipo.ipos_index_page(self.loader)
++        self.assertIn("Snapshot as of 15 Dec 2026", html)
++        self.assertIn('data-status="closed"', html)
++        self.data["updatedAt"] = "unknown"
++        self.assertIn('data-status="open"', ipo.ipos_index_page(self.loader))
++
++    def test_revised_and_extended_dates_across_holiday(self):
++        for field in ("revisedCloseDate", "extendedCloseDate"):
++            with self.subTest(field=field):
++                self.data["ipos"] = [dict(self.row, listingDate=None, **{field: "2026-12-25"})]
++                for day, expected in ((24, "open"), (25, "open"), (26, "closed")):
++                    now = datetime(2026, 12, day, tzinfo=ipo.IST)
++                    self.assertEqual(ipo.ipo_data(self.loader, now)["ipos"][0]["status"], expected)
++
++    def test_revised_date_precedence_and_invalid_date_fallback(self):
++        self.row.update(revisedCloseDate="2026-12-13", extendedCloseDate="2026-12-15")
++        self.assertEqual(ipo.ipo_data(self.loader)["ipos"][0]["status"], "closed")
++        self.row["revisedCloseDate"] = "2026-02-30"
++        self.assertEqual(ipo.ipo_data(self.loader)["ipos"][0]["closeDate"], "2026-12-15")
++        self.row["extendedCloseDate"] = None
++        self.assertEqual(ipo.ipo_data(self.loader)["ipos"][0]["closeDate"], "2026-12-14")
++
++    def test_reported_closure_on_last_day_and_future_listing(self):
++        self.data["ipos"] = [dict(self.row, status="closed"), dict(self.row, status="listed"),
++                             dict(self.row, status="closed", extendedCloseDate="2026-12-15")]
++        rows = ipo.ipo_data(self.loader)["ipos"]
++        self.assertEqual([r["status"] for r in rows], ["closed", "closed", "open"])
++
++    def test_incomplete_dates_and_listing_confirmation(self):
++        self.data = {"ipos": [
++            dict(status="open"), dict(status="upcoming", openDate="2026-12-13"),
++            dict(status="open", openDate="2026-12-10", closeDate="TBD"),
++            dict(status="open", closeDate="2026-12-13"),
++            dict(status="listed", listingDate="2026-12-16"), dict(status="listed"),
++            dict(status="closed", listingDate="2026-12-14"), dict(status="closed"),
++            dict(openDate="2026-12-15"), {},
++        ]}
++        rows = ipo.ipo_data(lambda name: self.data)["ipos"]
++        self.assertEqual([r["status"] for r in rows], [
++            "unconfirmed", "unconfirmed", "unconfirmed", "closed", "closed",
++            "listed", "listed", "closed", "upcoming", "unconfirmed",
++        ])
++        self.assertNotIn("closeDate", rows[0])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

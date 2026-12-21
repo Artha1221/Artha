@@ -1,0 +1,28 @@
+commit 9922c2abbd9c444b51606089d5a2a80e18c2e6a1
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Mon Dec 21 17:30:00 2026 +0530
+
+    M1 Wave 2: Snapshot-first hydration, UX/a11y/contact fixes, and refresh/alert reliability
+
+ .github/workflows/eod-prices.yml            |   6 +-
+ .github/workflows/refresh-reports.yml       |  30 +++++--
+ .github/workflows/update-ipos.yml           |   4 +
+ ecc/api/check_workspace_ui.py               |   4 +-
+ ecc/api/test_site.py                        |   4 +-
+ ecc/data_export/refresh_all_data.py         |  17 +++-
+ ecc/data_export/send_daily_alerts.py        |   6 +-
+ ecc/data_export/test_refresh_reliability.py | 129 ++++++++++++++++++++++++++++
+ ecc/web/alerts_engine.py                    |  22 ++++-
+ ecc/web/api/research.py                     |   7 +-
+ ecc/web/chrome-pages.css                    |   4 +-
+ ecc/web/company-research.css                |  17 +++-
+ ecc/web/live_market.py                      |  23 +++--
+ ecc/web/report.css                          |  11 ++-
+ ecc/web/research.js                         |   7 +-
+ ecc/web/shared.css                          |   2 +
+ ecc/web/shell.css                           |   3 +-
+ ecc/web/site_pages.py                       |  10 ++-
+ ecc/web/site_services.py                    |   4 +-
+ ecc/web/test_live_market.py                 |  21 +++++
+ ecc/web/test_m1_perf_ux.py                  |  83 ++++++++++++++++++
+ 21 files changed, 365 insertions(+), 49 deletions(-)

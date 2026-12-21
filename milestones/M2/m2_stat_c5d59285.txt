@@ -1,0 +1,23 @@
+commit c5d5928543e42a35da30f11986c9a7594475c217
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Mon Dec 21 17:37:49 2026 +0530
+
+    M2: SEBI compliance remediation, non-RA disclosures, crawler controls, and access isolation
+
+ ecc/data_export/test_refresh_reliability.py |   6 +-
+ ecc/web/alerts-panel.js                     |  27 ++---
+ ecc/web/alerts_engine.py                    |  51 +++------
+ ecc/web/artha_api.py                        |   1 +
+ ecc/web/company-research.js                 | 131 ++++++++++------------
+ ecc/web/company-research.test.mjs           |  14 ++-
+ ecc/web/excel_export.py                     |   7 +-
+ ecc/web/layout.html                         |   2 +-
+ ecc/web/portfolio-xray.js                   |  26 ++---
+ ecc/web/research-charts.js                  |  12 +-
+ ecc/web/screener.js                         |  69 +++++-------
+ ecc/web/sebi-guardrail.test.mjs             | 113 +++++++++++++++++++
+ ecc/web/share-card.js                       |  12 +-
+ ecc/web/site_pages.py                       |  13 ++-
+ ecc/web/test_m2_sebi_access.py              | 163 ++++++++++++++++++++++++++++
+ ecc/web/user-sync.js                        |  99 ++++++++---------
+ 16 files changed, 486 insertions(+), 260 deletions(-)

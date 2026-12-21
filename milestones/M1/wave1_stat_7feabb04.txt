@@ -1,0 +1,14 @@
+commit 7feabb0496465282b559b3f077e3dba8228198fc
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Mon Dec 21 17:19:17 2026 +0530
+
+    M1 Wave 1: Fix IST IPO status/API parity and backfill NSE sector registry
+
+ companies/registry.csv                  | 3366 +++++++++++++++----------------
+ ecc/data_export/test_sector_registry.py |   59 +
+ ecc/web/artha_api.py                    |    7 +-
+ ecc/web/data/registry.json              |    2 +-
+ ecc/web/data/screener.json              |    2 +-
+ ecc/web/ipo_pages.py                    |   87 +-
+ ecc/web/test_ipo_pages.py               |  124 ++
+ 7 files changed, 1937 insertions(+), 1710 deletions(-)

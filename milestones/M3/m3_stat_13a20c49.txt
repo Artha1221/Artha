@@ -1,0 +1,13 @@
+commit 13a20c49321c252511f7fbfb33eecb2d8dc3b9e6
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Mon Dec 21 17:47:03 2026 +0530
+
+    M3: Add since-last-visit watchlist briefing engine, API route, client UI, and replay tests
+
+ ecc/web/api/research.py             |   6 +
+ ecc/web/test_watchlist_briefing.py  | 207 +++++++++++++++++++++++++++++++
+ ecc/web/watchlist-briefing.test.mjs | 168 +++++++++++++++++++++++++
+ ecc/web/watchlist-feed.css          |  22 ++++
+ ecc/web/watchlist-feed.js           | 120 +++++++++++++++++-
+ ecc/web/watchlist_briefing.py       | 239 ++++++++++++++++++++++++++++++++++++
+ 6 files changed, 761 insertions(+), 1 deletion(-)

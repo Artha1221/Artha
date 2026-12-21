@@ -1,0 +1,1444 @@
+diff --git a/ecc/data_export/test_refresh_reliability.py b/ecc/data_export/test_refresh_reliability.py
+index b79f4e5d..b341e835 100644
+--- a/ecc/data_export/test_refresh_reliability.py
++++ b/ecc/data_export/test_refresh_reliability.py
+@@ -101,7 +101,11 @@ class RefreshReliabilityTests(unittest.TestCase):
+ 
+             row["priceDate"] = "2026-12-14"
+             fresh = alerts_engine.evaluate_alerts(rules, today=today)
+-            self.assertTrue(all(item["triggered"] and not item["stale"] for item in fresh))
++            by_type = {item["type"]: item for item in fresh}
++            for active in ("price_below", "price_above", "material_filing"):
++                self.assertTrue(by_type[active]["triggered"] and not by_type[active]["stale"], active)
++            self.assertFalse(by_type["fair_value_upside"]["triggered"])
++            self.assertIn("retired", by_type["fair_value_upside"]["summary"].lower())
+             self.assertTrue(alerts_engine.evaluate_alerts(rules, today=today, price_max_age_days=6)[0]["stale"])
+ 
+     @patch.dict(os.environ, ARTHA_SEND_ALERTS="1")
+diff --git a/ecc/web/alerts-panel.js b/ecc/web/alerts-panel.js
+index 03cf1507..ca3bf20b 100644
+--- a/ecc/web/alerts-panel.js
++++ b/ecc/web/alerts-panel.js
+@@ -5,13 +5,12 @@ import { addAlertRule, deleteAlertRule, loadAlerts, sendTestDigest, setEmailDige
+ const TYPE_LABELS = {
+   price_below: 'Price drops below',
+   price_above: 'Price rises above',
+-  fair_value_upside: 'Artha Upside ≥',
+   material_filing: 'New material filing',
+ };
+ 
+ function ruleDesc(r) {
+   if (r.type === 'material_filing') return 'New material filing (14d)';
+-  if (r.type === 'fair_value_upside') return `Artha Fair Value upside ≥ ${Number(r.threshold).toFixed(1)}%`;
++  if (r.type === 'fair_value_upside') return `Saved threshold ≥ ${Number(r.threshold).toFixed(1)}%`;
+   const arrow = r.type === 'price_below' ? '≤' : '≥';
+   return `Price ${arrow} ₹${Number(r.threshold).toLocaleString('en-IN')}`;
+ }
+@@ -26,6 +25,7 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
+       ...wSyms.map((s) => registry.find((r) => r.symbol === s)).filter(Boolean),
+       ...registry.filter((r) => !wSyms.includes(r.symbol)),
+     ];
++    const activeCount = state.rules.filter((r) => r.type !== 'fair_value_upside').length;
+     const triggered = (state.evaluated || []).filter((x) => x.triggered);
+     const syncBar = state.signedIn
+       ? `<div class="al-sync-bar is-synced"><span>✓ Synced to your Artha account${state.user?.email ? ` (<b>${esc(state.user.email)}</b>)` : ''}</span><a href="/account">Account settings →</a></div>`
+@@ -38,7 +38,7 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
+               <input type="checkbox" id="al-digest-cb" ${state.emailDigest ? 'checked' : ''}>
+               <span>Send daily post-3:45 PM IST email digest when alerts trigger</span>
+             </label>
+-            <button type="button" class="wf-btn" id="al-send-test" ${!state.rules.length ? 'disabled' : ''}>Send preview email</button>
++            <button type="button" class="wf-btn" id="al-send-test" ${!activeCount ? 'disabled' : ''}>Send preview email</button>
+           </div>`
+         : `<div class="al-digest-bar"><span>Daily email digest will unlock automatically once SMTP email delivery is configured.</span></div>`)
+       : '';
+@@ -69,18 +69,18 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
+             </div>
+           </div>
+           <div class="al-rule-right">
+-            <span class="pill ${it.triggered ? 'good' : ''}">${it.triggered ? 'Triggered' : 'Watching'}</span>
++            <span class="pill ${it.triggered ? 'good' : ''}">${it.type === 'fair_value_upside' ? 'Retired' : it.triggered ? 'Triggered' : 'Watching'}</span>
+             <button type="button" class="al-del-btn" data-al-del="${esc(it.id)}" aria-label="Remove alert for ${esc(it.symbol)}">×</button>
+           </div>
+         </div>`).join('')}</div>`
+-      : `<div class="al-empty">No alerts configured yet. Add a price target, Artha Fair Value upside threshold, or material filing alert above.</div>`;
++      : `<div class="al-empty">No alerts configured yet. Add a price threshold or material filing alert above.</div>`;
+ 
+     host.innerHTML = `<div class="al-panel">
+       <div class="al-head">
+         <div>
+           <h2>Watchlist Sync &amp; Price / Filing Alerts</h2>
+         </div>
+-        <span class="al-count">${state.rules.length} active rule${state.rules.length === 1 ? '' : 's'}</span>
++        <span class="al-count">${activeCount} active rule${activeCount === 1 ? '' : 's'}</span>
+       </div>
+       ${syncBar}
+       ${digestCtrl}
+@@ -95,7 +95,7 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
+             ${Object.entries(TYPE_LABELS).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('')}
+           </select>
+         </label>
+-        <label id="al-thresh-wrap">Target (<span id="al-unit">₹</span>)
++        <label id="al-thresh-wrap">Threshold (₹)
+           <input id="al-thresh" type="number" step="0.01" placeholder="e.g. 1800" required>
+         </label>
+         <button type="submit" class="wf-btn al-add-btn" id="al-submit">+ Add alert</button>
+@@ -108,23 +108,12 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
+     const typeEl = host.querySelector('#al-type');
+     const threshWrap = host.querySelector('#al-thresh-wrap');
+     const threshEl = host.querySelector('#al-thresh');
+-    const unitEl = host.querySelector('#al-unit');
+     const errEl = host.querySelector('#al-err');
+ 
+     const syncThreshField = () => {
+-      const t = typeEl.value;
+-      const isFiling = t === 'material_filing';
++      const isFiling = typeEl.value === 'material_filing';
+       threshWrap.hidden = isFiling;
+       threshEl.required = !isFiling;
+-      if (t === 'fair_value_upside') {
+-        unitEl.textContent = '%';
+-        threshEl.step = '0.5';
+-        threshEl.placeholder = 'e.g. 15';
+-      } else {
+-        unitEl.textContent = '₹';
+-        threshEl.step = '0.01';
+-        threshEl.placeholder = 'e.g. 1800';
+-      }
+     };
+     typeEl.onchange = syncThreshField;
+     syncThreshField();
+diff --git a/ecc/web/alerts_engine.py b/ecc/web/alerts_engine.py
+index 13e4060d..64de76fd 100644
+--- a/ecc/web/alerts_engine.py
++++ b/ecc/web/alerts_engine.py
+@@ -12,7 +12,7 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parent
+ DATA = ROOT / "data"
+ IST = timezone(timedelta(hours=5, minutes=30))
+-ALERT_TYPES = ("price_below", "price_above", "fair_value_upside", "material_filing")
++ALERT_TYPES = ("price_below", "price_above", "material_filing")
+ MAX_WATCHLIST = 60
+ MAX_RULES = 40
+ 
+@@ -76,21 +76,16 @@ def validate_rule(payload: dict) -> dict:
+     if rtype != "material_filing":
+         raw_val = payload.get("threshold")
+         if isinstance(raw_val, bool):
+-            raise ValueError("Alert target must be a valid number.")
++            raise ValueError("Alert threshold must be a valid number.")
+         try:
+             val = float(raw_val)
+         except (TypeError, ValueError) as exc:
+-            raise ValueError("Enter a valid numeric target.") from exc
++            raise ValueError("Enter a valid numeric threshold.") from exc
+         if not math.isfinite(val):
+-            raise ValueError("Enter a finite numeric target.")
+-        if rtype in ("price_below", "price_above"):
+-            if not 0 < val <= 500000:
+-                raise ValueError("Price target must be between ₹0.01 and ₹5,00,000.")
+-            threshold = round(val, 2)
+-        else:
+-            if not -50 <= val <= 500:
+-                raise ValueError("Upside threshold must be between -50% and 500%.")
+-            threshold = round(val, 1)
++            raise ValueError("Enter a finite numeric threshold.")
++        if not 0 < val <= 500000:
++            raise ValueError("Alert threshold price must be between ₹0.01 and ₹5,00,000.")
++        threshold = round(val, 2)
+ 
+     rid = str(payload.get("id") or "").strip() or secrets.token_urlsafe(8)
+     created = str(payload.get("createdAt") or datetime.now(IST).date().isoformat())[:10]
+@@ -149,33 +144,19 @@ def evaluate_alerts(
+ 
+         if stale:
+             summary = f"Stale price (date: {price_date or 'missing'}). Alert suppressed."
+-        elif rtype == "price_below":
++        if rtype == "fair_value_upside":
++            summary = "Legacy model-threshold rule (retired)" + (". " + summary if stale else "")
++        elif not stale and rtype in ("price_below", "price_above"):
++            below = rtype == "price_below"
++            comparison = "≤" if below else "≥"
+             if isinstance(price, (int, float)) and isinstance(thresh, (int, float)):
+-                triggered = price <= thresh
++                triggered = price <= thresh if below else price >= thresh
+                 summary = (
+-                    f"Close ₹{price:,.2f} ≤ ₹{thresh:,.2f} target"
+-                    if triggered else f"CMP ₹{price:,.2f} · Target ≤ ₹{thresh:,.2f}"
++                    f"Close ₹{price:,.2f} {comparison} ₹{thresh:,.2f} threshold"
++                    if triggered else f"CMP ₹{price:,.2f} · Threshold {comparison} ₹{thresh:,.2f}"
+                 )
+             else:
+-                summary = f"Target ≤ ₹{thresh:,.2f}" if isinstance(thresh, (int, float)) else "Target price pending"
+-        elif rtype == "price_above":
+-            if isinstance(price, (int, float)) and isinstance(thresh, (int, float)):
+-                triggered = price >= thresh
+-                summary = (
+-                    f"Close ₹{price:,.2f} ≥ ₹{thresh:,.2f} target"
+-                    if triggered else f"CMP ₹{price:,.2f} · Target ≥ ₹{thresh:,.2f}"
+-                )
+-            else:
+-                summary = f"Target ≥ ₹{thresh:,.2f}" if isinstance(thresh, (int, float)) else "Target price pending"
+-        elif rtype == "fair_value_upside":
+-            if isinstance(upside, (int, float)) and isinstance(thresh, (int, float)):
+-                triggered = upside >= thresh
+-                summary = (
+-                    f"Artha Fair Value ₹{fv:,.0f} ({upside:+.1f}% upside ≥ {thresh:.1f}%)"
+-                    if isinstance(fv, (int, float)) else f"Artha upside {upside:+.1f}%"
+-                )
+-            else:
+-                summary = f"Target upside ≥ {thresh:.1f}% (coverage pending)" if isinstance(thresh, (int, float)) else "Coverage pending"
++                summary = f"Threshold {comparison} ₹{thresh:,.2f}" if isinstance(thresh, (int, float)) else "Threshold pending"
+         elif rtype == "material_filing":
+             latest = _latest_filing(sym)
+             if latest:
+diff --git a/ecc/web/artha_api.py b/ecc/web/artha_api.py
+index 4d8f74ee..1aba1de0 100644
+--- a/ecc/web/artha_api.py
++++ b/ecc/web/artha_api.py
+@@ -306,6 +306,7 @@ class Handler(BaseHTTPRequestHandler):
+         self.send_header("Cache-Control", "no-store")
+         self.send_header("X-Content-Type-Options", "nosniff")
+         if self.protected:
++            self.send_header("X-Robots-Tag", "noindex")
+             self.send_header("Access-Control-Allow-Origin", "*")
+             self.send_header("Access-Control-Expose-Headers", "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, X-Artha-Plan")
+         for name, value in (headers or {}).items():
+diff --git a/ecc/web/company-research.js b/ecc/web/company-research.js
+index 1e0de18c..d5f6982d 100644
+--- a/ecc/web/company-research.js
++++ b/ecc/web/company-research.js
+@@ -477,8 +477,8 @@ export function renderScenarioComparison(result) {
+     return '<p class="cr-note">A supported reference-price comparison is unavailable.</p>';
+   const change = `${result.upside >= 0 ? '+' : ''}${format(result.upside * 100)}%`;
+   return result.currentComparisonAvailable === false
+-    ? `<p class="cr-note">Historical reference-date comparison: ${change} against ${rupees(result.price)} on ${escape(result.priceDate)}. Current-price upside is unavailable.</p>`
+-    : `<p class="delta ${result.upside < 0 ? 'negative' : ''}">${change} vs model reference price ${rupees(result.price)}${result.priceDate ? ` on ${escape(result.priceDate)}` : ''}</p>`;
++    ? `<p class="cr-note">Historical reference-date comparison: ${change} against ${rupees(result.price)} on ${escape(result.priceDate)}. Current-price comparison is unavailable.</p>`
++    : `<p class="cr-note">${change} vs model reference price ${rupees(result.price)}${result.priceDate ? ` on ${escape(result.priceDate)}` : ''}</p>`;
+ }
+ 
+ export function renderScenarioPolicy(config) {
+@@ -535,15 +535,26 @@ function valuationFallback(company, config) {
+     ${button('Valuation research', 'Valuation')}</div></div>`;
+ }
+ 
++function modelComparison(pct) {
++  return Number.isFinite(pct)
++    ? `Model vs. CMP: ${pct > 0 ? '+' : ''}${pct.toFixed(1)}% (illustrative)`
++    : 'Model vs. CMP unavailable';
++}
++
++function thresholdReadout(value, price, discount) {
++  const level = value * (1 - discount / 100);
++  if (!(level > 0)) return 'Discounted Input Level unavailable';
++  const gap = ((price - level) / level) * 100;
++  const status = gap < 0 ? 'Below selected threshold' : gap > 0 ? 'Above selected threshold' : 'At selected threshold';
++  return `<b>${discount}%</b> discount → Discounted Input Level <b class="mono">${rupees(level)}</b> · <strong class="mono">${status} (${Math.abs(gap).toFixed(1)}%)</strong>`;
++}
++
+ function renderExecutiveSnapshot(company, model, fin, scores) {
+   const s = fin.latest;
+   const val = model.available ? calcValuation(model, 'Base') : null;
+   const tiles = [];
+   if (val && Number.isFinite(val.blended)) {
+-    const u = val.upsidePct ?? 0;
+-    const cls = u >= 8 ? 'good' : u <= -8 ? 'bad' : 'warn';
+-    const tag = u >= 8 ? `${Math.round(u)}% Undervalued` : u <= -8 ? `${Math.abs(Math.round(u))}% Overvalued` : 'Near Fair Value';
+-    tiles.push(`<div class="stat-tile"><small>Artha Fair Value</small><strong class="mono" data-wb-snap-fv>${rupees(val.blended)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="pill ${cls}" data-wb-snap-pill>${escape(tag)}</span><a href="#valuation-overview" style="font-size:11.5px;font-weight:600;color:var(--ar-accent)">Adjust Model →</a></div></div>`);
++    tiles.push(`<div class="stat-tile"><small>Model Output (Illustrative)</small><strong class="mono" data-wb-snap-fv>${rupees(val.blended)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="pill" data-wb-snap-pill>${modelComparison(val.upsidePct)}</span><a href="#valuation-overview" style="font-size:11.5px;font-weight:600;color:var(--ar-accent)">Adjust Model →</a></div></div>`);
+   }
+   const addTile = (lbl, valStr, sub) => {
+     if (tiles.length < 4 && valStr) tiles.push(`<div class="stat-tile"><small>${labelWithTip(lbl)}</small><strong class="mono">${escape(valStr)}</strong><span>${escape(sub)}</span></div>`);
+@@ -566,10 +577,9 @@ function renderExecutiveSnapshot(company, model, fin, scores) {
+     <div class="ar-grid-4">${tiles.join('')}</div>
+     <div class="comp-strip">
+       <div class="score-hero">
+-        <span style="font-size:12.5px;font-weight:700;color:var(--ar-ink-2)">Artha Quality Score</span>
++        <span style="font-size:12.5px;font-weight:700;color:var(--ar-ink-2)">Composite Score (formula)</span>
+         <strong class="mono" style="font-size:20px">${scores.comp}/100</strong>
+-        ${renderSegPips(scores.comp, 'Artha Quality Score')}
+-        <span class="pill ${scores.compColor}">${scores.comp >= 72 ? 'Strong Fundamentals' : scores.comp >= 52 ? 'Mixed Profile' : 'Watch Fundamentals'}</span>
++        ${renderSegPips(scores.comp, 'Composite Score (formula)')}
+       </div>
+       <div style="display:flex;gap:12px;align-items:center;font-size:12px;color:var(--ar-muted)">
+         <span>Prof <b class="mono" style="color:var(--ar-ink)">${scores.prof}</b>/100</span>
+@@ -585,10 +595,8 @@ function renderCompBarHTML(baseVal, model) {
+   const maxV = Math.max(baseVal.blended || 0, model.price || 0, 1);
+   const fvW = ((baseVal.blended / maxV) * 100).toFixed(1);
+   const pW = ((model.price / maxV) * 100).toFixed(1);
+-  const up = baseVal.upsidePct ?? 0;
+-  const cls = up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn';
+   return `<div class="as-comp-wrap">
+-    <div class="as-bar-row"><span style="color:var(--ar-muted)">Intrinsic Value</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${fvW}%;background:var(--ar-${cls})"></div></div><b class="mono" style="text-align:right">${rupees(baseVal.blended)}</b></div>
++    <div class="as-bar-row"><span style="color:var(--ar-muted)">Model Output</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${fvW}%;background:var(--ar-accent)"></div></div><b class="mono" style="text-align:right">${rupees(baseVal.blended)}</b></div>
+     <div class="as-bar-row"><span style="color:var(--ar-muted)">Market Price</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${pW}%;background:var(--ar-muted);opacity:.6"></div></div><b class="mono" style="text-align:right">${rupees(model.price)}</b></div>
+   </div>`;
+ }
+@@ -603,9 +611,9 @@ function renderHistFvSvg(pts) {
+   const pPath = pts.map((x, i) => `${i ? 'L' : 'M'}${xOf(i)} ${yOf(x.price)}`).join(' ');
+   const fvPath = pts.map((x, i) => `${i ? 'L' : 'M'}${xOf(i)} ${yOf(x.fv)}`).join(' ');
+   const last = pts.at(-1);
+-  const col = last.fv >= last.price ? 'var(--ar-good)' : 'var(--ar-bad)';
++  const col = 'var(--ar-ink)';
+   const d0 = date(pts[0].ts), d1 = date(last.ts);
+-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Historical price versus intrinsic value estimate">
++  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Historical price versus illustrative model output">
+     <line x1="${pL}" y1="${pT + ph}" x2="${w - pR}" y2="${pT + ph}" stroke="var(--ar-border)"/>
+     <text x="${pL - 6}" y="${pT + 8}" text-anchor="end" font-size="10" fill="var(--ar-muted)" class="mono">₹${Math.round(hi)}</text>
+     <text x="${pL - 6}" y="${pT + ph}" text-anchor="end" font-size="10" fill="var(--ar-muted)" class="mono">₹${Math.round(lo)}</text>
+@@ -616,7 +624,7 @@ function renderHistFvSvg(pts) {
+   </svg>
+   <div style="display:flex;gap:14px;font-size:11.5px;color:var(--ar-muted);margin-top:4px">
+     <span><b style="color:${col}">—</b> NSE Close (${rupees(last.price)})</span>
+-    <span><b style="color:var(--ar-accent)">--</b> Fundamental Fair Value (${rupees(last.fv)})</span>
++    <span><b style="color:var(--ar-accent)">--</b> Model Output (Illustrative) (${rupees(last.fv)})</span>
+   </div>`;
+ }
+ 
+@@ -636,16 +644,11 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
+   const minS = Math.min(bearVal.blended, model.price) * 0.85;
+   const maxS = Math.max(bullVal.blended, model.price) * 1.15 || 1;
+   const posPct = v => Math.max(4, Math.min(96, ((v - minS) / (maxS - minS)) * 100)).toFixed(1);
+-  const up = baseVal.upsidePct ?? 0;
+-  const vCls = up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn';
+-  const vLbl = up >= 8 ? `Undervalued ${Math.round(up)}%` : up <= -8 ? `Overvalued ${Math.abs(Math.round(up))}%` : 'Near Fair Value';
+-  const buyAt20 = baseVal.blended * 0.8;
+-  const gap20 = ((model.price - buyAt20) / buyAt20) * 100;
+   const histPts = buildHistoricalFvSeries(company, fin, model, baseVal.blended, histTf);
+ 
+   return `<div class="cr-panel ar-card" data-wb-root>
+     <div class="card-head">
+-      <div><h2>Intrinsic Valuation Model</h2>${model.methodLabel ? `<p>${escape(model.methodLabel)}</p>` : ''}</div>
++      <div><h2>Intrinsic Valuation Model</h2>${model.methodLabel ? `<p>${escape(model.methodLabel)}</p>` : ''}<p>Defaults are formula inputs. Adjust them to explore scenarios.</p></div>
+       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+         <div style="display:inline-flex;gap:4px" role="group" aria-label="Valuation scenario presets">
+           <button type="button" class="chip" data-wb-case="Bear" aria-pressed="false">Bear</button>
+@@ -668,12 +671,12 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
+         <div class="ar-grid-3" style="gap:8px;margin-bottom:14px">
+           <div class="stat-tile" style="padding:10px"><small>${model.mode === 'bank' ? 'Residual Income' : 'DCF Value'}</small><strong class="mono" style="font-size:16px" data-wb-dcf>${rupees(baseVal.dcf)}</strong></div>
+           <div class="stat-tile" style="padding:10px"><small>${model.mode === 'bank' ? 'Peer P/B Value' : (model.isEvEbitda ? 'Peer EV/EBITDA' : 'Peer P/E Value')}</small><strong class="mono" style="font-size:16px" data-wb-rel>${rupees(baseVal.rel)}</strong></div>
+-          <div class="stat-tile" style="padding:10px;border-color:var(--ar-accent)"><small>Blended Fair Value</small><strong class="mono" style="font-size:17px" data-wb-blended>${rupees(baseVal.blended)}</strong><span class="pill ${vCls}" style="margin-top:4px;font-size:10.5px" data-wb-pill>${escape(vLbl)}</span></div>
++          <div class="stat-tile" style="padding:10px;border-color:var(--ar-accent)"><small>Model Output (Illustrative)</small><strong class="mono" style="font-size:17px" data-wb-blended>${rupees(baseVal.blended)}</strong><span class="pill" style="margin-top:4px;font-size:10.5px" data-wb-pill>${modelComparison(baseVal.upsidePct)}</span></div>
+         </div>
+ 
+         <div data-wb-spectrum>
+           <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ar-muted);font-weight:600">
+-            <span>Valuation Confidence Spectrum</span><span class="mono">Bear ${rupees(bearVal.blended)} · Bull ${rupees(bullVal.blended)}</span>
++            <span>Scenario Range</span><span class="mono">Bear ${rupees(bearVal.blended)} · Bull ${rupees(bullVal.blended)}</span>
+           </div>
+           <div class="spectrum">
+             <div class="spec-pin" style="left:${posPct(bearVal.blended)}%"><div class="spec-dot" style="background:var(--ar-bad)"></div><div class="spec-lbl">Bear ${rupees(Math.round(bearVal.blended))}</div></div>
+@@ -690,20 +693,20 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
+ 
+         <div class="cr-buyzone" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--ar-border)" data-ar-buyzone data-fv="${baseVal.blended}" data-close="${model.price}">
+           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+-            <strong style="font-size:12.5px">${labelWithTip('Margin of safety')}</strong>
++            <strong style="font-size:12.5px">Selected discount</strong>
+             <div class="ar-filter-row" style="gap:4px">
+               ${[10, 20, 30, 40].map(m => `<button type="button" class="chip" data-ar-mos-preset="${m}" aria-pressed="${m === 20}">${m}%</button>`).join('')}
+-              <button type="button" class="chip" data-ar-pin-alert style="border-color:var(--ar-accent);color:var(--ar-accent)">☆ Pin Buy Alert</button>
++              <button type="button" class="chip" data-ar-pin-alert style="border-color:var(--ar-accent);color:var(--ar-accent)">☆ Pin Price Alert</button>
+             </div>
+           </div>
+-          <div class="ar-hud" style="font-size:12.5px" data-ar-mos-readout>At <b>20%</b> MoS → Buy Target <b class="mono">${rupees(buyAt20)}</b> · <strong class="mono" style="color:var(--ar-${gap20 <= 0 ? 'good' : 'bad'})">${gap20 <= 0 ? `In buy zone (${Math.abs(gap20).toFixed(1)}% below target)` : `Above target (+${gap20.toFixed(1)}%)`}</strong></div>
++          <div class="ar-hud" style="font-size:12.5px" data-ar-mos-readout>${thresholdReadout(baseVal.blended, model.price, 20)}</div>
+         </div>
+       </div>
+     </div>
+ 
+     <div class="ar-grid-2" style="margin-top:18px">
+       <div class="wb-side">
+-        <strong style="font-size:13px;display:block;margin-bottom:10px">Intrinsic Value vs. Market Price</strong>
++        <strong style="font-size:13px;display:block;margin-bottom:10px">Model Output vs. Market Price</strong>
+         <div data-wb-compbar>${renderCompBarHTML(baseVal, model)}</div>
+       </div>
+       <div class="wb-side">
+@@ -714,7 +717,7 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
+ 
+     ${histPts.length >= 2 ? `<div class="wb-side" style="margin-top:14px">
+       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+-        <strong style="font-size:13px">Historical Price vs. Fundamental Intrinsic Value</strong>
++        <strong style="font-size:13px">Historical Price vs. Illustrative Model Output</strong>
+         <div style="display:inline-flex;gap:4px" role="group" aria-label="Historical horizon">
+           ${['1y', '3y', '5y'].map(t => `<button type="button" class="chip" data-wb-histtf="${t}" aria-pressed="${histTf === t}">${t.toUpperCase()}</button>`).join('')}
+         </div>
+@@ -811,7 +814,7 @@ function renderProfitabilityReport(company, fin, scores, alpha) {
+       <div class="score-hero">
+         <span class="score-big mono">${scores.prof}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
+         ${renderSegPips(scores.prof, 'Profitability Score')}
+-        <span class="pill ${scores.profColor}">${scores.prof >= 72 ? 'High Quality' : scores.prof >= 52 ? 'Moderate' : 'Watch'}</span>
++        <span class="pill">Profitability score (formula)</span>
+       </div>
+     </div>
+     ${hist.length ? `<div class="ar-mgn-strip">${hist.map(r => `<div class="ar-mgn-pill"><small>${escape(r.label)}</small><b class="mono">${Number.isFinite(r.opm) ? r.opm.toFixed(1) + '%' : '—'}</b><span>${Number.isFinite(r.pat) ? crFmt(r.pat) : ''}</span></div>`).join('')}</div>` : ''}
+@@ -847,7 +850,7 @@ function renderSolvencyReport(company, fin, scores, alpha) {
+       <div class="score-hero">
+         <span class="score-big mono">${scores.solv}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
+         ${renderSegPips(scores.solv, 'Solvency Score')}
+-        <span class="pill ${scores.solvColor}">${scores.solv >= 72 ? 'Fortress' : scores.solv >= 52 ? 'Adequate' : 'Leveraged'}</span>
++        <span class="pill">Solvency score (formula)</span>
+       </div>
+     </div>
+     ${alpha.ddBadges?.length ? `<div class="as-dd-grid">${alpha.ddBadges.map(b => `<span class="pill ${b.tone}">${escape(b.label)}</span>`).join('')}</div>` : ''}
+@@ -1167,24 +1170,18 @@ function renderForecastFanSvg(company, price, low, mean, high) {
+   </svg>`;
+ }
+ 
+-function renderAnalystRatingCard(symbol, ac, mean, price) {
++function renderAnalystRatingCard(symbol, ac) {
+   const key = (ac?.recommendationKey || '').toLowerCase();
+   const r = ac?.ratings || null;
+   const totalRatings = r ? Object.values(r).reduce((a, b) => a + b, 0) : 0;
+   let scoreIdx = 0; // 0 = no rating, 1..5 = Strong sell .. Strong buy
+-  let label = 'No rating';
++  let label = 'No consensus rating';
+   if (key === 'strong_buy') { scoreIdx = 5; label = 'Strong Buy'; }
+   else if (key === 'buy') { scoreIdx = 4; label = 'Buy'; }
+   else if (key === 'hold') { scoreIdx = 3; label = 'Hold'; }
+-  else if (key === 'underperform' || key === 'sell') { scoreIdx = 2; label = 'Sell'; }
++  else if (key === 'underperform') { scoreIdx = 2; label = 'Underperform'; }
++  else if (key === 'sell') { scoreIdx = 2; label = 'Sell'; }
+   else if (key === 'strong_sell') { scoreIdx = 1; label = 'Strong Sell'; }
+-  else if (Number.isFinite(mean) && Number.isFinite(price)) {
+-    const u = ((mean - price) / price) * 100;
+-    if (u >= 20) { scoreIdx = 5; label = 'Strong Buy'; }
+-    else if (u >= 8) { scoreIdx = 4; label = 'Buy'; }
+-    else if (u >= -8) { scoreIdx = 3; label = 'Hold'; }
+-    else { scoreIdx = 2; label = 'Sell'; }
+-  }
+   const segCols = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#10b981'];
+   const cx = 110, cy = 104, rad = 76;
+   const arc = (a1Deg, a2Deg) => {
+@@ -1207,12 +1204,12 @@ function renderAnalystRatingCard(symbol, ac, mean, price) {
+ 
+   return `<div class="as-fc-card">
+     <div><strong style="font-size:15px">${escape(symbol)} Analyst Rating</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">${ac?.analysts ? `Based on ${ac.analysts} analysts` : 'Consensus snapshot'}</div></div>
+-    <svg viewBox="0 0 220 124" style="width:100%;max-width:230px;margin:6px auto 0;display:block" role="img" aria-label="Analyst rating consensus gauge">
++    ${scoreIdx ? `<svg viewBox="0 0 220 124" style="width:100%;max-width:230px;margin:6px auto 0;display:block" role="img" aria-label="Analyst rating consensus gauge">
+       ${segs}
+       <text x="${cx}" y="94" text-anchor="middle" font-size="16" font-weight="800" fill="${scoreIdx >= 4 ? 'var(--ar-good)' : scoreIdx === 3 ? 'var(--ar-warn)' : scoreIdx > 0 ? 'var(--ar-bad)' : 'var(--ar-muted)'}">${escape(label)}</text>
+       <text x="20" y="119" font-size="10" fill="var(--ar-muted)">Strong sell</text>
+       <text x="200" y="119" text-anchor="end" font-size="10" fill="var(--ar-muted)">Strong buy</text>
+-    </svg>
++    </svg>` : `<p class="cr-note">${label}</p>`}
+     ${barsHtml}
+   </div>`;
+ }
+@@ -1233,32 +1230,31 @@ export function renderPricesSection(company, model, blendedFv, view = 'targets')
+   if (activeView === 'targets') {
+     if (Number.isFinite(mean) && mean > 0 && Number.isFinite(price)) {
+       const upPct = ((mean - price) / price) * 100;
+-      const upCls = upPct >= 0 ? 'good' : 'bad';
+-      const arthaFv = Number.isFinite(blendedFv) ? blendedFv : mean;
+-      const spreadPct = ((arthaFv - mean) / mean) * 100;
++      const spreadPct = Number.isFinite(blendedFv) ? ((blendedFv - mean) / mean) * 100 : null;
+       bodyHtml = `<div class="as-forecast-grid">
+         <div class="as-fc-card">
+           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+             <div><strong style="font-size:15px">${escape(company.symbol)} Price Forecast</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">Based on ${analystCount} analyst${analystCount === 1 ? '' : 's'} · Latest quarter consensus</div></div>
+-            <span class="pill ${Math.abs(spreadPct) > 20 ? 'warn' : 'good'} mono">Artha FV ${rupees(arthaFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}%)</span>
++            ${spreadPct !== null ? `<span class="pill mono">Model Output (Illustrative) ${rupees(blendedFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}% vs. analyst mean)</span>` : ''}
+           </div>
+           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px">
+             <strong class="mono" style="font-size:28px;line-height:1">${rupees(mean)}</strong>
+-            <span class="pill ${upCls} mono">${upPct >= 0 ? '↗ +' : '↘ '}${Math.abs(upPct).toFixed(1)}% ${upPct >= 0 ? 'Upside' : 'Downside'}</span>
++            <span class="pill mono">Analyst mean vs. CMP ${upPct >= 0 ? '+' : ''}${upPct.toFixed(1)}%</span>
+             <span style="font-size:13px;color:var(--ar-muted)">from <b class="mono" style="color:var(--ar-ink)">${rupees(price)}</b> today</span>
+           </div>
+           ${renderForecastFanSvg(company, price, low, mean, high)}
+           <p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);line-height:1.45">${escape(company.name)} (${escape(company.symbol)}) has a 12-month consensus target of <b class="mono">${rupees(mean)}</b> (Low ${rupees(low)} · High ${rupees(high)}) across ${analystCount} analysts in the latest quarter.</p>
+         </div>
+-        ${renderAnalystRatingCard(company.symbol, ac, mean, price)}
++        ${renderAnalystRatingCard(company.symbol, ac)}
+       </div>`;
+     } else {
+       const arthaRange = Number.isFinite(blendedFv) && blendedFv > 0
+-        ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill good mono">Artha Model Fair Value: ${rupees(blendedFv)}</span>${Number.isFinite(price) ? `<span class="mono" style="font-size:12px;color:var(--ar-muted)">NSE Close ${rupees(price)}</span>` : ''}</div>`
++        ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill mono">Model Output (Illustrative) ${rupees(blendedFv)}</span>${Number.isFinite(price) ? `<span class="mono" style="font-size:12px;color:var(--ar-muted)">NSE Close ${rupees(price)}</span>` : ''}</div>`
+         : '';
+       bodyHtml = `<div class="as-fc-card">
+         <div>
+           <strong style="font-size:14.5px">Analyst Consensus Target Unavailable</strong>
++          ${!ac?.recommendationKey ? '<p class="cr-note">No consensus rating</p>' : ''}
+           <p class="cr-note" style="margin:4px 0 0">No published multi-analyst consensus target or broker vote breakdown is currently available for ${escape(company.symbol)}.${allPapers.length ? ' Switch to Research Reports from the Prices menu above to browse indexed reports.' : ''}</p>
+           ${arthaRange}
+         </div>
+@@ -1543,8 +1539,7 @@ function renderCoreFundamentalsCard(company) {
+   if (Number.isFinite(lf.revenueGrowthPct)) addTile('Revenue Growth', `${lf.revenueGrowthPct > 0 ? '+' : ''}${lf.revenueGrowthPct.toFixed(1)}%`, 'YoY sales growth');
+   if (Number.isFinite(cons.mean)) {
+     const up = Number.isFinite(cmp) && cmp > 0 ? ((cons.mean / cmp) - 1) * 100 : null;
+-    const cls = up != null ? (up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn') : '';
+-    const badge = up != null ? `<span class="pill ${cls}">${up >= 0 ? '+' : ''}${Math.round(up)}%</span>` : '';
++    const badge = up != null ? `<span class="pill">${up >= 0 ? '+' : ''}${Math.round(up)}%</span>` : '';
+     const sub = cons.analysts ? `${cons.analysts} ${cons.analysts === 1 ? 'analyst' : 'analysts'}` : 'Consensus target';
+     tiles.push(`<div class="stat-tile"><small>Analyst Target</small><strong class="mono">${rupees(cons.mean)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span>${escape(sub)}</span>${badge}</div></div>`);
+   }
+@@ -1637,7 +1632,7 @@ function renderBusinessOverviewCard(company, fin) {
+   facts.push(['Industry Archetype', company.subtype ? company.subtype.replaceAll('_', ' ') : (company.sector || 'NSE Equity'), company.basis || 'Reported basis']);
+ 
+   const { pros, cons } = extractObservationPoints(company);
+-  const thesisCols = (pros.length || cons.length) ? `<div class="ar-grid-2" style="margin-top:14px">${[['Key Investment Merits', pros, 'good'], ['Key Investment Risks', cons, 'warn']].map(([lbl, items, cls]) =>
++  const thesisCols = (pros.length || cons.length) ? `<h3>Reported Strengths &amp; Risks (from filings)</h3><div class="ar-grid-2" style="margin-top:14px">${[['Strengths', pros, 'good'], ['Risks', cons, 'warn']].map(([lbl, items, cls]) =>
+     `<div class="wb-side"><span class="pill ${cls}" style="margin-bottom:10px">${lbl}</span>${items.length ? items.map(it => `<div class="biz-merit-item">
+       <div class="biz-merit-head"><strong>${escape(it.title)}</strong>${it.number ? `<span class="pill ${cls} mono">${escape(it.number)}</span>` : ''}</div>
+       <p>${escape(it.detail)}</p>
+@@ -1658,7 +1653,7 @@ export function renderCompanyResearch(company, config, priceTools) {
+   // Preserve exact contract for uncovered / synthetic test-fixture stocks
+   if (!company.coverage) {
+     const valTitle = Number.isFinite(config?.baseResult?.value)
+-      ? config.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Intrinsic value'
++      ? config.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model Output (Illustrative)'
+       : 'Valuation research';
+     return `<div class="cr-content">
+       <section id="market-overview" class="cr-section cr-reveal">
+@@ -1859,15 +1854,11 @@ export function mountCompanyResearch(root, company, config) {
+     set('[data-wb-blended]', rupees(base.blended));
+     set('[data-wb-snap-fv]', rupees(base.blended));
+ 
+-    const u = base.upsidePct ?? 0;
+-    const cls = u >= 8 ? 'good' : u <= -8 ? 'bad' : 'warn';
+-    const lbl = u >= 8 ? `Undervalued ${Math.round(u)}%` : u <= -8 ? `Overvalued ${Math.abs(Math.round(u))}%` : 'Near Fair Value';
+-    const pill = root.querySelector('[data-wb-pill]');
+-    if (pill) { pill.className = `pill ${cls}`; pill.textContent = lbl; }
+-    const sPill = root.querySelector('[data-wb-snap-pill]');
+-    if (sPill) { sPill.className = `pill ${cls}`; sPill.textContent = `${u >= 0 ? '+' : ''}${Math.round(u)}% vs NSE`; }
++    const lbl = modelComparison(base.upsidePct);
++    set('[data-wb-pill]', lbl);
++    set('[data-wb-snap-pill]', lbl);
+     const headPill = document.querySelector('#ar-head-verdict');
+-    if (headPill) { headPill.className = `pill ${cls}`; headPill.textContent = lbl; }
++    if (headPill) { headPill.className = 'pill'; headPill.textContent = lbl; }
+ 
+     // Spectrum update
+     const minS = Math.min(bear.blended, model.price) * 0.85;
+@@ -1883,18 +1874,16 @@ export function mountCompanyResearch(root, company, config) {
+     set('[data-wb-revg]', revG !== null ? `${revG.toFixed(1)}% / yr` : 'Unavailable');
+     set('[data-wb-revnote]', `Market price (${rupees(model.price)}) implies ~${revG !== null ? revG.toFixed(1) : '—'}% 5Y CAGR vs your ${activeParams.growth}% assumption.`);
+ 
+-    // Buy zone update
++    // Price threshold update
+     const zone = root.querySelector('[data-ar-buyzone]');
+     if (zone) {
+       zone.dataset.fv = String(base.blended);
+       const activeMos = Number(zone.querySelector('[data-ar-mos-preset][aria-pressed="true"]')?.dataset.arMosPreset || 20);
+-      const tgt = base.blended * (1 - activeMos / 100);
+-      const gap = ((model.price - tgt) / tgt) * 100;
+       const out = zone.querySelector('[data-ar-mos-readout]');
+-      if (out) out.innerHTML = `At <b>${activeMos}%</b> MoS → Buy Target <b class="mono">${rupees(tgt)}</b> · <strong class="mono" style="color:var(--ar-${gap <= 0 ? 'good' : 'bad'})">${gap <= 0 ? `In buy zone (${Math.abs(gap).toFixed(1)}% below target)` : `Above target (+${gap.toFixed(1)}%)`}</strong>`;
++      if (out) out.innerHTML = thresholdReadout(base.blended, model.price, activeMos);
+     }
+ 
+-    // Comparison Bar, Historical FV Chart, Audit, Forecasts & Papers Artha FV sync
++    // Sync charts, audit and published estimates
+     const cbEl = root.querySelector('[data-wb-compbar]'); if (cbEl) cbEl.innerHTML = renderCompBarHTML(base, model);
+     const hvEl = root.querySelector('[data-wb-histfv]'); if (hvEl) hvEl.innerHTML = renderHistFvSvg(buildHistoricalFvSeries(company, fin, model, base.blended, histTf));
+     const audEl = root.querySelector('[data-wb-audit]'); if (audEl) audEl.innerHTML = renderAuditHTML(model, activeParams);
+@@ -1988,13 +1977,13 @@ export function mountCompanyResearch(root, company, config) {
+       const zone = alertBtn.closest('[data-ar-buyzone]');
+       const fv = Number(zone?.dataset.fv || 0);
+       const mos = Number(zone?.querySelector('[data-ar-mos-preset][aria-pressed="true"]')?.dataset.arMosPreset || 20);
+-      const buyTarget = Number.isFinite(fv) && fv > 0 ? +(fv * (1 - mos / 100)).toFixed(2) : null;
+-      alertBtn.textContent = '✓ Buy Alert Pinned';
+-      alertBtn.setAttribute('aria-pressed', 'true');
+-      if (buyTarget && company.symbol) {
++      const threshold = Number.isFinite(fv) && fv > 0 ? +(fv * (1 - mos / 100)).toFixed(2) : null;
++      if (threshold && company.symbol) {
++        alertBtn.textContent = '✓ Price Alert Pinned';
++        alertBtn.setAttribute('aria-pressed', 'true');
+         root.dispatchEvent(new CustomEvent('artha:pin-alert', {
+           bubbles: true,
+-          detail: { symbol: company.symbol, type: 'price_below', threshold: buyTarget },
++          detail: { symbol: company.symbol, type: 'price_below', threshold },
+         }));
+       }
+       return;
+diff --git a/ecc/web/company-research.test.mjs b/ecc/web/company-research.test.mjs
+index f49d33a4..e878f297 100644
+--- a/ecc/web/company-research.test.mjs
++++ b/ecc/web/company-research.test.mjs
+@@ -7,11 +7,11 @@ import {renderSnapshotEvidence, renderOperatingLens, renderCompanyResearch, rend
+ import {renderValuationBandsCard} from './research-charts.js';
+ import {buildValuationModel, calcValuation} from './research-engine.js';
+ 
+-test('historical equity scenarios cannot present current-price upside', () => {
++test('historical equity scenarios cannot present a current-price comparison', () => {
+   const comparison = renderScenarioComparison({upside:.1,price:100,priceDate:'2026-09-30',currentComparisonAvailable:false});
+   assert.match(comparison,/Historical reference-date comparison/);
+   assert.match(comparison,/2026-09-30/);
+-  assert.match(comparison,/Current-price upside is unavailable/);
++  assert.match(comparison,/Current-price comparison is unavailable/);
+   const html = renderCompanyResearch(bank(),{kind:'Lender residual income',output:'lender_equity',
+     currentComparisonAvailable:false,currentComparisonBlockedReason:'Later allotment proceeds are unreconciled.',
+     baseResult:{value:110,price:100},exact:true},'');
+@@ -427,6 +427,13 @@ test('insurers unlock Residual Income + P/B valuation using liveFundamentals mar
+   assert.equal(model.methodLabel, 'Residual Income + P/B (Insurer)');
+   const val = calcValuation(model, 'Base');
+   assert.ok(Number.isFinite(val.blended) && val.blended > 0);
++  const html = renderCompanyResearch(insurer, {}, '');
++  assert.match(html, /Model Output \(Illustrative\)/);
++  assert.match(html, /Model vs\. CMP: [+-]?\d+\.\d% \(illustrative\)/);
++  assert.match(html, /☆ Pin Price Alert/);
++  assert.match(html, /Discounted Input Level/);
++  assert.match(html, /Profitability score \(formula\)/);
++  assert.match(html, /Solvency score \(formula\)/);
+ });
+ 
+ test('renderShareholdingCard renders major named holders, escapes HTML, and collapses >8 rows', () => {
+@@ -484,6 +491,8 @@ test('Prices section supports Target Price vs Research Reports views, empty cons
+   assert.doesNotMatch(defHtml, /Prices ·|data-ar-pview|data-ar-pfresh|data-ar-pstance|data-ar-nsrc|data-ar-ncat|Full Business Profile|Broker 7/);
+   assert.match(defHtml, /Second sentence with market position details/);
+   assert.match(defHtml, /CASA ratio stays resilient across cycles/);
++  assert.match(defHtml, /Reported Strengths &amp; Risks \(from filings\)/);
++  assert.match(defHtml, /No consensus rating/);
+ 
+   const repHtml = renderPricesSection(co, { price: 100 }, 120, 'reports');
+   assert.match(repHtml, /<h2>Research Reports<\/h2>/);
+@@ -501,6 +510,7 @@ test('Prices section supports Target Price vs Research Reports views, empty cons
+   };
+   const noConsHtml = renderCompanyResearch(noConsCo, {}, '');
+   assert.match(noConsHtml, /Analyst Consensus Target Unavailable/);
++  assert.match(noConsHtml, /No consensus rating/);
+   assert.doesNotMatch(noConsHtml, /data-ar-pview/);
+   assert.match(noConsHtml, /data-ar-news-filter/);
+   assert.match(noConsHtml, /All curated signals \(2\)/);
+diff --git a/ecc/web/excel_export.py b/ecc/web/excel_export.py
+index facbbf74..c07eb9a8 100644
+--- a/ecc/web/excel_export.py
++++ b/ecc/web/excel_export.py
+@@ -108,7 +108,7 @@ def _summary(ws, row, company, model, screen):
+         period = max(ratios)
+         _table(ws, ("Filed ratios", period), list(ratios[period].items()))
+ 
+-    _table(ws, ("Artha Fair Value", "Value (₹ per share)", "Upside (%)", "Method"),
++    _table(ws, ("Scenario Model Output", "Illustrative Value (₹/share)", "Output vs. CMP (%)", "Method / Inputs"),
+            [("Screener base", screen["arthaFv"], screen.get("arthaUpside"), screen.get("modelMethod"))]
+            if screen.get("arthaFv") is not None else [])
+     cases = {item["label"]: item["value"] for item in model.get("scenarioCases", [])}
+@@ -120,9 +120,10 @@ def _summary(ws, row, company, model, screen):
+         if value is not None and price and model.get("currentComparisonAvailable", True):
+             upside = (value / price - 1) * 100
+         scenarios.append((label, value if value is not None else "Unavailable", upside))
+-    _table(ws, ("Public model scenarios", "Value (₹ per share)", "Upside vs EOD (%)"), scenarios)
++    _table(ws, ("Public model scenarios", "Illustrative Value (₹/share)", "Output vs. EOD (%)"), scenarios)
+     guards = {**model, **(company.get("guardrails") or {})}
+-    notes = [("Method", model.get("kind") or "Unavailable")]
++    notes = [("Scenario use", "Illustrative only. No investment advice or target prices."),
++             ("Method", model.get("kind") or "Unavailable")]
+     for label, key in (("Reference", "period"), ("Reason", "reason"), ("Guardrails", "note"),
+                        ("Comparison limit", "currentComparisonBlockedReason")):
+         if guards.get(key):
+diff --git a/ecc/web/layout.html b/ecc/web/layout.html
+index 40d4244b..2fa2c40a 100644
+--- a/ecc/web/layout.html
++++ b/ecc/web/layout.html
+@@ -40,7 +40,7 @@
+     <a href="#top" aria-label="Back to top">Back to top</a>
+   </div>
+   <div class="mini-print">
+-    <span>Research for education. Market data reflects the dates shown.</span>
++    <span>Artha is not a SEBI-registered Research Analyst or Investment Adviser. We provide only factual market data, filings and educational DIY calculators. We do not give investment advice or set targets for share prices.</span>
+     <a href="/companies">Companies</a><a href="/sectors">Sectors</a><a href="/compare">Compare</a><a href="/feedback">Feedback</a><button data-cookie-settings>Cookie settings</button><a href="/privacy">Privacy</a>
+     <a href="/contact">Contact</a>
+   </div>
+diff --git a/ecc/web/portfolio-xray.js b/ecc/web/portfolio-xray.js
+index a33ebfdb..6e5ebdc1 100644
+--- a/ecc/web/portfolio-xray.js
++++ b/ecc/web/portfolio-xray.js
+@@ -51,25 +51,17 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
+       w: hasQty ? (x.val / totalVal) : (1 / items.length),
+     }));
+ 
+-    const wUpside = (() => {
+-      const sub = rows.filter((x) => Number.isFinite(x.r.arthaUpside));
++    const weightedMean = (field) => {
++      const sub = rows.filter((x) => Number.isFinite(x.r[field]));
+       const wSum = sub.reduce((a, x) => a + x.w, 0);
+-      return wSum > 0 ? sub.reduce((a, x) => a + x.r.arthaUpside * x.w, 0) / wSum : null;
+-    })();
+-    const wQual = (() => {
+-      const sub = rows.filter((x) => Number.isFinite(x.r.profScore) && Number.isFinite(x.r.solvScore));
+-      const wSum = sub.reduce((a, x) => a + x.w, 0);
+-      return wSum > 0 ? sub.reduce((a, x) => a + ((x.r.profScore + x.r.solvScore) / 2) * x.w, 0) / wSum : null;
+-    })();
++      return wSum > 0 ? sub.reduce((a, x) => a + x.r[field] * x.w, 0) / wSum : null;
++    };
++    const wPe = weightedMean('pe');
+ 
+     const totalCost = items.reduce((a, x) => a + (x.cost || 0), 0);
+     const valWithCost = items.reduce((a, x) => a + (x.cost > 0 ? x.val : 0), 0);
+     const pnlPct = totalCost > 0 ? ((valWithCost - totalCost) / totalCost) * 100 : null;
+ 
+-    const under = rows.filter((x) => (x.r.arthaUpside ?? 0) >= 10).length;
+-    const fair = rows.filter((x) => x.r.arthaUpside != null && x.r.arthaUpside > -10 && x.r.arthaUpside < 10).length;
+-    const over = rows.filter((x) => (x.r.arthaUpside ?? 0) <= -10).length;
+-
+     const secMap = new Map();
+     for (const x of rows) {
+       const sec = x.r.sector || 'Other';
+@@ -89,8 +81,8 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
+         </div>
+         <div class="wl-xray-kpis">
+           <div class="wl-kpi"><span>${hasQty ? 'Current Value' : 'Equal-Weight Mode'}</span><strong>${hasQty ? fmtCr(totalVal) : `${rows.length} stocks`}</strong><small>${pnlPct !== null ? `P&amp;L ${fmtPct(pnlPct, true)}` : 'Add Qty below for Rupee weights'}</small></div>
+-          <div class="wl-kpi"><span>Weighted Artha Upside</span><strong class="${(wUpside ?? 0) >= 8 ? 'sc-pos' : (wUpside ?? 0) <= -8 ? 'sc-neg' : ''}">${fmtPct(wUpside, true)}</strong><small>${under} Under · ${fair} Fair · ${over} Overvalued</small></div>
+-          <div class="wl-kpi"><span>Weighted Quality</span><strong>${wQual !== null ? `${Math.round(wQual)}/100` : '—'}</strong><small>Blended Profitability &amp; Solvency</small></div>
++          <div class="wl-kpi"><span>Weighted P/E</span><strong>${wPe !== null ? `${wPe.toFixed(1)}x` : '—'}</strong><small>Mean of available P/E ratios</small></div>
++          <div class="wl-kpi"><span>Weighted ROE</span><strong>${fmtPct(weightedMean('roe'))}</strong><small>Mean of available ROE figures</small></div>
+           <div class="wl-kpi"><span>Top Sector Weight</span><strong>${topSec ? `${topSec[1].toFixed(0)}%` : '—'}</strong><small>${esc(topSec?.[0] || '')}</small></div>
+         </div>
+         <div class="wl-sec-bars" aria-label="Sector exposure breakdown">
+@@ -105,13 +97,13 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
+           <summary>Edit Share Quantities &amp; Avg Cost (saved locally in browser)</summary>
+           <div class="table-wrap" tabindex="0">
+             <table class="peer-tbl wl-hold-tbl">
+-              <thead><tr><th>Stock</th><th>CMP</th><th>Artha Upside</th><th>Qty</th><th>Avg ₹</th><th>Value</th></tr></thead>
++              <thead><tr><th>Stock</th><th>CMP</th><th>ROE</th><th>Qty</th><th>Avg ₹</th><th>Value</th></tr></thead>
+               <tbody>
+                 ${rows.map(({ sym, r, qty, avg, val }) => `
+                   <tr>
+                     <td><a href="/companies/${encodeURIComponent(sym)}"><b>${esc(sym)}</b></a></td>
+                     <td class="mono">${Number.isFinite(r.price) ? fmtCr(r.price) : '—'}</td>
+-                    <td class="mono">${fmtPct(r.arthaUpside, true)}</td>
++                    <td class="mono">${fmtPct(r.roe)}</td>
+                     <td><input type="number" min="0" step="1" class="wl-num-inp" data-hold-sym="${esc(sym)}" data-hold-k="qty" value="${qty || ''}" placeholder="0" aria-label="Quantity for ${esc(sym)}"></td>
+                     <td><input type="number" min="0" step="0.05" class="wl-num-inp" data-hold-sym="${esc(sym)}" data-hold-k="avg" value="${avg || ''}" placeholder="0" aria-label="Average cost for ${esc(sym)}"></td>
+                     <td class="mono">${val > 0 ? fmtCr(val) : '—'}</td>
+diff --git a/ecc/web/research-charts.js b/ecc/web/research-charts.js
+index ac4e64fc..1269b38d 100644
+--- a/ecc/web/research-charts.js
++++ b/ecc/web/research-charts.js
+@@ -250,7 +250,7 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
+   if (ov.ema20) overlaysSvg += `<path d="${linePath(ov.ema20, xOf, yOf)}" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+ 
+   const fvY = showFv ? yOf(fv) : 0;
+-  const fvCol = showFv && fv >= days.at(-1).c ? 'var(--ar-good)' : 'var(--ar-bad)';
++  const fvCol = 'var(--ar-accent)';
+   const pinIdx = state?.anchor !== null && state?.anchor !== undefined && days[state.anchor] ? state.anchor : null;
+   const tickCount = Math.min(6, days.length);
+   const xTicks = Array.from({ length: tickCount }, (_, t) => Math.round((t / Math.max(1, tickCount - 1)) * (days.length - 1)))
+@@ -258,10 +258,10 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
+     .map((idx) => `<text x="${xOf(idx).toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--ar-muted)" font-size="11">${days[idx].date}</text>`).join('');
+ 
+   const buckets = Math.min(60, days.length);
+-  const regime = fv ? `<div class="regime-bar" aria-label="Closing price relative to model value">${Array.from({ length: buckets }, (_, b) => {
++  const regime = showFv ? `<div class="regime-bar" aria-label="Closing price relative to Scenario Reference">${Array.from({ length: buckets }, (_, b) => {
+     const d = days[Math.min(days.length - 1, Math.round((b / Math.max(1, buckets - 1)) * (days.length - 1)))];
+-    return `<div class="regime-seg ${d.c <= fv ? 'good' : 'bad'}" title="${d.date} · ₹${d.c.toLocaleString('en-IN')}"></div>`;
+-  }).join('')}</div><div class="regime-legend"><span><b style="color:var(--ar-good)">■</b> Below model value &nbsp; <b style="color:var(--ar-bad)">■</b> Above model value (${inr(fv)})</span><span>${days.length} trading days · Select two dates to measure period return</span></div>` : `<div class="regime-legend"><span>${days.length} trading days · Hover to inspect daily OHLCV · Select two dates to measure period return</span></div>`;
++    return `<div class="regime-seg" style="background:var(--ar-${d.c <= fv ? 'accent' : 'muted'})" title="${d.date} · ₹${d.c.toLocaleString('en-IN')}"></div>`;
++  }).join('')}</div><div class="regime-legend"><span><b style="color:var(--ar-accent)">■</b> At or below Scenario Reference &nbsp; <b style="color:var(--ar-muted)">■</b> Above Scenario Reference (${inr(fv)})</span><span>${days.length} trading days · Select two dates to measure period return</span></div>` : `<div class="regime-legend"><span>${days.length} trading days · Hover to inspect daily OHLCV · Select two dates to measure period return</span></div>`;
+ 
+   const tfLabels = [['1m', '1M'], ['3m', '3M'], ['6m', '6M'], ['1y', '1Y'], ['2y', '2Y']];
+   const indBar = `<div class="ar-ind-row" role="group" aria-label="Technical indicators">
+@@ -276,7 +276,7 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
+       </div>
+       <div class="ar-filter-row">
+         <div class="ar-seg">${tfLabels.map(([k, l]) => `<button type="button" data-ar-tf="${k}" aria-pressed="${(state?.tf || '6m') === k}">${l}</button>`).join('')}</div>
+-        ${fv ? `<button type="button" class="ar-chip" data-ar-fv="1" aria-pressed="${showFv}">Model Value</button>` : ''}
++        ${fv ? `<button type="button" class="ar-chip" data-ar-fv="1" aria-pressed="${showFv}">Scenario Reference</button>` : ''}
+         ${pinIdx !== null ? `<button type="button" class="ar-chip" data-ar-clear-pin="1" aria-pressed="true">Clear pin ✕</button>` : ''}
+       </div>
+     </div>
+@@ -286,7 +286,7 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
+       <rect id="ar-sum-range-box" x="0" y="${pT}" width="0" height="${ph}" fill="var(--ar-accent)" opacity="0.10" visibility="hidden" pointer-events="none"/>
+       ${candles}
+       ${overlaysSvg}
+-      ${showFv ? `<line x1="${pL}" y1="${fvY.toFixed(1)}" x2="${w - pR}" y2="${fvY.toFixed(1)}" stroke="${fvCol}" stroke-width="1.35" stroke-dasharray="5 4"/><text x="${w - pR - 6}" y="${(fvY - 5).toFixed(1)}" text-anchor="end" fill="${fvCol}" paint-order="stroke" stroke="var(--ar-surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="600" class="mono">Model ${inr(fv)}</text>` : ''}
++      ${showFv ? `<line x1="${pL}" y1="${fvY.toFixed(1)}" x2="${w - pR}" y2="${fvY.toFixed(1)}" stroke="${fvCol}" stroke-width="1.35" stroke-dasharray="5 4"/><text x="${w - pR - 6}" y="${(fvY - 5).toFixed(1)}" text-anchor="end" fill="${fvCol}" paint-order="stroke" stroke="var(--ar-surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="600" class="mono">Scenario Reference ${inr(fv)}</text>` : ''}
+       ${pinIdx !== null ? `<line x1="${xOf(pinIdx).toFixed(1)}" y1="${pT}" x2="${xOf(pinIdx).toFixed(1)}" y2="${pT + ph}" stroke="var(--ar-accent)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/><circle cx="${xOf(pinIdx).toFixed(1)}" cy="${yOf(days[pinIdx].c).toFixed(1)}" r="4.5" fill="var(--ar-accent)" stroke="var(--ar-surface)" stroke-width="2" pointer-events="none"/>` : ''}
+       ${xTicks}
+       <line id="ar-sum-xhair" x1="0" y1="${pT}" x2="0" y2="${pT + ph}" stroke="var(--ar-ink)" stroke-opacity="0.52" stroke-width="1.15" stroke-dasharray="3 3" visibility="hidden" pointer-events="none"/>
+diff --git a/ecc/web/screener.js b/ecc/web/screener.js
+index 4b8f7256..6e5f6f08 100644
+--- a/ecc/web/screener.js
++++ b/ecc/web/screener.js
+@@ -2,24 +2,24 @@
+ 
+ const PRESETS = [
+   {
+-    id: 'undervalued',
+-    label: 'Undervalued by Artha',
+-    desc: 'Researched stocks trading ≥10% below Artha Fair Value',
+-    filters: { coverage: 'full', min_artha_upside: '10' },
+-    sort: 'arthaUpside',
++    id: 'all',
++    label: 'All NSE Stocks',
++    desc: 'Complete universe sorted by market capitalization',
++    filters: { coverage: 'all' },
++    sort: 'marketCapCr',
+     dir: 'desc',
+   },
+   {
+     id: 'quality',
+     label: 'High ROE & Low Debt',
+-    desc: 'ROE ≥15% with conservative leverage (D/E ≤0.5x)',
++    desc: 'ROE ≥15% and D/E ≤0.5x',
+     filters: { coverage: 'full', min_roe: '15', max_de: '0.5' },
+     sort: 'roe',
+     dir: 'desc',
+   },
+   {
+     id: 'cash',
+-    label: 'Strong Cash Generators',
++    label: 'Cash Flow & Profitability',
+     desc: 'CFO/PAT ≥0.85x and Profitability score ≥65',
+     filters: { coverage: 'full', min_cfo_pat: '0.85', min_prof_score: '65' },
+     sort: 'profScore',
+@@ -27,23 +27,23 @@ const PRESETS = [
+   },
+   {
+     id: 'analyst',
+-    label: 'Analyst High-Upside',
+-    desc: 'Consensus target ≥15% above CMP with ≥5 analysts',
+-    filters: { coverage: 'full', min_analyst_upside: '15', min_analysts: '5' },
+-    sort: 'analystUpside',
++    label: '5+ Analysts',
++    desc: 'Covered by at least five analysts',
++    filters: { coverage: 'full', min_analysts: '5' },
++    sort: 'marketCapCr',
+     dir: 'desc',
+   },
+   {
+     id: 'banks',
+-    label: 'Quality Banks & Lenders',
+-    desc: 'Financial Services with ROE ≥12% ranked by Artha upside',
++    label: 'Financial Services · ROE ≥12%',
++    desc: 'Financial Services sorted by ROE',
+     filters: { coverage: 'full', sector: 'Financial Services', min_roe: '12' },
+-    sort: 'arthaUpside',
++    sort: 'roe',
+     dir: 'desc',
+   },
+   {
+     id: 'growth',
+-    label: 'Growth Leaders',
++    label: 'Revenue & PAT Growth',
+     desc: 'Revenue and PAT growth ≥15% YoY',
+     filters: { coverage: 'full', min_rev_growth: '15', min_pat_growth: '15' },
+     sort: 'revGrowth',
+@@ -51,25 +51,17 @@ const PRESETS = [
+   },
+   {
+     id: 'pullback',
+-    label: '52W Pullback Value',
+-    desc: '≥15% below 52W high with Artha Fair Value upside ≥10%',
+-    filters: { coverage: 'full', max_from_52w_high: '-15', min_artha_upside: '10' },
+-    sort: 'arthaUpside',
+-    dir: 'desc',
+-  },
+-  {
+-    id: 'all',
+-    label: 'All NSE Stocks',
+-    desc: 'Complete universe sorted by market capitalization',
+-    filters: { coverage: 'all' },
++    label: 'Distance from 52W High',
++    desc: '≥15% below 52W high',
++    filters: { coverage: 'full', max_from_52w_high: '-15' },
+     sort: 'marketCapCr',
+     dir: 'desc',
+   },
+ ];
+ 
+ const NUM_FILTERS = [
+-  { key: 'min_artha_upside', field: 'arthaUpside', op: 'min', label: 'Artha Upside ≥ %', placeholder: 'e.g. 10', step: '1' },
+-  { key: 'min_analyst_upside', field: 'analystUpside', op: 'min', label: 'Analyst Upside ≥ %', placeholder: 'e.g. 15', step: '1' },
++  { key: 'min_artha_upside', field: 'arthaUpside', op: 'min', label: 'Model vs. CMP (%) ≥', placeholder: 'e.g. 10', step: '1' },
++  { key: 'min_analyst_upside', field: 'analystUpside', op: 'min', label: 'Analyst mean vs. CMP (%) ≥', placeholder: 'e.g. 15', step: '1' },
+   { key: 'max_pe', field: 'pe', op: 'max', label: 'P/E ≤', placeholder: 'e.g. 25', step: '0.5' },
+   { key: 'max_pb', field: 'pb', op: 'max', label: 'P/B ≤', placeholder: 'e.g. 4', step: '0.1' },
+   { key: 'min_roe', field: 'roe', op: 'min', label: 'ROE ≥ %', placeholder: 'e.g. 15', step: '0.5' },
+@@ -96,11 +88,6 @@ const fmtCr = (v) => (v == null ? '—' : `₹${Math.round(v).toLocaleString('en
+ const fmtPct = (v, signed = false) => (v == null ? '—' : `${signed && v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
+ const fmtX = (v, d = 1) => (v == null ? '—' : `${Number(v).toFixed(d)}x`);
+ 
+-const pillUpside = (v) => {
+-  if (v == null) return '<span class="sc-na">—</span>';
+-  const cls = v >= 10 ? 'good' : v <= -10 ? 'bad' : 'warn';
+-  return `<span class="sc-badge ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+-};
+ const pillScore = (v) => {
+   if (v == null) return '<span class="sc-na">—</span>';
+   const cls = v >= 72 ? 'good' : v >= 52 ? 'warn' : 'bad';
+@@ -113,10 +100,10 @@ const COLUMNS = {
+   chg1y: { label: '1Y %', field: 'chg1y', fmt: (r) => (r.chg1y == null ? '—' : `<span class="${r.chg1y >= 0 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.chg1y, true)}</span>`) },
+   pctFrom52wHigh: { label: 'vs 52W High', field: 'pctFrom52wHigh', fmt: (r) => (r.pctFrom52wHigh == null ? '—' : `<span class="${r.pctFrom52wHigh >= -5 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.pctFrom52wHigh, true)}</span>`) },
+   marketCapCr: { label: 'MCap', field: 'marketCapCr', fmt: (r) => fmtCr(r.marketCapCr) },
+-  arthaFv: { label: 'Artha Value', field: 'arthaFv', fmt: (r) => fmtInr(r.arthaFv, 0) },
+-  arthaUpside: { label: 'Artha Upside', field: 'arthaUpside', fmt: (r) => pillUpside(r.arthaUpside) },
+-  analystTarget: { label: 'Analyst Target', field: 'analystTarget', fmt: (r) => fmtInr(r.analystTarget, 0) },
+-  analystUpside: { label: 'Target Upside', field: 'analystUpside', fmt: (r) => pillUpside(r.analystUpside) },
++  arthaFv: { label: 'Model Output (Illustrative)', field: 'arthaFv', fmt: (r) => fmtInr(r.arthaFv, 0) },
++  arthaUpside: { label: 'Model vs. CMP (%)', field: 'arthaUpside', fmt: (r) => fmtPct(r.arthaUpside, true) },
++  analystTarget: { label: 'Analyst Mean', field: 'analystTarget', fmt: (r) => fmtInr(r.analystTarget, 0) },
++  analystUpside: { label: 'Analyst Mean vs. CMP (%)', field: 'analystUpside', fmt: (r) => fmtPct(r.analystUpside, true) },
+   analystCount: { label: 'Analysts', field: 'analystCount', fmt: (r) => (r.analystCount == null ? '—' : r.analystCount) },
+   pe: { label: 'P/E', field: 'pe', fmt: (r) => fmtX(r.pe, 1) },
+   fwdPe: { label: 'Fwd P/E', field: 'fwdPe', fmt: (r) => fmtX(r.fwdPe, 1) },
+@@ -235,7 +222,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
+ 
+   const params = new URLSearchParams(location.search);
+   const hasCustom = [...params.keys()].some((k) => k !== 'preset' && k !== 'view');
+-  let state = emptyState(params.get('preset') || (hasCustom ? 'all' : 'undervalued'));
++  let state = emptyState(params.get('preset') || 'all');
+   if (hasCustom) {
+     state.preset = params.get('preset') || '';
+     state.coverage = params.get('coverage') || 'all';
+@@ -410,9 +397,9 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
+       q('#sc-table-host').innerHTML = `<div class="sc-empty">
+         <h3>No stocks match these filters</h3>
+         <p>Try widening one of your valuation or fundamental thresholds, or switch to All NSE Stocks.</p>
+-        <button type="button" class="sc-btn sc-btn-primary" id="sc-empty-reset">Reset to Undervalued Screen</button>
++        <button type="button" class="sc-btn sc-btn-primary" id="sc-empty-reset">Reset to All NSE Stocks</button>
+       </div>`;
+-      q('#sc-empty-reset').onclick = () => { state = emptyState('undervalued'); renderAll(); };
++      q('#sc-empty-reset').onclick = () => { state = emptyState(); renderAll(); };
+       q('#sc-page-info').textContent = '0 results';
+       q('#sc-prev').disabled = true;
+       q('#sc-next').disabled = true;
+@@ -551,7 +538,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
+   q('#sc-next').onclick = () => { state.page++; renderTable(); };
+ 
+   q('#sc-reset').onclick = () => {
+-    state = emptyState('undervalued');
++    state = emptyState();
+     renderAll();
+   };
+ 
+diff --git a/ecc/web/sebi-guardrail.test.mjs b/ecc/web/sebi-guardrail.test.mjs
+new file mode 100644
+index 00000000..226c2882
+--- /dev/null
++++ b/ecc/web/sebi-guardrail.test.mjs
+@@ -0,0 +1,113 @@
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import { renderPricesSection } from './company-research.js';
++import { renderPortfolioXRay } from './portfolio-xray.js';
++import { renderCandlestickCard } from './research-charts.js';
++import { renderAlertsPanel } from './alerts-panel.js';
++import { addAlertRule, deleteAlertRule, loadAlerts, localAlertRules } from './user-sync.js';
++
++const audited = [
++  'company-research.js', 'screener.js', 'share-card.js', 'portfolio-xray.js',
++  'research-charts.js', 'alerts-panel.js', 'user-sync.js',
++];
++const banned = [
++  /(?:pin\s+)?buy\s+alert|buy\s+target|in\s+buy\s+zone|price\s+target/i,
++  /undervalued|overvalued|fair\s+value|artha\s+(?:fv|upside)|analyst\s+high[- ]upside/i,
++  /key\s+investment\s+(?:merits|risks)|high\s+quality|fortress|model\s+value/i,
++];
++
++for (const file of audited) {
++  test(file + ' contains no platform advisory labels', () => {
++    const source = readFileSync(new URL(file, import.meta.url), 'utf8');
++    for (const pattern of banned) assert.equal(source.match(pattern)?.[0], undefined, file);
++  });
++}
++
++test('only a published recommendation can set a rating, regardless of the price gap', () => {
++  const render = (mean, recommendationKey) => renderPricesSection({
++    symbol: 'TEST', name: 'Test', analystConsensus: { mean, recommendationKey },
++  }, { price: 100 }, 150);
++  for (const mean of [150, 110, 100, 80]) {
++    const html = render(mean);
++    assert.match(html, /No consensus rating/);
++    assert.doesNotMatch(html, /\b(?:Strong Buy|Buy|Hold|Sell)\b/i);
++  }
++  assert.match(render(80, 'strong_buy'), />Strong Buy</);
++  assert.match(render(80, 'underperform'), />Underperform</);
++  assert.match(render(150, 'sell'), />Sell</);
++});
++
++test('scenario reference uses neutral colors and hides with its toggle', () => {
++  const bars = Array.from({ length: 30 }, (_, i) => [1700000000 + i * 86400, 90, 125, 85, 90 + i, 100]);
++  const chart = (showFv) => renderCandlestickCard({ bars }, { baseResult: { value: 100 } }, { tf: '6m', showFv });
++  const html = chart(true);
++  assert.match(html, /Scenario Reference/);
++  assert.match(html, /regime-seg" style="background:var\(--ar-accent\)/);
++  assert.match(html, /regime-seg" style="background:var\(--ar-muted\)/);
++  assert.doesNotMatch(chart(false), /regime-bar/);
++});
++
++function mockGlobal(t, name, value) {
++  const before = Object.getOwnPropertyDescriptor(globalThis, name);
++  Object.defineProperty(globalThis, name, { configurable: true, value });
++  t.after(() => before ? Object.defineProperty(globalThis, name, before) : delete globalThis[name]);
++}
++
++test('portfolio weights use holdings and exclude missing ratios per metric', async (t) => {
++  mockGlobal(t, 'localStorage', { getItem: () => JSON.stringify({ A: { qty: 3 }, B: { qty: 1 } }) });
++  const rows = [{ symbol: 'A', price: 10, pe: 20, roe: 12 }, { symbol: 'B', price: 10, pe: 40, roe: null }];
++  const host = { querySelectorAll: () => [] };
++  await renderPortfolioXRay({ host, watched: () => ['A', 'B'], cachedApi: async () => ({ rows }), esc: String });
++  assert.match(host.innerHTML, /Weighted P\/E<\/span><strong>25\.0x/);
++  assert.match(host.innerHTML, /Weighted ROE<\/span><strong>12\.0%/);
++});
++
++test('legacy rules stay readable and deletable without triggering or being offered for creation', async (t) => {
++  const old = { id: 'local', symbol: 'TEST', type: 'fair_value_upside', threshold: 10 };
++  let saved = JSON.stringify([old]);
++  mockGlobal(t, 'localStorage', { getItem: () => saved, setItem: (_, value) => { saved = value; } });
++  mockGlobal(t, 'window', { __arthaConfigPromise: { signedIn: false } });
++  const opts = { registry: [{ symbol: 'TEST' }], api: async () => ({ rows: [{ symbol: 'TEST', price: 100, arthaUpside: 50 }] }) };
++  const host = { querySelector: () => ({ addEventListener() {} }), querySelectorAll: () => [] };
++  await renderAlertsPanel({ ...opts, host, watched: () => [], esc: String });
++  assert.match(host.innerHTML, /Legacy model-threshold alert \(retired\)/);
++  assert.match(host.innerHTML, /data-al-del="local"/);
++  assert.doesNotMatch(host.innerHTML, /Triggered|option value="fair_value_upside"/);
++  await assert.rejects(addAlertRule(old, opts), /valid alert condition/);
++  for (const type of ['price_below', 'price_above', 'material_filing']) {
++    const result = await addAlertRule({ symbol: 'TEST', type, threshold: 100 }, opts);
++    assert.equal(result.evaluated[0].triggered, type !== 'material_filing');
++  }
++  await deleteAlertRule(old.id, opts);
++  assert.deepEqual(localAlertRules().map(r => r.type), ['material_filing', 'price_above', 'price_below']);
++});
++
++test('sign-in keeps local retired rules off the server and ignores stale server triggers', async (t) => {
++  const rule = { id: 'remote', symbol: 'TEST', type: 'fair_value_upside', threshold: 10 };
++  const price = { id: 'price', symbol: 'TEST', type: 'price_below', threshold: 100 };
++  let saved = JSON.stringify([{ ...rule, id: 'local' }]);
++  mockGlobal(t, 'localStorage', { getItem: () => saved, setItem: (_, value) => { saved = value; } });
++  mockGlobal(t, 'window', { __arthaConfigPromise: { signedIn: true } });
++  const posts = [];
++  mockGlobal(t, 'fetch', async (_, options) => {
++    if (options) posts.push(JSON.parse(options.body));
++    return { ok: true, json: async () => options ? { rules: [] } : {
++      rules: [rule, price], evaluated: [
++        { ...price, triggered: true, summary: 'Price target reached' },
++        { ...rule, triggered: true, summary: 'Artha Fair Value upside' },
++      ],
++    } };
++  });
++  const { evaluated } = await loadAlerts({});
++  assert.equal(evaluated.length, 3);
++  assert.equal(evaluated[0].summary, 'Price threshold reached');
++  assert.equal(evaluated[0].triggered, true);
++  for (const row of evaluated.slice(1)) {
++    assert.equal(row.triggered, false);
++    assert.equal(row.summary, 'Legacy model-threshold alert (retired)');
++  }
++  assert.equal((await deleteAlertRule('local', {})).evaluated.length, 2);
++  assert.equal((await deleteAlertRule('remote', {})).evaluated.length, 0);
++  assert.deepEqual(posts, [{ action: 'delete', id: 'remote' }]);
++});
+diff --git a/ecc/web/share-card.js b/ecc/web/share-card.js
+index 1cee202c..8bf8e1d6 100644
+--- a/ecc/web/share-card.js
++++ b/ecc/web/share-card.js
+@@ -105,15 +105,15 @@ export async function exportShareCard(company, model, fixedVal, quality) {
+   const fv = fixedVal?.blended;
+   const up = fixedVal?.upsidePct;
+   const upBadge = Number.isFinite(up) ? {
+-    text: up >= 10 ? `UNDERVALUED +${Math.round(up)}%` : up <= -10 ? `OVERVALUED ${Math.round(up)}%` : `NEAR FAIR VALUE (${up >= 0 ? '+' : ''}${Math.round(up)}%)`,
+-    bg: up >= 10 ? 'rgba(16,185,129,0.22)' : up <= -10 ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.22)',
+-    fg: up >= 10 ? '#34d399' : up <= -10 ? '#f87171' : '#fbbf24',
++    text: `MODEL VS CMP ${up > 0 ? '+' : ''}${up.toFixed(1)}%`,
++    bg: 'rgba(56,189,248,0.18)',
++    fg: '#7dd3fc',
+     w: 256,
+   } : { text: 'ARCHETYPE COVERAGE', bg: 'rgba(45,212,191,0.18)', fg: '#2dd4bf', w: 205 };
+ 
+   drawCard(
+     56 + cardW + gap,
+-    'ARTHA FAIR VALUE',
++    'MODEL OUTPUT (ILLUSTRATIVE)',
+     Number.isFinite(fv) ? fmtInr(fv) : 'Core Snapshot',
+     model?.methodLabel || 'Automated Indian Equity Research',
+     upBadge,
+@@ -124,7 +124,7 @@ export async function exportShareCard(company, model, fixedVal, quality) {
+   const roe = model?.profile?.roe ?? company.liveFundamentals?.roePct;
+   drawCard(
+     56 + (cardW + gap) * 2,
+-    'QUALITY & FUNDAMENTALS',
++    'FORMULA SCORE & FUNDAMENTALS',
+     Number.isFinite(quality?.qualityPct) ? `${quality.qualityPct}/100` : 'N/A',
+     `MCap ${fmtCr(mcap)} · P/E ${Number.isFinite(pe) ? pe.toFixed(1) + 'x' : '—'}`,
+     {
+@@ -140,7 +140,7 @@ export async function exportShareCard(company, model, fixedVal, quality) {
+   ctx.fillRect(56, 488, W - 112, 1);
+   ctx.fillStyle = '#94a3b8';
+   ctx.font = '500 15px Inter, system-ui, sans-serif';
+-  ctx.fillText('Educational equity research snapshot · Not investment advice', 56, 540);
++  ctx.fillText('Educational data & DIY calculator · Not SEBI-registered advice', 56, 540);
+   ctx.fillStyle = '#2dd4bf';
+   ctx.font = '600 17px ui-monospace, monospace';
+   ctx.textAlign = 'right';
+diff --git a/ecc/web/site_pages.py b/ecc/web/site_pages.py
+index 49118c38..0f5c5b22 100644
+--- a/ecc/web/site_pages.py
++++ b/ecc/web/site_pages.py
+@@ -137,6 +137,10 @@ def workspace_page(path, fallback='', title='Artha research workspace', descript
+ 
+ def research_html(section):
+     md = re.sub(r'^#\s+', '## ', section.get("markdown", ""), flags=re.M)
++    # Keep the attribution in older snapshots when rendering publisher estimates.
++    md = md.replace("Dated price target", "Publisher’s dated estimate")
++    md = md.replace("an Artha fair value", "an Artha estimate")
++    md = re.sub(r"\b(?:share-)?price target(s?)\b", r"share price forecast\1", md, flags=re.I)
+     return safe_html(md)
+ 
+ 
+@@ -155,7 +159,7 @@ def render_company(symbol, subview=None):
+     elif subview == "business":
+         path = f"{base_path}/business"
+         title = f"{name} ({symbol}) Business Overview, Thesis & Shareholding | Artha"
+-        description = f"Business model summary, key investment merits and risks, and official NSE XBRL shareholding for {name} ({symbol})."
++        description = f"Business overview, summaries of exchange filings and NSE XBRL shareholding data for {name} ({symbol})."
+     else:
+         path = base_path
+         title = f"{name} ({symbol}) Research, Financials & Charts | Artha"
+@@ -195,7 +199,7 @@ def screener_page():
+     rows = registry()
+     total, covered = len(rows), sum(1 for r in rows if r[4])
+     links = ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a></li>' for r in [r for r in rows if r[4]][:20])
+-    desc = f"Screen {total} NSE-listed Indian stocks ({covered} with full research) by Artha Fair Value upside, ROE, ROCE, P/E, P/B, debt, cash conversion, and analyst targets."
++    desc = f"Screen {total} NSE-listed Indian stocks ({covered} with full research) by ROE, ROCE, P/E, P/B, debt and cash conversion."
+     body = breadcrumbs([("Home", "/"), ("Stock Screener", "/screener")]) + f'<h1>Indian Stock Screener</h1><p>{escape(desc)}</p><ul>{links}</ul>'
+     html = workspace_page('/screener', body, f'Indian Stock Screener — Screen {total} NSE Stocks | Artha', desc)
+     return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "WebApplication", "name": "Artha Indian Stock Screener", "url": site_url() + "/screener", "applicationCategory": "FinanceApplication", "operatingSystem": "All"}) + '</head>', 1)
+@@ -272,7 +276,10 @@ def sitemap():
+ 
+ 
+ def robots():
+-    return f"User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /api/\n\nSitemap: {site_url()}/sitemap.xml\n"
++    bots = ("GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "Amazonbot")
++    return ("User-agent: *\nDisallow: /account\nDisallow: /api/\nAllow: /\n\n"
++            + "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in bots)
++            + f"Sitemap: {site_url()}/sitemap.xml\n")
+ 
+ 
+ def not_found():
+diff --git a/ecc/web/test_m2_sebi_access.py b/ecc/web/test_m2_sebi_access.py
+new file mode 100644
+index 00000000..ee661cac
+--- /dev/null
++++ b/ecc/web/test_m2_sebi_access.py
+@@ -0,0 +1,163 @@
++"""M2 checks against rendered pages, exports, alerts and authenticated handlers."""
++import json
++import os
++import re
++import unittest
++from datetime import date
++from io import BytesIO
++from unittest.mock import patch
++from urllib.robotparser import RobotFileParser
++
++from openpyxl import load_workbook
++
++from ecc.api.test_public_research import request
++from ecc.api.test_site import FakeRedis, STORE
++from api.index import handler as PrivateAPI
++from api.pages import handler as Pages
++from api.site import handler as SiteAPI
++from site_pages import site_url
++import alerts_engine
++import api_keys
++import excel_export
++import site_services
++
++
++BANNED = re.compile(r"Artha Fair Value|Price target|key investment merits|Undervalued by Artha", re.I)
++LEGACY = {"id": "old", "symbol": "INFY", "type": "fair_value_upside", "threshold": 10}
++
++
++class OutputTests(unittest.TestCase):
++    def test_public_pages_and_disclosure(self):
++        for path, expected in (
++            ("/companies/INFY", 'data-server-rendered="true"'),
++            ("/companies/INFY/business", "summaries of exchange filings"),
++            ("/screener", "ROE, ROCE, P/E, P/B, debt and cash conversion"),
++        ):
++            with self.subTest(path=path):
++                status, headers, body = request(path, handler_class=Pages)
++                self.assertEqual(status, 200)
++                self.assertNotIn("X-Robots-Tag", headers)
++                html = body.decode()
++                self.assertNotIn('name="robots" content="noindex', html)
++                self.assertIn(expected, html)
++                self.assertIn("not a SEBI-registered Research Analyst or Investment Adviser", html)
++                self.assertIn("educational DIY calculators", html)
++                self.assertIn("do not give investment advice or set targets for share prices", html)
++                self.assertNotRegex(html, BANNED)
++
++    def test_workbook_outputs(self):
++        book = load_workbook(BytesIO(excel_export.build_workbook_bytes("INFY")))
++        rows = list(book["Summary & Valuation"].values)
++        self.assertIn(("Scenario Model Output", "Illustrative Value (₹/share)", "Output vs. CMP (%)",
++                       "Method / Inputs"), [row[:4] for row in rows])
++        self.assertIn("Illustrative only. No investment advice or target prices.", [row[1] for row in rows])
++        for sheet in book:
++            for row in sheet.values:
++                self.assertNotRegex(str(row), BANNED, sheet.title)
++
++    def test_threshold_validation_and_legacy_retirement(self):
++        with self.assertRaisesRegex(ValueError, "Unsupported alert type"):
++            alerts_engine.validate_rule(LEGACY)
++        with self.assertRaisesRegex(ValueError, "Alert threshold price must be") as error:
++            alerts_engine.validate_rule({"symbol": "INFY", "type": "price_above", "threshold": -1})
++        self.assertNotRegex(str(error.exception), BANNED)
++        today = date(2026, 12, 21)
++        row = {"price": 100, "priceDate": today.isoformat(), "arthaFv": 150, "arthaUpside": 50}
++        rules = [alerts_engine.validate_rule({"symbol": "INFY", "type": kind, "threshold": 100})
++                 for kind in ("price_above", "price_below")]
++        with patch.object(alerts_engine, "_screener_map", return_value={"INFY": row}):
++            results = alerts_engine.evaluate_alerts([LEGACY, *rules], today=today)
++            self.assertEqual(results[0]["summary"], "Legacy model-threshold rule (retired)")
++            self.assertEqual([r["triggered"] for r in results], [False, True, True])
++            self.assertNotRegex(str(results), BANNED)
++            digest = alerts_engine.format_digest_email("Member", results[1:], site_url())
++            self.assertNotRegex(str(digest), BANNED)
++            row["priceDate"] = "2026-12-13"
++            stale = alerts_engine.evaluate_alerts([LEGACY, *rules], today=today)
++            self.assertTrue(all(r["stale"] and not r["triggered"] for r in stale))
++
++    def test_crawler_preferences(self):
++        status, headers, body = request("/robots.txt", handler_class=Pages)
++        self.assertEqual(status, 200)
++        self.assertEqual(headers["Content-Type"], "text/plain; charset=utf-8")
++        robots = RobotFileParser()
++        robots.parse(body.decode().splitlines())
++        self.assertEqual(robots.site_maps(), [site_url() + "/sitemap.xml"])
++        self.assertIn("Allow: /", body.decode().splitlines())
++        for agent in ("Googlebot", "bingbot", "ExampleSearch"):
++            self.assertTrue(robots.can_fetch(agent, "/companies/INFY"), agent)
++            self.assertFalse(robots.can_fetch(agent, "/api/v1/companies"), agent)
++            self.assertFalse(robots.can_fetch(agent, "/account"), agent)
++        for agent in ("GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "Amazonbot"):
++            self.assertFalse(robots.can_fetch(agent, "/"), agent)
++            self.assertFalse(robots.can_fetch(agent, "/screener"), agent)
++        status, headers, _ = request("/account", handler_class=Pages)
++        self.assertEqual(status, 200)
++        self.assertEqual(headers["Cache-Control"], "no-store")
++        self.assertEqual(headers["X-Robots-Tag"], "noindex")
++
++
++class AccessTests(unittest.TestCase):
++    def setUp(self):
++        store = FakeRedis()
++        self.enterContext(patch.dict(os.environ, {**STORE, "ARTHA_API_KEY": ""}))
++        self.enterContext(patch.object(site_services, "redis", store))
++        self.cookies = {}
++        for uid in ("alice", "bob"):
++            store.data["user:" + uid] = json.dumps({"name": uid})
++            self.cookies[uid] = "__Host-artha-session=" + site_services.start_session(uid)
++
++    def post(self, uid, route, data):
++        body = json.dumps(data).encode()
++        headers = {"Cookie": self.cookies[uid] + "; __Host-artha-csrf=test", "X-CSRF-Token": "test",
++                   "Content-Type": "application/json", "Content-Length": str(len(body)), "Origin": site_url()}
++        return request("/api/site/" + route, "POST", SiteAPI, headers, body)
++
++    def test_saved_rule_is_readable_and_deletable_only_by_owner(self):
++        site_services.set_alerts("alice", {"rules": [LEGACY]})
++        for uid, rules in (("bob", []), ("alice", [LEGACY])):
++            status, headers, body = request("/api/site/alerts?uid=alice", handler_class=SiteAPI,
++                                            headers={"Cookie": self.cookies[uid]})
++            self.assertEqual(status, 200)
++            self.assertEqual(headers["Cache-Control"], "no-store")
++            self.assertEqual(headers["X-Robots-Tag"], "noindex")
++            self.assertEqual(json.loads(body)["rules"], rules)
++            self.assertEqual(len(json.loads(body)["evaluated"]), len(rules))
++            self.assertEqual(self.post(uid, "alerts", {"action": "delete", "id": "old"})[0], 200)
++        self.assertEqual(site_services.get_alerts("alice")["rules"], [])
++        self.assertEqual(self.post("alice", "alerts", {"action": "add", "rule": LEGACY})[0], 400)
++
++    def test_key_ownership_and_revocation(self):
++        key, record = api_keys.create_key("alice")
++        bearer = {"Authorization": "Bearer " + key}
++        revoke = {"action": "revoke", "id": record["id"]}
++        self.assertEqual(self.post("bob", "api-keys", revoke)[0], 404)
++        status, _, body = request("/api/site/api-keys?uid=alice", handler_class=SiteAPI,
++                                  headers={"Cookie": self.cookies["bob"]})
++        self.assertEqual(status, 200)
++        self.assertEqual(json.loads(body)["keys"], [])
++        status, headers, _ = request("/api/v1/companies/INFY", handler_class=PrivateAPI, headers=bearer)
++        self.assertEqual(status, 200)
++        self.assertEqual(headers["X-Robots-Tag"], "noindex")
++        self.assertEqual(headers["Cache-Control"], "no-store")
++        self.assertEqual(request("/api/v1/admin/feedback", handler_class=PrivateAPI, headers=bearer)[0], 403)
++        self.assertEqual(self.post("alice", "api-keys", revoke)[0], 200)
++        for path in ("/api/v1/companies/INFY", "/api/v1/companies/INFY/export.xlsx"):
++            status, headers, body = request(path, handler_class=PrivateAPI,
++                                            headers={**bearer, "Cookie": self.cookies["bob"]})
++            self.assertEqual(status, 401)
++            self.assertEqual(json.loads(body)["error"]["code"], "unauthorized")
++            self.assertEqual(headers["Cache-Control"], "no-store")
++            self.assertEqual(headers["X-Robots-Tag"], "noindex")
++
++    def test_invalid_and_ended_sessions(self):
++        cookie = self.cookies["alice"]
++        site_services.end_session("alice", cookie.split("=", 1)[1])
++        for token in (cookie, "__Host-artha-session=invalid"):
++            for path, handler in (("/api/site/api-keys", SiteAPI), ("/api/site/watchlist", SiteAPI),
++                                  ("/api/v1/companies/INFY/export.xlsx", PrivateAPI)):
++                with self.subTest(path=path):
++                    status, headers, _ = request(path, handler_class=handler, headers={"Cookie": token})
++                    self.assertEqual(status, 401)
++                    self.assertEqual(headers["Cache-Control"], "no-store")
++                    self.assertEqual(headers["X-Robots-Tag"], "noindex")
+diff --git a/ecc/web/user-sync.js b/ecc/web/user-sync.js
+index 37050d9d..884c9d84 100644
+--- a/ecc/web/user-sync.js
++++ b/ecc/web/user-sync.js
+@@ -1,6 +1,11 @@
+ // Account-synced Watchlist & Alerts layer (shares /api/site/config CSRF cookie with site.js; guest localStorage fallback).
+ 
+ const ALERTS_KEY = 'artha-alerts-v1';
++const retired = (rule) => rule.type === 'fair_value_upside';
++
++function retiredAlert(rule) {
++  return { ...rule, triggered: false, summary: 'Legacy model-threshold alert (retired)' };
++}
+ 
+ export function localAlertRules() {
+   try {
+@@ -76,6 +81,7 @@ async function evaluateGuestRules(rules, api, cachedApi) {
+   const cutoff = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+ 
+   return rules.map((r) => {
++    if (retired(r)) return retiredAlert(r);
+     const row = rowMap.get(r.symbol) || {};
+     const price = row.price ?? null;
+     const fv = row.arthaFv ?? null;
+@@ -83,21 +89,11 @@ async function evaluateGuestRules(rules, api, cachedApi) {
+     let triggered = false;
+     let summary = '';
+     let link = `/companies/${encodeURIComponent(r.symbol)}`;
+-    if (r.type === 'price_below') {
+-      triggered = Number.isFinite(price) && price <= r.threshold;
+-      summary = Number.isFinite(price)
+-        ? (triggered ? `Close ₹${price.toLocaleString('en-IN')} ≤ ₹${Number(r.threshold).toLocaleString('en-IN')} target` : `CMP ₹${price.toLocaleString('en-IN')} · Target ≤ ₹${Number(r.threshold).toLocaleString('en-IN')}`)
+-        : `Target ≤ ₹${Number(r.threshold).toLocaleString('en-IN')}`;
+-    } else if (r.type === 'price_above') {
+-      triggered = Number.isFinite(price) && price >= r.threshold;
+-      summary = Number.isFinite(price)
+-        ? (triggered ? `Close ₹${price.toLocaleString('en-IN')} ≥ ₹${Number(r.threshold).toLocaleString('en-IN')} target` : `CMP ₹${price.toLocaleString('en-IN')} · Target ≥ ₹${Number(r.threshold).toLocaleString('en-IN')}`)
+-        : `Target ≥ ₹${Number(r.threshold).toLocaleString('en-IN')}`;
+-    } else if (r.type === 'fair_value_upside') {
+-      triggered = Number.isFinite(upside) && upside >= r.threshold;
+-      summary = Number.isFinite(upside)
+-        ? `Artha Fair Value ${fv ? `₹${Math.round(fv).toLocaleString('en-IN')} ` : ''}(${upside >= 0 ? '+' : ''}${upside.toFixed(1)}% vs ≥ ${Number(r.threshold).toFixed(1)}%)`
+-        : `Target upside ≥ ${Number(r.threshold).toFixed(1)}%`;
++    if (r.type === 'price_below' || r.type === 'price_above') {
++      const below = r.type === 'price_below';
++      triggered = Number.isFinite(price) && (below ? price <= r.threshold : price >= r.threshold);
++      const close = Number.isFinite(price) ? `CMP ₹${price.toLocaleString('en-IN')} · ` : '';
++      summary = `${close}Threshold ${below ? '≤' : '≥'} ₹${Number(r.threshold).toLocaleString('en-IN')}`;
+     } else if (r.type === 'material_filing') {
+       const f = filingMap.get(r.symbol);
+       if (f) {
+@@ -124,24 +120,35 @@ async function evaluateGuestRules(rules, api, cachedApi) {
+   });
+ }
+ 
++function syncedAlerts(cfg, data) {
++  const rules = [...(data.rules || []), ...localAlertRules().filter(retired)];
++  // Older servers may still trigger retired rules, newer ones may omit their evaluations.
++  const evaluated = (data.evaluated || []).filter((item) => !retired(item)).map((item) =>
++    item.type === 'price_below' || item.type === 'price_above'
++      ? { ...item, summary: item.summary?.replace(/\btarget\b/gi, 'threshold') }
++      : item);
++  return {
++    signedIn: true,
++    user: cfg.user,
++    emailReady: Boolean(data.emailReady ?? cfg.emailReady),
++    verified: Boolean(data.verified ?? cfg.user?.verified),
++    emailDigest: Boolean(data.emailDigest),
++    rules,
++    evaluated: [...evaluated, ...rules.filter(retired).map(retiredAlert)],
++  };
++}
++
+ export async function loadAlerts({ api, cachedApi }) {
+   const cfg = await getSessionState();
+   const guestRules = localAlertRules();
+   if (cfg.signedIn) {
+     try {
+-      const data = guestRules.length
+-        ? await sitePost('alerts', { action: 'merge', rules: guestRules })
++      const active = guestRules.filter((rule) => !retired(rule));
++      const data = active.length
++        ? await sitePost('alerts', { action: 'merge', rules: active })
+         : await fetch('/api/site/alerts').then((r) => r.json());
+-      if (guestRules.length) saveLocalAlertRules([]);
+-      return {
+-        signedIn: true,
+-        user: cfg.user,
+-        emailReady: Boolean(data.emailReady ?? cfg.emailReady),
+-        verified: Boolean(data.verified ?? cfg.user?.verified),
+-        emailDigest: Boolean(data.emailDigest),
+-        rules: data.rules || [],
+-        evaluated: data.evaluated || [],
+-      };
++      if (active.length) saveLocalAlertRules(guestRules.filter(retired));
++      return syncedAlerts(cfg, data);
+     } catch {
+       // Fallback to guest evaluation if store briefly unavailable
+     }
+@@ -162,34 +169,23 @@ export async function addAlertRule(rule, { api, cachedApi, registry }) {
+   const sym = String(rule?.symbol || '').trim().toUpperCase();
+   if (!registry.some((c) => c.symbol === sym)) throw new Error('Choose a listed NSE symbol.');
+   const type = String(rule?.type || '');
+-  if (!['price_below', 'price_above', 'fair_value_upside', 'material_filing'].includes(type)) {
++  if (!['price_below', 'price_above', 'material_filing'].includes(type)) {
+     throw new Error('Select a valid alert condition.');
+   }
+   let threshold = null;
+   if (type !== 'material_filing') {
+     const val = Number(rule.threshold);
+-    if (!Number.isFinite(val)) throw new Error('Enter a valid numeric target.');
+-    if ((type === 'price_below' || type === 'price_above') && (val <= 0 || val > 500000)) {
+-      throw new Error('Price target must be between ₹0.01 and ₹5,00,000.');
++    if (!Number.isFinite(val)) throw new Error('Enter a valid numeric threshold.');
++    if (val < 0.01 || val > 500000) {
++      throw new Error('Alert threshold price must be between ₹0.01 and ₹5,00,000.');
+     }
+-    if (type === 'fair_value_upside' && (val < -50 || val > 500)) {
+-      throw new Error('Upside threshold must be between -50% and 500%.');
+-    }
+-    threshold = type === 'fair_value_upside' ? +val.toFixed(1) : +val.toFixed(2);
++    threshold = +val.toFixed(2);
+   }
+ 
+   const cfg = await getSessionState();
+   if (cfg.signedIn) {
+     const res = await sitePost('alerts', { action: 'add', rule: { symbol: sym, type, threshold } });
+-    return {
+-      signedIn: true,
+-      user: cfg.user,
+-      emailReady: Boolean(res.emailReady),
+-      verified: Boolean(res.verified),
+-      emailDigest: Boolean(res.emailDigest),
+-      rules: res.rules || [],
+-      evaluated: res.evaluated || [],
+-    };
++    return syncedAlerts(cfg, res);
+   }
+   const cur = localAlertRules().filter((r) => !(r.symbol === sym && r.type === type && r.threshold === threshold));
+   cur.unshift({ id: `loc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, symbol: sym, type, threshold, createdAt: new Date().toISOString().slice(0, 10) });
+@@ -199,19 +195,12 @@ export async function addAlertRule(rule, { api, cachedApi, registry }) {
+ 
+ export async function deleteAlertRule(id, { api, cachedApi }) {
+   const cfg = await getSessionState();
+-  if (cfg.signedIn) {
++  const local = localAlertRules();
++  if (cfg.signedIn && !local.some((r) => r.id === id && retired(r))) {
+     const res = await sitePost('alerts', { action: 'delete', id });
+-    return {
+-      signedIn: true,
+-      user: cfg.user,
+-      emailReady: Boolean(res.emailReady),
+-      verified: Boolean(res.verified),
+-      emailDigest: Boolean(res.emailDigest),
+-      rules: res.rules || [],
+-      evaluated: res.evaluated || [],
+-    };
++    return syncedAlerts(cfg, res);
+   }
+-  saveLocalAlertRules(localAlertRules().filter((r) => r.id !== id));
++  saveLocalAlertRules(local.filter((r) => r.id !== id));
+   return loadAlerts({ api, cachedApi });
+ }
+ 
