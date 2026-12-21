@@ -1,9 +1,10 @@
 """Public IPO directory and issuer research, rendered from the saved export."""
-from datetime import date
+from datetime import datetime, time
 from html import escape
 from urllib.parse import quote, urlsplit
 
 import site_pages as pages
+from live_market import IST
 
 STATUS = {"open": "Open Now", "upcoming": "Upcoming", "closed": "Closed", "listed": "Listed"}
 INVESTORS = (("preIpoInvestors", "Pre-IPO"), ("anchorInvestors", "Anchor"))
@@ -48,19 +49,55 @@ STYLE = """<style>
 </style>"""
 
 
-def _data(loader):
+def _day(value):
+    try:
+        stamp = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return stamp.astimezone(IST).date() if stamp.tzinfo else stamp.date()
+
+
+def _cutoff(row, closing):
+    value = row.get("closeTimeIST") or row.get("closeTime")
+    if not closing or not value:
+        return None
+    try:
+        cutoff = time.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return datetime.combine(closing, cutoff, cutoff.tzinfo or IST).astimezone(IST)
+
+
+def ipo_data(loader=None, now=None):
     data = (loader or pages.load)("ipos.json") or {}
-    as_of = data.get("updatedAt")
+    now = now or datetime.now(IST)
+    now = now.astimezone(IST) if now.tzinfo else now.replace(tzinfo=IST)
+    today = max(now.date(), _day(data.get("updatedAt")) or now.date())
     rows = []
     for row in data.get("ipos", []):
-        # Keep unmatched research accessible without advertising an expired offer after a partial refresh.
-        status = row.get("status")
-        if as_of and status in ("open", "upcoming") and row.get("closeDate") and row["closeDate"] < as_of:
-            row = dict(row, status="closed")
-        elif as_of and status == "upcoming" and row.get("openDate") and row["openDate"] <= as_of:
-            row = dict(row, status="unconfirmed")
-        elif as_of and status == "listed" and row.get("listingDate") and row["listingDate"] > as_of:
-            row = dict(row, status="closed")
+        opening = _day(row.get("openDate"))
+        revised = _day(row.get("revisedCloseDate")) or _day(row.get("extendedCloseDate"))
+        closing = revised or _day(row.get("closeDate"))
+        listing = _day(row.get("listingDate"))
+        saved = row.get("status")
+        # Date-only windows include the entire closing day in IST. Never infer a trading-hour cutoff.
+        cutoff = _cutoff(row, closing)
+        if (listing and listing <= today) or (saved == "listed" and not row.get("listingDate")):
+            status = "listed"
+        elif saved == "listed" or (saved == "closed" and not revised):
+            # A date-only window cannot reopen bidding already reported closed.
+            status = "closed"
+        elif (closing and closing < today) or (cutoff and now >= cutoff):
+            status = "closed"
+        elif opening and opening > today:
+            status = "upcoming"
+        elif opening and closing:
+            status = "open"
+        else:
+            status = "unconfirmed"
+        row = dict(row, status=status)
+        if closing:
+            row["closeDate"] = closing.isoformat()
         rows.append(row)
     return {**data, "ipos": rows}
 
@@ -70,10 +107,16 @@ def _text(value):
 
 
 def _date(value):
-    try:
-        return date.fromisoformat(value).strftime("%d %b %Y").lstrip("0")
-    except (TypeError, ValueError):
-        return _text(value)
+    day = _day(value)
+    return day.strftime("%d %b %Y").lstrip("0") if day else _text(value)
+
+
+def _close_label(row):
+    value = row.get("closeDate")
+    cutoff = _cutoff(row, _day(value))
+    if cutoff:
+        return f"{_date(value)} {cutoff:%H:%M} IST"
+    return _date(value) + (" (cutoff unconfirmed)" if row["status"] == "open" else "")
 
 
 def _size(row):
@@ -84,7 +127,7 @@ def _size(row):
 
 
 def _note(data):
-    parts = ["As of " + _date(data["updatedAt"])] if data.get("updatedAt") else []
+    parts = ["Snapshot as of " + _date(data["updatedAt"])] if data.get("updatedAt") else []
     parts.extend(_text(v) for v in (data.get("source"), data.get("dataNote")) if v)
     return '<p class="ac-muted">' + " · ".join(parts) + '</p>' if parts else ""
 
@@ -120,7 +163,7 @@ def _card(row):
 <div><dt class="ac-muted">Price band</dt><dd>{_text(row.get('priceBand'))}</dd></div>
 <div><dt class="ac-muted">Issue size</dt><dd>{_size(row)}</dd></div>
 </dl>
-<p>Offer window <span class="mono">{_date(row.get('openDate'))} – {_date(row.get('closeDate'))}</span><br>
+<p>Offer window <span class="mono">{_date(row.get('openDate'))} – {_close_label(row)}</span><br>
 {listing} <span class="mono">{_date(row.get('listingDate'))}</span></p>
 {tags_html}
 <a class="btn ipo-action" href="{_path(row)}">View IPO<span class="visually-hidden"> for {_text(row['name'])}</span></a>
@@ -128,7 +171,7 @@ def _card(row):
 
 
 def ipos_index_page(data_loader=None):
-    data = _data(data_loader)
+    data = ipo_data(data_loader)
     rows = data.get("ipos", [])
     filters = []
     for key, label in {"all": "All", **STATUS}.items():
@@ -138,7 +181,7 @@ def ipos_index_page(data_loader=None):
                        f'value="{key}"{state}>{label} <span class="mono">{count}</span></label>')
     title = "Indian IPOs"
     cards = "".join(_card(r) for r in rows) or "<p>No IPOs in current export.</p>"
-    body = f"""{STYLE}<h1>{escape(title)}</h1>
+    body = f"""{STYLE}<h1>{escape(title)}</h1>{_note(data)}
 <fieldset class="ipo-row ipo-filters"><legend class="visually-hidden">Filter by IPO status</legend>
 {''.join(filters)}</fieldset><div class="ipo-grid">{cards}</div>"""
     return pages.simple(f"{title} | Artha", "Indian Mainboard & SME IPO terms, dates, business summaries, investors, and peers.", "/ipos", body, page="artha-chrome ipos-page")
@@ -148,7 +191,7 @@ def _terms(row):
     listing = "Listing date" if row["status"] == "listed" else "Expected listing"
     values = [("Price band", _text(row.get("priceBand"))), ("Issue size", _size(row)),
               ("Lot size", _text(row.get("lotSize"))), ("Opens", _date(row.get("openDate"))),
-              ("Closes", _date(row.get("closeDate"))), (listing, _date(row.get("listingDate")))]
+              ("Closes", _close_label(row)), (listing, _date(row.get("listingDate")))]
     if row.get("subscriptionTimes") is not None:
         values.append(("Subscription", _text(row["subscriptionTimes"]) + "×"))
     return "".join(f'<tr><th scope="row">{label}</th><td class="mono">{value}</td></tr>'
@@ -168,7 +211,7 @@ def _source(url):
 
 
 def ipo_detail_page(slug, data_loader=None):
-    data = _data(data_loader)
+    data = ipo_data(data_loader)
     row = next((r for r in data.get("ipos", []) if r["slug"] == slug), None)
     if row is None:
         return None
@@ -192,7 +235,7 @@ def ipo_detail_page(slug, data_loader=None):
     inv_card = f'<section class="ac-card"><h2>Pre-IPO &amp; Anchor Investors</h2>{investors}</section>' if investors else ""
     peer_card = f'<section class="ac-card"><h2>Artha Peer Comparisons</h2><div class="api-console">{peers}</div></section>' if peers else ""
     description = row.get("summary") or f"Offer terms and dates for {name}."
-    body = f"""{STYLE}{crumbs}{_heading(row, 'h1')}{identity_html}
+    body = f"""{STYLE}{crumbs}{_heading(row, 'h1')}{identity_html}{_note(data)}
 <div class="ipo-grid">
 <section class="ac-card"><h2>Issue details</h2>
 <div class="table-wrap"><table class="api-table" aria-label="Issue details"><tbody>{_terms(row)}</tbody></table></div>
