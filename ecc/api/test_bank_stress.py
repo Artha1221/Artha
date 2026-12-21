@@ -51,9 +51,15 @@ class BankStressTests(unittest.TestCase):
         from research_scenarios import BANK,public_config,calculate
         banks=[r[0] for r in REGISTRY if r[4] and r[3] in ('PRIVATE_BANK','PSU_BANK')]
         self.assertTrue(banks)
+        calibrated = 0
         for symbol in banks:
             with self.subTest(symbol=symbol):
                 cfg=public_config(symbol)
+                if not cfg.get('kind'):
+                    self.assertEqual(cfg.get('output'), 'not_meaningful')
+                    self.assertNotIn('baseResult', cfg)
+                    continue
+                calibrated += 1
                 fields={f['key']:f['base'] for f in cfg['fields']}
                 cases={case['label']:case['value'] for case in cfg['scenarioCases']}
                 self.assertAlmostEqual(cases['Base'],cfg['baseResult']['value'])
@@ -72,6 +78,7 @@ class BankStressTests(unittest.TestCase):
                     self.assertTrue(math.isfinite(actual))
                     self.assertAlmostEqual(actual,result['value'])
                     self.assertAlmostEqual(result['diagnostics']['clean_surplus_difference_per_share'],0,places=8)
+        self.assertGreaterEqual(calibrated, 26)
 
     def test_public_bank_cases_follow_active_loss_policy(self):
         from research_scenarios import public_config,calculate
