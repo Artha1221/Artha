@@ -8,3 +8,4 @@ This directory tracks every completed milestone locally on `worktree/bank-resear
 | [M1](./M1/SUMMARY.md) | **PASS** *(non-UI)* | `7feabb04`, `9922c2ab` | IST IPO status/API parity, `1,683` NSE sector backfills, snapshot-first company hydration, UX/a11y/contact fixes, CI & stale-alert reliability |
 | [M2](./M2/SUMMARY.md) | **PASS** *(engineering)* | `c5d59285` | SEBI compliance remediation (`0` banned strings across 11 surfaces), non-RA disclosure, AI crawler `robots.txt`, API `noindex` & isolation tests |
 | [M3](./M3/SUMMARY.md) | **PASS** | `13a20c49` | Since-last-visit watchlist briefing API (`/api/research/briefing`), client UI (`watchlist-feed.js`), 14 Python replay + 12 JS tests |
+| [M5](./M5/SUMMARY.md) | **PASS** *(engine)* | `db20b58e` | Sector-enforced valuation routing (`2,449` tickers), `m5.1` reproducibility envelope, Operating FCFF reverse DCF, NAV & rNPV calculators, `212/212` tests |

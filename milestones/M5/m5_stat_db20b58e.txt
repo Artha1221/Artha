@@ -1,0 +1,10 @@
+﻿commit db20b58efe5884ef78e9822540182eed6851d58f
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Mon Dec 21 18:54:30 2026 +0530
+
+    M5: Enforce sector valuation routing, reproducibility envelope, reverse DCF, NAV/rNPV calculators, and regression suite
+
+ ecc/api/test_bank_stress.py        |   7 +
+ ecc/web/research_scenarios.py      | 266 +++++++++++++++++++++++++++++++++----
+ ecc/web/test_m5_valuation_repro.py | 223 +++++++++++++++++++++++++++++++
+ 3 files changed, 468 insertions(+), 28 deletions(-)
