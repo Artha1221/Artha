@@ -79,8 +79,8 @@ def _refresh_company(row: list, with_news: bool, reports_only: bool, tl_reports:
                 if merged != old:
                     _atomic_json(news_path, merged)
                     news_updated = 1
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"Warning: NSE news refresh failed for {symbol} ({exc})")
     return symbol, bundle, news_updated
 
 
@@ -152,7 +152,10 @@ def main() -> int:
                     else:
                         results.pop(sym_k, None)
 
-    stats = {"total": len(covered), "consensus": 0, "fundamentals": 0, "reports": 0, "total_report_rows": 0, "news_updated": 0}
+    stats = {
+        "total": len(covered), "fetched_companies": 0, "worker_errors": 0,
+        "consensus": 0, "fundamentals": 0, "reports": 0, "total_report_rows": 0, "news_updated": 0,
+    }
     started = time.monotonic()
 
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
@@ -180,6 +183,8 @@ def main() -> int:
                 merged = {k: v for k, v in merged.items() if v}
                 if merged:
                     results[symbol] = merged
+                if bundle:
+                    stats["fetched_companies"] += 1
                 if merged.get("consensus"):
                     stats["consensus"] += 1
                 if merged.get("fundamentals"):
@@ -189,9 +194,15 @@ def main() -> int:
                     stats["total_report_rows"] += len(merged["reports"])
                 stats["news_updated"] += n_upd
             except Exception as exc:
+                stats["worker_errors"] += 1
                 print(f"Warning: {sym} failed ({exc})")
             if i % 40 == 0 or i == len(covered):
                 print(f"Refreshed {i}/{len(covered)} covered companies ({time.monotonic() - started:.1f}s)", flush=True)
+
+    # Expiring or reformatting cached reports alone is not a successful refresh.
+    if not stats["fetched_companies"] or results == existing:
+        print(json.dumps({**stats, "snapshot": "unchanged"}))
+        return 0
 
     snapshot = {
         "updatedAt": datetime.now(IST).isoformat(timespec="seconds"),

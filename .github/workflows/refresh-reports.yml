@@ -14,28 +14,46 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: artha-data-snapshots
+  cancel-in-progress: false
+
 jobs:
   refresh-reports:
     runs-on: ubuntu-latest
+    env:
+      DAYS: ${{ github.event_name == 'schedule' && '14' || inputs.reports_days }}
     steps:
+      - name: Validate report branch and lookback
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/worktree/bank-research-views) ;;
+            *)
+              echo "::error::Report updates are only authorized on main or worktree/bank-research-views."
+              exit 1
+              ;;
+          esac
+          if [[ ! "$DAYS" =~ ^([1-9]|[1-8][0-9]|90)$ ]]; then
+            echo "::error::reports_days must be an integer from 1 to 90."
+            exit 1
+          fi
       - uses: actions/checkout@v4
-      - uses: setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Refresh 3-month brokerage research reports snapshot
-        run: |
-          DAYS="${{ github.event.inputs.reports_days || '14' }}"
-          python ecc/data_export/refresh_all_data.py --reports-only --reports-days "$DAYS" --workers 6
+        run: python ecc/data_export/refresh_all_data.py --reports-only --reports-days "$DAYS" --workers 6
       - name: Commit updated reports snapshot and trigger optional deploy hook
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          if git status --porcelain ecc/web/data/live_market.json | grep -q .; then
+          changes=$(git status --porcelain -- ecc/web/data/live_market.json)
+          if [[ -n "$changes" ]]; then
             git config user.name "Artha1221"
             git config user.email "yogesh.mitmpl2024@learner.manipal.edu"
             git add ecc/web/data/live_market.json
             git commit -m "Refresh brokerage research reports ($(TZ=Asia/Kolkata date +'%F %H:%M IST'))"
-            git push
+            git push origin "HEAD:$GITHUB_REF"
             if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ]; then
               curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
             fi

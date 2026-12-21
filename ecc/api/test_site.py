@@ -117,8 +117,8 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn('Request a recovery link', html)
             self.assertNotIn('href="/account/reset"', html)
             self.assertIn('Browse company research', html)
-            self.assertIn('href="mailto:cloveapi12@gmail.com"', html)
-            self.assertIn('href="mailto:cloveapi12@gmail.com"', site_services.contact_page())
+            self.assertIn('href="mailto:support@arthaa.xyz"', html)
+            self.assertIn('href="mailto:support@arthaa.xyz"', site_services.contact_page())
         with patch('site_services.accounts_ready', return_value=True), patch('site_services.email_ready', return_value=True):
             html = site_services.account_page('reset')
             self.assertIn('data-route="forgot"', html)

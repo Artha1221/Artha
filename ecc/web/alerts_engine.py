@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -112,10 +112,13 @@ def _latest_filing(symbol: str) -> dict | None:
         return None
 
 
-def evaluate_alerts(rules: list[dict], days: int = 14) -> list[dict]:
+def evaluate_alerts(
+    rules: list[dict], days: int = 14, *, price_max_age_days: int = 7, today: date | None = None
+) -> list[dict]:
     reg = _registry_map()
     scr = _screener_map()
-    cutoff = (datetime.now(IST) - timedelta(days=days)).strftime("%Y-%m-%d")
+    today = today or datetime.now(IST).date()
+    cutoff = (today - timedelta(days=days)).isoformat()
     results = []
 
     for rule in rules or []:
@@ -136,7 +139,17 @@ def evaluate_alerts(rules: list[dict], days: int = 14) -> list[dict]:
         filing_date = ""
         filing_headline = ""
 
-        if rtype == "price_below":
+        stale = False
+        if rtype in ("price_below", "price_above", "fair_value_upside"):
+            try:
+                age = (today - date.fromisoformat(price_date)).days
+                stale = not 0 <= age <= price_max_age_days
+            except (TypeError, ValueError):
+                stale = True
+
+        if stale:
+            summary = f"Stale price (date: {price_date or 'missing'}). Alert suppressed."
+        elif rtype == "price_below":
             if isinstance(price, (int, float)) and isinstance(thresh, (int, float)):
                 triggered = price <= thresh
                 summary = (
@@ -183,6 +196,7 @@ def evaluate_alerts(rules: list[dict], days: int = 14) -> list[dict]:
             "type": rtype,
             "threshold": thresh,
             "triggered": triggered,
+            "stale": stale,
             "currentPrice": price,
             "priceDate": price_date,
             "arthaFv": fv,

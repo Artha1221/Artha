@@ -135,7 +135,8 @@
 [data-colour="blue"]{--avatar:#8cc9ff}
 [data-colour="lilac"]{--avatar:#bea5ff}
 [data-colour="gold"]{--avatar:#efc479}
-#site-head .account-link{justify-content:center;border:1px solid var(--separator);padding-inline:20px;background:#ffffff09;min-height:42px}
+#site-head .account-link{color:var(--ivory);justify-content:center;border:1px solid var(--separator);padding-inline:20px;background:#ffffff09;min-height:42px}
+#site-head .account-link span{color:inherit}
 #site-head .account-link:hover{background:var(--green-wash);border-color:var(--green-border)}
 #site-head .account-link svg{display:none}
 #site-head #site-links .account-link[data-colour]{padding:0;width:42px;height:42px;background:var(--avatar);border:none;color:#121212;font-size:15px;font-weight:660}

@@ -232,7 +232,8 @@ def sectors_index():
         roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]
         med_pe = f'{_median(pes):.1f}x' if pes else '—'
         med_roe = f'{_median(roes):.1f}%' if roes else '—'
-        cards.append(f'<li><a href="/sectors/{sector_slug(sec)}"><strong>{escape(sec)}</strong></a> · {len(sec_rows)} companies ({cov} full research) · Median P/E {med_pe} · Median ROE {med_roe}</li>')
+        noun = 'company' if len(sec_rows) == 1 else 'companies'
+        cards.append(f'<li><a href="/sectors/{sector_slug(sec)}"><strong>{escape(sec)}</strong></a> · {len(sec_rows)} {noun} ({cov} full research) · Median P/E {med_pe} · Median ROE {med_roe}</li>')
     body = breadcrumbs([("Home", "/"), ("Sectors", "/sectors")]) + f'<h1>Indian Equity Sectors</h1><p>Explore all {len(cards)} NSE sectors covered on Artha with median valuation multiples, ROE benchmarks, and company research links.</p><ul>{"".join(cards)}</ul>'
     html = simple('NSE Sectors — Valuation & Fundamental Benchmarks | Artha',
                   f'Browse {len(rows)} NSE stocks across {len(cards)} Indian sectors by median P/E, ROE, and research coverage.', '/sectors', body)
@@ -250,11 +251,12 @@ def render_sector(slug):
     pes = [sc[r[0]]['pe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('pe') and sc[r[0]]['pe'] > 0]
     roes = [sc[r[0]]['roe'] for r in sec_rows if r[0] in sc and sc[r[0]].get('roe') is not None]
     cov = sum(1 for r in sec_rows if r[4])
-    stats = f'<p><b>{len(sec_rows)}</b> NSE companies ({cov} Full Research) · Median P/E <b>{f"{_median(pes):.1f}x" if pes else "—"}</b> · Median ROE <b>{f"{_median(roes):.1f}%" if roes else "—"}</b> · <a href="/screener?sector={quote(sector)}">Screen {escape(sector)} stocks →</a></p>'
+    noun = 'company' if len(sec_rows) == 1 else 'companies'
+    stats = f'<p><b>{len(sec_rows)}</b> NSE {noun} ({cov} Full Research) · Median P/E <b>{f"{_median(pes):.1f}x" if pes else "—"}</b> · Median ROE <b>{f"{_median(roes):.1f}%" if roes else "—"}</b> · <a href="/screener?sector={quote(sector)}">Screen {escape(sector)} stocks →</a></p>'
     items = ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a>{" — Full research" if r[4] else ""}</li>' for r in sec_rows)
-    desc = f'{sector} sector on Artha: {len(sec_rows)} NSE companies ({cov} with full research), median P/E and ROE benchmarks, financial statements, and filings.'
+    desc = f'{sector} sector on Artha: {len(sec_rows)} NSE {noun} ({cov} with full research), median P/E and ROE benchmarks, financial statements, and filings.'
     body = breadcrumbs([("Home", "/"), ("Sectors", "/sectors"), (sector, f"/sectors/{slug}")]) + f'<h1>{escape(sector)} Stocks &amp; Research</h1>{stats}<ul class="company-directory">{items}</ul>'
-    html = simple(f'{sector} Stocks — NSE Research &amp; Screener | Artha', desc, f'/sectors/{slug}', body)
+    html = simple(f'{sector} Stocks — NSE Research & Screener | Artha', desc, f'/sectors/{slug}', body)
     return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{sector} Stocks", "url": site_url() + f"/sectors/{slug}"}) + '</head>', 1)
 
 

@@ -25,7 +25,7 @@ from site_pages import simple, site_url
 import alerts_engine
 
 SESSION_AGE = 604800
-SUPPORT_EMAIL = 'cloveapi12@gmail.com'
+SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL') or 'support@arthaa.xyz'
 EMAIL = re.compile(r'[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+')
 BETA_USECASES = (
     'AI Agent / MCP Integration',
@@ -353,7 +353,7 @@ def contact_page():
     if contact_ready():
         body += '''<form id="contact-form"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="7"></textarea></label><label class="honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><p>We use your details to respond. Read our <a href="/privacy">privacy policy</a>.</p><button type="submit">Send message</button><p id="contact-status" role="status" aria-live="polite"></p></form>'''
     else:
-        body += '<p>The contact form is currently unavailable. Please email us instead.</p>'
+        body += '<p>The contact form is currently unavailable. Please use the <a href="/feedback">feedback form</a> or email support below.</p>'
     body += f'<p>You can contact support directly at <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>. Do not send passwords or sensitive financial information.</p>'
     return simple('Contact Artha | Feedback and Support', 'Contact Artha about company research, data corrections, account support or privacy.', '/contact', body)
 

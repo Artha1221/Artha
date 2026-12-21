@@ -34,8 +34,9 @@ html[data-research-theme=dark] body.research-workspace #main.cr-page{--vr-revenu
 #main .loss{color:var(--down)}
 #main .section-nav{position:sticky;top:var(--head);gap:20px;background:#121110fa;z-index:18;border-bottom:1px solid var(--hair);padding:0;margin:0;width:100%;height:auto;max-width:none}
 #main .nav-scroll{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth}
-#main .chapters{position:relative;gap:clamp(3px,.48vw,10px);width:max-content;padding-block:8px}
-#main .chapters a{display:inline-flex;align-items:center;padding:0 clamp(10px,1vw,19px);min-height:42px;color:var(--muted);font-weight:500;white-space:nowrap;font-size:clamp(15px,1.15vw,19px)}
+#main .nav-scroll.can-scroll-right{mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
+#main .chapters{position:relative;gap:clamp(3px,.35vw,8px);width:max-content;padding-block:8px}
+#main .chapters a{display:inline-flex;align-items:center;padding:0 clamp(8px,.8vw,16px);min-height:42px;color:var(--muted);font-weight:500;white-space:nowrap;font-size:clamp(15px,1.15vw,19px)}
 #main .chapters a:focus-visible{outline-offset:-2px}
 #main .top-read,#main .below-read{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(292px,1fr);gap:clamp(26px,4.1vw,90px);align-items:stretch}
 #main .top-read{padding-bottom:clamp(28px,3.7vw,70px)}
@@ -50,7 +51,10 @@ html[data-research-theme=dark] body.research-workspace #main.cr-page{--vr-revenu
 #main .trace svg{display:block;width:100%;height:100%;overflow:visible}
 #main .trace text{font:420 12.5px Hanken,sans-serif;fill:var(--faint);font-variant-numeric:tabular-nums}
 #main .market-grid{stroke:#fff3de25;stroke-dasharray:3 5;stroke-width:1;fill:none}
-#main .trace-line{stroke:var(--trend);fill:none;stroke-linejoin:round;stroke-width:2.15;stroke-linecap:round;stroke-dasharray:1;animation:ink-path .85s var(--motion) both}
+#main .trace-line{stroke:var(--trend);fill:none;stroke-linejoin:round;stroke-width:2.15;stroke-linecap:round;stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){
+  #main .trace-line{stroke-dasharray:1;animation:ink-path .85s var(--motion)}
+}
 #main .trace-fill,#main .trace-point{animation:chart-wash .6s .16s both}
 #main .volume{stroke:var(--trend);opacity:.28;fill:none}
 #main .trace.reflow :is(.trace-line,.trace-point,.trace-fill){animation:none}
@@ -175,7 +179,6 @@ html[data-research-theme=dark] body.research-workspace #main.cr-page{--vr-revenu
   #main .quote-label>span{font-size:15px;padding:0}
   #main .quote-date{font-size:13px;margin-top:0}
   #main .section-nav{gap:6px}
-  #main .section-nav .nav-scroll{mask-image:linear-gradient(to right,#000 94%,transparent);padding-right:15px}
   #main .chapters a{font-size:14px;min-height:40px;padding-inline:12px}
   #main .report-pane{padding:24px 0}
   #main .year-display{grid-template-columns:100%;gap:60px;margin-bottom:22px}

@@ -28,6 +28,7 @@ def main() -> int:
     today = datetime.now(IST).date().isoformat()
     subscribers = accounts.redis(["SMEMBERS", "alert_subscribers"])[0] or []
     sent_count = 0
+    failed_count = 0
 
     for uid in subscribers:
         user = accounts.get_user(uid)
@@ -46,10 +47,11 @@ def main() -> int:
             accounts.set_alerts(uid, {**state, "lastSentDate": today})
             sent_count += 1
         except Exception as exc:
+            failed_count += 1
             print(f"Alert digest failed for {uid}: {exc}")
 
-    print(f"Alert digest finished: subscribers={len(subscribers)} sent={sent_count} date={today}")
-    return 0
+    print(f"Alert digest finished: subscribers={len(subscribers)} sent={sent_count} failed={failed_count} date={today}")
+    return 1 if failed_count else 0
 
 
 if __name__ == "__main__":

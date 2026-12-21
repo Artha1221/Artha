@@ -4,12 +4,33 @@ import unittest
 from datetime import datetime, timedelta
 from email.utils import format_datetime
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_market
 
 
 class LiveMarketReportTests(unittest.TestCase):
+    def test_report_fetch_failures_warn_but_empty_results_do_not(self):
+        with patch("urllib.request.urlopen") as fetch:
+            fetch.return_value.__enter__.return_value.read.return_value = b"<rss><channel/></rss>"
+            with self.assertNoLogs("live_market", level="WARNING"):
+                self.assertEqual(live_market.fetch_broker_reports("TEST", "Test"), [])
+                self.assertEqual(live_market.fetch_trendlyne_recent_reports(max_pages=1), {})
+
+            fetch.side_effect = TimeoutError("offline")
+            with self.assertLogs("live_market", level="WARNING") as warnings:
+                self.assertEqual(live_market.fetch_broker_reports("TEST", "Test"), [])
+                self.assertEqual(live_market.fetch_trendlyne_recent_reports(max_pages=1), {})
+            self.assertIn("Broker RSS", warnings.output[0])
+            self.assertIn("Trendlyne", warnings.output[1])
+
+    def test_empty_yahoo_result_does_not_create_timestamp_only_fundamentals(self):
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value.read.return_value = b'{"quoteSummary":{"result":[{}]}}'
+        with patch.object(live_market, "_yahoo_opener", return_value=(opener, "crumb")):
+            self.assertEqual(live_market.fetch_yahoo_summary("TEST"), (None, None))
+
     def test_parse_trendlyne_reports_html_extracts_public_urls_and_skips_noise(self):
         html = """
         <table>

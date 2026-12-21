@@ -359,7 +359,12 @@ function report(c,config,data,listing){
   const navLinks=[...main.querySelectorAll('.chapters a')];
   let current='market-overview';
   const strip=$('.nav-scroll');
+  function updateFade(){
+    strip.classList.toggle('can-scroll-right',strip.scrollLeft+strip.clientWidth<strip.scrollWidth-1);
+  }
+  strip.addEventListener('scroll',updateFade);
   function revealChapter(){
+    updateFade();
     const link=navLinks.find(a=>a.hash==='#'+current);
     if(!link)return;
     const left=link.offsetLeft,right=left+link.offsetWidth;
@@ -415,7 +420,7 @@ async function load(){
   const symbol=decodeURIComponent(location.pathname.split('/')[2]).toUpperCase();
   const url=encodeURIComponent(symbol);
   const endpoint='/api/research/company/'+url;
-  const [c,registry]=await Promise.all([get(endpoint).catch(()=>get(endpoint+'?mode=fast')),directory().catch(()=>[])]);
+  const [c,registry]=await Promise.all([get(endpoint+'?mode=fast'),directory().catch(()=>[])]);
   main.addEventListener('artha:pin-alert',async event=>{
     const {symbol,threshold,type}=event.detail||{};
     if(!symbol||!threshold)return;

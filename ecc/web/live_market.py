@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.cookiejar
 import json
+import logging
 import os
 import re
 import threading
@@ -17,6 +18,7 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 from pathlib import Path
 
+logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 SNAPSHOT_PATH = DATA / "live_market.json"
@@ -239,14 +241,16 @@ def fetch_yahoo_summary(symbol: str, timeout: int = 6) -> tuple[dict | None, dic
             with op.open(url, timeout=timeout) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
             break
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403) and retry == 0:
+        except Exception as exc:
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403) and retry == 0:
                 continue
-            return None, None
-        except Exception:
+            logger.warning("Yahoo summary fetch failed for %s: %s", sym, exc)
             return None, None
 
-    res = (payload or {}).get("quoteSummary", {}).get("result") or []
+    summary = (payload or {}).get("quoteSummary") or {}
+    if summary.get("error"):
+        logger.warning("Yahoo summary error for %s: %s", sym, summary["error"])
+    res = summary.get("result") or []
     if not res:
         return None, None
     item = res[0]
@@ -308,9 +312,10 @@ def fetch_yahoo_summary(symbol: str, timeout: int = 6) -> tuple[dict | None, dic
         "trailingPe": _round_opt(_raw_num(sd, "trailingPE")),
         "forwardPe": _round_opt(_raw_num(sd, "forwardPE")),
         "marketCapCr": _cr(_raw_num(sd, "marketCap")),
-        "updatedAt": now_iso,
     }
     fundamentals = {k: v for k, v in fundamentals.items() if v is not None}
+    if fundamentals:
+        fundamentals["updatedAt"] = now_iso
     return consensus, (fundamentals or None)
 
 
@@ -428,7 +433,8 @@ def fetch_broker_reports(symbol: str, company_name: str, ref_price: float | None
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return parse_broker_rss(resp.read(), symbol, short_name, ref_price=ref_price)
-    except Exception:
+    except Exception as exc:
+        logger.warning("Broker RSS fetch failed for %s: %s", symbol, exc)
         return []
 
 
@@ -542,7 +548,8 @@ def _fetch_trendlyne_page(page: int, cutoff_iso: str, timeout: int = 10) -> tupl
             html = resp.read().decode("utf-8", "ignore")
         rows, oldest = parse_trendlyne_reports_html(html, cutoff_iso)
         return rows, oldest, True
-    except Exception:
+    except Exception as exc:
+        logger.warning("Trendlyne page %s fetch failed: %s", page, exc)
         return [], None, False
 
 

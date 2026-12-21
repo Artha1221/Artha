@@ -88,9 +88,10 @@ class handler(BaseHTTPRequestHandler):
             cache_control = 'public, max-age=60, s-maxage=600, stale-while-revalidate=3600'
         elif path.startswith('company/'):
             qs = parse_qs(route.query, max_num_fields=5)
-            fast = qs.get('mode', [''])[0] == 'fast'
-            result = company(path.removeprefix('company/'), live=not fast)
-            cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400' if fast else 'public, max-age=30, s-maxage=180, stale-while-revalidate=900'
+            live = qs.get('mode', [''])[0] == 'live'
+            result = company(path.removeprefix('company/'), live=live)
+            cache_control = ('public, max-age=30, s-maxage=180, stale-while-revalidate=900' if live else
+                             'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400')
         elif path.startswith('scenario/'):
             result = public_config(path.removeprefix('scenario/'))
             cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'

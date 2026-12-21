@@ -1,5 +1,7 @@
 /* Shared navigation and controls on production tools. */
 body.service{background:#121212;color:var(--ivory);font-family:Hanken,Arial,sans-serif;--ink:var(--ivory);--muted:#c3bdb4;--paper:#121212;--bg:#121212;--panel:#1c1b1a;--accent:var(--artha-green);--line:var(--separator);--ar-bg:#121212;--ar-surface:#1c1b1a;--ar-surface-2:#262422;--ar-accent:var(--artha-green);--ar-accent-ink:#121212;--ar-ink:var(--ivory);--ar-ink-2:#e1d9cc;--ar-muted:#c3bdb4;--ar-border:var(--separator);--font-display:Hanken,Arial,sans-serif;--font-ui:Hanken,Arial,sans-serif}
+body.service{--color-ink:var(--ivory);--color-ink-2:#e1d9cc;--color-rule-2:var(--separator);--color-accent:var(--artha-green);--color-focus:var(--artha-green);--color-accent-text:var(--artha-green)}
+body.service #contact-form{--color-paper-3:var(--panel)}
 body.service #main{min-height:72vh}
 body.service #main :is(.btn,button){border-radius:var(--pill-radius)}
 body.service #main :is(.btn--primary,.primary){background:var(--artha-green);color:#121212}

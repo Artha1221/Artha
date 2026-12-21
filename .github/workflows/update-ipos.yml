@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: artha-data-snapshots
+  cancel-in-progress: false
+
 jobs:
   update-ipos:
     runs-on: ubuntu-latest

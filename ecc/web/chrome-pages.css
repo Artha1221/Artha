@@ -153,8 +153,8 @@ body.artha-chrome h3 { margin: 0 0 8px; font-size: 16px; font-weight: 660; line-
 body.artha-chrome p { color: var(--ac-ink-2); max-width: 68ch; margin: 0 0 14px; line-height: 1.6; }
 body.artha-chrome .lead { font-size: 16.5px; color: var(--ac-ink-2); }
 body.artha-chrome .ac-muted { color: var(--ac-muted); font-size: 13.5px; }
-body.artha-chrome main a:not(.btn) { color: var(--ac-ink); text-decoration: underline; text-decoration-color: var(--ac-border-strong); text-underline-offset: 0.2em; }
-body.artha-chrome main a:not(.btn):hover { text-decoration-color: var(--ac-good); }
+body.artha-chrome main a:not(.btn):not(.primary) { color: var(--ac-ink); text-decoration: underline; text-decoration-color: var(--ac-border-strong); text-underline-offset: 0.2em; }
+body.artha-chrome main a:not(.btn):not(.primary):hover { text-decoration-color: var(--ac-good); }
 
 body.artha-chrome .utility-bar {
   margin-top: auto; background: transparent; color: var(--ac-muted); border-top: 1px solid var(--ac-border);
