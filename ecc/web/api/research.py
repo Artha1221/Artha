@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from datetime import datetime, timezone
+from community_screens import evaluate_screen
 from research_data import DATA, REGISTRY, read, company, compare, directory, screener, signal_feed
 from research_scenarios import calculate, public_config
 from public_snapshot import snapshot
@@ -57,9 +58,12 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(404, {'error': 'Research route not found.'})
         path = unquote(route.path).removeprefix('/api/research/')
         if body is not None:
-            if not path.startswith('scenario/'):
-                return self.reply(405, {'error': 'Only scenario calculations accept POST.'})
-            result = calculate(path.removeprefix('scenario/'), body)
+            if path == 'screen/evaluate':
+                result = evaluate_screen(body)
+            elif path.startswith('scenario/'):
+                result = calculate(path.removeprefix('scenario/'), body)
+            else:
+                return self.reply(405, {'error': 'Only scenario and screen calculations accept POST.'})
         elif path == 'directory':
             result = directory()
             cache_control = 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400'
@@ -145,7 +149,7 @@ class handler(BaseHTTPRequestHandler):
         raw_ip = self.headers.get('X-Vercel-Forwarded-For') or self.headers.get('X-Real-IP') or self.headers.get('X-Forwarded-For', '')
         ip = raw_ip.split(',')[0].strip() or self.client_address[0]
         if not _allow_scenario_post(ip):
-            return self.reply(429, {'error': 'Too many scenario requests. Please wait a minute and try again.'})
+            return self.reply(429, {'error': 'Too many calculation requests. Please wait a minute and try again.'})
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 8000 or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':

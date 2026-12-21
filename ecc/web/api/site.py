@@ -3,11 +3,12 @@ import os
 import secrets
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from site_pages import site_url
 import alerts_engine
 import api_keys
+import community_screens as screens
 import account_settings as settings
 import site_services as accounts
 from site_services import BETA_USECASES, EMAIL, FEEDBACK_TOPICS, SESSION_AGE, accounts_ready, auth_ready, contact_ready, send_mail
@@ -67,10 +68,30 @@ class handler(BaseHTTPRequestHandler):
                 'emailReady': accounts.email_ready(),
                 'user': uinfo,
             }, [('__Host-artha-csrf', csrf, 3600)])
-        if route in ('/api/site/settings', '/api/site/avatar', '/api/site/watchlist', '/api/site/alerts', '/api/site/api-keys'):
+        if route in ('/api/site/settings', '/api/site/avatar', '/api/site/watchlist', '/api/site/alerts',
+                     '/api/site/api-keys', '/api/site/screens'):
             if not accounts_ready():
                 return self.reply(503, {'error': 'Accounts are not available yet.'})
             session = accounts.session_user(self.cookie(SESSION))
+            if route == '/api/site/screens':
+                try:
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=3)
+                    if any(len(values) != 1 for values in query.values()) or ('version' in query and 'id' not in query):
+                        raise ValueError()
+                    if 'id' in query:
+                        version = int(query['version'][0]) if 'version' in query else None
+                        screen = screens.get_screen(session[0] if session else None, query['id'][0], version)
+                        return self.reply(200, {'ok': True, 'screen': screen})
+                    if not session:
+                        return self.reply(401, {'error': 'Sign in to list your screens.'})
+                    return self.reply(200, {'ok': True, 'screens': screens.list_screens(session[0]),
+                                            'publishingEnabled': screens.community_publishing_enabled()})
+                except KeyError:
+                    return self.reply(404, {'error': 'Screen not found.'})
+                except ValueError:
+                    return self.reply(400, {'error': 'Invalid screen query.'})
+                except Exception:
+                    return self.reply(503, {'error': 'Screens are temporarily unavailable.'})
             if not session:
                 return self.reply(401, {'error': 'Please sign in to access your account.'})
             uid, user = session
@@ -108,7 +129,7 @@ class handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError()
-            if route not in ('watchlist', 'alerts') and not all(isinstance(v, str) for v in data.values()):
+            if route not in ('watchlist', 'alerts', 'screens') and not all(isinstance(v, str) for v in data.values()):
                 raise ValueError()
         except (ValueError, UnicodeDecodeError):
             return self.reply(400, {'error': 'Invalid request.'})
@@ -127,7 +148,7 @@ class handler(BaseHTTPRequestHandler):
 
     def account(self, route, data, csrf):
         token = self.cookie(SESSION)
-        email = data.get('email', '').strip().lower()
+        email = data.get('email', '').strip().lower() if route != 'screens' else ''
         password = data.get('password', '')
         if route == 'signin':
             if not (accounts.allowed('in:ip:' + self.ip(), 30, 900) and accounts.allowed('in:' + email, 10, 900)):
@@ -202,6 +223,36 @@ class handler(BaseHTTPRequestHandler):
         if not session:
             return self.reply(401, {'error': 'Your session has ended. Please sign in again.'})
         uid, user = session
+        if route == 'screens':
+            if not accounts.allowed('screens:' + uid, 60, 900):
+                return self.reply(429, {'error': LIMITED})
+            action = data.get('action', 'save')
+            sid, version = data.get('id'), data.get('version')
+            try:
+                if action in ('save', 'fork'):
+                    # Share the account deletion lock so concurrent saves cannot overwrite history.
+                    with api_keys.key_mutation(uid, token):
+                        if action == 'save':
+                            screen = screens.save_screen(uid, data)
+                        else:
+                            screen = screens.fork_screen(uid, sid, version, data.get('title'))
+                    return self.reply(200, {'ok': True, 'screen': screen})
+                if action == 'comment':
+                    comment = screens.add_comment(uid, sid, data.get('text'), version)
+                    return self.reply(200, {'ok': True, 'comment': comment})
+                if action == 'report':
+                    screens.report_screen(uid, sid, data.get('reason'), version)
+                elif action == 'moderate':
+                    screens.moderate_screen(uid, sid)
+                else:
+                    raise ValueError('Unknown screen action.')
+                return self.reply(200, {'ok': True})
+            except KeyError:
+                return self.reply(404, {'error': 'Screen not found.'})
+            except PermissionError as exc:
+                return self.reply(403, {'error': str(exc)})
+            except ValueError as exc:
+                return self.reply(400, {'error': str(exc)})
         if route == 'api-keys':
             if not accounts.allowed('apikey_mut:' + uid, 20, 900):
                 return self.reply(429, {'error': LIMITED})
@@ -372,6 +423,7 @@ class handler(BaseHTTPRequestHandler):
                 return self.reply(401, {'error': 'Confirm deletion with a fresh app code or backup code.'})
             with api_keys.key_mutation(uid, token):
                 accounts.end_sessions(uid)
+                screens.erase_screens(uid)
                 accounts.delete_user_data(uid)
             return self.reply(200, {'ok': True}, [(SESSION, '', 0)])
         return self.reply(404, {'error': 'Not found'})
