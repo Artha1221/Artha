@@ -105,15 +105,15 @@ export async function exportShareCard(company, model, fixedVal, quality) {
   const fv = fixedVal?.blended;
   const up = fixedVal?.upsidePct;
   const upBadge = Number.isFinite(up) ? {
-    text: up >= 10 ? `UNDERVALUED +${Math.round(up)}%` : up <= -10 ? `OVERVALUED ${Math.round(up)}%` : `NEAR FAIR VALUE (${up >= 0 ? '+' : ''}${Math.round(up)}%)`,
-    bg: up >= 10 ? 'rgba(16,185,129,0.22)' : up <= -10 ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.22)',
-    fg: up >= 10 ? '#34d399' : up <= -10 ? '#f87171' : '#fbbf24',
+    text: `MODEL VS CMP ${up > 0 ? '+' : ''}${up.toFixed(1)}%`,
+    bg: 'rgba(56,189,248,0.18)',
+    fg: '#7dd3fc',
     w: 256,
   } : { text: 'ARCHETYPE COVERAGE', bg: 'rgba(45,212,191,0.18)', fg: '#2dd4bf', w: 205 };
 
   drawCard(
     56 + cardW + gap,
-    'ARTHA FAIR VALUE',
+    'MODEL OUTPUT (ILLUSTRATIVE)',
     Number.isFinite(fv) ? fmtInr(fv) : 'Core Snapshot',
     model?.methodLabel || 'Automated Indian Equity Research',
     upBadge,
@@ -124,7 +124,7 @@ export async function exportShareCard(company, model, fixedVal, quality) {
   const roe = model?.profile?.roe ?? company.liveFundamentals?.roePct;
   drawCard(
     56 + (cardW + gap) * 2,
-    'QUALITY & FUNDAMENTALS',
+    'FORMULA SCORE & FUNDAMENTALS',
     Number.isFinite(quality?.qualityPct) ? `${quality.qualityPct}/100` : 'N/A',
     `MCap ${fmtCr(mcap)} · P/E ${Number.isFinite(pe) ? pe.toFixed(1) + 'x' : '—'}`,
     {
@@ -140,7 +140,7 @@ export async function exportShareCard(company, model, fixedVal, quality) {
   ctx.fillRect(56, 488, W - 112, 1);
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 15px Inter, system-ui, sans-serif';
-  ctx.fillText('Educational equity research snapshot · Not investment advice', 56, 540);
+  ctx.fillText('Educational data & DIY calculator · Not SEBI-registered advice', 56, 540);
   ctx.fillStyle = '#2dd4bf';
   ctx.font = '600 17px ui-monospace, monospace';
   ctx.textAlign = 'right';

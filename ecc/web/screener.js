@@ -2,62 +2,6 @@
 
 const PRESETS = [
   {
-    id: 'undervalued',
-    label: 'Undervalued by Artha',
-    desc: 'Researched stocks trading ≥10% below Artha Fair Value',
-    filters: { coverage: 'full', min_artha_upside: '10' },
-    sort: 'arthaUpside',
-    dir: 'desc',
-  },
-  {
-    id: 'quality',
-    label: 'High ROE & Low Debt',
-    desc: 'ROE ≥15% with conservative leverage (D/E ≤0.5x)',
-    filters: { coverage: 'full', min_roe: '15', max_de: '0.5' },
-    sort: 'roe',
-    dir: 'desc',
-  },
-  {
-    id: 'cash',
-    label: 'Strong Cash Generators',
-    desc: 'CFO/PAT ≥0.85x and Profitability score ≥65',
-    filters: { coverage: 'full', min_cfo_pat: '0.85', min_prof_score: '65' },
-    sort: 'profScore',
-    dir: 'desc',
-  },
-  {
-    id: 'analyst',
-    label: 'Analyst High-Upside',
-    desc: 'Consensus target ≥15% above CMP with ≥5 analysts',
-    filters: { coverage: 'full', min_analyst_upside: '15', min_analysts: '5' },
-    sort: 'analystUpside',
-    dir: 'desc',
-  },
-  {
-    id: 'banks',
-    label: 'Quality Banks & Lenders',
-    desc: 'Financial Services with ROE ≥12% ranked by Artha upside',
-    filters: { coverage: 'full', sector: 'Financial Services', min_roe: '12' },
-    sort: 'arthaUpside',
-    dir: 'desc',
-  },
-  {
-    id: 'growth',
-    label: 'Growth Leaders',
-    desc: 'Revenue and PAT growth ≥15% YoY',
-    filters: { coverage: 'full', min_rev_growth: '15', min_pat_growth: '15' },
-    sort: 'revGrowth',
-    dir: 'desc',
-  },
-  {
-    id: 'pullback',
-    label: '52W Pullback Value',
-    desc: '≥15% below 52W high with Artha Fair Value upside ≥10%',
-    filters: { coverage: 'full', max_from_52w_high: '-15', min_artha_upside: '10' },
-    sort: 'arthaUpside',
-    dir: 'desc',
-  },
-  {
     id: 'all',
     label: 'All NSE Stocks',
     desc: 'Complete universe sorted by market capitalization',
@@ -65,11 +9,59 @@ const PRESETS = [
     sort: 'marketCapCr',
     dir: 'desc',
   },
+  {
+    id: 'quality',
+    label: 'High ROE & Low Debt',
+    desc: 'ROE ≥15% and D/E ≤0.5x',
+    filters: { coverage: 'full', min_roe: '15', max_de: '0.5' },
+    sort: 'roe',
+    dir: 'desc',
+  },
+  {
+    id: 'cash',
+    label: 'Cash Flow & Profitability',
+    desc: 'CFO/PAT ≥0.85x and Profitability score ≥65',
+    filters: { coverage: 'full', min_cfo_pat: '0.85', min_prof_score: '65' },
+    sort: 'profScore',
+    dir: 'desc',
+  },
+  {
+    id: 'analyst',
+    label: '5+ Analysts',
+    desc: 'Covered by at least five analysts',
+    filters: { coverage: 'full', min_analysts: '5' },
+    sort: 'marketCapCr',
+    dir: 'desc',
+  },
+  {
+    id: 'banks',
+    label: 'Financial Services · ROE ≥12%',
+    desc: 'Financial Services sorted by ROE',
+    filters: { coverage: 'full', sector: 'Financial Services', min_roe: '12' },
+    sort: 'roe',
+    dir: 'desc',
+  },
+  {
+    id: 'growth',
+    label: 'Revenue & PAT Growth',
+    desc: 'Revenue and PAT growth ≥15% YoY',
+    filters: { coverage: 'full', min_rev_growth: '15', min_pat_growth: '15' },
+    sort: 'revGrowth',
+    dir: 'desc',
+  },
+  {
+    id: 'pullback',
+    label: 'Distance from 52W High',
+    desc: '≥15% below 52W high',
+    filters: { coverage: 'full', max_from_52w_high: '-15' },
+    sort: 'marketCapCr',
+    dir: 'desc',
+  },
 ];
 
 const NUM_FILTERS = [
-  { key: 'min_artha_upside', field: 'arthaUpside', op: 'min', label: 'Artha Upside ≥ %', placeholder: 'e.g. 10', step: '1' },
-  { key: 'min_analyst_upside', field: 'analystUpside', op: 'min', label: 'Analyst Upside ≥ %', placeholder: 'e.g. 15', step: '1' },
+  { key: 'min_artha_upside', field: 'arthaUpside', op: 'min', label: 'Model vs. CMP (%) ≥', placeholder: 'e.g. 10', step: '1' },
+  { key: 'min_analyst_upside', field: 'analystUpside', op: 'min', label: 'Analyst mean vs. CMP (%) ≥', placeholder: 'e.g. 15', step: '1' },
   { key: 'max_pe', field: 'pe', op: 'max', label: 'P/E ≤', placeholder: 'e.g. 25', step: '0.5' },
   { key: 'max_pb', field: 'pb', op: 'max', label: 'P/B ≤', placeholder: 'e.g. 4', step: '0.1' },
   { key: 'min_roe', field: 'roe', op: 'min', label: 'ROE ≥ %', placeholder: 'e.g. 15', step: '0.5' },
@@ -96,11 +88,6 @@ const fmtCr = (v) => (v == null ? '—' : `₹${Math.round(v).toLocaleString('en
 const fmtPct = (v, signed = false) => (v == null ? '—' : `${signed && v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
 const fmtX = (v, d = 1) => (v == null ? '—' : `${Number(v).toFixed(d)}x`);
 
-const pillUpside = (v) => {
-  if (v == null) return '<span class="sc-na">—</span>';
-  const cls = v >= 10 ? 'good' : v <= -10 ? 'bad' : 'warn';
-  return `<span class="sc-badge ${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
-};
 const pillScore = (v) => {
   if (v == null) return '<span class="sc-na">—</span>';
   const cls = v >= 72 ? 'good' : v >= 52 ? 'warn' : 'bad';
@@ -113,10 +100,10 @@ const COLUMNS = {
   chg1y: { label: '1Y %', field: 'chg1y', fmt: (r) => (r.chg1y == null ? '—' : `<span class="${r.chg1y >= 0 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.chg1y, true)}</span>`) },
   pctFrom52wHigh: { label: 'vs 52W High', field: 'pctFrom52wHigh', fmt: (r) => (r.pctFrom52wHigh == null ? '—' : `<span class="${r.pctFrom52wHigh >= -5 ? 'sc-pos' : 'sc-neg'}">${fmtPct(r.pctFrom52wHigh, true)}</span>`) },
   marketCapCr: { label: 'MCap', field: 'marketCapCr', fmt: (r) => fmtCr(r.marketCapCr) },
-  arthaFv: { label: 'Artha Value', field: 'arthaFv', fmt: (r) => fmtInr(r.arthaFv, 0) },
-  arthaUpside: { label: 'Artha Upside', field: 'arthaUpside', fmt: (r) => pillUpside(r.arthaUpside) },
-  analystTarget: { label: 'Analyst Target', field: 'analystTarget', fmt: (r) => fmtInr(r.analystTarget, 0) },
-  analystUpside: { label: 'Target Upside', field: 'analystUpside', fmt: (r) => pillUpside(r.analystUpside) },
+  arthaFv: { label: 'Model Output (Illustrative)', field: 'arthaFv', fmt: (r) => fmtInr(r.arthaFv, 0) },
+  arthaUpside: { label: 'Model vs. CMP (%)', field: 'arthaUpside', fmt: (r) => fmtPct(r.arthaUpside, true) },
+  analystTarget: { label: 'Analyst Mean', field: 'analystTarget', fmt: (r) => fmtInr(r.analystTarget, 0) },
+  analystUpside: { label: 'Analyst Mean vs. CMP (%)', field: 'analystUpside', fmt: (r) => fmtPct(r.analystUpside, true) },
   analystCount: { label: 'Analysts', field: 'analystCount', fmt: (r) => (r.analystCount == null ? '—' : r.analystCount) },
   pe: { label: 'P/E', field: 'pe', fmt: (r) => fmtX(r.pe, 1) },
   fwdPe: { label: 'Fwd P/E', field: 'fwdPe', fmt: (r) => fmtX(r.fwdPe, 1) },
@@ -235,7 +222,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
 
   const params = new URLSearchParams(location.search);
   const hasCustom = [...params.keys()].some((k) => k !== 'preset' && k !== 'view');
-  let state = emptyState(params.get('preset') || (hasCustom ? 'all' : 'undervalued'));
+  let state = emptyState(params.get('preset') || 'all');
   if (hasCustom) {
     state.preset = params.get('preset') || '';
     state.coverage = params.get('coverage') || 'all';
@@ -410,9 +397,9 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
       q('#sc-table-host').innerHTML = `<div class="sc-empty">
         <h3>No stocks match these filters</h3>
         <p>Try widening one of your valuation or fundamental thresholds, or switch to All NSE Stocks.</p>
-        <button type="button" class="sc-btn sc-btn-primary" id="sc-empty-reset">Reset to Undervalued Screen</button>
+        <button type="button" class="sc-btn sc-btn-primary" id="sc-empty-reset">Reset to All NSE Stocks</button>
       </div>`;
-      q('#sc-empty-reset').onclick = () => { state = emptyState('undervalued'); renderAll(); };
+      q('#sc-empty-reset').onclick = () => { state = emptyState(); renderAll(); };
       q('#sc-page-info').textContent = '0 results';
       q('#sc-prev').disabled = true;
       q('#sc-next').disabled = true;
@@ -551,7 +538,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
   q('#sc-next').onclick = () => { state.page++; renderTable(); };
 
   q('#sc-reset').onclick = () => {
-    state = emptyState('undervalued');
+    state = emptyState();
     renderAll();
   };
 

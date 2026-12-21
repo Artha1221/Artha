@@ -101,7 +101,11 @@ class RefreshReliabilityTests(unittest.TestCase):
 
             row["priceDate"] = "2026-12-14"
             fresh = alerts_engine.evaluate_alerts(rules, today=today)
-            self.assertTrue(all(item["triggered"] and not item["stale"] for item in fresh))
+            by_type = {item["type"]: item for item in fresh}
+            for active in ("price_below", "price_above", "material_filing"):
+                self.assertTrue(by_type[active]["triggered"] and not by_type[active]["stale"], active)
+            self.assertFalse(by_type["fair_value_upside"]["triggered"])
+            self.assertIn("retired", by_type["fair_value_upside"]["summary"].lower())
             self.assertTrue(alerts_engine.evaluate_alerts(rules, today=today, price_max_age_days=6)[0]["stale"])
 
     @patch.dict(os.environ, ARTHA_SEND_ALERTS="1")

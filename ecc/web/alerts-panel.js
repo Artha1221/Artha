@@ -5,13 +5,12 @@ import { addAlertRule, deleteAlertRule, loadAlerts, sendTestDigest, setEmailDige
 const TYPE_LABELS = {
   price_below: 'Price drops below',
   price_above: 'Price rises above',
-  fair_value_upside: 'Artha Upside ≥',
   material_filing: 'New material filing',
 };
 
 function ruleDesc(r) {
   if (r.type === 'material_filing') return 'New material filing (14d)';
-  if (r.type === 'fair_value_upside') return `Artha Fair Value upside ≥ ${Number(r.threshold).toFixed(1)}%`;
+  if (r.type === 'fair_value_upside') return `Saved threshold ≥ ${Number(r.threshold).toFixed(1)}%`;
   const arrow = r.type === 'price_below' ? '≤' : '≥';
   return `Price ${arrow} ₹${Number(r.threshold).toLocaleString('en-IN')}`;
 }
@@ -26,6 +25,7 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
       ...wSyms.map((s) => registry.find((r) => r.symbol === s)).filter(Boolean),
       ...registry.filter((r) => !wSyms.includes(r.symbol)),
     ];
+    const activeCount = state.rules.filter((r) => r.type !== 'fair_value_upside').length;
     const triggered = (state.evaluated || []).filter((x) => x.triggered);
     const syncBar = state.signedIn
       ? `<div class="al-sync-bar is-synced"><span>✓ Synced to your Artha account${state.user?.email ? ` (<b>${esc(state.user.email)}</b>)` : ''}</span><a href="/account">Account settings →</a></div>`
@@ -38,7 +38,7 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
               <input type="checkbox" id="al-digest-cb" ${state.emailDigest ? 'checked' : ''}>
               <span>Send daily post-3:45 PM IST email digest when alerts trigger</span>
             </label>
-            <button type="button" class="wf-btn" id="al-send-test" ${!state.rules.length ? 'disabled' : ''}>Send preview email</button>
+            <button type="button" class="wf-btn" id="al-send-test" ${!activeCount ? 'disabled' : ''}>Send preview email</button>
           </div>`
         : `<div class="al-digest-bar"><span>Daily email digest will unlock automatically once SMTP email delivery is configured.</span></div>`)
       : '';
@@ -69,18 +69,18 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
             </div>
           </div>
           <div class="al-rule-right">
-            <span class="pill ${it.triggered ? 'good' : ''}">${it.triggered ? 'Triggered' : 'Watching'}</span>
+            <span class="pill ${it.triggered ? 'good' : ''}">${it.type === 'fair_value_upside' ? 'Retired' : it.triggered ? 'Triggered' : 'Watching'}</span>
             <button type="button" class="al-del-btn" data-al-del="${esc(it.id)}" aria-label="Remove alert for ${esc(it.symbol)}">×</button>
           </div>
         </div>`).join('')}</div>`
-      : `<div class="al-empty">No alerts configured yet. Add a price target, Artha Fair Value upside threshold, or material filing alert above.</div>`;
+      : `<div class="al-empty">No alerts configured yet. Add a price threshold or material filing alert above.</div>`;
 
     host.innerHTML = `<div class="al-panel">
       <div class="al-head">
         <div>
           <h2>Watchlist Sync &amp; Price / Filing Alerts</h2>
         </div>
-        <span class="al-count">${state.rules.length} active rule${state.rules.length === 1 ? '' : 's'}</span>
+        <span class="al-count">${activeCount} active rule${activeCount === 1 ? '' : 's'}</span>
       </div>
       ${syncBar}
       ${digestCtrl}
@@ -95,7 +95,7 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
             ${Object.entries(TYPE_LABELS).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('')}
           </select>
         </label>
-        <label id="al-thresh-wrap">Target (<span id="al-unit">₹</span>)
+        <label id="al-thresh-wrap">Threshold (₹)
           <input id="al-thresh" type="number" step="0.01" placeholder="e.g. 1800" required>
         </label>
         <button type="submit" class="wf-btn al-add-btn" id="al-submit">+ Add alert</button>
@@ -108,23 +108,12 @@ export async function renderAlertsPanel({ host, registry, watched, api, cachedAp
     const typeEl = host.querySelector('#al-type');
     const threshWrap = host.querySelector('#al-thresh-wrap');
     const threshEl = host.querySelector('#al-thresh');
-    const unitEl = host.querySelector('#al-unit');
     const errEl = host.querySelector('#al-err');
 
     const syncThreshField = () => {
-      const t = typeEl.value;
-      const isFiling = t === 'material_filing';
+      const isFiling = typeEl.value === 'material_filing';
       threshWrap.hidden = isFiling;
       threshEl.required = !isFiling;
-      if (t === 'fair_value_upside') {
-        unitEl.textContent = '%';
-        threshEl.step = '0.5';
-        threshEl.placeholder = 'e.g. 15';
-      } else {
-        unitEl.textContent = '₹';
-        threshEl.step = '0.01';
-        threshEl.placeholder = 'e.g. 1800';
-      }
     };
     typeEl.onchange = syncThreshField;
     syncThreshField();

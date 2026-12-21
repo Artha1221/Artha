@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 IST = timezone(timedelta(hours=5, minutes=30))
-ALERT_TYPES = ("price_below", "price_above", "fair_value_upside", "material_filing")
+ALERT_TYPES = ("price_below", "price_above", "material_filing")
 MAX_WATCHLIST = 60
 MAX_RULES = 40
 
@@ -76,21 +76,16 @@ def validate_rule(payload: dict) -> dict:
     if rtype != "material_filing":
         raw_val = payload.get("threshold")
         if isinstance(raw_val, bool):
-            raise ValueError("Alert target must be a valid number.")
+            raise ValueError("Alert threshold must be a valid number.")
         try:
             val = float(raw_val)
         except (TypeError, ValueError) as exc:
-            raise ValueError("Enter a valid numeric target.") from exc
+            raise ValueError("Enter a valid numeric threshold.") from exc
         if not math.isfinite(val):
-            raise ValueError("Enter a finite numeric target.")
-        if rtype in ("price_below", "price_above"):
-            if not 0 < val <= 500000:
-                raise ValueError("Price target must be between ₹0.01 and ₹5,00,000.")
-            threshold = round(val, 2)
-        else:
-            if not -50 <= val <= 500:
-                raise ValueError("Upside threshold must be between -50% and 500%.")
-            threshold = round(val, 1)
+            raise ValueError("Enter a finite numeric threshold.")
+        if not 0 < val <= 500000:
+            raise ValueError("Alert threshold price must be between ₹0.01 and ₹5,00,000.")
+        threshold = round(val, 2)
 
     rid = str(payload.get("id") or "").strip() or secrets.token_urlsafe(8)
     created = str(payload.get("createdAt") or datetime.now(IST).date().isoformat())[:10]
@@ -149,33 +144,19 @@ def evaluate_alerts(
 
         if stale:
             summary = f"Stale price (date: {price_date or 'missing'}). Alert suppressed."
-        elif rtype == "price_below":
+        if rtype == "fair_value_upside":
+            summary = "Legacy model-threshold rule (retired)" + (". " + summary if stale else "")
+        elif not stale and rtype in ("price_below", "price_above"):
+            below = rtype == "price_below"
+            comparison = "≤" if below else "≥"
             if isinstance(price, (int, float)) and isinstance(thresh, (int, float)):
-                triggered = price <= thresh
+                triggered = price <= thresh if below else price >= thresh
                 summary = (
-                    f"Close ₹{price:,.2f} ≤ ₹{thresh:,.2f} target"
-                    if triggered else f"CMP ₹{price:,.2f} · Target ≤ ₹{thresh:,.2f}"
+                    f"Close ₹{price:,.2f} {comparison} ₹{thresh:,.2f} threshold"
+                    if triggered else f"CMP ₹{price:,.2f} · Threshold {comparison} ₹{thresh:,.2f}"
                 )
             else:
-                summary = f"Target ≤ ₹{thresh:,.2f}" if isinstance(thresh, (int, float)) else "Target price pending"
-        elif rtype == "price_above":
-            if isinstance(price, (int, float)) and isinstance(thresh, (int, float)):
-                triggered = price >= thresh
-                summary = (
-                    f"Close ₹{price:,.2f} ≥ ₹{thresh:,.2f} target"
-                    if triggered else f"CMP ₹{price:,.2f} · Target ≥ ₹{thresh:,.2f}"
-                )
-            else:
-                summary = f"Target ≥ ₹{thresh:,.2f}" if isinstance(thresh, (int, float)) else "Target price pending"
-        elif rtype == "fair_value_upside":
-            if isinstance(upside, (int, float)) and isinstance(thresh, (int, float)):
-                triggered = upside >= thresh
-                summary = (
-                    f"Artha Fair Value ₹{fv:,.0f} ({upside:+.1f}% upside ≥ {thresh:.1f}%)"
-                    if isinstance(fv, (int, float)) else f"Artha upside {upside:+.1f}%"
-                )
-            else:
-                summary = f"Target upside ≥ {thresh:.1f}% (coverage pending)" if isinstance(thresh, (int, float)) else "Coverage pending"
+                summary = f"Threshold {comparison} ₹{thresh:,.2f}" if isinstance(thresh, (int, float)) else "Threshold pending"
         elif rtype == "material_filing":
             latest = _latest_filing(sym)
             if latest:

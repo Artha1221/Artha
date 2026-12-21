@@ -108,7 +108,7 @@ def _summary(ws, row, company, model, screen):
         period = max(ratios)
         _table(ws, ("Filed ratios", period), list(ratios[period].items()))
 
-    _table(ws, ("Artha Fair Value", "Value (₹ per share)", "Upside (%)", "Method"),
+    _table(ws, ("Scenario Model Output", "Illustrative Value (₹/share)", "Output vs. CMP (%)", "Method / Inputs"),
            [("Screener base", screen["arthaFv"], screen.get("arthaUpside"), screen.get("modelMethod"))]
            if screen.get("arthaFv") is not None else [])
     cases = {item["label"]: item["value"] for item in model.get("scenarioCases", [])}
@@ -120,9 +120,10 @@ def _summary(ws, row, company, model, screen):
         if value is not None and price and model.get("currentComparisonAvailable", True):
             upside = (value / price - 1) * 100
         scenarios.append((label, value if value is not None else "Unavailable", upside))
-    _table(ws, ("Public model scenarios", "Value (₹ per share)", "Upside vs EOD (%)"), scenarios)
+    _table(ws, ("Public model scenarios", "Illustrative Value (₹/share)", "Output vs. EOD (%)"), scenarios)
     guards = {**model, **(company.get("guardrails") or {})}
-    notes = [("Method", model.get("kind") or "Unavailable")]
+    notes = [("Scenario use", "Illustrative only. No investment advice or target prices."),
+             ("Method", model.get("kind") or "Unavailable")]
     for label, key in (("Reference", "period"), ("Reason", "reason"), ("Guardrails", "note"),
                        ("Comparison limit", "currentComparisonBlockedReason")):
         if guards.get(key):

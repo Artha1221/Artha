@@ -7,11 +7,11 @@ import {renderSnapshotEvidence, renderOperatingLens, renderCompanyResearch, rend
 import {renderValuationBandsCard} from './research-charts.js';
 import {buildValuationModel, calcValuation} from './research-engine.js';
 
-test('historical equity scenarios cannot present current-price upside', () => {
+test('historical equity scenarios cannot present a current-price comparison', () => {
   const comparison = renderScenarioComparison({upside:.1,price:100,priceDate:'2026-09-30',currentComparisonAvailable:false});
   assert.match(comparison,/Historical reference-date comparison/);
   assert.match(comparison,/2026-09-30/);
-  assert.match(comparison,/Current-price upside is unavailable/);
+  assert.match(comparison,/Current-price comparison is unavailable/);
   const html = renderCompanyResearch(bank(),{kind:'Lender residual income',output:'lender_equity',
     currentComparisonAvailable:false,currentComparisonBlockedReason:'Later allotment proceeds are unreconciled.',
     baseResult:{value:110,price:100},exact:true},'');
@@ -427,6 +427,13 @@ test('insurers unlock Residual Income + P/B valuation using liveFundamentals mar
   assert.equal(model.methodLabel, 'Residual Income + P/B (Insurer)');
   const val = calcValuation(model, 'Base');
   assert.ok(Number.isFinite(val.blended) && val.blended > 0);
+  const html = renderCompanyResearch(insurer, {}, '');
+  assert.match(html, /Model Output \(Illustrative\)/);
+  assert.match(html, /Model vs\. CMP: [+-]?\d+\.\d% \(illustrative\)/);
+  assert.match(html, /☆ Pin Price Alert/);
+  assert.match(html, /Discounted Input Level/);
+  assert.match(html, /Profitability score \(formula\)/);
+  assert.match(html, /Solvency score \(formula\)/);
 });
 
 test('renderShareholdingCard renders major named holders, escapes HTML, and collapses >8 rows', () => {
@@ -484,6 +491,8 @@ test('Prices section supports Target Price vs Research Reports views, empty cons
   assert.doesNotMatch(defHtml, /Prices ·|data-ar-pview|data-ar-pfresh|data-ar-pstance|data-ar-nsrc|data-ar-ncat|Full Business Profile|Broker 7/);
   assert.match(defHtml, /Second sentence with market position details/);
   assert.match(defHtml, /CASA ratio stays resilient across cycles/);
+  assert.match(defHtml, /Reported Strengths &amp; Risks \(from filings\)/);
+  assert.match(defHtml, /No consensus rating/);
 
   const repHtml = renderPricesSection(co, { price: 100 }, 120, 'reports');
   assert.match(repHtml, /<h2>Research Reports<\/h2>/);
@@ -501,6 +510,7 @@ test('Prices section supports Target Price vs Research Reports views, empty cons
   };
   const noConsHtml = renderCompanyResearch(noConsCo, {}, '');
   assert.match(noConsHtml, /Analyst Consensus Target Unavailable/);
+  assert.match(noConsHtml, /No consensus rating/);
   assert.doesNotMatch(noConsHtml, /data-ar-pview/);
   assert.match(noConsHtml, /data-ar-news-filter/);
   assert.match(noConsHtml, /All curated signals \(2\)/);

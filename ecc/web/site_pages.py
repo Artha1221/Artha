@@ -137,6 +137,10 @@ def workspace_page(path, fallback='', title='Artha research workspace', descript
 
 def research_html(section):
     md = re.sub(r'^#\s+', '## ', section.get("markdown", ""), flags=re.M)
+    # Keep the attribution in older snapshots when rendering publisher estimates.
+    md = md.replace("Dated price target", "Publisher’s dated estimate")
+    md = md.replace("an Artha fair value", "an Artha estimate")
+    md = re.sub(r"\b(?:share-)?price target(s?)\b", r"share price forecast\1", md, flags=re.I)
     return safe_html(md)
 
 
@@ -155,7 +159,7 @@ def render_company(symbol, subview=None):
     elif subview == "business":
         path = f"{base_path}/business"
         title = f"{name} ({symbol}) Business Overview, Thesis & Shareholding | Artha"
-        description = f"Business model summary, key investment merits and risks, and official NSE XBRL shareholding for {name} ({symbol})."
+        description = f"Business overview, summaries of exchange filings and NSE XBRL shareholding data for {name} ({symbol})."
     else:
         path = base_path
         title = f"{name} ({symbol}) Research, Financials & Charts | Artha"
@@ -195,7 +199,7 @@ def screener_page():
     rows = registry()
     total, covered = len(rows), sum(1 for r in rows if r[4])
     links = ''.join(f'<li><a href="{company_url(r[0])}">{escape(r[1])} ({escape(r[0])})</a></li>' for r in [r for r in rows if r[4]][:20])
-    desc = f"Screen {total} NSE-listed Indian stocks ({covered} with full research) by Artha Fair Value upside, ROE, ROCE, P/E, P/B, debt, cash conversion, and analyst targets."
+    desc = f"Screen {total} NSE-listed Indian stocks ({covered} with full research) by ROE, ROCE, P/E, P/B, debt and cash conversion."
     body = breadcrumbs([("Home", "/"), ("Stock Screener", "/screener")]) + f'<h1>Indian Stock Screener</h1><p>{escape(desc)}</p><ul>{links}</ul>'
     html = workspace_page('/screener', body, f'Indian Stock Screener — Screen {total} NSE Stocks | Artha', desc)
     return html.replace('</head>', structured({"@context": "https://schema.org", "@type": "WebApplication", "name": "Artha Indian Stock Screener", "url": site_url() + "/screener", "applicationCategory": "FinanceApplication", "operatingSystem": "All"}) + '</head>', 1)
@@ -272,7 +276,10 @@ def sitemap():
 
 
 def robots():
-    return f"User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /api/\n\nSitemap: {site_url()}/sitemap.xml\n"
+    bots = ("GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "Amazonbot")
+    return ("User-agent: *\nDisallow: /account\nDisallow: /api/\nAllow: /\n\n"
+            + "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in bots)
+            + f"Sitemap: {site_url()}/sitemap.xml\n")
 
 
 def not_found():

@@ -250,7 +250,7 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
   if (ov.ema20) overlaysSvg += `<path d="${linePath(ov.ema20, xOf, yOf)}" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 2"/>`;
 
   const fvY = showFv ? yOf(fv) : 0;
-  const fvCol = showFv && fv >= days.at(-1).c ? 'var(--ar-good)' : 'var(--ar-bad)';
+  const fvCol = 'var(--ar-accent)';
   const pinIdx = state?.anchor !== null && state?.anchor !== undefined && days[state.anchor] ? state.anchor : null;
   const tickCount = Math.min(6, days.length);
   const xTicks = Array.from({ length: tickCount }, (_, t) => Math.round((t / Math.max(1, tickCount - 1)) * (days.length - 1)))
@@ -258,10 +258,10 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
     .map((idx) => `<text x="${xOf(idx).toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--ar-muted)" font-size="11">${days[idx].date}</text>`).join('');
 
   const buckets = Math.min(60, days.length);
-  const regime = fv ? `<div class="regime-bar" aria-label="Closing price relative to model value">${Array.from({ length: buckets }, (_, b) => {
+  const regime = showFv ? `<div class="regime-bar" aria-label="Closing price relative to Scenario Reference">${Array.from({ length: buckets }, (_, b) => {
     const d = days[Math.min(days.length - 1, Math.round((b / Math.max(1, buckets - 1)) * (days.length - 1)))];
-    return `<div class="regime-seg ${d.c <= fv ? 'good' : 'bad'}" title="${d.date} · ₹${d.c.toLocaleString('en-IN')}"></div>`;
-  }).join('')}</div><div class="regime-legend"><span><b style="color:var(--ar-good)">■</b> Below model value &nbsp; <b style="color:var(--ar-bad)">■</b> Above model value (${inr(fv)})</span><span>${days.length} trading days · Select two dates to measure period return</span></div>` : `<div class="regime-legend"><span>${days.length} trading days · Hover to inspect daily OHLCV · Select two dates to measure period return</span></div>`;
+    return `<div class="regime-seg" style="background:var(--ar-${d.c <= fv ? 'accent' : 'muted'})" title="${d.date} · ₹${d.c.toLocaleString('en-IN')}"></div>`;
+  }).join('')}</div><div class="regime-legend"><span><b style="color:var(--ar-accent)">■</b> At or below Scenario Reference &nbsp; <b style="color:var(--ar-muted)">■</b> Above Scenario Reference (${inr(fv)})</span><span>${days.length} trading days · Select two dates to measure period return</span></div>` : `<div class="regime-legend"><span>${days.length} trading days · Hover to inspect daily OHLCV · Select two dates to measure period return</span></div>`;
 
   const tfLabels = [['1m', '1M'], ['3m', '3M'], ['6m', '6M'], ['1y', '1Y'], ['2y', '2Y']];
   const indBar = `<div class="ar-ind-row" role="group" aria-label="Technical indicators">
@@ -276,7 +276,7 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
       </div>
       <div class="ar-filter-row">
         <div class="ar-seg">${tfLabels.map(([k, l]) => `<button type="button" data-ar-tf="${k}" aria-pressed="${(state?.tf || '6m') === k}">${l}</button>`).join('')}</div>
-        ${fv ? `<button type="button" class="ar-chip" data-ar-fv="1" aria-pressed="${showFv}">Model Value</button>` : ''}
+        ${fv ? `<button type="button" class="ar-chip" data-ar-fv="1" aria-pressed="${showFv}">Scenario Reference</button>` : ''}
         ${pinIdx !== null ? `<button type="button" class="ar-chip" data-ar-clear-pin="1" aria-pressed="true">Clear pin ✕</button>` : ''}
       </div>
     </div>
@@ -286,7 +286,7 @@ export function renderCandlestickCard(company, config, state = { tf: '6m', showF
       <rect id="ar-sum-range-box" x="0" y="${pT}" width="0" height="${ph}" fill="var(--ar-accent)" opacity="0.10" visibility="hidden" pointer-events="none"/>
       ${candles}
       ${overlaysSvg}
-      ${showFv ? `<line x1="${pL}" y1="${fvY.toFixed(1)}" x2="${w - pR}" y2="${fvY.toFixed(1)}" stroke="${fvCol}" stroke-width="1.35" stroke-dasharray="5 4"/><text x="${w - pR - 6}" y="${(fvY - 5).toFixed(1)}" text-anchor="end" fill="${fvCol}" paint-order="stroke" stroke="var(--ar-surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="600" class="mono">Model ${inr(fv)}</text>` : ''}
+      ${showFv ? `<line x1="${pL}" y1="${fvY.toFixed(1)}" x2="${w - pR}" y2="${fvY.toFixed(1)}" stroke="${fvCol}" stroke-width="1.35" stroke-dasharray="5 4"/><text x="${w - pR - 6}" y="${(fvY - 5).toFixed(1)}" text-anchor="end" fill="${fvCol}" paint-order="stroke" stroke="var(--ar-surface)" stroke-width="4" stroke-linejoin="round" font-size="11" font-weight="600" class="mono">Scenario Reference ${inr(fv)}</text>` : ''}
       ${pinIdx !== null ? `<line x1="${xOf(pinIdx).toFixed(1)}" y1="${pT}" x2="${xOf(pinIdx).toFixed(1)}" y2="${pT + ph}" stroke="var(--ar-accent)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/><circle cx="${xOf(pinIdx).toFixed(1)}" cy="${yOf(days[pinIdx].c).toFixed(1)}" r="4.5" fill="var(--ar-accent)" stroke="var(--ar-surface)" stroke-width="2" pointer-events="none"/>` : ''}
       ${xTicks}
       <line id="ar-sum-xhair" x1="0" y1="${pT}" x2="0" y2="${pT + ph}" stroke="var(--ar-ink)" stroke-opacity="0.52" stroke-width="1.15" stroke-dasharray="3 3" visibility="hidden" pointer-events="none"/>

@@ -477,8 +477,8 @@ export function renderScenarioComparison(result) {
     return '<p class="cr-note">A supported reference-price comparison is unavailable.</p>';
   const change = `${result.upside >= 0 ? '+' : ''}${format(result.upside * 100)}%`;
   return result.currentComparisonAvailable === false
-    ? `<p class="cr-note">Historical reference-date comparison: ${change} against ${rupees(result.price)} on ${escape(result.priceDate)}. Current-price upside is unavailable.</p>`
-    : `<p class="delta ${result.upside < 0 ? 'negative' : ''}">${change} vs model reference price ${rupees(result.price)}${result.priceDate ? ` on ${escape(result.priceDate)}` : ''}</p>`;
+    ? `<p class="cr-note">Historical reference-date comparison: ${change} against ${rupees(result.price)} on ${escape(result.priceDate)}. Current-price comparison is unavailable.</p>`
+    : `<p class="cr-note">${change} vs model reference price ${rupees(result.price)}${result.priceDate ? ` on ${escape(result.priceDate)}` : ''}</p>`;
 }
 
 export function renderScenarioPolicy(config) {
@@ -535,15 +535,26 @@ function valuationFallback(company, config) {
     ${button('Valuation research', 'Valuation')}</div></div>`;
 }
 
+function modelComparison(pct) {
+  return Number.isFinite(pct)
+    ? `Model vs. CMP: ${pct > 0 ? '+' : ''}${pct.toFixed(1)}% (illustrative)`
+    : 'Model vs. CMP unavailable';
+}
+
+function thresholdReadout(value, price, discount) {
+  const level = value * (1 - discount / 100);
+  if (!(level > 0)) return 'Discounted Input Level unavailable';
+  const gap = ((price - level) / level) * 100;
+  const status = gap < 0 ? 'Below selected threshold' : gap > 0 ? 'Above selected threshold' : 'At selected threshold';
+  return `<b>${discount}%</b> discount → Discounted Input Level <b class="mono">${rupees(level)}</b> · <strong class="mono">${status} (${Math.abs(gap).toFixed(1)}%)</strong>`;
+}
+
 function renderExecutiveSnapshot(company, model, fin, scores) {
   const s = fin.latest;
   const val = model.available ? calcValuation(model, 'Base') : null;
   const tiles = [];
   if (val && Number.isFinite(val.blended)) {
-    const u = val.upsidePct ?? 0;
-    const cls = u >= 8 ? 'good' : u <= -8 ? 'bad' : 'warn';
-    const tag = u >= 8 ? `${Math.round(u)}% Undervalued` : u <= -8 ? `${Math.abs(Math.round(u))}% Overvalued` : 'Near Fair Value';
-    tiles.push(`<div class="stat-tile"><small>Artha Fair Value</small><strong class="mono" data-wb-snap-fv>${rupees(val.blended)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="pill ${cls}" data-wb-snap-pill>${escape(tag)}</span><a href="#valuation-overview" style="font-size:11.5px;font-weight:600;color:var(--ar-accent)">Adjust Model →</a></div></div>`);
+    tiles.push(`<div class="stat-tile"><small>Model Output (Illustrative)</small><strong class="mono" data-wb-snap-fv>${rupees(val.blended)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="pill" data-wb-snap-pill>${modelComparison(val.upsidePct)}</span><a href="#valuation-overview" style="font-size:11.5px;font-weight:600;color:var(--ar-accent)">Adjust Model →</a></div></div>`);
   }
   const addTile = (lbl, valStr, sub) => {
     if (tiles.length < 4 && valStr) tiles.push(`<div class="stat-tile"><small>${labelWithTip(lbl)}</small><strong class="mono">${escape(valStr)}</strong><span>${escape(sub)}</span></div>`);
@@ -566,10 +577,9 @@ function renderExecutiveSnapshot(company, model, fin, scores) {
     <div class="ar-grid-4">${tiles.join('')}</div>
     <div class="comp-strip">
       <div class="score-hero">
-        <span style="font-size:12.5px;font-weight:700;color:var(--ar-ink-2)">Artha Quality Score</span>
+        <span style="font-size:12.5px;font-weight:700;color:var(--ar-ink-2)">Composite Score (formula)</span>
         <strong class="mono" style="font-size:20px">${scores.comp}/100</strong>
-        ${renderSegPips(scores.comp, 'Artha Quality Score')}
-        <span class="pill ${scores.compColor}">${scores.comp >= 72 ? 'Strong Fundamentals' : scores.comp >= 52 ? 'Mixed Profile' : 'Watch Fundamentals'}</span>
+        ${renderSegPips(scores.comp, 'Composite Score (formula)')}
       </div>
       <div style="display:flex;gap:12px;align-items:center;font-size:12px;color:var(--ar-muted)">
         <span>Prof <b class="mono" style="color:var(--ar-ink)">${scores.prof}</b>/100</span>
@@ -585,10 +595,8 @@ function renderCompBarHTML(baseVal, model) {
   const maxV = Math.max(baseVal.blended || 0, model.price || 0, 1);
   const fvW = ((baseVal.blended / maxV) * 100).toFixed(1);
   const pW = ((model.price / maxV) * 100).toFixed(1);
-  const up = baseVal.upsidePct ?? 0;
-  const cls = up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn';
   return `<div class="as-comp-wrap">
-    <div class="as-bar-row"><span style="color:var(--ar-muted)">Intrinsic Value</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${fvW}%;background:var(--ar-${cls})"></div></div><b class="mono" style="text-align:right">${rupees(baseVal.blended)}</b></div>
+    <div class="as-bar-row"><span style="color:var(--ar-muted)">Model Output</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${fvW}%;background:var(--ar-accent)"></div></div><b class="mono" style="text-align:right">${rupees(baseVal.blended)}</b></div>
     <div class="as-bar-row"><span style="color:var(--ar-muted)">Market Price</span><div class="as-bar-track"><div class="as-bar-fill" style="width:${pW}%;background:var(--ar-muted);opacity:.6"></div></div><b class="mono" style="text-align:right">${rupees(model.price)}</b></div>
   </div>`;
 }
@@ -603,9 +611,9 @@ function renderHistFvSvg(pts) {
   const pPath = pts.map((x, i) => `${i ? 'L' : 'M'}${xOf(i)} ${yOf(x.price)}`).join(' ');
   const fvPath = pts.map((x, i) => `${i ? 'L' : 'M'}${xOf(i)} ${yOf(x.fv)}`).join(' ');
   const last = pts.at(-1);
-  const col = last.fv >= last.price ? 'var(--ar-good)' : 'var(--ar-bad)';
+  const col = 'var(--ar-ink)';
   const d0 = date(pts[0].ts), d1 = date(last.ts);
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Historical price versus intrinsic value estimate">
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Historical price versus illustrative model output">
     <line x1="${pL}" y1="${pT + ph}" x2="${w - pR}" y2="${pT + ph}" stroke="var(--ar-border)"/>
     <text x="${pL - 6}" y="${pT + 8}" text-anchor="end" font-size="10" fill="var(--ar-muted)" class="mono">₹${Math.round(hi)}</text>
     <text x="${pL - 6}" y="${pT + ph}" text-anchor="end" font-size="10" fill="var(--ar-muted)" class="mono">₹${Math.round(lo)}</text>
@@ -616,7 +624,7 @@ function renderHistFvSvg(pts) {
   </svg>
   <div style="display:flex;gap:14px;font-size:11.5px;color:var(--ar-muted);margin-top:4px">
     <span><b style="color:${col}">—</b> NSE Close (${rupees(last.price)})</span>
-    <span><b style="color:var(--ar-accent)">--</b> Fundamental Fair Value (${rupees(last.fv)})</span>
+    <span><b style="color:var(--ar-accent)">--</b> Model Output (Illustrative) (${rupees(last.fv)})</span>
   </div>`;
 }
 
@@ -636,16 +644,11 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
   const minS = Math.min(bearVal.blended, model.price) * 0.85;
   const maxS = Math.max(bullVal.blended, model.price) * 1.15 || 1;
   const posPct = v => Math.max(4, Math.min(96, ((v - minS) / (maxS - minS)) * 100)).toFixed(1);
-  const up = baseVal.upsidePct ?? 0;
-  const vCls = up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn';
-  const vLbl = up >= 8 ? `Undervalued ${Math.round(up)}%` : up <= -8 ? `Overvalued ${Math.abs(Math.round(up))}%` : 'Near Fair Value';
-  const buyAt20 = baseVal.blended * 0.8;
-  const gap20 = ((model.price - buyAt20) / buyAt20) * 100;
   const histPts = buildHistoricalFvSeries(company, fin, model, baseVal.blended, histTf);
 
   return `<div class="cr-panel ar-card" data-wb-root>
     <div class="card-head">
-      <div><h2>Intrinsic Valuation Model</h2>${model.methodLabel ? `<p>${escape(model.methodLabel)}</p>` : ''}</div>
+      <div><h2>Intrinsic Valuation Model</h2>${model.methodLabel ? `<p>${escape(model.methodLabel)}</p>` : ''}<p>Defaults are formula inputs. Adjust them to explore scenarios.</p></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <div style="display:inline-flex;gap:4px" role="group" aria-label="Valuation scenario presets">
           <button type="button" class="chip" data-wb-case="Bear" aria-pressed="false">Bear</button>
@@ -668,12 +671,12 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
         <div class="ar-grid-3" style="gap:8px;margin-bottom:14px">
           <div class="stat-tile" style="padding:10px"><small>${model.mode === 'bank' ? 'Residual Income' : 'DCF Value'}</small><strong class="mono" style="font-size:16px" data-wb-dcf>${rupees(baseVal.dcf)}</strong></div>
           <div class="stat-tile" style="padding:10px"><small>${model.mode === 'bank' ? 'Peer P/B Value' : (model.isEvEbitda ? 'Peer EV/EBITDA' : 'Peer P/E Value')}</small><strong class="mono" style="font-size:16px" data-wb-rel>${rupees(baseVal.rel)}</strong></div>
-          <div class="stat-tile" style="padding:10px;border-color:var(--ar-accent)"><small>Blended Fair Value</small><strong class="mono" style="font-size:17px" data-wb-blended>${rupees(baseVal.blended)}</strong><span class="pill ${vCls}" style="margin-top:4px;font-size:10.5px" data-wb-pill>${escape(vLbl)}</span></div>
+          <div class="stat-tile" style="padding:10px;border-color:var(--ar-accent)"><small>Model Output (Illustrative)</small><strong class="mono" style="font-size:17px" data-wb-blended>${rupees(baseVal.blended)}</strong><span class="pill" style="margin-top:4px;font-size:10.5px" data-wb-pill>${modelComparison(baseVal.upsidePct)}</span></div>
         </div>
 
         <div data-wb-spectrum>
           <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ar-muted);font-weight:600">
-            <span>Valuation Confidence Spectrum</span><span class="mono">Bear ${rupees(bearVal.blended)} · Bull ${rupees(bullVal.blended)}</span>
+            <span>Scenario Range</span><span class="mono">Bear ${rupees(bearVal.blended)} · Bull ${rupees(bullVal.blended)}</span>
           </div>
           <div class="spectrum">
             <div class="spec-pin" style="left:${posPct(bearVal.blended)}%"><div class="spec-dot" style="background:var(--ar-bad)"></div><div class="spec-lbl">Bear ${rupees(Math.round(bearVal.blended))}</div></div>
@@ -690,20 +693,20 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
 
         <div class="cr-buyzone" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--ar-border)" data-ar-buyzone data-fv="${baseVal.blended}" data-close="${model.price}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-            <strong style="font-size:12.5px">${labelWithTip('Margin of safety')}</strong>
+            <strong style="font-size:12.5px">Selected discount</strong>
             <div class="ar-filter-row" style="gap:4px">
               ${[10, 20, 30, 40].map(m => `<button type="button" class="chip" data-ar-mos-preset="${m}" aria-pressed="${m === 20}">${m}%</button>`).join('')}
-              <button type="button" class="chip" data-ar-pin-alert style="border-color:var(--ar-accent);color:var(--ar-accent)">☆ Pin Buy Alert</button>
+              <button type="button" class="chip" data-ar-pin-alert style="border-color:var(--ar-accent);color:var(--ar-accent)">☆ Pin Price Alert</button>
             </div>
           </div>
-          <div class="ar-hud" style="font-size:12.5px" data-ar-mos-readout>At <b>20%</b> MoS → Buy Target <b class="mono">${rupees(buyAt20)}</b> · <strong class="mono" style="color:var(--ar-${gap20 <= 0 ? 'good' : 'bad'})">${gap20 <= 0 ? `In buy zone (${Math.abs(gap20).toFixed(1)}% below target)` : `Above target (+${gap20.toFixed(1)}%)`}</strong></div>
+          <div class="ar-hud" style="font-size:12.5px" data-ar-mos-readout>${thresholdReadout(baseVal.blended, model.price, 20)}</div>
         </div>
       </div>
     </div>
 
     <div class="ar-grid-2" style="margin-top:18px">
       <div class="wb-side">
-        <strong style="font-size:13px;display:block;margin-bottom:10px">Intrinsic Value vs. Market Price</strong>
+        <strong style="font-size:13px;display:block;margin-bottom:10px">Model Output vs. Market Price</strong>
         <div data-wb-compbar>${renderCompBarHTML(baseVal, model)}</div>
       </div>
       <div class="wb-side">
@@ -714,7 +717,7 @@ function renderWorkbenchMarkup(company, model, fin, histTf = '3y') {
 
     ${histPts.length >= 2 ? `<div class="wb-side" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
-        <strong style="font-size:13px">Historical Price vs. Fundamental Intrinsic Value</strong>
+        <strong style="font-size:13px">Historical Price vs. Illustrative Model Output</strong>
         <div style="display:inline-flex;gap:4px" role="group" aria-label="Historical horizon">
           ${['1y', '3y', '5y'].map(t => `<button type="button" class="chip" data-wb-histtf="${t}" aria-pressed="${histTf === t}">${t.toUpperCase()}</button>`).join('')}
         </div>
@@ -811,7 +814,7 @@ function renderProfitabilityReport(company, fin, scores, alpha) {
       <div class="score-hero">
         <span class="score-big mono">${scores.prof}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
         ${renderSegPips(scores.prof, 'Profitability Score')}
-        <span class="pill ${scores.profColor}">${scores.prof >= 72 ? 'High Quality' : scores.prof >= 52 ? 'Moderate' : 'Watch'}</span>
+        <span class="pill">Profitability score (formula)</span>
       </div>
     </div>
     ${hist.length ? `<div class="ar-mgn-strip">${hist.map(r => `<div class="ar-mgn-pill"><small>${escape(r.label)}</small><b class="mono">${Number.isFinite(r.opm) ? r.opm.toFixed(1) + '%' : '—'}</b><span>${Number.isFinite(r.pat) ? crFmt(r.pat) : ''}</span></div>`).join('')}</div>` : ''}
@@ -847,7 +850,7 @@ function renderSolvencyReport(company, fin, scores, alpha) {
       <div class="score-hero">
         <span class="score-big mono">${scores.solv}<span style="font-size:15px;color:var(--ar-muted)">/100</span></span>
         ${renderSegPips(scores.solv, 'Solvency Score')}
-        <span class="pill ${scores.solvColor}">${scores.solv >= 72 ? 'Fortress' : scores.solv >= 52 ? 'Adequate' : 'Leveraged'}</span>
+        <span class="pill">Solvency score (formula)</span>
       </div>
     </div>
     ${alpha.ddBadges?.length ? `<div class="as-dd-grid">${alpha.ddBadges.map(b => `<span class="pill ${b.tone}">${escape(b.label)}</span>`).join('')}</div>` : ''}
@@ -1167,24 +1170,18 @@ function renderForecastFanSvg(company, price, low, mean, high) {
   </svg>`;
 }
 
-function renderAnalystRatingCard(symbol, ac, mean, price) {
+function renderAnalystRatingCard(symbol, ac) {
   const key = (ac?.recommendationKey || '').toLowerCase();
   const r = ac?.ratings || null;
   const totalRatings = r ? Object.values(r).reduce((a, b) => a + b, 0) : 0;
   let scoreIdx = 0; // 0 = no rating, 1..5 = Strong sell .. Strong buy
-  let label = 'No rating';
+  let label = 'No consensus rating';
   if (key === 'strong_buy') { scoreIdx = 5; label = 'Strong Buy'; }
   else if (key === 'buy') { scoreIdx = 4; label = 'Buy'; }
   else if (key === 'hold') { scoreIdx = 3; label = 'Hold'; }
-  else if (key === 'underperform' || key === 'sell') { scoreIdx = 2; label = 'Sell'; }
+  else if (key === 'underperform') { scoreIdx = 2; label = 'Underperform'; }
+  else if (key === 'sell') { scoreIdx = 2; label = 'Sell'; }
   else if (key === 'strong_sell') { scoreIdx = 1; label = 'Strong Sell'; }
-  else if (Number.isFinite(mean) && Number.isFinite(price)) {
-    const u = ((mean - price) / price) * 100;
-    if (u >= 20) { scoreIdx = 5; label = 'Strong Buy'; }
-    else if (u >= 8) { scoreIdx = 4; label = 'Buy'; }
-    else if (u >= -8) { scoreIdx = 3; label = 'Hold'; }
-    else { scoreIdx = 2; label = 'Sell'; }
-  }
   const segCols = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#10b981'];
   const cx = 110, cy = 104, rad = 76;
   const arc = (a1Deg, a2Deg) => {
@@ -1207,12 +1204,12 @@ function renderAnalystRatingCard(symbol, ac, mean, price) {
 
   return `<div class="as-fc-card">
     <div><strong style="font-size:15px">${escape(symbol)} Analyst Rating</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">${ac?.analysts ? `Based on ${ac.analysts} analysts` : 'Consensus snapshot'}</div></div>
-    <svg viewBox="0 0 220 124" style="width:100%;max-width:230px;margin:6px auto 0;display:block" role="img" aria-label="Analyst rating consensus gauge">
+    ${scoreIdx ? `<svg viewBox="0 0 220 124" style="width:100%;max-width:230px;margin:6px auto 0;display:block" role="img" aria-label="Analyst rating consensus gauge">
       ${segs}
       <text x="${cx}" y="94" text-anchor="middle" font-size="16" font-weight="800" fill="${scoreIdx >= 4 ? 'var(--ar-good)' : scoreIdx === 3 ? 'var(--ar-warn)' : scoreIdx > 0 ? 'var(--ar-bad)' : 'var(--ar-muted)'}">${escape(label)}</text>
       <text x="20" y="119" font-size="10" fill="var(--ar-muted)">Strong sell</text>
       <text x="200" y="119" text-anchor="end" font-size="10" fill="var(--ar-muted)">Strong buy</text>
-    </svg>
+    </svg>` : `<p class="cr-note">${label}</p>`}
     ${barsHtml}
   </div>`;
 }
@@ -1233,32 +1230,31 @@ export function renderPricesSection(company, model, blendedFv, view = 'targets')
   if (activeView === 'targets') {
     if (Number.isFinite(mean) && mean > 0 && Number.isFinite(price)) {
       const upPct = ((mean - price) / price) * 100;
-      const upCls = upPct >= 0 ? 'good' : 'bad';
-      const arthaFv = Number.isFinite(blendedFv) ? blendedFv : mean;
-      const spreadPct = ((arthaFv - mean) / mean) * 100;
+      const spreadPct = Number.isFinite(blendedFv) ? ((blendedFv - mean) / mean) * 100 : null;
       bodyHtml = `<div class="as-forecast-grid">
         <div class="as-fc-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
             <div><strong style="font-size:15px">${escape(company.symbol)} Price Forecast</strong><div style="font-size:12px;color:var(--ar-muted);margin-top:2px">Based on ${analystCount} analyst${analystCount === 1 ? '' : 's'} · Latest quarter consensus</div></div>
-            <span class="pill ${Math.abs(spreadPct) > 20 ? 'warn' : 'good'} mono">Artha FV ${rupees(arthaFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}%)</span>
+            ${spreadPct !== null ? `<span class="pill mono">Model Output (Illustrative) ${rupees(blendedFv)} (${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(0)}% vs. analyst mean)</span>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px">
             <strong class="mono" style="font-size:28px;line-height:1">${rupees(mean)}</strong>
-            <span class="pill ${upCls} mono">${upPct >= 0 ? '↗ +' : '↘ '}${Math.abs(upPct).toFixed(1)}% ${upPct >= 0 ? 'Upside' : 'Downside'}</span>
+            <span class="pill mono">Analyst mean vs. CMP ${upPct >= 0 ? '+' : ''}${upPct.toFixed(1)}%</span>
             <span style="font-size:13px;color:var(--ar-muted)">from <b class="mono" style="color:var(--ar-ink)">${rupees(price)}</b> today</span>
           </div>
           ${renderForecastFanSvg(company, price, low, mean, high)}
           <p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);line-height:1.45">${escape(company.name)} (${escape(company.symbol)}) has a 12-month consensus target of <b class="mono">${rupees(mean)}</b> (Low ${rupees(low)} · High ${rupees(high)}) across ${analystCount} analysts in the latest quarter.</p>
         </div>
-        ${renderAnalystRatingCard(company.symbol, ac, mean, price)}
+        ${renderAnalystRatingCard(company.symbol, ac)}
       </div>`;
     } else {
       const arthaRange = Number.isFinite(blendedFv) && blendedFv > 0
-        ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill good mono">Artha Model Fair Value: ${rupees(blendedFv)}</span>${Number.isFinite(price) ? `<span class="mono" style="font-size:12px;color:var(--ar-muted)">NSE Close ${rupees(price)}</span>` : ''}</div>`
+        ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill mono">Model Output (Illustrative) ${rupees(blendedFv)}</span>${Number.isFinite(price) ? `<span class="mono" style="font-size:12px;color:var(--ar-muted)">NSE Close ${rupees(price)}</span>` : ''}</div>`
         : '';
       bodyHtml = `<div class="as-fc-card">
         <div>
           <strong style="font-size:14.5px">Analyst Consensus Target Unavailable</strong>
+          ${!ac?.recommendationKey ? '<p class="cr-note">No consensus rating</p>' : ''}
           <p class="cr-note" style="margin:4px 0 0">No published multi-analyst consensus target or broker vote breakdown is currently available for ${escape(company.symbol)}.${allPapers.length ? ' Switch to Research Reports from the Prices menu above to browse indexed reports.' : ''}</p>
           ${arthaRange}
         </div>
@@ -1543,8 +1539,7 @@ function renderCoreFundamentalsCard(company) {
   if (Number.isFinite(lf.revenueGrowthPct)) addTile('Revenue Growth', `${lf.revenueGrowthPct > 0 ? '+' : ''}${lf.revenueGrowthPct.toFixed(1)}%`, 'YoY sales growth');
   if (Number.isFinite(cons.mean)) {
     const up = Number.isFinite(cmp) && cmp > 0 ? ((cons.mean / cmp) - 1) * 100 : null;
-    const cls = up != null ? (up >= 8 ? 'good' : up <= -8 ? 'bad' : 'warn') : '';
-    const badge = up != null ? `<span class="pill ${cls}">${up >= 0 ? '+' : ''}${Math.round(up)}%</span>` : '';
+    const badge = up != null ? `<span class="pill">${up >= 0 ? '+' : ''}${Math.round(up)}%</span>` : '';
     const sub = cons.analysts ? `${cons.analysts} ${cons.analysts === 1 ? 'analyst' : 'analysts'}` : 'Consensus target';
     tiles.push(`<div class="stat-tile"><small>Analyst Target</small><strong class="mono">${rupees(cons.mean)}</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span>${escape(sub)}</span>${badge}</div></div>`);
   }
@@ -1637,7 +1632,7 @@ function renderBusinessOverviewCard(company, fin) {
   facts.push(['Industry Archetype', company.subtype ? company.subtype.replaceAll('_', ' ') : (company.sector || 'NSE Equity'), company.basis || 'Reported basis']);
 
   const { pros, cons } = extractObservationPoints(company);
-  const thesisCols = (pros.length || cons.length) ? `<div class="ar-grid-2" style="margin-top:14px">${[['Key Investment Merits', pros, 'good'], ['Key Investment Risks', cons, 'warn']].map(([lbl, items, cls]) =>
+  const thesisCols = (pros.length || cons.length) ? `<h3>Reported Strengths &amp; Risks (from filings)</h3><div class="ar-grid-2" style="margin-top:14px">${[['Strengths', pros, 'good'], ['Risks', cons, 'warn']].map(([lbl, items, cls]) =>
     `<div class="wb-side"><span class="pill ${cls}" style="margin-bottom:10px">${lbl}</span>${items.length ? items.map(it => `<div class="biz-merit-item">
       <div class="biz-merit-head"><strong>${escape(it.title)}</strong>${it.number ? `<span class="pill ${cls} mono">${escape(it.number)}</span>` : ''}</div>
       <p>${escape(it.detail)}</p>
@@ -1658,7 +1653,7 @@ export function renderCompanyResearch(company, config, priceTools) {
   // Preserve exact contract for uncovered / synthetic test-fixture stocks
   if (!company.coverage) {
     const valTitle = Number.isFinite(config?.baseResult?.value)
-      ? config.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Intrinsic value'
+      ? config.currentComparisonAvailable === false ? 'Historical equity scenario' : isSensitivity(config) ? 'Valuation sensitivity' : 'Model Output (Illustrative)'
       : 'Valuation research';
     return `<div class="cr-content">
       <section id="market-overview" class="cr-section cr-reveal">
@@ -1859,15 +1854,11 @@ export function mountCompanyResearch(root, company, config) {
     set('[data-wb-blended]', rupees(base.blended));
     set('[data-wb-snap-fv]', rupees(base.blended));
 
-    const u = base.upsidePct ?? 0;
-    const cls = u >= 8 ? 'good' : u <= -8 ? 'bad' : 'warn';
-    const lbl = u >= 8 ? `Undervalued ${Math.round(u)}%` : u <= -8 ? `Overvalued ${Math.abs(Math.round(u))}%` : 'Near Fair Value';
-    const pill = root.querySelector('[data-wb-pill]');
-    if (pill) { pill.className = `pill ${cls}`; pill.textContent = lbl; }
-    const sPill = root.querySelector('[data-wb-snap-pill]');
-    if (sPill) { sPill.className = `pill ${cls}`; sPill.textContent = `${u >= 0 ? '+' : ''}${Math.round(u)}% vs NSE`; }
+    const lbl = modelComparison(base.upsidePct);
+    set('[data-wb-pill]', lbl);
+    set('[data-wb-snap-pill]', lbl);
     const headPill = document.querySelector('#ar-head-verdict');
-    if (headPill) { headPill.className = `pill ${cls}`; headPill.textContent = lbl; }
+    if (headPill) { headPill.className = 'pill'; headPill.textContent = lbl; }
 
     // Spectrum update
     const minS = Math.min(bear.blended, model.price) * 0.85;
@@ -1883,18 +1874,16 @@ export function mountCompanyResearch(root, company, config) {
     set('[data-wb-revg]', revG !== null ? `${revG.toFixed(1)}% / yr` : 'Unavailable');
     set('[data-wb-revnote]', `Market price (${rupees(model.price)}) implies ~${revG !== null ? revG.toFixed(1) : '—'}% 5Y CAGR vs your ${activeParams.growth}% assumption.`);
 
-    // Buy zone update
+    // Price threshold update
     const zone = root.querySelector('[data-ar-buyzone]');
     if (zone) {
       zone.dataset.fv = String(base.blended);
       const activeMos = Number(zone.querySelector('[data-ar-mos-preset][aria-pressed="true"]')?.dataset.arMosPreset || 20);
-      const tgt = base.blended * (1 - activeMos / 100);
-      const gap = ((model.price - tgt) / tgt) * 100;
       const out = zone.querySelector('[data-ar-mos-readout]');
-      if (out) out.innerHTML = `At <b>${activeMos}%</b> MoS → Buy Target <b class="mono">${rupees(tgt)}</b> · <strong class="mono" style="color:var(--ar-${gap <= 0 ? 'good' : 'bad'})">${gap <= 0 ? `In buy zone (${Math.abs(gap).toFixed(1)}% below target)` : `Above target (+${gap.toFixed(1)}%)`}</strong>`;
+      if (out) out.innerHTML = thresholdReadout(base.blended, model.price, activeMos);
     }
 
-    // Comparison Bar, Historical FV Chart, Audit, Forecasts & Papers Artha FV sync
+    // Sync charts, audit and published estimates
     const cbEl = root.querySelector('[data-wb-compbar]'); if (cbEl) cbEl.innerHTML = renderCompBarHTML(base, model);
     const hvEl = root.querySelector('[data-wb-histfv]'); if (hvEl) hvEl.innerHTML = renderHistFvSvg(buildHistoricalFvSeries(company, fin, model, base.blended, histTf));
     const audEl = root.querySelector('[data-wb-audit]'); if (audEl) audEl.innerHTML = renderAuditHTML(model, activeParams);
@@ -1988,13 +1977,13 @@ export function mountCompanyResearch(root, company, config) {
       const zone = alertBtn.closest('[data-ar-buyzone]');
       const fv = Number(zone?.dataset.fv || 0);
       const mos = Number(zone?.querySelector('[data-ar-mos-preset][aria-pressed="true"]')?.dataset.arMosPreset || 20);
-      const buyTarget = Number.isFinite(fv) && fv > 0 ? +(fv * (1 - mos / 100)).toFixed(2) : null;
-      alertBtn.textContent = '✓ Buy Alert Pinned';
-      alertBtn.setAttribute('aria-pressed', 'true');
-      if (buyTarget && company.symbol) {
+      const threshold = Number.isFinite(fv) && fv > 0 ? +(fv * (1 - mos / 100)).toFixed(2) : null;
+      if (threshold && company.symbol) {
+        alertBtn.textContent = '✓ Price Alert Pinned';
+        alertBtn.setAttribute('aria-pressed', 'true');
         root.dispatchEvent(new CustomEvent('artha:pin-alert', {
           bubbles: true,
-          detail: { symbol: company.symbol, type: 'price_below', threshold: buyTarget },
+          detail: { symbol: company.symbol, type: 'price_below', threshold },
         }));
       }
       return;

@@ -51,24 +51,16 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
       w: hasQty ? (x.val / totalVal) : (1 / items.length),
     }));
 
-    const wUpside = (() => {
-      const sub = rows.filter((x) => Number.isFinite(x.r.arthaUpside));
+    const weightedMean = (field) => {
+      const sub = rows.filter((x) => Number.isFinite(x.r[field]));
       const wSum = sub.reduce((a, x) => a + x.w, 0);
-      return wSum > 0 ? sub.reduce((a, x) => a + x.r.arthaUpside * x.w, 0) / wSum : null;
-    })();
-    const wQual = (() => {
-      const sub = rows.filter((x) => Number.isFinite(x.r.profScore) && Number.isFinite(x.r.solvScore));
-      const wSum = sub.reduce((a, x) => a + x.w, 0);
-      return wSum > 0 ? sub.reduce((a, x) => a + ((x.r.profScore + x.r.solvScore) / 2) * x.w, 0) / wSum : null;
-    })();
+      return wSum > 0 ? sub.reduce((a, x) => a + x.r[field] * x.w, 0) / wSum : null;
+    };
+    const wPe = weightedMean('pe');
 
     const totalCost = items.reduce((a, x) => a + (x.cost || 0), 0);
     const valWithCost = items.reduce((a, x) => a + (x.cost > 0 ? x.val : 0), 0);
     const pnlPct = totalCost > 0 ? ((valWithCost - totalCost) / totalCost) * 100 : null;
-
-    const under = rows.filter((x) => (x.r.arthaUpside ?? 0) >= 10).length;
-    const fair = rows.filter((x) => x.r.arthaUpside != null && x.r.arthaUpside > -10 && x.r.arthaUpside < 10).length;
-    const over = rows.filter((x) => (x.r.arthaUpside ?? 0) <= -10).length;
 
     const secMap = new Map();
     for (const x of rows) {
@@ -89,8 +81,8 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
         </div>
         <div class="wl-xray-kpis">
           <div class="wl-kpi"><span>${hasQty ? 'Current Value' : 'Equal-Weight Mode'}</span><strong>${hasQty ? fmtCr(totalVal) : `${rows.length} stocks`}</strong><small>${pnlPct !== null ? `P&amp;L ${fmtPct(pnlPct, true)}` : 'Add Qty below for Rupee weights'}</small></div>
-          <div class="wl-kpi"><span>Weighted Artha Upside</span><strong class="${(wUpside ?? 0) >= 8 ? 'sc-pos' : (wUpside ?? 0) <= -8 ? 'sc-neg' : ''}">${fmtPct(wUpside, true)}</strong><small>${under} Under · ${fair} Fair · ${over} Overvalued</small></div>
-          <div class="wl-kpi"><span>Weighted Quality</span><strong>${wQual !== null ? `${Math.round(wQual)}/100` : '—'}</strong><small>Blended Profitability &amp; Solvency</small></div>
+          <div class="wl-kpi"><span>Weighted P/E</span><strong>${wPe !== null ? `${wPe.toFixed(1)}x` : '—'}</strong><small>Mean of available P/E ratios</small></div>
+          <div class="wl-kpi"><span>Weighted ROE</span><strong>${fmtPct(weightedMean('roe'))}</strong><small>Mean of available ROE figures</small></div>
           <div class="wl-kpi"><span>Top Sector Weight</span><strong>${topSec ? `${topSec[1].toFixed(0)}%` : '—'}</strong><small>${esc(topSec?.[0] || '')}</small></div>
         </div>
         <div class="wl-sec-bars" aria-label="Sector exposure breakdown">
@@ -105,13 +97,13 @@ export async function renderPortfolioXRay({ host, watched, cachedApi, esc }) {
           <summary>Edit Share Quantities &amp; Avg Cost (saved locally in browser)</summary>
           <div class="table-wrap" tabindex="0">
             <table class="peer-tbl wl-hold-tbl">
-              <thead><tr><th>Stock</th><th>CMP</th><th>Artha Upside</th><th>Qty</th><th>Avg ₹</th><th>Value</th></tr></thead>
+              <thead><tr><th>Stock</th><th>CMP</th><th>ROE</th><th>Qty</th><th>Avg ₹</th><th>Value</th></tr></thead>
               <tbody>
                 ${rows.map(({ sym, r, qty, avg, val }) => `
                   <tr>
                     <td><a href="/companies/${encodeURIComponent(sym)}"><b>${esc(sym)}</b></a></td>
                     <td class="mono">${Number.isFinite(r.price) ? fmtCr(r.price) : '—'}</td>
-                    <td class="mono">${fmtPct(r.arthaUpside, true)}</td>
+                    <td class="mono">${fmtPct(r.roe)}</td>
                     <td><input type="number" min="0" step="1" class="wl-num-inp" data-hold-sym="${esc(sym)}" data-hold-k="qty" value="${qty || ''}" placeholder="0" aria-label="Quantity for ${esc(sym)}"></td>
                     <td><input type="number" min="0" step="0.05" class="wl-num-inp" data-hold-sym="${esc(sym)}" data-hold-k="avg" value="${avg || ''}" placeholder="0" aria-label="Average cost for ${esc(sym)}"></td>
                     <td class="mono">${val > 0 ? fmtCr(val) : '—'}</td>

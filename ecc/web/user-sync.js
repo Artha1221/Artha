@@ -1,6 +1,11 @@
 // Account-synced Watchlist & Alerts layer (shares /api/site/config CSRF cookie with site.js; guest localStorage fallback).
 
 const ALERTS_KEY = 'artha-alerts-v1';
+const retired = (rule) => rule.type === 'fair_value_upside';
+
+function retiredAlert(rule) {
+  return { ...rule, triggered: false, summary: 'Legacy model-threshold alert (retired)' };
+}
 
 export function localAlertRules() {
   try {
@@ -76,6 +81,7 @@ async function evaluateGuestRules(rules, api, cachedApi) {
   const cutoff = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
 
   return rules.map((r) => {
+    if (retired(r)) return retiredAlert(r);
     const row = rowMap.get(r.symbol) || {};
     const price = row.price ?? null;
     const fv = row.arthaFv ?? null;
@@ -83,21 +89,11 @@ async function evaluateGuestRules(rules, api, cachedApi) {
     let triggered = false;
     let summary = '';
     let link = `/companies/${encodeURIComponent(r.symbol)}`;
-    if (r.type === 'price_below') {
-      triggered = Number.isFinite(price) && price <= r.threshold;
-      summary = Number.isFinite(price)
-        ? (triggered ? `Close ₹${price.toLocaleString('en-IN')} ≤ ₹${Number(r.threshold).toLocaleString('en-IN')} target` : `CMP ₹${price.toLocaleString('en-IN')} · Target ≤ ₹${Number(r.threshold).toLocaleString('en-IN')}`)
-        : `Target ≤ ₹${Number(r.threshold).toLocaleString('en-IN')}`;
-    } else if (r.type === 'price_above') {
-      triggered = Number.isFinite(price) && price >= r.threshold;
-      summary = Number.isFinite(price)
-        ? (triggered ? `Close ₹${price.toLocaleString('en-IN')} ≥ ₹${Number(r.threshold).toLocaleString('en-IN')} target` : `CMP ₹${price.toLocaleString('en-IN')} · Target ≥ ₹${Number(r.threshold).toLocaleString('en-IN')}`)
-        : `Target ≥ ₹${Number(r.threshold).toLocaleString('en-IN')}`;
-    } else if (r.type === 'fair_value_upside') {
-      triggered = Number.isFinite(upside) && upside >= r.threshold;
-      summary = Number.isFinite(upside)
-        ? `Artha Fair Value ${fv ? `₹${Math.round(fv).toLocaleString('en-IN')} ` : ''}(${upside >= 0 ? '+' : ''}${upside.toFixed(1)}% vs ≥ ${Number(r.threshold).toFixed(1)}%)`
-        : `Target upside ≥ ${Number(r.threshold).toFixed(1)}%`;
+    if (r.type === 'price_below' || r.type === 'price_above') {
+      const below = r.type === 'price_below';
+      triggered = Number.isFinite(price) && (below ? price <= r.threshold : price >= r.threshold);
+      const close = Number.isFinite(price) ? `CMP ₹${price.toLocaleString('en-IN')} · ` : '';
+      summary = `${close}Threshold ${below ? '≤' : '≥'} ₹${Number(r.threshold).toLocaleString('en-IN')}`;
     } else if (r.type === 'material_filing') {
       const f = filingMap.get(r.symbol);
       if (f) {
@@ -124,24 +120,35 @@ async function evaluateGuestRules(rules, api, cachedApi) {
   });
 }
 
+function syncedAlerts(cfg, data) {
+  const rules = [...(data.rules || []), ...localAlertRules().filter(retired)];
+  // Older servers may still trigger retired rules, newer ones may omit their evaluations.
+  const evaluated = (data.evaluated || []).filter((item) => !retired(item)).map((item) =>
+    item.type === 'price_below' || item.type === 'price_above'
+      ? { ...item, summary: item.summary?.replace(/\btarget\b/gi, 'threshold') }
+      : item);
+  return {
+    signedIn: true,
+    user: cfg.user,
+    emailReady: Boolean(data.emailReady ?? cfg.emailReady),
+    verified: Boolean(data.verified ?? cfg.user?.verified),
+    emailDigest: Boolean(data.emailDigest),
+    rules,
+    evaluated: [...evaluated, ...rules.filter(retired).map(retiredAlert)],
+  };
+}
+
 export async function loadAlerts({ api, cachedApi }) {
   const cfg = await getSessionState();
   const guestRules = localAlertRules();
   if (cfg.signedIn) {
     try {
-      const data = guestRules.length
-        ? await sitePost('alerts', { action: 'merge', rules: guestRules })
+      const active = guestRules.filter((rule) => !retired(rule));
+      const data = active.length
+        ? await sitePost('alerts', { action: 'merge', rules: active })
         : await fetch('/api/site/alerts').then((r) => r.json());
-      if (guestRules.length) saveLocalAlertRules([]);
-      return {
-        signedIn: true,
-        user: cfg.user,
-        emailReady: Boolean(data.emailReady ?? cfg.emailReady),
-        verified: Boolean(data.verified ?? cfg.user?.verified),
-        emailDigest: Boolean(data.emailDigest),
-        rules: data.rules || [],
-        evaluated: data.evaluated || [],
-      };
+      if (active.length) saveLocalAlertRules(guestRules.filter(retired));
+      return syncedAlerts(cfg, data);
     } catch {
       // Fallback to guest evaluation if store briefly unavailable
     }
@@ -162,34 +169,23 @@ export async function addAlertRule(rule, { api, cachedApi, registry }) {
   const sym = String(rule?.symbol || '').trim().toUpperCase();
   if (!registry.some((c) => c.symbol === sym)) throw new Error('Choose a listed NSE symbol.');
   const type = String(rule?.type || '');
-  if (!['price_below', 'price_above', 'fair_value_upside', 'material_filing'].includes(type)) {
+  if (!['price_below', 'price_above', 'material_filing'].includes(type)) {
     throw new Error('Select a valid alert condition.');
   }
   let threshold = null;
   if (type !== 'material_filing') {
     const val = Number(rule.threshold);
-    if (!Number.isFinite(val)) throw new Error('Enter a valid numeric target.');
-    if ((type === 'price_below' || type === 'price_above') && (val <= 0 || val > 500000)) {
-      throw new Error('Price target must be between ₹0.01 and ₹5,00,000.');
+    if (!Number.isFinite(val)) throw new Error('Enter a valid numeric threshold.');
+    if (val < 0.01 || val > 500000) {
+      throw new Error('Alert threshold price must be between ₹0.01 and ₹5,00,000.');
     }
-    if (type === 'fair_value_upside' && (val < -50 || val > 500)) {
-      throw new Error('Upside threshold must be between -50% and 500%.');
-    }
-    threshold = type === 'fair_value_upside' ? +val.toFixed(1) : +val.toFixed(2);
+    threshold = +val.toFixed(2);
   }
 
   const cfg = await getSessionState();
   if (cfg.signedIn) {
     const res = await sitePost('alerts', { action: 'add', rule: { symbol: sym, type, threshold } });
-    return {
-      signedIn: true,
-      user: cfg.user,
-      emailReady: Boolean(res.emailReady),
-      verified: Boolean(res.verified),
-      emailDigest: Boolean(res.emailDigest),
-      rules: res.rules || [],
-      evaluated: res.evaluated || [],
-    };
+    return syncedAlerts(cfg, res);
   }
   const cur = localAlertRules().filter((r) => !(r.symbol === sym && r.type === type && r.threshold === threshold));
   cur.unshift({ id: `loc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, symbol: sym, type, threshold, createdAt: new Date().toISOString().slice(0, 10) });
@@ -199,19 +195,12 @@ export async function addAlertRule(rule, { api, cachedApi, registry }) {
 
 export async function deleteAlertRule(id, { api, cachedApi }) {
   const cfg = await getSessionState();
-  if (cfg.signedIn) {
+  const local = localAlertRules();
+  if (cfg.signedIn && !local.some((r) => r.id === id && retired(r))) {
     const res = await sitePost('alerts', { action: 'delete', id });
-    return {
-      signedIn: true,
-      user: cfg.user,
-      emailReady: Boolean(res.emailReady),
-      verified: Boolean(res.verified),
-      emailDigest: Boolean(res.emailDigest),
-      rules: res.rules || [],
-      evaluated: res.evaluated || [],
-    };
+    return syncedAlerts(cfg, res);
   }
-  saveLocalAlertRules(localAlertRules().filter((r) => r.id !== id));
+  saveLocalAlertRules(local.filter((r) => r.id !== id));
   return loadAlerts({ api, cachedApi });
 }
 
