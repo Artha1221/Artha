@@ -1,0 +1,884 @@
+﻿From 9d1de0e4754ebd76c271a4970eab0c8771f26e19 Mon Sep 17 00:00:00 2001
+From: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date: Mon, 21 Dec 2026 19:14:25 +0530
+Subject: [PATCH] M7: Add multi-agent research engine (Astra/Nova 6-role
+ roster), provenance checks, provider-independent sessions, and gate tests
+
+---
+ ecc/web/research_team.py         | 477 +++++++++++++++++++++++++++++++
+ ecc/web/test_m7_research_team.py | 379 ++++++++++++++++++++++++
+ 2 files changed, 856 insertions(+)
+ create mode 100644 ecc/web/research_team.py
+ create mode 100644 ecc/web/test_m7_research_team.py
+
+diff --git a/ecc/web/research_team.py b/ecc/web/research_team.py
+new file mode 100644
+index 00000000..27728934
+--- /dev/null
++++ b/ecc/web/research_team.py
+@@ -0,0 +1,477 @@
++"""Offline M7 research sessions. The human alone makes investment decisions.
++
++Each handoff is one metric/value claim. Nova takes a separate table of sourced
++facts with the same schema, never a vote among the specialists. Provider
++connections and permissions belong to the caller, outside the saved record.
++"""
++import math
++import re
++import time
++from abc import ABC, abstractmethod
++from datetime import date, datetime
++from urllib.parse import urlsplit
++
++
++MAX_ROLES = 6
++ROLES = dict(astra='coordinator', atlas='models', lyra='filings', vega='risk',
++             orion='peers', nova='verification')
++ROUTES = {topic: role for role, topic in ROLES.items() if role not in ('astra', 'nova')}
++ROUTES['strategyTesting'] = 'atlas'
++PROVIDERS = {name: dict(status='proposed', paid=True)
++             for name in ('chatgpt', 'codex', 'claude', 'gemini', 'deepseek')}
++PROVIDERS['local'] = dict(status='verified', paid=False)
++STATUSES = ('proposed', 'verified', 'restricted', 'unavailable')
++
++_SECRET_NAME = r'(?:api[_ -]?key|password|passwd|token|secret|authorization)'
++_ASSIGNMENT = re.compile(
++    rf'''(?i)({_SECRET_NAME}["']?\s*(?:[:=]|\bis\b)\s*)'''
++    r'''(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:(?:Bearer|Basic)\s+)?\S+)''')
++_TOKEN = re.compile(r'(?i)(?:\bsk-|AIza)[\w.+/=-]+|Bearer\s+\S+|(?<=://)[^/\s@]+@')
++_REDACTED = '[REDACTED]'
++
++
++def _clean(value):
++    """Copy only JSON data, scrubbing both nested fields and free text."""
++    if isinstance(value, str):
++        return _TOKEN.sub(_REDACTED, _ASSIGNMENT.sub(r'\1' + _REDACTED, value))
++    if isinstance(value, dict):
++        return {_clean(k): _REDACTED if re.search(_SECRET_NAME + '$', k, re.I) else _clean(v)
++                for k, v in value.items()}
++    if isinstance(value, (list, tuple)):
++        return [_clean(item) for item in value]
++    if value is None or type(value) in (int, bool) or isinstance(value, float) and math.isfinite(value):
++        return value
++    raise ValueError('Expected finite JSON data.')
++
++
++_FORBIDDEN = re.compile(
++    r'\b(?:buy|sell|trade|trading decisions?|recommendations?|broker(?:age)?|'
++    r'(?:place|submit|execute|cancel|send|modify|placing)\b.*\borders?|order placement|'
++    r'deploy\w*\b.*\bstrateg\w*|strategy deployment)\b', re.I)
++
++
++def _research_only(text):
++    if not isinstance(text, str) or not text.strip():
++        raise ValueError('Research request required.')
++    words = re.sub(r'([a-z])([A-Z])', r'\1 \2', text).replace('_', ' ').replace('-', ' ')
++    if _FORBIDDEN.search(' '.join(words.split())):
++        raise ValueError('Research only. The human alone decides.')
++    return _clean(text)
++
++
++def _https(url):
++    if not isinstance(url, str) or re.search(r'[\s\\\x00-\x1f]', url) or _REDACTED in url:
++        return False
++    try:
++        parts = urlsplit(url)
++        return (parts.scheme == 'https' and parts.hostname and parts.username is None
++                and parts.port != 0)
++    except ValueError:
++        return False
++
++
++_REQUIRED = ('symbol', 'reportingPeriod', 'basis', 'asOfDate', 'sourceUrl',
++             'companyTabUrl', 'units', 'currency', 'retrievedAt', 'metric')
++_DIMENSIONS = ('reportingPeriod', 'basis', 'units', 'currency')
++_IDENTITY = ('symbol', 'metric', *_DIMENSIONS, 'asOfDate')
++_ISSUES = ('missingData', 'withheldComparisons', 'disagreements', 'uncertainties',
++           'missingAssumptions')
++
++
++def _number(value):
++    return type(value) in (int, float) and math.isfinite(value)
++
++
++def _timestamp(now):
++    if now is None:
++        return time.time()
++    if not _number(now):
++        raise ValueError('A finite timestamp is required.')
++    return now
++
++
++def _invalid(row):
++    bad = [k for k in _REQUIRED if not isinstance(row.get(k), str) or not row[k].strip()]
++    if bad:
++        return bad
++    if not re.fullmatch(r'[A-Z0-9&.-]+', row['symbol']):
++        bad.append('symbol')
++    if row['basis'] not in ('consolidated', 'standalone'):
++        bad.append('basis')
++    tab = re.escape('/companies/' + row['symbol'] + '#')
++    if not re.fullmatch(tab + r'[\w-]+', row['companyTabUrl']):
++        bad.append('companyTabUrl')
++    for field in ('sourceUrl', 'nseFilingUrl'):
++        if (field == 'sourceUrl' or field in row) and not _https(row[field]):
++            bad.append(field)
++    try:
++        date.fromisoformat(row['asOfDate'])
++    except ValueError:
++        bad.append('asOfDate')
++    try:
++        stamp = datetime.fromisoformat(row['retrievedAt'].replace('Z', '+00:00'))
++        if 'T' not in row['retrievedAt'] or stamp.tzinfo is None:
++            bad.append('retrievedAt')
++    except ValueError:
++        bad.append('retrievedAt')
++    if not _number(row.get('value')):
++        bad.append('value')
++    if row.get('kind', 'fact') not in ('fact', 'hypotheticalPnl', 'realizedTransaction'):
++        bad.append('kind')
++    if row['metric'].lower() in ('pnl', 'p&l') and row.get('kind', 'fact') == 'fact':
++        bad.append('kind')
++    if row.keys() & {'action', 'order', 'tradeDecision', 'placeOrder', 'deployStrategy', 'brokerAccount'}:
++        bad.append('action')
++    return bad
++
++
++def _blocked(reason):
++    return {**{key: [] for key in _ISSUES}, 'uncertainties': [reason],
++            'verificationStatus': 'unverified', 'verifiedSummaryAllowed': False}
++
++
++def _arithmetic(row, label, result):
++    if 'formula' not in row:
++        return
++    formula = row['formula']
++    if formula in ('ratio', 'percent'):
++        a, b = row.get('numerator'), row.get('denominator')
++        if not _number(a) or not _number(b) or not b:
++            result['missingAssumptions'].append(label + ' requires numerator and nonzero denominator')
++            return
++        expected = a / b * (100 if formula == 'percent' else 1)
++    elif formula == 'difference':
++        a, b = row.get('endValue'), row.get('startValue')
++        if not _number(a) or not _number(b):
++            result['missingAssumptions'].append(label + ' requires startValue and endValue')
++            return
++        expected = a - b
++    else:
++        result['uncertainties'].append(label + ' unsupported formula')
++        return
++    if not math.isclose(row['value'], expected, rel_tol=1e-12):
++        result['disagreements'].append(label + ' arithmetic mismatch')
++
++
++def _fact_key(row):
++    return tuple(row[k] for k in _IDENTITY) + (row.get('kind', 'fact'),)
++
++
++def _verify(handoffs, references):
++    result = {key: [] for key in _ISSUES}
++    if not handoffs:
++        result['missingData'].append('No financial handoffs')
++    # Two specialists cannot cross-confirm one another via different filing links.
++    sources = {row.get('sourceUrl') for row in handoffs}
++    facts = {}
++    for ref in references:
++        if _invalid(ref) or ref['sourceUrl'] in sources or any(ref.get(k) for k in _ISSUES):
++            continue
++        facts.setdefault(_fact_key(ref), []).append(ref)
++    for field in (*_DIMENSIONS, 'kind'):
++        default = 'fact' if field == 'kind' else None
++        if len({row.get(field, default) for row in handoffs}) > 1:
++            result['withheldComparisons'].append(field)
++    seen = {}
++    for index, row in enumerate(handoffs):
++        label = f"Handoff {index + 1} ({row.get('stableId', 'unknown')})"
++        bad = _invalid(row)
++        if bad:
++            result['missingData'].extend(f'{label} {key}' for key in bad)
++            continue
++        for key in _ISSUES:
++            if row.get(key):
++                result[key].append(f'{label} {row[key]}')
++        _arithmetic(row, label, result)
++        key = _fact_key(row)
++        if key in seen and seen[key] != row['value']:
++            result['disagreements'].append(label + ' conflicts with another handoff')
++        seen[key] = row['value']
++        matches = facts.get(key, [])
++        if len(matches) != 1:
++            result['missingData'].append(label + ' needs one independent reference')
++            continue
++        ref = matches[0]
++        if row.get('revisions', []) != ref.get('revisions', []) or row.get('restated') or ref.get('restated'):
++            result['disagreements'].append(label + ' restatement requires review')
++        if row['value'] != ref['value']:
++            result['disagreements'].append(label + ' differs from independent reference')
++    allowed = not any(result.values())
++    result.update(verifiedSummaryAllowed=allowed,
++                  verificationStatus='verified' if allowed else 'unverified')
++    return result
++
++
++def verify_handoffs(handoffs, references=(), *, nova_available=True):
++    """Check a single comparison group. Missing or ambiguous evidence fails closed."""
++    if nova_available is not True:
++        return _blocked('Nova unavailable. Verified summary blocked.')
++    try:
++        return _clean(_verify(list(handoffs), references))
++    except Exception:
++        # A verifier failure must never reuse a previous pass or expose an exception payload.
++        return _blocked('Nova error. Verified summary blocked.')
++
++
++class ProviderAdapter(ABC):
++    """Adapters receive detached, sanitized snapshots, never the live session."""
++
++    @abstractmethod
++    def resume(self, record):
++        """Load the complete session or raise on failure."""
++
++    @abstractmethod
++    def respond(self, record, prompt):
++        """Return a text response or raise on disconnection."""
++
++
++class LocalAdapter(ProviderAdapter):
++    """Deterministic offline session reader."""
++
++    def resume(self, record):
++        self.record = record
++
++    def respond(self, record, prompt):
++        self.resume(record)
++        return (f"Tasks: {len(record['tasks'])}. Reports: {len(record['handoffs'])}. "
++                f"Nova status: {record['verification']['verificationStatus']}.")
++
++
++def switch_provider(session, provider_id):
++    """An explicit selection is the only way to connect, including after failure."""
++    entry = session.providers.get(provider_id)
++    if not entry or entry['status'] != 'verified' or provider_id not in session._adapters:
++        raise ValueError('Provider is not verified and connected to an adapter.')
++    try:
++        session._adapters[provider_id].resume(session.to_dict())
++    except Exception:
++        return session.disconnect()
++    session.provider_id = provider_id
++    return dict(providerId=provider_id, connected=True, savedWorkPreserved=True)
++
++
++class ResearchSession:
++    def __init__(self, *, idle_seconds=120, warning_seconds=30):
++        if not (_number(idle_seconds) and _number(warning_seconds) and 0 <= warning_seconds < idle_seconds):
++            raise ValueError('Warning must be shorter than the idle interval.')
++        roles = {key: dict(stableId=key, name=key.title(), specialty=topic,
++                           pinned=key == 'astra', status='active' if key == 'astra' else 'idle')
++                 for key, topic in ROLES.items()}
++        self._record = dict(roles=roles, tasks=[], transcript=[], handoffs=[], references=[],
++                            idleSeconds=idle_seconds, warningSeconds=warning_seconds,
++                            verification=_blocked('Nova verification pending.'))
++        self.providers = _clean(PROVIDERS)
++        self._adapters = {'local': LocalAdapter()}
++        self.provider_id = 'local'
++
++    def to_dict(self):
++        return _clean(self._record)
++
++    @classmethod
++    def from_dict(cls, record):
++        data = _clean(record)
++        session = cls(idle_seconds=data['idleSeconds'], warning_seconds=data['warningSeconds'])
++        roles = data['roles']
++        if roles.keys() != ROLES.keys():
++            raise ValueError('Expected the six fixed roles.')
++        for key, default in session._record['roles'].items():
++            role = roles[key]
++            if any(role.get(k) != default[k] for k in ('stableId', 'pinned', 'specialty')):
++                raise ValueError('Role identity is immutable.')
++            if key == 'astra' and role != default:
++                raise ValueError('Astra must remain pinned.')
++            if role.get('mergedInto') or role['status'] == 'merged':
++                target = role.get('mergedInto')
++                if key == 'nova' or target not in ROUTES.values() or roles[target]['status'] == 'merged':
++                    raise ValueError('Invalid specialist merge.')
++        for index, task in enumerate(data['tasks'], 1):
++            if task['taskId'] != index or task['stableId'] not in ROUTES.values() or task['topic'] not in ROUTES:
++                raise ValueError('Invalid research task.')
++            _research_only(task['prompt'])
++        for row in data['handoffs']:
++            if row['stableId'] not in ROLES or row['stableId'] == 'nova' or _invalid(row):
++                raise ValueError('Invalid saved financial handoff.')
++        session._record = data
++        # A saved pass is not authority to sign a changed record.
++        saved = data['verification']
++        if saved['verifiedSummaryAllowed'] or saved['verificationStatus'] == 'verified':
++            data['verification'] = verify_handoffs(
++                data['handoffs'], data['references'], nova_available=roles['nova']['status'] in ('active', 'warning'))
++        return session
++
++    def replay_session(self):
++        return self.from_dict(self.to_dict())
++
++    def register_provider(self, provider_id, adapter, *, status, paid):
++        if status not in STATUSES or type(paid) is not bool or not isinstance(adapter, ProviderAdapter):
++            raise ValueError('Expected a provider adapter, permission status and paid flag.')
++        if self.provider_id == provider_id:
++            self.disconnect()
++        self.providers[provider_id] = dict(status=status, paid=paid)
++        self._adapters[provider_id] = adapter
++
++    def disconnect(self):
++        self.provider_id = None
++        return dict(providerId=None, connected=False, savedWorkPreserved=True)
++
++    def ask_provider(self, prompt):
++        prompt = _research_only(prompt)
++        if self.provider_id is None or self.providers[self.provider_id]['status'] != 'verified':
++            return self.disconnect()
++        try:
++            answer = self._adapters[self.provider_id].respond(self.to_dict(), prompt)
++        except Exception:
++            return self.disconnect()
++        return self._log('provider', providerId=self.provider_id, prompt=prompt,
++                         answer=_research_only(answer))
++
++    def _log(self, event, **fields):
++        entry = _clean(dict(event=event, **fields))
++        self._record['transcript'].append(entry)
++        return _clean(entry)
++
++    def _specialist(self, key):
++        if key == 'astra' or key not in ROLES:
++            raise ValueError('Expected one of the five fixed specialists.')
++        return self._record['roles'][key]
++
++    def spawn_specialist(self, stable_id, *, now=None):
++        role = self._specialist(stable_id)
++        if role['status'] == 'merged':
++            raise ValueError('Specialist has been merged.')
++        role.update(status='active', lastActive=_timestamp(now))
++        return _clean(role)
++
++    def rename_specialist(self, stable_id, name):
++        role = self._specialist(stable_id)
++        if not isinstance(name, str) or not name.strip():
++            raise ValueError('A name is required.')
++        role['name'] = _clean(name.strip())
++        return self._log('rename', stableId=stable_id, name=role['name'])
++
++    def check_idle(self, *, now=None):
++        now = _timestamp(now)
++        changes = []
++        for key, role in self._record['roles'].items():
++            if key == 'astra' or role['status'] not in ('active', 'warning'):
++                continue
++            elapsed = now - role['lastActive']
++            if elapsed >= self._record['idleSeconds']:
++                role['status'] = 'sleeping'
++                if key == 'nova':
++                    self._record['verification'] = _blocked('Nova sleeping. Verified summary blocked.')
++            elif elapsed >= self._record['idleSeconds'] - self._record['warningSeconds'] and role['status'] == 'active':
++                role['status'] = 'warning'
++            else:
++                continue
++            changes.append(self._log(role['status'], stableId=key))
++        return changes
++
++    def wake_specialist(self, stable_id, *, now=None):
++        if self._specialist(stable_id)['status'] != 'sleeping':
++            raise ValueError('Specialist is not sleeping.')
++        role = self.spawn_specialist(stable_id, now=now)
++        self._log('wake', stableId=stable_id)
++        return role
++
++    def start_task(self, topic, prompt, *, now=None):
++        """Astra routes one requested work item. Strategy testing uses Atlas."""
++        if topic not in ROUTES:
++            raise ValueError('Unsupported research task.')
++        prompt = _research_only(prompt)
++        owner = ROUTES[topic]
++        owner = self._specialist(owner).get('mergedInto', owner)
++        self.spawn_specialist(owner, now=now)
++        tasks = self._record['tasks']
++        task = dict(taskId=len(tasks) + 1, topic=topic, prompt=prompt, stableId=owner, status='active')
++        tasks.append(task)
++        self._log('assign', **task)
++        return _clean(task)
++
++    def _task(self, task_id):
++        tasks = self._record['tasks']
++        if type(task_id) is not int or not 1 <= task_id <= len(tasks):
++            raise ValueError('Unknown task.')
++        task = tasks[task_id - 1]
++        if task['status'] not in ('active', 'interrupted'):
++            raise ValueError('Task is closed.')
++        return task
++
++    def interrupt_task(self, task_id):
++        task = self._task(task_id)
++        task['status'] = 'interrupted'
++        return self._log('interrupt', **task)
++
++    def cancel_task(self, task_id):
++        task = self._task(task_id)
++        task['status'] = 'cancelled'
++        return self._log('cancel', **task)
++
++    def reassign_task(self, task_id, stable_id, *, now=None):
++        task = self._task(task_id)
++        if stable_id not in ROUTES.values():
++            raise ValueError('Nova must remain independent.')
++        self.spawn_specialist(stable_id, now=now)
++        task.update(stableId=stable_id, status='active')
++        return self._log('reassign', **task)
++
++    def merge_specialists(self, source, target, *, now=None):
++        if source == target or source not in ROUTES.values() or target not in ROUTES.values():
++            raise ValueError('Only distinct research specialists can merge.')
++        role = self._specialist(source)
++        if role['status'] == 'merged':
++            raise ValueError('Specialist has already merged.')
++        self.spawn_specialist(target, now=now)
++        role.update(status='merged', mergedInto=target)
++        for other in self._record['roles'].values():
++            if other.get('mergedInto') == source:
++                other['mergedInto'] = target
++        for task in self._record['tasks']:
++            if task['stableId'] == source and task['status'] in ('active', 'interrupted'):
++                task['stableId'] = target
++        return self._log('merge', source=source, target=target)
++
++    def _save_claim(self, stable_id, claim, task_id=None):
++        row = _clean(dict(claim, stableId=stable_id, taskId=task_id))
++        bad = _invalid(row)
++        if bad:
++            raise ValueError('Missing or invalid financial evidence: ' + ', '.join(bad))
++        self._record['handoffs'].append(row)
++        self._record['references'] = []
++        self._record['verification'] = _blocked('Nova verification pending.')
++        return _clean(row)
++
++    def answer_fact(self, question, fact):
++        question = _research_only(question)
++        row = self._save_claim('astra', fact)
++        return self._log('fact', stableId='astra', question=question, metric=row['metric'],
++                         kind=row.get('kind', 'fact'),
++                         value=row['value'], units=row['units'], currency=row['currency'],
++                         sourceUrl=row['sourceUrl'], timestamp=row['retrievedAt'])
++
++    def submit_handoff(self, task_id, claim, *, now=None):
++        task = self._task(task_id)
++        owner = task['stableId']
++        if task['status'] != 'active' or self._specialist(owner)['status'] not in ('active', 'warning'):
++            raise ValueError('Task and specialist must be active.')
++        timestamp = _timestamp(now)
++        row = self._save_claim(owner, claim, task_id)
++        self._specialist(owner).update(status='active', lastActive=timestamp)
++        task['status'] = 'completed'
++        self._log('report', stableId=owner, taskId=task_id)
++        return row
++
++
++def verify_session(session, references=(), *, nova_available=True, now=None):
++    data = session._record
++    data['verification'] = _blocked('Nova error. Verified summary blocked.')
++    data['references'] = []
++    available = nova_available is True and session._specialist('nova')['status'] in ('idle', 'active', 'warning')
++    if available:
++        try:
++            session.spawn_specialist('nova', now=now)
++            data['references'] = _clean(list(references))
++        except Exception:
++            return _clean(data['verification'])
++    data['verification'] = verify_handoffs(data['handoffs'], data['references'], nova_available=available)
++    return _clean(data['verification'])
+diff --git a/ecc/web/test_m7_research_team.py b/ecc/web/test_m7_research_team.py
+new file mode 100644
+index 00000000..908f09a4
+--- /dev/null
++++ b/ecc/web/test_m7_research_team.py
+@@ -0,0 +1,379 @@
++"""Offline M7 gate. All values and sources are synthetic test fixtures."""
++import json
++import unittest
++from unittest.mock import patch
++
++from ecc.web import research_team as team
++
++
++CLAIM = dict(symbol='DEMO', reportingPeriod='Q2 FY27', basis='consolidated',
++             asOfDate='2026-09-30', sourceUrl='https://issuer.example/q2.pdf',
++             companyTabUrl='/companies/DEMO#quarterly', units='crore', currency='INR',
++             retrievedAt='2026-10-24T10:00:00+05:30', metric='revenue', value=240)
++REFERENCE = dict(CLAIM, sourceUrl='https://exchange.example/q2.xbrl')
++
++
++def saved_session():
++    session = team.ResearchSession()
++    task = session.start_task('filings', 'Check revenue', now=1)
++    session.submit_handoff(task['taskId'], CLAIM, now=2)
++    team.verify_session(session, [REFERENCE], now=3)
++    return session
++
++
++class NovaTests(unittest.TestCase):
++    def blocked(self, result, field):
++        self.assertEqual(result['verificationStatus'], 'unverified')
++        self.assertIs(result['verifiedSummaryAllowed'], False)
++        self.assertTrue(result[field])
++
++    def incompatible(self, field, value):
++        other = dict(CLAIM, symbol='PEER', companyTabUrl='/companies/PEER#quarterly', **{field: value})
++        ref = dict(other, sourceUrl='https://exchange.example/peer.xbrl')
++        result = team.verify_handoffs([CLAIM, other], [REFERENCE, ref])
++        self.blocked(result, 'withheldComparisons')
++        self.assertEqual(result['withheldComparisons'], [field])
++        self.assertFalse(result['missingData'])
++
++    def test_seed_wrong_quarter(self):
++        self.incompatible('reportingPeriod', 'Q1 FY27')
++
++    def test_seed_mixed_bases(self):
++        self.incompatible('basis', 'standalone')
++
++    def test_seed_restatement_even_when_totals_agree(self):
++        revised = dict(REFERENCE, revisions=['2026-11-10 restatement'])
++        result = team.verify_handoffs([CLAIM], [revised])
++        self.blocked(result, 'disagreements')
++        self.assertIn('restatement', result['disagreements'][0])
++
++    def test_seed_incorrect_units(self):
++        self.incompatible('units', 'million')
++
++    def test_seed_missing_source(self):
++        row = CLAIM.copy()
++        del row['sourceUrl']
++        result = team.verify_handoffs([row], [REFERENCE])
++        self.blocked(result, 'missingData')
++        self.assertIn('sourceUrl', result['missingData'][0])
++        self.assertNotIn('sourceUrl', row)
++
++    def test_seed_shared_bad_input(self):
++        session = team.ResearchSession()
++        for topic in ('models', 'filings'):
++            task = session.start_task(topic, 'Check revenue')
++            session.submit_handoff(task['taskId'], dict(CLAIM, value=241))
++        result = team.verify_session(session, [REFERENCE])
++        self.blocked(result, 'disagreements')
++        self.assertEqual(len(result['disagreements']), 2)
++        for role, issue in zip(('atlas', 'lyra'), result['disagreements']):
++            self.assertIn(role, issue)
++            self.assertIn('independent reference', issue)
++        self.assertEqual([row['value'] for row in session.to_dict()['handoffs']], [241, 241])
++
++    def test_no_votes_self_confirmation_or_ambiguous_references(self):
++        for refs in ([], [CLAIM], [REFERENCE, REFERENCE], [dict(REFERENCE, asOfDate='2026-06-30')]):
++            self.blocked(team.verify_handoffs([CLAIM, CLAIM], refs), 'missingData')
++        self.blocked(team.verify_handoffs([], [REFERENCE]), 'missingData')
++        self.incompatible('currency', 'USD')
++
++    def test_specialist_sources_cannot_cross_confirm_each_other(self):
++        reports = [dict(CLAIM, stableId='atlas'), dict(REFERENCE, stableId='lyra')]
++        self.blocked(team.verify_handoffs(reports, reports), 'missingData')
++        self.blocked(team.verify_handoffs([CLAIM], [dict(REFERENCE, restated=True)]), 'disagreements')
++
++    def test_incomplete_reference_cannot_authorize_a_summary(self):
++        for key in ('missingData', 'uncertainties', 'disagreements', 'missingAssumptions'):
++            reference = dict(REFERENCE, **{key: ['Pending correction']})
++            self.blocked(team.verify_handoffs([CLAIM], [reference]), 'missingData')
++
++    def test_one_shot_inputs_still_require_verified_evidence(self):
++        self.blocked(team.verify_handoffs(iter(())), 'missingData')
++        bad = dict(CLAIM, value=0)
++        self.blocked(team.verify_handoffs(iter([bad]), iter([REFERENCE])), 'disagreements')
++        result = team.verify_handoffs(iter([CLAIM, CLAIM]), iter([REFERENCE]))
++        self.assertTrue(result['verifiedSummaryAllowed'])
++
++    def test_missing_or_invalid_fields_rejected_without_completing_task(self):
++        session = team.ResearchSession()
++        session.start_task('models', 'Check figures')
++        before = session.to_dict()
++        cases = [{k: v for k, v in CLAIM.items() if k != field} for field in CLAIM]
++        cases += [dict(CLAIM, **change) for change in (
++            dict(sourceUrl='http://issuer.example'), dict(sourceUrl='https:///missing'),
++            dict(sourceUrl='https://user:pass@example.org'), dict(nseFilingUrl='file:///report'),
++            dict(basis='mixed'), dict(companyTabUrl='/companies/OTHER#quarterly'),
++            dict(companyTabUrl='/companies/DEMO#'), dict(asOfDate='2026-09-31'),
++            dict(retrievedAt='2026-09-30'), dict(value=None), dict(value=float('nan')),
++            dict(value=True), dict(value='240'), dict(currency=' '))]
++        for row in cases:
++            with self.subTest(row=row):
++                with self.assertRaises(ValueError):
++                    session.submit_handoff(1, row)
++                self.assertEqual(session.to_dict(), before)
++                self.blocked(team.verify_handoffs([row], [REFERENCE]), 'missingData')
++
++    def test_recompute_ratio_percent_and_scenario_even_when_reference_agrees(self):
++        for formula, inputs, correct in (
++                ('ratio', dict(numerator=3, denominator=4), .75),
++                ('percent', dict(numerator=3, denominator=4), 75),
++                ('difference', dict(startValue=80, endValue=68), -12)):
++            with self.subTest(formula=formula):
++                claim = dict(CLAIM, formula=formula, formulaVersion='v1', value=correct, **inputs)
++                result = team.verify_handoffs([claim], [dict(REFERENCE, value=correct)])
++                self.assertTrue(result['verifiedSummaryAllowed'])
++                wrong = dict(claim, value=correct + 1)
++                result = team.verify_handoffs([wrong], [dict(REFERENCE, value=correct + 1)])
++                self.blocked(result, 'disagreements')
++                self.assertIn('arithmetic', result['disagreements'][0])
++
++    def test_no_fabricated_assumptions_or_unsupported_formula(self):
++        for denominator in (None, 0, False):
++            row = dict(CLAIM, formula='ratio', numerator=240, denominator=denominator)
++            self.blocked(team.verify_handoffs([row], [REFERENCE]), 'missingAssumptions')
++        self.blocked(team.verify_handoffs([dict(CLAIM, formula='opaque')], [REFERENCE]), 'uncertainties')
++        row = dict(CLAIM, missingAssumptions=['tax rate'], uncertainties=['pending audit'],
++                   missingData=['cash flow'])
++        result = team.verify_handoffs([row], [REFERENCE])
++        for key in ('missingData', 'uncertainties', 'missingAssumptions'):
++            self.blocked(result, key)
++            self.assertIn(row[key][0], result[key][0])
++
++    def test_nova_disabled_asleep_and_errored_revoke_a_pass(self):
++        session = saved_session()
++        self.assertEqual(session.to_dict()['verification']['verificationStatus'], 'verified')
++        result = team.verify_session(session, [REFERENCE], nova_available=False)
++        self.blocked(result, 'uncertainties')
++        self.assertIn('Nova unavailable', result['uncertainties'][0])
++        self.assertEqual(session.to_dict()['verification'], result)
++        team.verify_session(session, [REFERENCE], now=5)
++        session.check_idle(now=125)
++        self.blocked(session.to_dict()['verification'], 'uncertainties')
++        self.blocked(team.verify_session(session, [REFERENCE]), 'uncertainties')
++        session.wake_specialist('nova', now=130)
++        self.assertTrue(team.verify_session(session, [REFERENCE])['verifiedSummaryAllowed'])
++        with patch.object(team, '_verify', side_effect=RuntimeError('sk-private')):
++            result = team.verify_session(session, [REFERENCE])
++        self.blocked(result, 'uncertainties')
++        self.assertIn('Nova error', result['uncertainties'][0])
++        self.assertNotIn('sk-private', json.dumps(session.to_dict()))
++
++    def test_replay_rechecks_saved_pass_and_new_claim_invalidates_it(self):
++        session = saved_session()
++        record = session.to_dict()
++        record['handoffs'][0]['value'] = 0
++        restored = team.ResearchSession.from_dict(record)
++        self.blocked(restored.to_dict()['verification'], 'disagreements')
++        self.assertTrue(session.to_dict()['verification']['verifiedSummaryAllowed'])
++        session.answer_fact('What is revenue?', CLAIM)
++        self.blocked(session.to_dict()['verification'], 'uncertainties')
++
++
++class TeamTests(unittest.TestCase):
++    def setUp(self):
++        self.session = team.ResearchSession()
++
++    def test_fixed_roster_pinned_astra_and_independent_nova(self):
++        roles = self.session.to_dict()['roles']
++        self.assertEqual(team.MAX_ROLES, 6)
++        self.assertEqual(set(roles), {'astra', 'atlas', 'lyra', 'vega', 'orion', 'nova'})
++        self.assertIs(roles['astra']['pinned'], True)
++        for role in ('astra', 'strategist'):
++            with self.assertRaises(ValueError):
++                self.session.spawn_specialist(role)
++        with self.assertRaises(ValueError):
++            self.session.rename_specialist('astra', 'Other')
++        for role in ('astra', 'nova'):
++            with self.assertRaises(ValueError):
++                self.session.merge_specialists(role, 'atlas')
++        for role, key, value in (('astra', 'pinned', False), ('vega', 'stableId', 'other'),
++                                 ('nova', 'status', 'merged')):
++            data = self.session.to_dict()
++            data['roles'][role][key] = value
++            with self.assertRaises(ValueError):
++                team.ResearchSession.from_dict(data)
++        data = self.session.to_dict()
++        del data['roles']['astra']
++        with self.assertRaises(ValueError):
++            team.ResearchSession.from_dict(data)
++
++    def test_astra_direct_fact_has_citation_and_no_specialist(self):
++        answer = self.session.answer_fact('What is revenue?', CLAIM)
++        self.assertEqual((answer['stableId'], answer['value']), ('astra', 240))
++        self.assertEqual(answer['sourceUrl'], CLAIM['sourceUrl'])
++        self.assertEqual(answer['timestamp'], CLAIM['retrievedAt'])
++        record = self.session.to_dict()
++        self.assertFalse(record['tasks'])
++        self.assertEqual([k for k, r in record['roles'].items() if r['status'] == 'active'], ['astra'])
++
++    def test_only_required_roles_and_no_seventh_strategist(self):
++        for topic, role in [('strategyTesting', 'atlas'), ('risk', 'vega')]:
++            task = self.session.start_task(topic, 'Test historical scenario')
++            self.assertEqual(task['stableId'], role)
++        roles = self.session.to_dict()['roles']
++        self.assertEqual({k for k, r in roles.items() if r['status'] == 'active'}, {'astra', 'atlas', 'vega'})
++        self.assertEqual(len(roles), 6)
++        with self.assertRaises(ValueError):
++            self.session.reassign_task(1, 'nova')
++
++    def test_lifecycle_and_json_replay(self):
++        s = self.session
++        s.start_task('models', 'Compare ratios')
++        s.rename_specialist('atlas', 'Analyst')
++        self.assertEqual(s.to_dict()['roles']['atlas']['stableId'], 'atlas')
++        s.interrupt_task(1)
++        with self.assertRaises(ValueError):
++            s.submit_handoff(1, CLAIM)
++        s.reassign_task(1, 'orion')
++        s.merge_specialists('orion', 'vega')
++        self.assertEqual(s.to_dict()['tasks'][0]['stableId'], 'vega')
++        self.assertEqual(s.start_task('peers', 'Compare peers')['stableId'], 'vega')
++        s.cancel_task(1)
++        with self.assertRaises(ValueError):
++            s.reassign_task(1, 'lyra')
++        report = s.submit_handoff(2, CLAIM)
++        self.assertEqual(report['stableId'], 'vega')
++        restored = team.ResearchSession.from_dict(json.loads(json.dumps(s.to_dict())))
++        self.assertEqual(restored.replay_session().to_dict(), s.to_dict())
++        self.assertEqual([e['event'] for e in s.to_dict()['transcript']],
++                         ['assign', 'rename', 'interrupt', 'reassign', 'merge', 'assign', 'cancel', 'report'])
++
++    def test_idle_boundaries_and_sleep_recovery(self):
++        for idle, warning in ((120, 30), (10, 2)):
++            s = team.ResearchSession(idle_seconds=idle, warning_seconds=warning)
++            task = s.start_task('risk', 'Check risk', now=0)
++            self.assertFalse(s.check_idle(now=idle - warning - .01))
++            self.assertEqual(s.check_idle(now=idle - warning), [dict(event='warning', stableId='vega')])
++            self.assertFalse(s.check_idle(now=idle - .01))
++            self.assertEqual(s.check_idle(now=idle), [dict(event='sleeping', stableId='vega')])
++            with self.assertRaises(ValueError):
++                s.submit_handoff(1, CLAIM)
++            restored = s.replay_session()
++            restored.wake_specialist('vega', now=idle + 1)
++            self.assertEqual(restored.to_dict()['tasks'], [task])
++            self.assertFalse(restored.check_idle(now=idle + 2))
++            restored.submit_handoff(1, CLAIM)
++
++    def test_invalid_clock_does_not_partially_save_a_report(self):
++        s = saved_session()
++        s.start_task('risk', 'Review projections', now=4)
++        before = s.to_dict()
++        with self.assertRaises(ValueError):
++            s.submit_handoff(2, CLAIM, now=float('nan'))
++        self.assertEqual(s.to_dict(), before)
++
++    def test_hypothetical_pnl_is_never_realized(self):
++        hypothetical = dict(CLAIM, metric='pnl', kind='hypotheticalPnl')
++        realized = dict(REFERENCE, metric='pnl', kind='realizedTransaction')
++        with self.assertRaises(ValueError):
++            self.session.answer_fact('What was PnL?', dict(CLAIM, metric='pnl'))
++        self.assertEqual(self.session.answer_fact('What was PnL?', hypothetical)['kind'], 'hypotheticalPnl')
++        result = team.verify_handoffs([hypothetical], [realized])
++        self.assertFalse(result['verifiedSummaryAllowed'])
++        self.assertIn('kind', team.verify_handoffs([hypothetical, realized])['withheldComparisons'])
++        for row in (hypothetical, realized):
++            task = self.session.start_task('risk', 'Review PnL')
++            self.assertEqual(self.session.submit_handoff(task['taskId'], row)['kind'], row['kind'])
++
++    def test_execution_and_investment_decisions_refused(self):
++        for request in ('buy DEMO', 'should I sell?', 'tradeDecision', 'place_order',
++                        'deploy strategy', 'strategyDeployment', 'control broker account'):
++            with self.subTest(request=request):
++                with self.assertRaises(ValueError):
++                    self.session.start_task('risk', request)
++                with self.assertRaises(ValueError):
++                    self.session.ask_provider(request)
++                with self.assertRaises(ValueError):
++                    self.session.answer_fact(request, CLAIM)
++        self.assertFalse(self.session.to_dict()['transcript'])
++        self.session.start_task('models', 'Check revenue')
++        with self.assertRaises(ValueError):
++            self.session.submit_handoff(1, dict(CLAIM, action='placeOrder'))
++
++
++class ProviderTests(unittest.TestCase):
++    def setUp(self):
++        self.session = saved_session()
++        self.a = team.LocalAdapter()
++        self.b = team.LocalAdapter()
++        for name, adapter in [('provider_a', self.a), ('provider_b', self.b)]:
++            self.session.register_provider(name, adapter, status='verified', paid=False)
++
++    def test_permissions_separate_from_role_count(self):
++        s = team.ResearchSession()
++        self.assertEqual(set(s.providers), {'chatgpt', 'codex', 'claude', 'gemini', 'deepseek', 'local'})
++        self.assertEqual(s.providers['local'], dict(status='verified', paid=False))
++        for status in ('proposed', 'restricted', 'unavailable'):
++            s.register_provider('remote', self.a, status=status, paid=True)
++            with self.assertRaises(ValueError):
++                team.switch_provider(s, 'remote')
++        with self.assertRaises(ValueError):
++            s.register_provider('remote', self.a, status='approved', paid=True)
++        self.assertEqual(len(s.to_dict()['roles']), 6)
++
++    def test_switch_replays_exact_record_and_routes_next_request_to_b(self):
++        s = self.session
++        team.switch_provider(s, 'provider_a')
++        self.assertEqual(s.ask_provider('Session status')['providerId'], 'provider_a')
++        s.start_task('peers', 'Compare peers', now=4)
++        record = json.loads(json.dumps(s.to_dict(), allow_nan=False))
++        self.assertEqual(s.replay_session().to_dict(), record)
++        self.assertTrue(team.switch_provider(s, 'provider_b')['connected'])
++        self.assertEqual(self.b.record, record)
++        self.assertEqual(s.to_dict(), record)
++        with patch.object(self.b, 'respond', wraps=self.b.respond) as respond:
++            answer = s.ask_provider('Session status')
++            respond.assert_called_once_with(record, 'Session status')
++        self.assertEqual(answer['providerId'], 'provider_b')
++        self.assertIn('Tasks: 2. Reports: 1.', answer['answer'])
++        self.assertIn('verified', answer['answer'])
++        self.assertNotEqual(self.a.record, self.b.record)
++
++    def test_disconnect_or_failure_preserves_work_without_paid_fallback(self):
++        s = self.session
++        paid = team.LocalAdapter()
++        s.register_provider('paid', paid, status='verified', paid=True)
++        before = s.to_dict()
++        with patch.object(paid, 'resume') as resume, patch.object(paid, 'respond') as respond:
++            team.switch_provider(s, 'provider_a')
++            with patch.object(self.a, 'respond', side_effect=ConnectionError('sk-private')):
++                result = s.ask_provider('Session status')
++            self.assertEqual(result, dict(connected=False, providerId=None, savedWorkPreserved=True))
++            self.assertEqual(s.ask_provider('Retry'), result)
++            self.assertEqual(s.to_dict(), before)
++
++            def break_connection(record):
++                record['handoffs'].clear()
++                raise ConnectionError('password=private')
++
++            with patch.object(self.b, 'resume', side_effect=break_connection):
++                self.assertEqual(team.switch_provider(s, 'provider_b'), result)
++            self.assertIsNone(s.provider_id)
++            self.assertEqual(s.to_dict(), before)
++            team.switch_provider(s, 'provider_b')
++            self.assertEqual(self.b.record, before)
++            self.assertEqual(s.disconnect(), result)
++            resume.assert_not_called()
++            respond.assert_not_called()
++
++    def test_redaction_before_logging_saving_restoring_and_provider_access(self):
++        s = self.session
++        secrets = ('sk-proj-EXAMPLE123', 'AIzaSampleKey456', 'TokenValue789',
++                   'KeyValue001', 'PassValue002', 'two words', 'nested key', 'jwt.payload.sig')
++        prompt = ('sk-proj-EXAMPLE123 AIzaSampleKey456 Bearer TokenValue789 '
++                  'api_key=KeyValue001 password=PassValue002 "password": "two words"')
++        s.start_task('risk', prompt)
++        s.rename_specialist('vega', 'Bearer jwt.payload.sig')
++        s.submit_handoff(2, dict(CLAIM, revisions=[{'apiKey': 'nested key', 'providerPassword': 'two words'}]))
++        team.switch_provider(s, 'provider_a')
++        with patch.object(self.a, 'respond', return_value=prompt) as respond:
++            reply = s.ask_provider(prompt)
++        data = s.to_dict()
++        data['transcript'].append({'password': 'two words', 'text': prompt + ' password is PassValue002'})
++        restored = team.ResearchSession.from_dict(data)
++        for item in (reply, respond.call_args.args, s._record['transcript'], s.to_dict(),
++                     self.a.record, restored.to_dict()):
++            encoded = json.dumps(item)
++            self.assertIn('[REDACTED]', encoded)
++            for secret in secrets:
++                self.assertNotIn(secret, encoded)
+-- 
+2.51.0.windows.1
+

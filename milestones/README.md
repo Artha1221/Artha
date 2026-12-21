@@ -10,3 +10,4 @@ This directory tracks every completed milestone locally on `worktree/bank-resear
 | [M3](./M3/SUMMARY.md) | **PASS** | `13a20c49` | Since-last-visit watchlist briefing API (`/api/research/briefing`), client UI (`watchlist-feed.js`), 14 Python replay + 12 JS tests |
 | [M5](./M5/SUMMARY.md) | **PASS** *(engine)* | `db20b58e` | Sector-enforced valuation routing (`2,449` tickers), `m5.1` reproducibility envelope, Operating FCFF reverse DCF, NAV & rNPV calculators, `212/212` tests |
 | [M6](./M6/SUMMARY.md) | **PASS** *(engine + API)* | `4182e367` | White-box fundamental formula parser/evaluator, versioned private/community persistence (public disabled by default), forks, moderation, `200/200` tests |
+| [M7](./M7/SUMMARY.md) | **PASS** *(engine + matrix)* | `9d1de0e4` | Multi-agent research engine (Astra/Nova 6-role roster), provenance & 6 seeded-fault gate checks, provider-independent sessions & secret redaction, `132/132` tests |

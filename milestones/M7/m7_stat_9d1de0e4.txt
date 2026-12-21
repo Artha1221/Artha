@@ -1,0 +1,9 @@
+﻿commit 9d1de0e4754ebd76c271a4970eab0c8771f26e19
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Mon Dec 21 19:14:25 2026 +0530
+
+    M7: Add multi-agent research engine (Astra/Nova 6-role roster), provenance checks, provider-independent sessions, and gate tests
+
+ ecc/web/research_team.py         | 477 +++++++++++++++++++++++++++++++++++++++
+ ecc/web/test_m7_research_team.py | 379 +++++++++++++++++++++++++++++++
+ 2 files changed, 856 insertions(+)
