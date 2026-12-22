@@ -1,0 +1,20 @@
+﻿commit abc97d8846e0d7ef7b4da09ad176e47c5b6fb882
+Author: Artha1221 <yogesh.mitmpl2024@learner.manipal.edu>
+Date:   Tue Dec 22 16:59:20 2026 +0530
+
+    M1 UI-REFRESH-01 (UI-REV-01..04): Adapt Screener & IPOs to dark theme, add top-bar Screener/IPOs links, simplify screener & footer, port Astra 6.3 pricing redesign
+
+ ecc/api/test_site.py                   |   7 +-
+ ecc/web/developer.css                  |  66 +++++++++++++
+ ecc/web/ipo_pages.py                   |  40 +++++---
+ ecc/web/layout.html                    |   2 -
+ ecc/web/nav.html                       |   4 +-
+ ecc/web/pricing.html                   |  21 +++++
+ ecc/web/screener.css                   | 163 ++++++++++++++++++++-------------
+ ecc/web/screener.js                    |  26 +-----
+ ecc/web/shell.css                      |  36 ++++----
+ ecc/web/site_services.py               | 147 +++++++++--------------------
+ ecc/web/test_ipo_pages.py              |   6 ++
+ ecc/web/test_pricing_redesign.py       |  38 ++++++++
+ ecc/web/test_ui_review_nav_screener.py |  55 +++++++++++
+ 13 files changed, 379 insertions(+), 232 deletions(-)
