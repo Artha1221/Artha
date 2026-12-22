@@ -199,7 +199,7 @@ function emptyState(defaultPreset = 'all') {
   return {
     preset: p.id,
     q: '',
-    coverage: 'full',
+    coverage: 'all',
     sector: '',
     min_mcap: '',
     max_mcap: '',
@@ -225,7 +225,6 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
   let state = emptyState(params.get('preset') || 'all');
   if (hasCustom) {
     state.preset = params.get('preset') || '';
-    state.coverage = params.get('coverage') || 'all';
     for (const [k, v] of params.entries()) {
       if (k in state && k !== 'page') state[k] = v;
     }
@@ -244,10 +243,6 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
         <div>
           <h1>Indian Stock Screener</h1>
         </div>
-        <div class="sc-meta">
-          <strong>${data.updatedAt || 'Latest'}</strong>
-          <span>Snapshot close date</span>
-        </div>
       </header>
 
       <section class="sc-presets" aria-label="Preset screens">
@@ -264,10 +259,6 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
         <div class="sc-filters-head">
           <div class="sc-filters-title">
             <strong>Filters</strong>
-            <div class="sc-seg" role="group" aria-label="Research coverage">
-              <button type="button" data-cov="full" aria-pressed="true">Researched (${data.covered})</button>
-              <button type="button" data-cov="all" aria-pressed="false">All NSE (${data.total})</button>
-            </div>
           </div>
           <div class="sc-filters-actions">
             <button type="button" class="sc-btn sc-mobile-toggle" id="sc-toggle-filters" aria-expanded="true">Hide filters</button>
@@ -339,7 +330,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
     const qs = new URLSearchParams();
     if (state.preset) qs.set('preset', state.preset);
     if (state.view && state.view !== 'overview') qs.set('view', state.view);
-    if (state.coverage && state.coverage !== 'full') qs.set('coverage', state.coverage);
+    if (state.coverage) qs.set('coverage', state.coverage);
     for (const k of ['q', 'sector', 'sort', 'dir', ...NUM_FILTERS.map((f) => f.key), ...Object.keys(EXTRA_BOUNDS)]) {
       const val = state[k];
       if (val !== '' && val != null && !(k === 'dir' && val === 'desc')) qs.set(k, val);
@@ -355,7 +346,6 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
       const el = q(`[data-nf="${f.key}"]`);
       if (el) el.value = state[f.key] ?? '';
     }
-    qq('[data-cov]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cov === state.coverage)));
     qq('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
     qq('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === state.preset)));
 
@@ -425,8 +415,7 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
         ${slice.map((r) => `<tr>
           <td class="sc-col-sticky">
             <a class="sc-co-link" href="/companies/${encodeURIComponent(r.symbol)}">
-              <span class="sc-co-title"><b>${esc(r.name)}</b>${r.coverage ? '<span class="sc-dot-full" title="Full research available"></span>' : ''}</span>
-              <small>${esc(r.symbol)} · ${esc(r.sector)}</small>
+              <span class="sc-co-title"><b>${esc(r.name)}</b></span>
             </a>
           </td>
           ${cols.map((ck) => `<td class="${COLUMNS[ck].text ? 'sc-td-text' : 'sc-td-num'}">${COLUMNS[ck].fmt(r, esc)}</td>`).join('')}
@@ -462,15 +451,6 @@ export async function renderScreener({ main, api, cachedApi, esc, updateSave, up
       const keepView = state.view;
       state = emptyState(btn.dataset.preset);
       state.view = keepView;
-      renderAll();
-    };
-  });
-
-  qq('[data-cov]').forEach((btn) => {
-    btn.onclick = () => {
-      state.coverage = btn.dataset.cov;
-      state.preset = '';
-      state.page = 0;
       renderAll();
     };
   });

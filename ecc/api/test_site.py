@@ -652,8 +652,8 @@ class SiteTests(unittest.TestCase):
         self.assertIn(f'rel="canonical" href="{SITE}/pricing"', html)
         self.assertEqual(site_services.api_docs_page().count('id="beta-waitlist"'), 1)
         main = html.split('<main', 1)[1].split('</main>', 1)[0]
-        for expected in ('Free', 'Pro', 'Ultra', 'Request Ultra access', '₹0', '₹399', '₹1,999',
-                         'pr-check', '/account/new', '/api-docs#beta-waitlist'):
+        for expected in ('Free', 'Pro', 'Ultra', 'Upgrade to Ultra', '₹0', '₹399', '₹1,999',
+                         'tier-wave', '/signup', '/api-docs?plan=Ultra#beta-waitlist'):
             self.assertIn(expected, main)
         for removed in ('pr-matrix', 'Plan comparison', 'API Builder', 'pr-stats', 'NSE stocks', 'Full research', 'IPOs'):
             self.assertNotIn(removed, main)
@@ -665,7 +665,8 @@ class SiteTests(unittest.TestCase):
             status, _, body = self.call(Pages, 'GET', path)
             self.assertEqual(status, 200)
             footer = body.split(b'id="site-foot"', 1)[1]
-            self.assertIn(b'href="/pricing"', footer, path)
+            self.assertIn(b'Back to top', footer, path)
+            self.assertNotIn(b'href="/pricing"', footer, path)
 
     def test_resend_without_support_inbox_and_stale_recovery(self):
         import io

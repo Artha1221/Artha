@@ -42,6 +42,12 @@ class IpoPageTests(unittest.TestCase):
             self.assertIn("IBM Plex Mono", html)
             self.assertNotIn("cr-eyebrow", html)
 
+    def test_index_and_detail_use_current_dark_theme(self):
+        for html in (ipo.ipos_index_page(self.loader), ipo.ipo_detail_page("a-b", self.loader)):
+            theme = html.split(".ipos-page {", 1)[1].split("}", 1)[0]
+            for token in ("#0c0b0a", "var(--ivory)", "var(--artha-green)", "Hanken"):
+                self.assertIn(token, theme)
+
     def test_index_is_filler_free_with_five_status_filters(self):
         html = ipo.ipos_index_page(self.loader)
         self.loader.assert_called_once_with("ipos.json")

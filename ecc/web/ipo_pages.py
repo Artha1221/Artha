@@ -9,19 +9,32 @@ from live_market import IST
 STATUS = {"open": "Open Now", "upcoming": "Upcoming", "closed": "Closed", "listed": "Listed"}
 INVESTORS = (("preIpoInvestors", "Pre-IPO"), ("anchorInvestors", "Anchor"))
 STYLE = """<style>
+body.service.artha-chrome.ipos-page {
+  --ac-bg:#0c0b0a; --ac-surface:#151311; --ac-surface-2:#1b1918;
+  --ac-ink:var(--ivory); --ac-muted:#bfb8b1; --ac-ink-2:var(--ac-muted);
+  --ac-border:var(--separator); --ac-border-strong:var(--green-border);
+  --ac-good:var(--artha-green); --color-focus:var(--artha-green);
+  --font-ui:Hanken,"Host Grotesk",sans-serif; --font-display:var(--font-ui);
+  color-scheme:dark; background:var(--ac-bg); color:var(--ac-ink); font-family:var(--font-ui)
+}
 .ipos-page main { overflow-wrap:anywhere }
-.ipos-page main :is(h1,h2) { max-width:none; font-family:var(--font-display,"Host Grotesk",sans-serif) }
-.ipos-page .breadcrumbs { background:none; border:0; font-size:14px }
+.ipos-page main :is(h1,h2) { max-width:none; font-weight:540; letter-spacing:-.035em }
+.ipos-page main h1 { font-size:clamp(34px,4.5vw,60px); letter-spacing:-.048em }
+.ipos-page .breadcrumbs { --color-muted:var(--ac-muted); background:none; border:0; font-size:14px }
+.ipos-page #main a:not(.btn):hover { color:var(--artha-green) }
 .ipos-page .ipo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:22px }
+.ipos-page #main .ac-card { background:var(--ac-surface); box-shadow:none }
 .ipos-page .ipo-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
 .ipos-page .ipo-title { display:flex; justify-content:space-between; align-items:start; gap:12px }
-.ipos-page .ipo-title .api-pill { flex:none }
-.ipos-page .api-pill.ipo-open { color:var(--ac-good); background:var(--ac-good-bg); border-color:var(--ac-good-border) }
-.ipos-page .ipo-row .api-pill { font:500 13px/1.4 var(--font-ui); max-width:100% }
+.ipos-page main .api-pill { font:500 13px/1.4 var(--font-ui); max-width:100% }
+.ipos-page .ipo-title .api-pill { flex:none; color:var(--ivory) }
+.ipos-page .api-pill.ipo-open { color:var(--artha-green); background:var(--green-wash); border-color:var(--green-border) }
+.ipos-page main .btn { min-height:44px; padding:0 18px; border-radius:var(--pill-radius); font-size:15px }
+.ipos-page main .btn:hover { background:var(--green-wash); border-color:var(--green-border) }
 .ipos-page .ipo-filters { padding:0; border:none; margin:24px 0 0; min-width:0 }
-.ipos-page .ipo-filters .btn:has(:checked) { background:var(--ac-accent); color:var(--ac-accent-ink) }
-.ipos-page .ipo-filters .btn:has(:disabled) { color:var(--ac-muted); cursor:default }
-.ipos-page .ipo-filters label:has(:focus-visible) { outline:2px solid var(--ac-accent); outline-offset:3px }
+.ipos-page .ipo-filters .btn:has(:checked) { background:var(--artha-green); border-color:transparent; color:var(--ac-bg) }
+.ipos-page .ipo-filters .btn:has(:disabled) { background:none; border-color:var(--ac-border); color:var(--ac-muted); cursor:default }
+.ipos-page .ipo-filters label:has(:focus-visible), .ipos-page main a:focus-visible { outline:2px solid var(--color-focus); outline-offset:3px }
 .ipos-page .ipo-filters:has([value=open]:checked) + .ipo-grid > :not([data-status=open]),
 .ipos-page .ipo-filters:has([value=upcoming]:checked) + .ipo-grid > :not([data-status=upcoming]),
 .ipos-page .ipo-filters:has([value=closed]:checked) + .ipo-grid > :not([data-status=closed]),
@@ -31,20 +44,21 @@ STYLE = """<style>
 .ipos-page .ipo-facts { display:flex; flex-wrap:wrap; gap:12px 32px; margin:4px 0 16px; padding:14px 0; border-block:1px solid var(--ac-border) }
 .ipos-page .ipo-facts dd { margin:3px 0 0; font:500 17px/1.4 var(--font-mono,"IBM Plex Mono",monospace) }
 .ipos-page .ipo-tags { margin-bottom:14px }
-.ipos-page .ipo-action { margin-top:auto; align-self:start }
+.ipos-page .btn.ipo-action { margin-top:auto; align-self:start; color:var(--artha-green); border-color:var(--green-border) }
 .ipos-page .api-table :is(th, td), .ipos-page .api-table td:nth-child(2):last-child { min-width:0; white-space:normal }
-.ipos-page .api-table th { text-align:left }
-.ipos-page .api-table td { text-align:right }
+.ipos-page main .api-table th { text-align:left; font-size:14px }
+.ipos-page main .api-table td { text-align:right; color:var(--ivory) }
 .ipos-page .api-table tr:last-child th { border-bottom:0 }
 .ipos-page .ipo-source { margin-top:20px }
 @media (max-width: 860px) {
   .ipos-page .ipo-grid { grid-template-columns:minmax(0,1fr) }
-  .ipos-page main .btn { min-height:44px; font-size:16px }
 }
 @media (max-width: 480px) {
   .ipos-page .ipo-title { flex-direction:column; gap:2px; margin-bottom:12px }
   .ipos-page .ipo-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .ipos-page .api-table :is(th, td) { padding:10px 10px; font-size:13px }
+  .ipos-page .ipo-filters .btn { padding-inline:6px; font-size:14px }
+  .ipos-page .ipo-filters .btn:first-of-type { grid-column:1/-1 }
+  .ipos-page main .api-table :is(th, td) { padding:10px; font-size:13px }
 }
 </style>"""
 
