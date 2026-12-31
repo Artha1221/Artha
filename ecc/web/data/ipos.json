@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "source": "NSE public issues and curated research",
   "ipos": [
     {
@@ -17,7 +17,7 @@
       "subscriptionTimes": 960.93,
       "name": "Conceptia Technologies Limited",
       "symbol": "CONCEPTIA",
-      "status": "open",
+      "status": "closed",
       "priceBand": "₹77–₹81",
       "issueSizeCr": 15.11,
       "lotSize": 1600,
@@ -40,7 +40,7 @@
       "subscriptionTimes": 5.78,
       "name": "Oswal Cables Limited",
       "symbol": "OSWALCABLE",
-      "status": "open",
+      "status": "closed",
       "priceBand": "₹100–₹106",
       "issueSizeCr": 314.67,
       "lotSize": 141,
@@ -63,7 +63,7 @@
       "subscriptionTimes": 12.32,
       "name": "Shriram Food Industry Limited",
       "symbol": "SFIL",
-      "status": "open",
+      "status": "closed",
       "priceBand": "₹52–₹57",
       "issueSizeCr": 150.48,
       "lotSize": 260,
@@ -86,7 +86,7 @@
       "subscriptionTimes": 12.01,
       "name": "Transline Technologies Limited",
       "symbol": "TRANSLINE",
-      "status": "open",
+      "status": "closed",
       "priceBand": "₹252–₹265",
       "issueSizeCr": 300.35,
       "lotSize": 56,
